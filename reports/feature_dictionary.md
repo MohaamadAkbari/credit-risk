@@ -12,14 +12,14 @@
 | --- | --- | --- | --- | --- | --- |
 | Application form (`application`) | A | application_train | 72 | 11 | 83 |
 | Bureau-derived columns of the application (`application_bureau`) | B | application_train | 7 | 3 | 10 |
-| Credits at other lenders (credit bureau) (`bureau`) | B | bureau, bureau_balance | 0 | 23 | 23 |
+| Credits at other lenders (credit bureau) (`bureau`) | B | bureau, bureau_balance | 0 | 24 | 24 |
 | Earlier Home Credit applications (`previous`) | C | previous_application | 0 | 17 | 17 |
 | Instalments of earlier Home Credit loans (`installments`) | C | installments_payments | 0 | 8 | 8 |
 | Earlier POS and cash loans, monthly (`pos`) | C | POS_CASH_balance | 0 | 6 | 6 |
 | Earlier Home Credit cards, monthly (`credit_card`) | C | credit_card_balance | 0 | 10 | 10 |
-| **Total** | | | **79** | **78** | **157** |
+| **Total** | | | **79** | **79** | **158** |
 
-Stage A uses the application form; B adds credit-bureau information; C adds Home Credit's own history (D25). Stage sizes: A 83, B 116, C 157.
+Stage A uses the application form; B adds credit-bureau information; C adds Home Credit's own history (D25). Stage sizes: A 83, B 117, C 158.
 
 ## Application form (`application`, stage A)
 
@@ -36,20 +36,20 @@ Stage A uses the application form; B adds credit-bureau information; C adds Home
 | `AMT_ANNUITY` | Loan annuity | as recorded | currency units (not stated) | never | repayment_burden | 0.029 | 0 |
 | `AMT_GOODS_PRICE` | For consumer loans it is the price of the goods for which the loan is given | as recorded | currency units (not stated) | not recorded | loan_size | 0.092 | 0.1 |
 | `NAME_TYPE_SUITE` | Who was accompanying client when he was applying for the loan | as recorded | text levels | not recorded | own group | 0.002 | 0.4 |
-| `NAME_INCOME_TYPE` | Clients income type (businessman, working, maternity leave,) | as recorded | text levels | never | employment | 0.061 | 0 |
+| `NAME_INCOME_TYPE` | Client's income type (working, pensioner, commercial associate, state servant, ...) | as recorded | text levels | never | employment | 0.061 | 0 |
 | `NAME_EDUCATION_TYPE` | Level of highest education the client achieved | as recorded | text levels | never | own group | 0.049 | 0 |
 | `NAME_FAMILY_STATUS` | Family status of the client | as recorded | text levels | never | own group | 0.021 | 0 |
-| `NAME_HOUSING_TYPE` | What is the housing situation of the client (renting, living with parents, ...) | as recorded | text levels | never | own group | 0.016 | 0 |
+| `NAME_HOUSING_TYPE` | What is the housing situation of the client (renting, living with parents, ...) | as recorded | text levels | never | own group | 0.015 | 0 |
 | `REGION_POPULATION_RELATIVE` | Normalized population of region where client lives (higher number means the client lives in more populated region) | as recorded. *Note: normalized* | normalised, 0-1 | never | region | 0.032 | 0 |
 | `DAYS_EMPLOYED` | How many days before the application the person started current employment | as recorded; 365243 (pensioners and unemployed) recoded to missing; EMPLOYED_NA flags it. *Note: time only relative to the application* | days before the application | not recorded, or recoded (see how) | employment | 0.114 | 18.1 |
 | `DAYS_REGISTRATION` | How many days before the application did client change his registration | as recorded. *Note: time only relative to the application* | days before the application | never | own group | 0.029 | 0 |
 | `DAYS_ID_PUBLISH` | How many days before the application did client change the identity document with which he applied for the loan | as recorded. *Note: time only relative to the application* | days before the application | never | own group | 0.039 | 0 |
 | `OWN_CAR_AGE` | Age of client's car | as recorded; 64 and 65 are codes, not ages: recoded to missing; CAR_AGE_CODED flags them (D55) | years | not recorded, or recoded (see how) | own group | 0.023 | 67.1 |
-| `FLAG_WORK_PHONE` | Did client provide home phone (1=YES, 0=NO) | as recorded | yes / no | never | own group | 0.009 | 0 |
+| `FLAG_WORK_PHONE` | Did the client give a work phone (1 = yes). Kaggle's description says home phone, which is FLAG_PHONE | as recorded | yes / no | never | own group | 0.009 | 0 |
 | `FLAG_CONT_MOBILE` | Was mobile phone reachable (1=YES, 0=NO) | as recorded | yes / no | never | own group | 0.000 | 0 |
 | `FLAG_PHONE` | Did client provide home phone (1=YES, 0=NO) | as recorded | yes / no | never | own group | 0.008 | 0 |
 | `FLAG_EMAIL` | Did client provide email (1=YES, 0=NO) | as recorded | yes / no | never | own group | 0.000 | 0 |
-| `OCCUPATION_TYPE` | What kind of occupation does the client have | as recorded | text levels | not recorded | employment | 0.081 | 31.4 |
+| `OCCUPATION_TYPE` | What kind of occupation does the client have | as recorded | text levels | not recorded | employment | 0.077 | 31.4 |
 | `CNT_FAM_MEMBERS` | How many family members does client have | as recorded | count | never | own group | 0.003 | 0 |
 | `REGION_RATING_CLIENT` | Our rating of the region where client lives (1,2,3) | as recorded; values outside 1-3 recoded to missing (none in the training file, D60) | ordinal level | never | region | 0.046 | 0 |
 | `REGION_RATING_CLIENT_W_CITY` | Our rating of the region where client lives with taking city into account (1,2,3) | as recorded; values outside 1-3 recoded to missing (none in the training file, D60) | ordinal level | never | region | 0.048 | 0 |
@@ -59,28 +59,28 @@ Stage A uses the application form; B adds credit-bureau information; C adds Home
 | `REG_CITY_NOT_LIVE_CITY` | Flag if client's permanent address does not match contact address (1=different, 0=same, at city level) | as recorded | yes / no | never | own group | 0.025 | 0 |
 | `REG_CITY_NOT_WORK_CITY` | Flag if client's permanent address does not match work address (1=different, 0=same, at city level) | as recorded | yes / no | never | own group | 0.032 | 0 |
 | `LIVE_CITY_NOT_WORK_CITY` | Flag if client's contact address does not match work address (1=different, 0=same, at city level) | as recorded | yes / no | never | own group | 0.012 | 0 |
-| `ORGANIZATION_TYPE` | Type of organization where client works | as recorded | text levels | never | employment | 0.074 | 0 |
+| `ORGANIZATION_TYPE` | Type of organization where client works | as recorded | text levels | never | employment | 0.059 | 0 |
 | `EXT_SOURCE_1` | Normalized score from external data source | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | external_scores | 0.153 | 56.5 |
 | `EXT_SOURCE_2` | Normalized score from external data source | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | external_scores | 0.301 | 0.2 |
-| `APARTMENTS_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.031 | 50.7 |
-| `BASEMENTAREA_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.021 | 58.5 |
-| `YEARS_BEGINEXPLUATATION_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.029 | 48.7 |
-| `YEARS_BUILD_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.017 | 66.4 |
-| `COMMONAREA_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.014 | 69.8 |
-| `ELEVATORS_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.032 | 53.2 |
-| `ENTRANCES_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.028 | 50.3 |
-| `FLOORSMAX_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.037 | 49.7 |
-| `FLOORSMIN_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.018 | 67.8 |
-| `LANDAREA_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.016 | 59.3 |
-| `LIVINGAPARTMENTS_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.016 | 68.2 |
-| `LIVINGAREA_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.033 | 50.1 |
-| `NONLIVINGAPARTMENTS_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.011 | 69.3 |
-| `NONLIVINGAREA_AVG` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.022 | 55.1 |
-| `FONDKAPREMONT_MODE` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | text levels | not recorded | own group | 0.013 | 68.3 |
-| `HOUSETYPE_MODE` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | text levels | not recorded | own group | 0.022 | 50.1 |
-| `TOTALAREA_MODE` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.035 | 48.2 |
-| `WALLSMATERIAL_MODE` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | text levels | not recorded | own group | 0.027 | 50.7 |
-| `EMERGENCYSTATE_MODE` | Normalized information about building where the client lives, What is average (_AVG suffix), modus (_MODE suffix), median (_MEDI suffix) apartment size, common area, living area, age of building, number of elevators, number of entrances, state of the building, number of floor | as recorded. *Note: normalized* | text levels | not recorded | own group | 0.024 | 47.3 |
+| `APARTMENTS_AVG` | Building where the client lives: apartment size (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.031 | 50.7 |
+| `BASEMENTAREA_AVG` | Building where the client lives: basement area (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.021 | 58.5 |
+| `YEARS_BEGINEXPLUATATION_AVG` | Building where the client lives: years since the building came into use (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.029 | 48.7 |
+| `YEARS_BUILD_AVG` | Building where the client lives: age of the building (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.017 | 66.4 |
+| `COMMONAREA_AVG` | Building where the client lives: common area (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.014 | 69.8 |
+| `ELEVATORS_AVG` | Building where the client lives: number of elevators (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.032 | 53.2 |
+| `ENTRANCES_AVG` | Building where the client lives: number of entrances (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.028 | 50.3 |
+| `FLOORSMAX_AVG` | Building where the client lives: highest floor (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.037 | 49.7 |
+| `FLOORSMIN_AVG` | Building where the client lives: lowest floor (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.018 | 67.8 |
+| `LANDAREA_AVG` | Building where the client lives: land area (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.016 | 59.3 |
+| `LIVINGAPARTMENTS_AVG` | Building where the client lives: living apartments (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.016 | 68.2 |
+| `LIVINGAREA_AVG` | Building where the client lives: living area (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.033 | 50.1 |
+| `NONLIVINGAPARTMENTS_AVG` | Building where the client lives: non-living apartments (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.011 | 69.3 |
+| `NONLIVINGAREA_AVG` | Building where the client lives: non-living area (average; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.022 | 55.1 |
+| `FONDKAPREMONT_MODE` | Building where the client lives: capital-repair fund (most common value; normalised by Home Credit) | as recorded. *Note: normalized* | text levels | not recorded | own group | 0.013 | 68.3 |
+| `HOUSETYPE_MODE` | Building where the client lives: house type (most common value; normalised by Home Credit) | as recorded. *Note: normalized* | text levels | not recorded | own group | 0.022 | 50.1 |
+| `TOTALAREA_MODE` | Building where the client lives: total area (most common value; normalised by Home Credit) | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | own group | 0.035 | 48.2 |
+| `WALLSMATERIAL_MODE` | Building where the client lives: wall material (most common value; normalised by Home Credit) | as recorded. *Note: normalized* | text levels | not recorded | own group | 0.027 | 50.7 |
+| `EMERGENCYSTATE_MODE` | Building where the client lives: emergency state (most common value; normalised by Home Credit) | as recorded. *Note: normalized* | text levels | not recorded | own group | 0.024 | 47.3 |
 | `OBS_30_CNT_SOCIAL_CIRCLE` | How many observation of client's social surroundings with observable 30 DPD (days past due) default | as recorded | count | not recorded | social_circle | 0.003 | 0.3 |
 | `DEF_30_CNT_SOCIAL_CIRCLE` | How many observation of client's social surroundings defaulted on 30 DPD (days past due) | as recorded | count | not recorded | social_circle | 0.014 | 0.3 |
 | `DEF_60_CNT_SOCIAL_CIRCLE` | How many observation of client's social surroundings defaulted on 60 (days past due) DPD | as recorded | count | not recorded | social_circle | 0.013 | 0.3 |
@@ -117,15 +117,15 @@ Stage A uses the application form; B adds credit-bureau information; C adds Home
 
 | Feature | Meaning | How it is computed | Unit | Missing when | Reason group | IV | Missing % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `EXT_SOURCE_3` | Normalized score from external data source | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | credit_bureau_history (not shown) | 0.330 | 19.8 |
+| `EXT_SOURCE_3` | Normalized score from external data source | as recorded. *Note: normalized* | normalised, 0-1 | not recorded | external_scores; missing value: credit_bureau_history (not shown) | 0.330 | 19.8 |
 | `AMT_REQ_CREDIT_BUREAU_HOUR` | Number of enquiries to Credit Bureau about the client one hour before application | as recorded | count | not recorded | credit_bureau_history (not shown) | 0.014 | 13.5 |
 | `AMT_REQ_CREDIT_BUREAU_DAY` | Number of enquiries to Credit Bureau about the client one day before application (excluding one hour before application) | as recorded | count | not recorded | credit_bureau_history (not shown) | 0.014 | 13.5 |
 | `AMT_REQ_CREDIT_BUREAU_WEEK` | Number of enquiries to Credit Bureau about the client one week before application (excluding one day before application) | as recorded | count | not recorded | credit_bureau_history (not shown) | 0.014 | 13.5 |
 | `AMT_REQ_CREDIT_BUREAU_MON` | Number of enquiries to Credit Bureau about the client one month before application (excluding one week before application) | as recorded | count | not recorded | credit_bureau_history (not shown) | 0.016 | 13.5 |
 | `AMT_REQ_CREDIT_BUREAU_QRT` | Number of enquiries to Credit Bureau about the client 3 month before application (excluding one month before application) | as recorded | count | not recorded | credit_bureau_history (not shown) | 0.015 | 13.5 |
-| `AMT_REQ_CREDIT_BUREAU_YEAR` | Number of enquiries to Credit Bureau about the client one day year (excluding last 3 months before application) | as recorded | count | not recorded | credit_bureau_history (not shown) | 0.018 | 13.5 |
-| `EXT_SOURCE_MEAN` | Average of the three external scores (higher = safer) | mean of EXT_SOURCE_1, EXT_SOURCE_2 and EXT_SOURCE_3, over the scores present | score 0-1 | all three scores missing | credit_bureau_history (not shown) | 0.599 | 0.1 |
-| `EXT_SOURCE_MIN` | Lowest of the three external scores | min of EXT_SOURCE_1, EXT_SOURCE_2 and EXT_SOURCE_3, over the scores present | score 0-1 | all three scores missing | credit_bureau_history (not shown) | 0.453 | 0.1 |
+| `AMT_REQ_CREDIT_BUREAU_YEAR` | Enquiries to the credit bureau about the client in the year before the application, excluding the last 3 months | as recorded | count | not recorded | credit_bureau_history (not shown) | 0.018 | 13.5 |
+| `EXT_SOURCE_MEAN` | Average of the three external scores (higher = safer) | mean of EXT_SOURCE_1, EXT_SOURCE_2 and EXT_SOURCE_3, over the scores present | score 0-1 | all three scores missing | external_scores; missing value: credit_bureau_history (not shown) | 0.599 | 0.1 |
+| `EXT_SOURCE_MIN` | Lowest of the three external scores | min of EXT_SOURCE_1, EXT_SOURCE_2 and EXT_SOURCE_3, over the scores present | score 0-1 | all three scores missing | external_scores; missing value: credit_bureau_history (not shown) | 0.453 | 0.1 |
 | `EXT_SOURCE_COUNT` | How many of the three external scores exist | number of EXT_SOURCE_1/2/3 that are present | count 0-3 | never | credit_bureau_history (not shown) | 0.011 | 0 |
 
 ## Credits at other lenders (credit bureau) (`bureau`, stage B)
@@ -144,7 +144,7 @@ Stage A uses the application form; B adds credit-bureau information; C adds Home
 | `BUR_OVERDUE_NOW_COUNT` | Credits overdue at the time of the application | count where CREDIT_DAY_OVERDUE > 0 | count | never (0 when no bureau record) | credit_bureau_history (not shown) | 0.014 | 0 |
 | `BUR_DAY_OVERDUE_MAX` | Days overdue on the worst credit at the time of the application | max of CREDIT_DAY_OVERDUE | days past due | no bureau record | credit_bureau_history (not shown) | 0.012 | 14.3 |
 | `BUR_AMT_OVERDUE_SUM` | Amount overdue now, across all credits | sum of AMT_CREDIT_SUM_OVERDUE (credits in the main currency only (D48)) | currency units | never (0 when no bureau record) | credit_bureau_history (not shown) | 0.000 | 0 |
-| `BUR_MAX_OVERDUE_MAX` | Largest amount ever overdue on any one credit | max of AMT_CREDIT_MAX_OVERDUE. *Note: Uses all currencies, unlike the other amounts (Phase 3 review, finding 8)* | currency units | no bureau record, or never reported | credit_bureau_history (not shown) | 0.021 | 40.2 |
+| `BUR_MAX_OVERDUE_MAX` | Largest amount ever overdue on any one credit | max of AMT_CREDIT_MAX_OVERDUE (credits in the main currency only (D48; Phase 3 review, finding 8, fixed 2 Dec)) | currency units | no bureau record, or never reported | credit_bureau_history (not shown) | 0.021 | 40.2 |
 | `BUR_PROLONG_SUM` | Times credits were extended (prolonged) | sum of CNT_CREDIT_PROLONG | count | never (0 when no bureau record) | credit_bureau_history (not shown) | 0.001 | 0 |
 | `BUR_ACTIVE_DEBT_SUM` | Debt still owed on active credits | sum of AMT_CREDIT_SUM_DEBT, negative values set to 0 (active credits in the main currency) | currency units | never (0 when no active credit) | credit_bureau_history (not shown) | 0.010 | 0 |
 | `BUR_ACTIVE_CREDIT_SUM` | Total amount of the active credits | sum of AMT_CREDIT_SUM (active credits in the main currency) | currency units | never (0 when no active credit) | credit_bureau_history (not shown) | 0.002 | 0 |
@@ -157,6 +157,7 @@ Stage A uses the application form; B adds credit-bureau information; C adds Home
 | `BB_WORST_DPD_12M_MAX` | Worst lateness on any bureau credit in the last 12 months | as BB_WORST_DPD_MAX, over months -12 to 0 | bucket 0-5 | no monthly history in the last 12 months | credit_bureau_history (not shown) | 0.013 | 71.5 |
 | `BB_LATE_SHARE_MEAN` | Share of months reported late, averaged over credits | per credit, share of months with bucket 1 or more (unknown months ignored); then the mean over credits (months up to the application month) | share 0-1 | no monthly history | credit_bureau_history (not shown) | 0.016 | 70.4 |
 | `BB_MONTHS_COUNT` | Months of bureau history recorded | count of monthly rows over all credits (months up to the application month) | count | never (0 when no monthly history) | credit_bureau_history (not shown) | 0.008 | 0 |
+| `BUR_NO_RECORD` | No credit-bureau record: no or limited credit history | 1 if the applicant has no bureau credit, else 0 (BUR_COUNT = 0). *Note: A model input but never a decline reason (D53). The scorecard carries 'no record' once, through this flag (D67). Differs from the audit table's thin-file flag for one applicant, whose only bureau credit was updated after the application and is dropped* | flag | never | credit_bureau_history (not shown) | 0.012 | 0 |
 
 ## Earlier Home Credit applications (`previous`, stage C)
 
@@ -165,7 +166,7 @@ Stage A uses the application form; B adds credit-bureau information; C adds Home
 | Feature | Meaning | How it is computed | Unit | Missing when | Reason group | IV | Missing % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `PREV_COUNT` | Earlier applications to Home Credit | count of earlier applications | count | never (0 when none) | own group | 0.006 | 0 |
-| `PREV_APPROVED_COUNT` | Earlier applications approved | count where NAME_CONTRACT_STATUS = Approved | count | never (0 when none) | own group | 0.011 | 0 |
+| `PREV_APPROVED_COUNT` | Earlier applications approved | count where NAME_CONTRACT_STATUS = Approved | count | never (0 when none) | earlier_loans | 0.011 | 0 |
 | `PREV_REFUSED_COUNT` | Earlier applications refused | count where NAME_CONTRACT_STATUS = Refused | count | never (0 when none) | own group | 0.042 | 0 |
 | `PREV_CANCELED_COUNT` | Earlier applications cancelled by the applicant | count where NAME_CONTRACT_STATUS = Canceled | count | never (0 when none) | own group | 0.005 | 0 |
 | `PREV_REFUSED_SHARE` | Share of earlier applications refused | PREV_REFUSED_COUNT / PREV_COUNT | share 0-1 | no earlier application | own group | 0.066 | 5.3 |
@@ -175,8 +176,8 @@ Stage A uses the application form; B adds credit-bureau information; C adds Home
 | `PREV_APPROVED_CREDIT_MEAN` | Average size of earlier approved loans | mean of AMT_CREDIT (approved applications) | currency units | no approved application | own group | 0.022 | 5.7 |
 | `PREV_ASKED_VS_GRANTED_MEAN` | Amount asked for relative to the amount granted, on approved loans (above 1 = given less than asked) | mean of AMT_APPLICATION / AMT_CREDIT (approved applications with a credit amount above 0) | ratio | no approved application | own group | 0.036 | 5.7 |
 | `PREV_TERM_MEAN` | Average planned term of earlier approved loans | mean of CNT_PAYMENT (approved applications) | months | no approved application, or terms not recorded | own group | 0.016 | 5.7 |
-| `PREV_RUNNING_COUNT` | Earlier Home Credit loans still running at the application | count of approved loans with no actual last due date and a planned last due date after the application (approved applications). *Note: Misses every open revolving loan, which has no planned last due date (Phase 3 review, finding 2)* | count | never (0 when none) | own group | 0.002 | 0 |
-| `PREV_RUNNING_ANNUITY_SUM` | Repayments due on earlier Home Credit loans still running | sum of AMT_ANNUITY over the loans counted in PREV_RUNNING_COUNT (approved applications counted as running). *Note: Same gap as PREV_RUNNING_COUNT (Phase 3 review, finding 2)* | currency units | never (0 when none) | own group | 0.006 | 0 |
+| `PREV_RUNNING_COUNT` | Earlier Home Credit loans and credit lines still open at the application | count of approved applications not yet ended (DAYS_LAST_DUE = 365243), whatever the product (approved applications). *Note: Includes open credit lines and cards, about half of which were never drawn (Phase 3 review, finding 2, fixed 2 Dec)* | count | never (0 when none) | own group | 0.003 | 0 |
+| `PREV_RUNNING_ANNUITY_SUM` | Repayments due on earlier Home Credit loans and credit lines still open | sum of AMT_ANNUITY over the loans counted in PREV_RUNNING_COUNT (approved applications not yet ended) | currency units | never (0 when none) | own group | 0.007 | 0 |
 | `PREV_REJECT_HC_COUNT` | Earlier refusals with reason code HC | count where CODE_REJECT_REASON = HC. *Note: Home Credit does not publish what the reason codes mean* | count | never (0 when none) | own group | 0.021 | 0 |
 | `PREV_REJECT_LIMIT_COUNT` | Earlier refusals with reason code LIMIT | count where CODE_REJECT_REASON = LIMIT | count | never (0 when none) | own group | 0.000 | 0 |
 | `PREV_REJECT_SCO_COUNT` | Earlier refusals with reason code SCO | count where CODE_REJECT_REASON = SCO | count | never (0 when none) | own group | 0.000 | 0 |
@@ -204,7 +205,7 @@ Stage A uses the application form; B adds credit-bureau information; C adds Home
 | Feature | Meaning | How it is computed | Unit | Missing when | Reason group | IV | Missing % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `POS_MONTHS_COUNT` | Months of history on earlier POS and cash loans | count of monthly rows | count | never (0 when none) | own group | 0.028 | 0 |
-| `POS_LOAN_COUNT` | Earlier POS and cash loans with monthly history | number of distinct loans (SK_ID_PREV) | count | never (0 when none) | own group | 0.023 | 0 |
+| `POS_LOAN_COUNT` | Earlier POS and cash loans with monthly history | number of distinct loans (SK_ID_PREV) | count | never (0 when none) | earlier_loans | 0.023 | 0 |
 | `POS_DPD_MAX` | Most days past due in any month | max of SK_DPD | days past due | no POS or cash history | own group | 0.009 | 5.9 |
 | `POS_DPD_12M_MAX` | Most days past due in the last 12 months | max of SK_DPD over months -12 to -1 | days past due | no POS or cash history in the last 12 months | own group | 0.000 | 32.7 |
 | `POS_DPD_DEF_SHARE` | Share of months past due, ignoring very small debts | share of months with SK_DPD_DEF > 0 | share 0-1 | no POS or cash history | own group | 0.024 | 5.9 |

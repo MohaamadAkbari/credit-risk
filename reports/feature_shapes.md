@@ -10,7 +10,7 @@ IV reading, the usual credit-scoring rule of thumb: below 0.02 none, 0.02-0.1 we
 
 | Shape | Features | Monotone constraint |
 | --- | --- | --- |
-| none | 84 | 0 (none) |
+| none | 85 | 0 (none) |
 | up | 28 | +1 |
 | down | 17 | -1 |
 | categorical | 14 | 0 (none) |
@@ -32,16 +32,16 @@ IV reading, the usual credit-scoring rule of thumb: below 0.02 none, 0.02-0.1 we
 | `DAYS_EMPLOYED` | application | 0.114 | up | 18.1 | 5.4% | 4.6 5.8 6.7 7.2 8.4 9.8 10.3 11.1 11.7 11.0 |
 | `AMT_GOODS_PRICE` | application | 0.092 | irregular | 0.1 | 7.2% | 7.3 8.8 7.9 10.2 13.3 6.6 8.5 5.7 6.5 4.9 |
 | `CREDIT_GOODS` | application | 0.082 | up | 0.1 | 7.2% | 6.7 4.7 6.5 6.8 9.0 10.0 10.0 13.0 |
-| `OCCUPATION_TYPE` | application | 0.081 | categorical | 31.4 | 6.5% |  |
 | `CC_UTIL_LATEST_MEAN` | credit_card | 0.081 | up | 78.5 | 7.8% | 5.8 7.8 12.2 16.4 20.8 |
 | `BUR_DAYS_CREDIT_MAX` | bureau | 0.079 | up | 14.3 | 10.2% | 6.1 5.1 6.0 6.3 6.9 7.4 8.8 8.7 9.6 12.4 |
-| `ORGANIZATION_TYPE` | application | 0.074 | categorical | 0 |  |  |
+| `OCCUPATION_TYPE` | application | 0.077 | categorical | 31.4 | 6.5% |  |
 | `BUR_DAYS_CREDIT_MIN` | bureau | 0.074 | up | 14.3 | 10.2% | 5.9 6.0 5.9 6.4 6.6 7.3 8.1 8.7 9.7 12.5 |
 | `PREV_REFUSED_SHARE` | previous | 0.066 | up | 5.3 | 5.8% | 7.1 8.6 10.6 13.8 |
 | `CC_UTIL_MEAN` | credit_card | 0.064 | up | 72 | 7.8% | 5.5 5.7 6.9 7.3 9.2 11.0 12.9 17.7 |
 | `NAME_INCOME_TYPE` | application | 0.061 | categorical | 0 |  |  |
 | `PREV_LAST_REFUSAL_DAYS` | previous | 0.060 | up | 67.4 | 7.0% | 6.9 6.8 8.6 10.4 11.0 10.7 11.2 12.2 13.1 12.0 |
 | `INST_LATE_SHARE` | installments | 0.060 | up | 5.2 | 5.9% | 6.7 7.3 8.7 9.6 10.3 12.3 |
+| `ORGANIZATION_TYPE` | application | 0.059 | categorical | 0 |  |  |
 | `BUR_ACTIVE_DEBT_RATIO` | bureau | 0.058 | up | 30.3 | 7.8% | 5.9 6.7 6.6 6.9 7.7 8.4 9.8 11.2 12.7 |
 | `INST_LATE_SHARE_1Y` | installments | 0.052 | up | 29.3 | 7.8% | 7.1 11.9 13.1 |
 | `INST_LATE_DAYS_MEAN` | installments | 0.050 | up | 5.2 | 5.9% | 6.8 8.0 8.7 9.5 10.1 11.7 |
@@ -80,13 +80,13 @@ IV reading, the usual credit-scoring rule of thumb: below 0.02 none, 0.02-0.1 we
 | `POS_LOAN_COUNT` | pos | 0.023 | irregular | 0 |  | 9.4 8.2 7.4 6.5 6.6 6.6 |
 | `OWN_CAR_AGE` | application | 0.023 | up | 67.1 | 8.5% | 6.4 5.2 5.5 6.0 6.5 7.4 8.4 8.2 9.7 9.5 |
 | `DOCUMENT_COUNT` | application | 0.022 | irregular | 0 |  | 5.5 8.4 4.7 10.6 |
-| `HOUSETYPE_MODE` | application | 0.022 | categorical | 50.1 | 9.1% |  |
 | `NONLIVINGAREA_AVG` | application | 0.022 | irregular | 55.1 | 9.0% | 7.1 6.7 7.1 7.2 6.4 5.9 |
+| `HOUSETYPE_MODE` | application | 0.022 | categorical | 50.1 | 9.1% |  |
 | `PREV_APPROVED_CREDIT_MEAN` | previous | 0.022 | down | 5.7 | 6.0% | 10.7 9.3 8.0 7.9 8.2 8.0 7.7 7.6 7.7 6.8 |
 | `BUR_OPENED_90D_COUNT` | bureau | 0.022 | up | 0 |  | 7.9 16.6 |
 | `BASEMENTAREA_AVG` | application | 0.021 | down | 58.5 | 8.9% | 7.8 7.4 7.1 7.1 7.1 6.5 6.3 6.2 5.8 |
-| `BUR_MAX_OVERDUE_MAX` | bureau | 0.021 | irregular | 40.2 | 8.4% | 7.0 10.1 9.8 9.7 |
 | `PREV_REJECT_HC_COUNT` | previous | 0.021 | up | 0 |  | 7.7 10.9 11.9 |
+| `BUR_MAX_OVERDUE_MAX` | bureau | 0.021 | irregular | 40.2 | 8.4% | 7.0 10.1 9.7 9.8 |
 | `NAME_FAMILY_STATUS` | application | 0.021 | categorical | 0 |  |  |
 | `AMT_REQ_CREDIT_BUREAU_YEAR` | application_bureau | 0.018 | none | 13.5 | 10.4% | 7.2 8.1 8.0 8.2 8.7 |
 | `FLOORSMIN_AVG` | application | 0.018 | none | 67.8 | 8.6% | 7.3 8.4 7.3 5.3 6.2 5.8 5.0 |
@@ -97,17 +97,17 @@ IV reading, the usual credit-scoring rule of thumb: below 0.02 none, 0.02-0.1 we
 | `AMT_REQ_CREDIT_BUREAU_MON` | application_bureau | 0.016 | none | 13.5 | 10.4% | 7.8 6.1 |
 | `BB_LATE_SHARE_MEAN` | bureau | 0.016 | none | 70.4 | 8.1% | 7.1 8.7 9.9 12.9 |
 | `NAME_CONTRACT_TYPE` | application | 0.016 | categorical | 0 |  |  |
-| `NAME_HOUSING_TYPE` | application | 0.016 | categorical | 0 |  |  |
 | `LIVINGAPARTMENTS_AVG` | application | 0.016 | none | 68.2 | 8.6% | 8.5 7.9 7.2 7.1 6.8 6.7 6.4 6.8 6.0 5.8 |
 | `INST_COUNT` | installments | 0.015 | none | 0 |  | 7.0 9.6 9.4 8.7 8.1 8.2 7.5 7.6 7.3 7.0 |
+| `NAME_HOUSING_TYPE` | application | 0.015 | categorical | 0 |  |  |
 | `PREV_DAYS_DECISION_MAX` | previous | 0.015 | none | 5.3 | 5.8% | 7.4 7.2 7.4 7.9 7.8 8.6 9.0 8.9 8.6 9.4 |
 | `AMT_REQ_CREDIT_BUREAU_QRT` | application_bureau | 0.015 | none | 13.5 | 10.4% | 7.7 8.5 |
-| `BUR_OVERDUE_NOW_COUNT` | bureau | 0.014 | none | 0 |  | 8.0 14.9 30.4 48.4 75.0 100.0 50.0 100.0 |
-| `AMT_REQ_CREDIT_BUREAU_DAY` | application_bureau | 0.014 | none | 13.5 | 10.4% | 7.7 8.3 8.8 3.1 9.5 0.0 0.0 0.0 0.0 |
 | `AMT_REQ_CREDIT_BUREAU_WEEK` | application_bureau | 0.014 | none | 13.5 | 10.4% | 7.7 7.7 10.6 7.1 8.7 14.3 7.1 0.0 0.0 |
+| `AMT_REQ_CREDIT_BUREAU_DAY` | application_bureau | 0.014 | none | 13.5 | 10.4% | 7.7 8.3 8.8 3.1 9.5 0.0 0.0 0.0 0.0 |
+| `BUR_OVERDUE_NOW_COUNT` | bureau | 0.014 | none | 0 |  | 8.0 14.9 30.4 48.4 75.0 100.0 50.0 100.0 |
 | `AMT_REQ_CREDIT_BUREAU_HOUR` | application_bureau | 0.014 | none | 13.5 | 10.4% | 7.7 7.4 7.0 0.0 0.0 |
-| `BUR_COUNT` | bureau | 0.014 | none | 0 |  | 9.5 7.8 7.5 7.1 7.6 7.2 7.3 7.9 8.2 |
 | `DEF_30_CNT_SOCIAL_CIRCLE` | application | 0.014 | none | 0.3 | 3.1% | 7.8 10.1 11.2 12.4 11.0 14.3 16.7 0.0 |
+| `BUR_COUNT` | bureau | 0.014 | none | 0 |  | 9.5 7.8 7.5 7.1 7.6 7.2 7.3 7.9 8.2 |
 | `COMMONAREA_AVG` | application | 0.014 | none | 69.8 | 8.6% | 6.8 8.4 7.2 7.2 6.8 7.2 6.9 7.0 6.6 5.4 |
 | `DEF_60_CNT_SOCIAL_CIRCLE` | application | 0.013 | none | 0.3 | 3.1% | 7.8 10.5 11.7 15.3 7.0 20.0 0.0 0.0 |
 | `BB_WORST_DPD_12M_MAX` | bureau | 0.013 | none | 71.5 | 8.0% | 7.4 11.8 10.9 10.0 8.3 11.8 |
@@ -115,26 +115,27 @@ IV reading, the usual credit-scoring rule of thumb: below 0.02 none, 0.02-0.1 we
 | `FLAG_DOCUMENT_6` | application | 0.013 | none | 0 |  | 8.3 5.6 |
 | `LIVE_CITY_NOT_WORK_CITY` | application | 0.012 | none | 0 |  | 7.7 9.9 |
 | `BUR_DAY_OVERDUE_MAX` | bureau | 0.012 | none | 14.3 | 10.2% | 7.7 |
+| `BUR_NO_RECORD` | bureau | 0.012 | none | 0 |  | 7.7 10.1 |
 | `INST_PAID_RATIO_MEAN` | installments | 0.012 | none | 5.2 | 5.9% | 8.4 6.6 6.7 |
 | `NONLIVINGAPARTMENTS_AVG` | application | 0.011 | none | 69.3 | 8.6% | 6.9 7.5 7.6 6.8 6.1 |
 | `EXT_SOURCE_COUNT` | application_bureau | 0.011 | none | 0 |  | 9.0 9.9 8.2 7.3 |
 | `PREV_APPROVED_COUNT` | previous | 0.011 | none | 0 |  | 8.8 8.7 7.9 7.2 7.1 6.7 |
-| `BB_WORST_DPD_MAX` | bureau | 0.011 | none | 70.4 | 8.1% | 7.1 10.2 8.3 8.8 7.0 11.5 |
 | `CREDIT_INCOME` | application | 0.011 | none | 0 |  | 6.8 7.9 8.1 9.1 8.6 9.1 8.6 8.0 7.3 7.2 |
-| `AMT_INCOME_TOTAL` | application | 0.010 | none | 0 |  | 8.2 8.3 8.7 8.4 9.3 8.4 8.4 8.0 6.9 6.2 |
+| `BB_WORST_DPD_MAX` | bureau | 0.011 | none | 70.4 | 8.1% | 7.1 10.2 8.3 8.8 7.0 11.5 |
 | `CC_LIMIT_LATEST_SUM` | credit_card | 0.010 | none | 0 |  | 7.8 10.7 8.8 |
+| `AMT_INCOME_TOTAL` | application | 0.010 | none | 0 |  | 8.2 8.3 8.7 8.4 9.3 8.4 8.4 8.0 6.9 6.2 |
 | `BUR_ACTIVE_DEBT_SUM` | bureau | 0.010 | none | 0 |  | 7.4 8.0 8.6 8.8 9.5 8.9 |
 | `FLAG_WORK_PHONE` | application | 0.009 | none | 0 |  | 7.7 9.6 |
 | `POS_REMAINING_INSTALMENTS_SUM` | pos | 0.009 | none | 0 |  | 8.3 6.6 6.7 7.7 9.2 |
 | `POS_DPD_MAX` | pos | 0.009 | none | 5.9 | 6.6% | 7.9 10.2 |
 | `BB_MONTHS_COUNT` | bureau | 0.008 | none | 0 |  | 8.1 9.8 7.6 6.9 |
 | `FLAG_PHONE` | application | 0.008 | none | 0 |  | 8.5 7.1 |
+| `PREV_RUNNING_ANNUITY_SUM` | previous | 0.007 | none | 0 |  | 8.1 9.2 8.4 7.9 6.5 |
 | `FLAG_OWN_CAR` | application | 0.007 | categorical | 0 |  |  |
 | `BUR_CARD_COUNT` | bureau | 0.006 | none | 0 |  | 7.8 8.0 8.7 10.2 |
-| `PREV_RUNNING_ANNUITY_SUM` | previous | 0.006 | none | 0 |  | 8.3 8.5 7.9 6.4 |
 | `PREV_COUNT` | previous | 0.006 | none | 0 |  | 7.8 7.9 7.8 7.6 8.0 8.0 8.5 9.9 |
-| `CC_MONTHS_COUNT` | credit_card | 0.006 | none | 0 |  | 8.1 9.2 6.6 |
 | `PHONE_CHANGE_DAY0` | application | 0.006 | none | 0 |  | 7.8 9.7 |
+| `CC_MONTHS_COUNT` | credit_card | 0.006 | none | 0 |  | 8.1 9.2 6.6 |
 | `CC_DPD_MAX` | credit_card | 0.006 | none | 71.7 | 7.8% | 8.5 11.6 |
 | `ANNUITY_INCOME` | application | 0.006 | none | 0 | 0.0% | 7.1 7.3 7.8 7.9 8.1 8.2 8.5 8.8 8.8 8.3 |
 | `INST_UNDERPAID_SHARE` | installments | 0.005 | none | 5.1 | 5.9% | 8.2 |
@@ -144,37 +145,37 @@ IV reading, the usual credit-scoring rule of thumb: below 0.02 none, 0.02-0.1 we
 | `INCOME_PER_PERSON` | application | 0.004 | none | 0 | 0.0% | 8.8 8.7 8.2 7.8 8.4 8.0 7.7 7.7 7.7 7.5 |
 | `CC_DPD_DEF_SHARE` | credit_card | 0.003 | none | 71.7 | 7.8% | 8.8 8.7 |
 | `CNT_FAM_MEMBERS` | application | 0.003 | none | 0 | 0.0% | 7.8 8.8 8.8 |
+| `PREV_RUNNING_COUNT` | previous | 0.003 | none | 0 |  | 7.8 8.2 8.7 10.1 14.0 50.0 |
 | `OBS_30_CNT_SOCIAL_CIRCLE` | application | 0.003 | none | 0.3 | 3.1% | 8.0 8.2 8.4 8.7 8.4 |
 | `FLAG_DOCUMENT_16` | application | 0.003 | none | 0 |  | 8.1 4.7 |
 | `FLAG_DOCUMENT_13` | application | 0.002 | none | 0 |  | 8.1 3.0 |
 | `BUR_ACTIVE_ANNUITY_SUM` | bureau | 0.002 | none | 0 |  | 7.9 9.2 |
-| `NAME_TYPE_SUITE` | application | 0.002 | categorical | 0.4 | 5.2% |  |
 | `BUR_ACTIVE_CREDIT_SUM` | bureau | 0.002 | none | 0 |  | 8.0 7.8 7.8 8.0 8.2 9.1 7.9 |
+| `NAME_TYPE_SUITE` | application | 0.002 | categorical | 0.4 | 5.2% |  |
 | `BUR_BAD_OR_SOLD_COUNT` | bureau | 0.002 | none | 0 |  | 8.0 10.8 9.8 8.7 0.0 0.0 0.0 |
 | `FLAG_DOCUMENT_14` | application | 0.002 | none | 0 |  | 8.1 3.3 |
-| `PREV_RUNNING_COUNT` | previous | 0.002 | none | 0 |  | 8.2 7.8 8.2 11.1 26.1 |
 | `CNT_CHILDREN` | application | 0.002 | none | 0 |  | 8.0 8.6 10.1 |
 | `FLAG_DOCUMENT_8` | application | 0.001 | none | 0 |  | 8.1 7.3 |
 | `FLAG_DOCUMENT_18` | application | 0.001 | none | 0 |  | 8.1 5.8 |
-| `BUR_PROLONG_SUM` | bureau | 0.001 | none | 0 |  | 8.0 9.0 9.2 5.8 2.4 0.0 0.0 0.0 0.0 |
 | `FLAG_DOCUMENT_9` | application | 0.001 | none | 0 |  | 8.1 4.9 |
+| `BUR_PROLONG_SUM` | bureau | 0.001 | none | 0 |  | 8.0 9.0 9.2 5.8 2.4 0.0 0.0 0.0 0.0 |
 | `FLAG_DOCUMENT_15` | application | 0.001 | none | 0 |  | 8.1 3.2 |
 | `REG_REGION_NOT_WORK_REGION` | application | 0.001 | none | 0 |  | 8.0 8.8 |
 | `FLAG_DOCUMENT_11` | application | 0.001 | none | 0 |  | 8.1 5.6 |
 | `FLAG_OWN_REALTY` | application | 0.000 | categorical | 0 |  |  |
-| `FLAG_DOCUMENT_21` | application | 0.000 | none | 0 |  | 8.1 13.3 |
 | `REG_REGION_NOT_LIVE_REGION` | application | 0.000 | none | 0 |  | 8.1 8.9 |
-| `POS_DPD_12M_MAX` | pos | 0.000 | none | 32.7 | 8.0% | 8.1 |
+| `FLAG_DOCUMENT_21` | application | 0.000 | none | 0 |  | 8.1 13.3 |
 | `LIVE_REGION_NOT_WORK_REGION` | application | 0.000 | none | 0 |  | 8.1 8.5 |
+| `POS_DPD_12M_MAX` | pos | 0.000 | none | 32.7 | 8.0% | 8.1 |
+| `FLAG_DOCUMENT_20` | application | 0.000 | none | 0 |  | 8.1 7.3 |
 | `INST_UNPAID_COUNT` | installments | 0.000 | none | 0 |  | 8.1 |
+| `BUR_MICROLOAN_COUNT` | bureau | 0.000 | none | 0 |  | 8.1 |
+| `CAR_AGE_CODED` | application | 0.000 | none | 0 |  | 8.1 8.5 |
+| `FLAG_DOCUMENT_5` | application | 0.000 | none | 0 |  | 8.1 8.2 |
+| `FLAG_DOCUMENT_19` | application | 0.000 | none | 0 |  | 8.1 7.4 |
+| `FLAG_EMAIL` | application | 0.000 | none | 0 |  | 8.1 8.1 |
+| `PREV_APPLIED_30D_COUNT` | previous | 0.000 | none | 0 |  | 8.1 |
+| `FLAG_CONT_MOBILE` | application | 0.000 | none | 0 |  | 8.3 8.1 |
+| `PREV_REJECT_LIMIT_COUNT` | previous | 0.000 | none | 0 |  | 8.1 |
 | `PREV_REJECT_SCO_COUNT` | previous | 0.000 | none | 0 |  | 8.1 |
 | `BUR_AMT_OVERDUE_SUM` | bureau | 0.000 | none | 0 |  | 8.1 |
-| `PREV_APPLIED_30D_COUNT` | previous | 0.000 | none | 0 |  | 8.1 |
-| `PREV_REJECT_LIMIT_COUNT` | previous | 0.000 | none | 0 |  | 8.1 |
-| `BUR_MICROLOAN_COUNT` | bureau | 0.000 | none | 0 |  | 8.1 |
-| `FLAG_EMAIL` | application | 0.000 | none | 0 |  | 8.1 8.1 |
-| `CAR_AGE_CODED` | application | 0.000 | none | 0 |  | 8.1 8.5 |
-| `FLAG_DOCUMENT_20` | application | 0.000 | none | 0 |  | 8.1 7.3 |
-| `FLAG_CONT_MOBILE` | application | 0.000 | none | 0 |  | 8.3 8.1 |
-| `FLAG_DOCUMENT_19` | application | 0.000 | none | 0 |  | 8.1 7.4 |
-| `FLAG_DOCUMENT_5` | application | 0.000 | none | 0 |  | 8.1 8.2 |

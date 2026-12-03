@@ -1,6 +1,6 @@
 # What each engineered feature means and how it is computed (read by `make feature-dictionary`).
 #
-# Features taken from the application form as recorded (79 of 157) are not listed here: the feature
+# Features taken from the application form as recorded (79 of 158) are not listed here: the feature
 # dictionary takes their meaning from Kaggle's description (configs/data_dictionary.csv) and their
 # cleaning from `raw_notes`. Every other feature must have an entry; tests/test_feature_dictionary.py
 # checks that entries and features match one to one.
@@ -8,6 +8,35 @@
 # Fields: meaning (plain words), how (the computation), unit, missing (when the value is missing),
 # and optionally rows (which source rows count, if narrower than the block's) and note.
 # "Days" are days before the application date, so -30 means 30 days earlier.
+
+raw_meaning:   # replaces Kaggle's description where it is wrong or unreadable
+  FLAG_WORK_PHONE: "Did the client give a work phone (1 = yes). Kaggle's description says home phone, which is FLAG_PHONE"
+  AMT_REQ_CREDIT_BUREAU_YEAR: "Enquiries to the credit bureau about the client in the year before the application, excluding the last 3 months"
+  NAME_INCOME_TYPE: "Client's income type (working, pensioner, commercial associate, state servant, ...)"
+
+building_statistics:   # meanings for the normalised building columns, which share one long description in Kaggle
+  description: "Building where the client lives: {what} ({stat}; normalised by Home Credit)"
+  stat: {_AVG: average, _MODE: most common value}
+  what:
+    APARTMENTS: apartment size
+    BASEMENTAREA: basement area
+    YEARS_BEGINEXPLUATATION: years since the building came into use
+    YEARS_BUILD: age of the building
+    COMMONAREA: common area
+    ELEVATORS: number of elevators
+    ENTRANCES: number of entrances
+    FLOORSMAX: highest floor
+    FLOORSMIN: lowest floor
+    LANDAREA: land area
+    LIVINGAPARTMENTS: living apartments
+    LIVINGAREA: living area
+    NONLIVINGAPARTMENTS: non-living apartments
+    NONLIVINGAREA: non-living area
+    TOTALAREA: total area
+    FONDKAPREMONT: capital-repair fund
+    HOUSETYPE: house type
+    WALLSMATERIAL: wall material
+    EMERGENCYSTATE: emergency state
 
 raw_notes:
   DAYS_EMPLOYED: "365243 (pensioners and unemployed) recoded to missing; EMPLOYED_NA flags it"
@@ -177,9 +206,9 @@ features:
   BUR_MAX_OVERDUE_MAX:
     meaning: "Largest amount ever overdue on any one credit"
     how: "max of AMT_CREDIT_MAX_OVERDUE"
+    rows: "credits in the main currency only (D48; Phase 3 review, finding 8, fixed 2 Dec)"
     unit: currency units
     missing: "no bureau record, or never reported"
-    note: "Uses all currencies, unlike the other amounts (Phase 3 review, finding 8)"
   BUR_PROLONG_SUM:
     meaning: "Times credits were extended (prolonged)"
     how: "sum of CNT_CREDIT_PROLONG"
@@ -225,6 +254,15 @@ features:
     how: "BUR_ACTIVE_DEBT_SUM / BUR_ACTIVE_CREDIT_SUM (sums first, then the ratio, so large credits weigh more)"
     unit: ratio
     missing: "no active credit, or active credit amount 0"
+  BUR_NO_RECORD:
+    meaning: "No credit-bureau record: no or limited credit history"
+    how: "1 if the applicant has no bureau credit, else 0 (BUR_COUNT = 0)"
+    unit: flag
+    missing: never
+    note: >-
+      A model input but never a decline reason (D53). The scorecard carries 'no record' once, through this flag (D67).
+      Differs from the audit table's thin-file flag for one applicant, whose only bureau credit was updated after the
+      application and is dropped
   BB_WORST_DPD_MAX:
     meaning: "Worst lateness ever reported on any bureau credit"
     how: >-
@@ -312,19 +350,18 @@ features:
     unit: months
     missing: "no approved application, or terms not recorded"
   PREV_RUNNING_COUNT:
-    meaning: "Earlier Home Credit loans still running at the application"
-    how: "count of approved loans with no actual last due date and a planned last due date after the application"
+    meaning: "Earlier Home Credit loans and credit lines still open at the application"
+    how: "count of approved applications not yet ended (DAYS_LAST_DUE = 365243), whatever the product"
     rows: "approved applications"
     unit: count
     missing: "never (0 when none)"
-    note: "Misses every open revolving loan, which has no planned last due date (Phase 3 review, finding 2)"
+    note: "Includes open credit lines and cards, about half of which were never drawn (Phase 3 review, finding 2, fixed 2 Dec)"
   PREV_RUNNING_ANNUITY_SUM:
-    meaning: "Repayments due on earlier Home Credit loans still running"
+    meaning: "Repayments due on earlier Home Credit loans and credit lines still open"
     how: "sum of AMT_ANNUITY over the loans counted in PREV_RUNNING_COUNT"
-    rows: "approved applications counted as running"
+    rows: "approved applications not yet ended"
     unit: currency units
     missing: "never (0 when none)"
-    note: "Same gap as PREV_RUNNING_COUNT (Phase 3 review, finding 2)"
   PREV_REJECT_HC_COUNT:
     meaning: "Earlier refusals with reason code HC"
     how: "count where CODE_REJECT_REASON = HC"

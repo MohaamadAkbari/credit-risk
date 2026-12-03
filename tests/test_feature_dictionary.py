@@ -31,6 +31,7 @@ def test_every_block_is_described():
 
 def test_raw_notes_name_form_features():
     assert set(DEFS["raw_notes"]) <= RAW & set(ALL)
+    assert set(DEFS["raw_meaning"]) <= RAW & set(ALL)
 
 
 def test_dictionary_covers_every_feature_once():
@@ -40,3 +41,7 @@ def test_dictionary_covers_every_feature_once():
     assert len(df) == len(ALL) == df.feature.nunique()
     assert df.meaning.str.len().min() > 0 and df.how.str.len().min() > 0
     assert (df[df.block == "bureau"].reason_group == "credit_bureau_history (not shown)").all()
+    ext3 = df.set_index("feature").loc["EXT_SOURCE_3", "reason_group"]
+    assert ext3.startswith("external_scores;") and "credit_bureau_history (not shown)" in ext3
+    building = df[df.feature.str.endswith(("_AVG", "_MODE"))]
+    assert building.meaning.str.startswith("Building where the client lives").all()

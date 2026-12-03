@@ -62,7 +62,7 @@ features: validate  ## Stage A/B/C feature tables and the audit table in data/pr
 shapes: split features  ## Shape and information value of every feature, training fold only
 	$(PY) -m credit_risk.features.shapes
 
-feature-dictionary:  ## What each of the 157 features means and how it is computed (reads committed configs; no data needed)
+feature-dictionary:  ## What each of the 158 features means and how it is computed (reads committed configs; no data needed)
 	$(PY) -m credit_risk.features.dictionary
 
 select: feature-dictionary  ## Scorecard features per stage, training fold only (needs data/processed from make phase3)

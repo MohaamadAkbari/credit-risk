@@ -1,25 +1,37 @@
-# Reason-code groups for declines (Phase 7 reads this; D16, D52, D53).
-# A group with `show: false` still counts in the score but is never given as a decline reason.
+# Reason-code groups for declines (Phase 7 reads this; D16, D52, D53, D66).
 # A decline lists at most four reasons (D16). Features in one group share a cause, so their SHAP
 # contributions are summed and the group gives ONE reason. This stops redundant pairs
 # (e.g. AMT_CREDIT and AMT_GOODS_PRICE, r = 0.987) from filling two of the four slots.
 #
-# Feature names are those in configs/feature_manifest.json. A preprocessor missing-indicator
-# column belongs to the same group as its source feature.
+# Keys of a group:
+#   reason      the text shown to the applicant
+#   features    the features in the group (and their preprocessor missing indicators)
+#   blocks      every feature of these blocks of configs/feature_manifest.json, minus those under `except`
+#   show        false: the group counts in the score but is never given as a decline reason
+#   missing_to  {group: [features]}: when these features' contribution comes from a MISSING value (the missing
+#               indicator, or the missing / no-record bin of a scorecard), it is credited to that group instead
+#
+# Feature names are those in configs/feature_manifest.json. A feature belongs to one group at most.
 
 groups:
   credit_bureau_history:
     reason: "No or limited credit-bureau history"   # internal label only: never shown (show: false)
-    # Every feature of these blocks, and their missing indicators (D50, D53)
+    # Every feature of these blocks and their missing indicators (D50, D53), except the external-score values (D66),
+    # which give the "External credit scores" reason; their MISSING values come back here through missing_to.
     blocks: [application_bureau, bureau]
+    except: [EXT_SOURCE_3, EXT_SOURCE_MEAN, EXT_SOURCE_MIN]
     show: false
     policy: >-
-      Never given as a decline reason (owner decision, 2 December 2026; D53). The group still counts in
-      the score, and keeping it together lets Phase 7 see when a decline rests mainly on missing or
-      limited bureau history; such declines need their own rule there (for example manual review, E7).
+      Never given as a decline reason (owner, 2 December 2026; D53). It may be a model input: the owner confirmed
+      that no or limited bureau history can be a feature, and BUR_NO_RECORD carries it once (D67). Keeping the group
+      together lets Phase 7 see when a decline rests mainly on it; such declines need their own rule there (for
+      example manual review, E7).
   external_scores:
     reason: "External credit scores"
-    features: [EXT_SOURCE_1, EXT_SOURCE_2, EXT_SOURCE_12_MEAN, EXT_SOURCE_12_MIN]
+    # Score values give this reason, including score 3 and the three-score mean and minimum (owner, 2 December; D66).
+    features: [EXT_SOURCE_1, EXT_SOURCE_2, EXT_SOURCE_12_MEAN, EXT_SOURCE_12_MIN, EXT_SOURCE_3, EXT_SOURCE_MEAN, EXT_SOURCE_MIN]
+    missing_to:
+      credit_bureau_history: [EXT_SOURCE_3, EXT_SOURCE_MEAN, EXT_SOURCE_MIN]   # a missing score 3 means no bureau history
   loan_size:
     reason: "Loan amount"
     features: [AMT_CREDIT, AMT_GOODS_PRICE, CREDIT_INCOME]
@@ -41,6 +53,10 @@ groups:
   social_circle:
     reason: "Payment problems in the applicant's social circle"
     features: [OBS_30_CNT_SOCIAL_CIRCLE, DEF_30_CNT_SOCIAL_CIRCLE, DEF_60_CNT_SOCIAL_CIRCLE]
+  earlier_loans:
+    reason: "Number of earlier loans with us"
+    # PREV_APPROVED_COUNT and POS_LOAN_COUNT correlate 0.95 (Phase 3 review, finding 7)
+    features: [PREV_APPROVED_COUNT, POS_LOAN_COUNT]
 
 # Not shown as reasons (they would read as arbitrary to an applicant); their contribution is
 # still counted in the score.

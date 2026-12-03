@@ -1,6 +1,6 @@
 """Feature dictionary: what each of the model's features means and how it is computed.
 
-The data dictionary (credit_risk.data.dictionary) describes the 218 raw columns. This one describes the 157
+The data dictionary (credit_risk.data.dictionary) describes the 218 raw columns. This one describes the 158
 features the model can use, in stages A, B and C:
 
   origin       "form" (taken from the application as recorded, possibly cleaned) or "engineered"
@@ -51,14 +51,26 @@ def first_stage(manifest: dict) -> dict[str, str]:
 
 
 def reason_group_of(reasons: dict, manifest: dict) -> dict[str, str]:
+    """Feature -> its reason group as a reader should see it (hidden groups and missing-value routing marked)."""
     out = {f: "not shown (hidden)" for f in reasons.get("hidden", [])}
     for name, g in reasons["groups"].items():
         label = name if g.get("show", True) else f"{name} (not shown)"
         members = list(g.get("features", []))
         for b in g.get("blocks", []):
             members += manifest["blocks"][b]["features"]
-        out.update({f: label for f in members})
+        out.update({f: label for f in members if f not in g.get("except", [])})
+        for target, feats in g.get("missing_to", {}).items():
+            shown = reasons["groups"][target].get("show", True)
+            out.update({f: f"{label}; missing value: {target}{'' if shown else ' (not shown)'}" for f in feats})
     return out
+
+
+def building_meaning(column: str, spec: dict) -> str | None:
+    """Plain meaning of a normalised building column such as FLOORSMAX_AVG, or None."""
+    for suffix, stat in spec["stat"].items():
+        if column.endswith(suffix) and column[: -len(suffix)] in spec["what"]:
+            return spec["description"].format(what=spec["what"][column[: -len(suffix)]], stat=stat)
+    return None
 
 
 def build(manifest_path: Path = FEATURE_MANIFEST, definitions: Path = DEFINITIONS, data_dictionary: Path = DATA_DICTIONARY,
@@ -81,7 +93,9 @@ def build(manifest_path: Path = FEATURE_MANIFEST, definitions: Path = DEFINITION
             elif f in raw.index:
                 r = raw.loc[f]
                 cleaning = defs["raw_notes"].get(f, "")
-                row = {"origin": "form", "meaning": str(r.description),
+                meaning = (defs.get("raw_meaning", {}).get(f) or building_meaning(f, defs["building_statistics"])
+                           or str(r.description))
+                row = {"origin": "form", "meaning": meaning,
                        "how": "as recorded" + (f"; {cleaning}" if cleaning else ""), "rows": "",
                        "unit": str(r.unit),
                        "missing_when": ("never" if f in shp.index and shp.loc[f, "missing_pct"] == 0

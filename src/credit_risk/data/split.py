@@ -69,6 +69,16 @@ def manifest(split: pd.DataFrame, seed: int = SEED) -> dict:
             "unit": "person group of SK_ID_CURR", "person_key": PERSON_KEY, "folds": folds}
 
 
+def load_split(processed: Path = PROCESSED, manifest: Path = SPLIT_MANIFEST) -> pd.DataFrame:
+    """Read split.parquet (indexed by SK_ID_CURR), refusing it if any fold differs from the locked manifest."""
+    split = pd.read_parquet(Path(processed) / "split.parquet")
+    locked = json.loads(Path(manifest).read_text())["folds"]
+    bad = [f for f in SHARES if fingerprint(split.SK_ID_CURR[split.fold == f]) != locked[f]["sha256_ids"]]
+    if bad:
+        raise ValueError(f"split.parquet differs from {manifest} for {bad}: rebuild with `make split`")
+    return split.set_index("SK_ID_CURR")
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Build and lock the train/valid/test split.")
     ap.add_argument("--interim", default=INTERIM, type=Path)

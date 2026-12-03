@@ -7,8 +7,9 @@ expected profit is as high as possible, every decline comes with reasons, and ap
 gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk) data:
 307,511 applications with credit-bureau records and earlier loans, 58 million rows in eight tables.
 
-> **Status:** Phases 0–3 complete (problem, formulation, data, pipeline); the Phase 2 and Phase 3 manager reviews are
-> done ([Phase 2](docs/04_manager_review_phase2.md), [Phase 3](docs/05_manager_review_phase3.md)). Phase 4 has started:
+> **Status:** Phases 0–3 complete (problem, formulation, data, pipeline); the Phase 2 and Phase 3 manager reviews and a
+> senior review are done ([Phase 2](docs/04_manager_review_phase2.md), [Phase 3](docs/05_manager_review_phase3.md),
+> [senior review](docs/06_senior_review_phase4_prep.md)). Phase 4 has started:
 > every feature is documented in a [feature dictionary](reports/feature_dictionary.md), and the scorecard's features are
 > [chosen by a fixed rule](reports/feature_selection.md) on the training fold. No model is trained yet; the numbers
 > below come from the data analysis, a rough check and single-feature tests.
@@ -58,7 +59,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 - **Every column is documented** in a [data dictionary](reports/data_dictionary.md) (group, kind, unit, range, levels, missing share, IV, how to chart it), and a stakeholder dashboard, "Credit risk: what the data says", draws the findings from aggregated data (`make dashboard`).
 - **No leakage found:** every event date is on or before the application; the only later dates are contracted end dates and 17 bureau rows, which are dropped ([leakage table](reports/leakage_table.md)).
 - **Gender and age can be reconstructed from other columns** (ROC-AUC 0.89 and R² 0.72), so excluding them is not enough; fairness is judged on outcomes.
-- The pipeline builds **83 / 116 / 157 features** for stages A / B / C in about 17 seconds, with a split that keeps each person in one fold; 18 of the 30 strongest single features carry bureau or history information ([features report](reports/features.md), [feature shapes](reports/feature_shapes.md)).
+- The pipeline builds **83 / 117 / 158 features** for stages A / B / C in about 17 seconds, with a split that keeps each person in one fold; 18 of the 30 strongest single features carry bureau or history information ([features report](reports/features.md), [feature shapes](reports/feature_shapes.md)).
 - A quick untuned model on 17 main-table inputs beats approving everyone by **+9.2%** in amount-weighted profit (+11.2% counting loans), but a better model beats a scorecard-like baseline by only **+1.8%**. That is why the target is set against approving everyone.
 
 ## Repository layout
@@ -67,7 +68,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ├── configs/
 │   ├── economics.yaml             margin, LGD, review cost, profit weighting, fairness bands, guardrails
 │   ├── reason_codes.yaml          one decline reason per group of related features (bureau group never shown, D53)
-│   ├── feature_definitions.yaml   meaning and computation of the 78 engineered features
+│   ├── feature_definitions.yaml   meaning and computation of the 79 engineered features
 │   ├── feature_selection.yaml     thresholds of the scorecard feature-selection rule (ADR 0004)
 │   ├── selected_features.json     scorecard features per stage (generated)
 │   ├── feature_availability.csv   leakage verdict for all 218 columns (generated)
@@ -81,7 +82,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── 01_problem_brief.md
 │   ├── 02_ml_formulation.md
 │   ├── 04_manager_review_phase2.md
-│   ├── decision_log.md            D01–D65
+│   ├── decision_log.md            D01–D67
 │   └── decisions/                 architecture decision records
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
 ├── reports/                       EDA summary, leakage table, features, preliminary check, figures
@@ -89,7 +90,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ├── src/credit_risk/               the package
 │   ├── data/                      interim conversion, data checks, cleaning rules, split, leakage table
 │   └── features/                  per-table aggregations, stage builder, audit table, preprocessor, shapes
-├── tests/                         71 unit tests (run without the data)
+├── tests/                         74 unit tests (run without the data)
 └── monitoring/                    (Phase 9)
 ```
 
@@ -106,7 +107,7 @@ make validate      # check the data against rules and the recorded release (spli
 make phase2        # rebuild the leakage table, re-execute the EDA notebook, run the review checks
 make phase3        # locked person-grouped split, feature tables for stages A, B, C, feature shapes
 make verify        # check the feature tables against their fingerprints
-make feature-dictionary   # what each of the 157 features means (reports/feature_dictionary.md)
+make feature-dictionary   # what each of the 158 features means (reports/feature_dictionary.md)
 make select        # scorecard features per stage, training fold only (reports/feature_selection.md)
 make test lint     # unit tests and static checks (no data needed)
 ```
@@ -120,7 +121,7 @@ make test lint     # unit tests and static checks (no data needed)
 | 0 Problem | ✅ | [Problem brief](docs/01_problem_brief.md) |
 | 1 Formulation | ✅ | [ML formulation](docs/02_ml_formulation.md), [ADR 0001](docs/decisions/0001-primary-metric.md), [ADR 0002](docs/decisions/0002-economic-assumptions.md) |
 | 2 Data | ✅ | [Data card](data/README.md), [EDA](notebooks/01_eda.ipynb), [leakage table](reports/leakage_table.md), [manager review](docs/04_manager_review_phase2.md) |
-| 3 Pipeline | ✅ | [Features report](reports/features.md): cleaning, person-grouped locked split, 157 features, shapes, preprocessor |
+| 3 Pipeline | ✅ | [Features report](reports/features.md): cleaning, person-grouped locked split, 158 features, shapes, preprocessor |
 | 4 Baselines | ⏳ started | [Feature selection](reports/feature_selection.md) for the scorecard ([ADR 0004](docs/decisions/0004-scorecard-feature-selection.md)); next: approve everyone, logistic scorecard |
 | 5 Models | | LightGBM with tuning, monotonic variant, table ablation (main → bureau → all) |
 | 6 Evaluation | | Calibration, slices, fairness, profit with confidence intervals, model card |

@@ -1,6 +1,6 @@
 # Data pipeline and features (Phase 3)
 
-*18 November 2026, revised 19 November after the Phase 2 manager review (`docs/04_manager_review_phase2.md`).
+*18 November 2026, revised 19 November after the Phase 2 manager review (`docs/04_manager_review_phase2.md`) and 2 December after the Phase 3 and senior reviews.
 Code: `src/credit_risk/data/` and `src/credit_risk/features/`. Rebuild: `make phase3` (validate, split, features, shapes).
 Machine-readable record: `configs/data_contract.json`, `configs/split_manifest.json`, `configs/feature_manifest.json`, `configs/feature_shapes.csv`,
 `configs/reason_codes.yaml`.*
@@ -8,17 +8,23 @@ Machine-readable record: `configs/data_contract.json`, `configs/split_manifest.j
 ## Summary
 
 The pipeline turns the eight raw tables into one row per applicant for each ablation stage (D25): **83 features for
-stage A** (application form), **116 for B** (+ credit-bureau information) and **157 for C** (+ Home Credit history).
+stage A** (application form), **117 for B** (+ credit-bureau information) and **158 for C** (+ Home Credit history).
 It applies every cleaning rule from the leakage table, reads only columns the leakage table allows, and runs in about
 17 seconds (peak memory 3.3 GB). The train / validation / test split keeps each person in one fold, and it is fixed and
 fingerprinted. Nothing is built until the data passes its checks (D60), and every feature table carries a content
-fingerprint that later phases verify on reading (D61). 62 unit tests cover the rules; none needs the Kaggle data.
+fingerprint that later phases verify on reading (D61). 74 unit tests cover the rules; none needs the Kaggle data.
 
 **What changed on 19 November.** The split is now by person, not by application (D49). Seven bureau-derived
 main-table columns moved from stage A to B (D50), which is why A went from 93 to 83 features while B and C kept 116
 and 157. Application hour and weekday are excluded (D51). Two duplicates were dropped and reason-code groups were added
 (D52). Two more codes are recoded (D55). A training-fold feature-shape table was added (D57). Data checks and
 feature fingerprints were added (D60, D61).
+
+**What changed on 2 December** (`docs/06_senior_review_phase4_prep.md`). `BUR_NO_RECORD` was added to the bureau block:
+no or limited bureau history is a model input, carried once by this flag, and never a decline reason (D53, D67). Running
+loans now include open credit lines and cards (59,356 applicants change), and the largest amount ever overdue uses the
+main currency only (114 change); both were Phase 3 review findings. Stage A is unchanged; B and C have one more
+feature.
 
 ## How it fits together
 
@@ -79,8 +85,8 @@ to overwrite a different result unless run with `--relock` (`make split ARGS=--r
 | --- | --- | --- | --- | --- |
 | application | A | 83 | 307,511 | form columns, plus credit/income, annuity/income, credit/goods, term, income per person, mean and min of external scores 1 and 2, document count, `EMPLOYED_NA`, the two new code flags |
 | application_bureau | B | 10 | 307,511 | `EXT_SOURCE_3`, the six bureau-enquiry counts, and mean, min and count over all three external scores (D50) |
-| bureau | B | 23 | 263,490 | credit counts (active, bad debt or sold, opened in last 7 / 90 days), current overdue, active debt and its ratio to credit, remaining term, worst days-past-due bucket ever and in the last 12 months, share of late months |
-| previous | C | 17 | 291,057 | applications approved / refused / cancelled, refused share, days since last refusal, applications in last 30 days, asked vs granted, running loans and their annuity, reject reasons |
+| bureau | B | 24 | 263,490 | no-record flag, credit counts (active, bad debt or sold, opened in last 7 / 90 days), current overdue, active debt and its ratio to credit, remaining term, worst days-past-due bucket ever and in the last 12 months, share of late months. Only 92,231 of the 263,490 have monthly history in `bureau_balance` (35%), so the last three are missing for most |
+| previous | C | 17 | 291,057 | applications approved / refused / cancelled, refused share, days since last refusal, applications in last 30 days, asked vs granted, loans and credit lines still open and their annuity, reject reasons |
 | installments | C | 8 | 291,643 | late share overall and in the last year, mean and max days late, unpaid count, under-paid share, paid ratio |
 | pos | C | 6 | 289,444 | months, loans, worst days past due overall and in the last 12 months, remaining instalments on active loans |
 | credit_card | C | 10 | 86,905 | utilisation mean and latest, drawings, worst days past due, share of months paid below the minimum, latest balance and limit |
@@ -95,8 +101,8 @@ missing (D44).
 ## Feature shapes (D57)
 
 `make shapes` measures, on the **training fold only**, how default risk moves across deciles of each stage C
-feature, plus its information value (`reports/feature_shapes.md`). Of 157 features: 17 fall steadily as the value
-grows, 28 rise steadily, 13 are irregular and 1 is hump-shaped. 14 are categorical, and 84 have too little signal
+feature, plus its information value (`reports/feature_shapes.md`). Of 158 features: 17 fall steadily as the value
+grows, 28 rise steadily, 13 are irregular and 1 is hump-shaped. 14 are categorical, and 85 have too little signal
 (IV below 0.02) to have a shape. The steady ones get a monotone-constraint suggestion (+1 / −1) for Phase 5. The
 irregular ones stay unconstrained and get non-monotone scorecard bins in Phase 4. They include loan amount, goods
 price and credit term, whose rates zig-zag because amounts and terms cluster at round values.
@@ -132,11 +138,12 @@ which refuses a table that differs from the manifest. A result can therefore be 
 - **Preprocessing is fitted on the training fold only** (D21): caps at the 0.1% and 99.9% quantiles, median imputation
   with missing flags, one-hot encoding with levels under 50 training rows grouped. Unseen levels at scoring time
   map to that group instead of failing.
-- **Reason-code groups** (`configs/reason_codes.yaml`, D52, D53): related features give one reason between them. All
-  bureau features and their missing flags form one group that counts in the score but is **never given as a decline
-  reason** (owner decision, 2 December). Tests check that every listed feature exists, belongs to one group only, and
-  that the bureau group stays hidden.
-- **Feature dictionary** (`make feature-dictionary`, `reports/feature_dictionary.md`): what each of the 157 features
+- **Reason-code groups** (`configs/reason_codes.yaml`, D52, D53, D66): related features give one reason between them.
+  The bureau features, the no-record flag and their missing flags form one group that counts in the score but is
+  **never given as a decline reason**. The external-score values, score 3 included, give "External credit scores";
+  a missing score 3 counts as missing history and stays hidden (owner decisions, 2 December). Tests check that every
+  listed feature exists, belongs to one group only, and that both decisions hold.
+- **Feature dictionary** (`make feature-dictionary`, `reports/feature_dictionary.md`): what each of the 158 features
   means, how it is computed, which rows it uses and when it is missing.
 
 ## Checks on the real data (training fold only, relocked split)

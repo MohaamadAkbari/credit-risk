@@ -221,19 +221,20 @@ them to review, which ties in with experiment E7.
 | Training-fold-only rule recorded (4) | Group the redundant pair (7); currency rule (8) | Lock file (9) |
 | Owner's reason-code decision applied (10) | Note bureau coverage (6) | |
 
-## Resolution so far (2 December 2026)
+## Resolution (2 December 2026)
 
 | # | Status | What was done | Where |
 | --- | --- | --- | --- |
 | 1 | Deferred (owner) | The owner decided to keep working on the training file only; building features for Kaggle's test file and for single applications waits for Phase 8 | D64 |
-| 2 | Open | Recorded in the feature dictionary as a known gap; the fix and rebuild are still to do | `configs/feature_definitions.yaml` |
-| 3 | Rule written | Scorecard features chosen per stage by a fixed rule on the training fold: 20 per stage. The rule checks redundancy two ways, because WoE correlation alone missed loan amount and goods price (rank r 0.98, WoE r 0.68) | D62, ADR 0004, `make select`, `reports/feature_selection.md` |
+| 2 | Fixed | Running loans count every approved loan not yet ended, open credit lines included (59,356 applicants change); unit test added; features rebuilt | `credit_risk.features.previous`, senior review |
+| 3 | Rule written | Scorecard features chosen per stage by a fixed rule on the training fold: 20 per stage. Redundancy is checked two ways, because WoE correlation alone missed loan amount and goods price (rank r 0.98, WoE r 0.68). The senior review added the no-record rule and evidence for the cap | D62, D67, ADR 0004, `make select` |
 | 4 | Recorded | Training-fold-only rule; the Phase 2 analysis noted as a limit in the data card | D63, `data/README.md` |
 | 5 | Closed | Ablation in this review | — |
-| 6–9 | Open | — | Decision log, open items |
-| 10 | Done | The bureau group counts in the score but is never shown; a test guards it | D53, `configs/reason_codes.yaml`, `tests/test_reason_codes.py` |
+| 6 | Fixed | Noted in the features report (92,231 of 263,490 bureau applicants have monthly history) | `reports/features.md` |
+| 7 | Fixed | `PREV_APPROVED_COUNT` and `POS_LOAN_COUNT` share the reason "Number of earlier loans with us" | `configs/reason_codes.yaml` |
+| 8 | Fixed | `BUR_MAX_OVERDUE_MAX` uses the main currency only (114 applicants change) | `credit_risk.features.bureau` |
+| 9 | Open | No lock file yet | Decision log, open items |
+| 10 | Done | The bureau group counts in the score but is never shown; the owner later added that bureau history can be a feature (`BUR_NO_RECORD`) and that external-score values give a reason | D53, D66, D67, `tests/test_reason_codes.py` |
 
-Also added: a **feature dictionary** for all 157 features (D65, `make feature-dictionary`). New owner question from
-the selection: the strongest features (the three-score mean and score 3) sit in the never-shown bureau group, so they
-give no decline reason (ADR 0004, consequence 1). Tests: 71 pass. Lint is clean.
-
+Also added: a **feature dictionary** for all 158 features (D65). A senior review of this work followed the same day:
+`docs/06_senior_review_phase4_prep.md`. Tests: 74 pass. Lint is clean.

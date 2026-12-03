@@ -8,6 +8,7 @@ import pandas as pd
 
 from credit_risk.data.clean import clean_previous
 from credit_risk.data.io import load
+from credit_risk.paths import NO_DATE
 
 SOURCES = {"previous_application": [
     "SK_ID_CURR", "NAME_CONTRACT_STATUS", "AMT_APPLICATION", "AMT_CREDIT", "AMT_ANNUITY", "CNT_PAYMENT",
@@ -15,11 +16,14 @@ SOURCES = {"previous_application": [
 
 
 def features(prev: pd.DataFrame) -> pd.DataFrame:
+    # Still running: approved and not ended, i.e. last due date = 365243 ("no date yet"). Read before cleaning, which
+    # turns the marker into missing. Revolving loans have no planned end, so the planned last due date cannot be used
+    # (Phase 3 review, finding 2).
+    open_ended = (prev.DAYS_LAST_DUE == NO_DATE).to_numpy()
     p = clean_previous(prev)
     st = p.NAME_CONTRACT_STATUS.astype("object")
     approved, refused = st == "Approved", st == "Refused"
-    # Still running: approved, real last due date not reached yet, planned end in the future.
-    running = approved & p.DAYS_LAST_DUE.isna() & (p.DAYS_LAST_DUE_1ST_VERSION > 0)
+    running = approved & open_ended
     reason = p.CODE_REJECT_REASON.astype("object")
     p = p.assign(
         APPROVED=approved.astype("int8"), REFUSED=refused.astype("int8"),

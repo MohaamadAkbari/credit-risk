@@ -36,6 +36,7 @@ def bureau_features(bu: pd.DataFrame) -> pd.DataFrame:
         ACT_CREDIT=b.AMT_CREDIT_SUM.where(active & main_ccy),
         ACT_ANNUITY=b.AMT_ANNUITY.where(active & main_ccy),
         OVERDUE_AMT=b.AMT_CREDIT_SUM_OVERDUE.where(main_ccy),
+        MAX_OVERDUE_AMT=b.AMT_CREDIT_MAX_OVERDUE.where(main_ccy),   # D48 (Phase 3 review, finding 8)
         ACT_END=b.DAYS_CREDIT_ENDDATE.where(active),
     )
     g = b.groupby("SK_ID_CURR")
@@ -44,7 +45,7 @@ def bureau_features(bu: pd.DataFrame) -> pd.DataFrame:
                 BUR_OPENED_90D_COUNT=("OPENED_90D", "sum"), BUR_DAYS_CREDIT_MAX=("DAYS_CREDIT", "max"),
                 BUR_DAYS_CREDIT_MIN=("DAYS_CREDIT", "min"), BUR_OVERDUE_NOW_COUNT=("OVERDUE_NOW", "sum"),
                 BUR_DAY_OVERDUE_MAX=("CREDIT_DAY_OVERDUE", "max"), BUR_AMT_OVERDUE_SUM=("OVERDUE_AMT", "sum"),
-                BUR_MAX_OVERDUE_MAX=("AMT_CREDIT_MAX_OVERDUE", "max"), BUR_PROLONG_SUM=("CNT_CREDIT_PROLONG", "sum"),
+                BUR_MAX_OVERDUE_MAX=("MAX_OVERDUE_AMT", "max"), BUR_PROLONG_SUM=("CNT_CREDIT_PROLONG", "sum"),
                 BUR_ACTIVE_DEBT_SUM=("ACT_DEBT", "sum"), BUR_ACTIVE_CREDIT_SUM=("ACT_CREDIT", "sum"),
                 BUR_ACTIVE_ANNUITY_SUM=("ACT_ANNUITY", "sum"), BUR_ACTIVE_END_MAX=("ACT_END", "max"),
                 BUR_CARD_COUNT=("CARD", "sum"), BUR_MICROLOAN_COUNT=("MICRO", "sum"))
@@ -64,6 +65,16 @@ def balance_features(bb: pd.DataFrame, bu_keys: pd.DataFrame, max_month: int = 0
     j = bu_keys.merge(per_credit, left_on="SK_ID_BUREAU", right_index=True, how="inner")
     return j.groupby("SK_ID_CURR").agg(BB_WORST_DPD_MAX=("WORST", "max"), BB_WORST_DPD_12M_MAX=("WORST_12M", "max"),
                                         BB_LATE_SHARE_MEAN=("LATE_SHARE", "mean"), BB_MONTHS_COUNT=("MONTHS", "sum"))
+
+
+def add_no_record_flag(block: pd.DataFrame) -> pd.DataFrame:
+    """BUR_NO_RECORD = 1 when the applicant has no bureau credit (after the 17 post-application rows are dropped).
+
+    Applied after the block is aligned to every applicant, since applicants without bureau rows only exist then.
+    No or limited bureau history may be a model input but is never a decline reason (D53). The scorecard carries it
+    once, through this flag, instead of in the missing bins of every bureau feature (D67).
+    """
+    return block.assign(BUR_NO_RECORD=(block["BUR_COUNT"] == 0).astype("float32"))
 
 
 def build(interim: Path, max_month: int = 0) -> pd.DataFrame:

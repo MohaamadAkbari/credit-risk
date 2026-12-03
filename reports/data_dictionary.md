@@ -70,7 +70,7 @@
 | `NAME_INCOME_TYPE` | Income, work and education | category | Clients income type (businessman, working, maternity leave,) | 8 levels: Working 51.6%; Commercial associate 23.3%; Pensioner 18.0% | 0 | 0.061 |  |
 | `NAME_EDUCATION_TYPE` | Income, work and education | category | Level of highest education the client achieved | 5 levels: Secondary / secondary special 71.0%; Higher education 24.3%; Incomplete higher 3.3% | 0 | 0.049 |  |
 | `NAME_FAMILY_STATUS` | Demographics and family | category | Family status of the client | 6 levels: Married 63.9%; Single / not married 14.8%; Civil marriage 9.7% | 0 | 0.021 |  |
-| `NAME_HOUSING_TYPE` | Assets and housing | category | What is the housing situation of the client (renting, living with parents, ...) | 6 levels: House / apartment 88.7%; With parents 4.8%; Municipal apartment 3.6% | 0 | 0.016 |  |
+| `NAME_HOUSING_TYPE` | Assets and housing | category | What is the housing situation of the client (renting, living with parents, ...) | 6 levels: House / apartment 88.7%; With parents 4.8%; Municipal apartment 3.6% | 0 | 0.015 |  |
 | `REGION_POPULATION_RELATIVE` | Region and address | score | Normalized population of region where client lives (higher number means the client lives in more populated region) | 0.00213-0.0725 (median 0.0189) | 0 | 0.032 | normalized |
 | `DAYS_BIRTH` | Demographics and family | days | Client's age in days at the time of application | 22.6-66.9 years (median 43.1) | 0 | 0.082 | time only relative to the application |
 | `DAYS_EMPLOYED` | Income, work and education | days | How many days before the application the person started current employment | 0.304-31.0 years (median 4.51) | 0 | 0.114 | time only relative to the application |
@@ -83,7 +83,7 @@
 | `FLAG_CONT_MOBILE` | Contact details | flag | Was mobile phone reachable (1=YES, 0=NO) | 2 levels: 1.0 99.8%; 0.0 0.2% | 0 | 0.000 |  |
 | `FLAG_PHONE` | Contact details | flag | Did client provide home phone (1=YES, 0=NO) | 2 levels: 0.0 71.9%; 1.0 28.1% | 0 | 0.008 |  |
 | `FLAG_EMAIL` | Contact details | flag | Did client provide email (1=YES, 0=NO) | 2 levels: 0.0 94.3%; 1.0 5.7% | 0 | 0.000 |  |
-| `OCCUPATION_TYPE` | Income, work and education | category | What kind of occupation does the client have | 18 levels: Laborers 26.1%; Sales staff 15.2%; Core staff 13.1% | 31.3 | 0.081 |  |
+| `OCCUPATION_TYPE` | Income, work and education | category | What kind of occupation does the client have | 18 levels: Laborers 26.1%; Sales staff 15.2%; Core staff 13.1% | 31.3 | 0.077 |  |
 | `CNT_FAM_MEMBERS` | Demographics and family | count | How many family members does client have | 1-5 (median 2) | 0 | 0.003 |  |
 | `REGION_RATING_CLIENT` | Region and address | rating | Our rating of the region where client lives (1,2,3) | 1-3 (median 2) | 0 | 0.046 |  |
 | `REGION_RATING_CLIENT_W_CITY` | Region and address | rating | Our rating of the region where client lives with taking city into account (1,2,3) | 1-3 (median 2) | 0 | 0.048 |  |
@@ -95,7 +95,7 @@
 | `REG_CITY_NOT_LIVE_CITY` | Region and address | flag | Flag if client's permanent address does not match contact address (1=different, 0=same, at city level) | 2 levels: 0.0 92.2%; 1.0 7.8% | 0 | 0.025 |  |
 | `REG_CITY_NOT_WORK_CITY` | Region and address | flag | Flag if client's permanent address does not match work address (1=different, 0=same, at city level) | 2 levels: 0.0 77.0%; 1.0 23.0% | 0 | 0.032 |  |
 | `LIVE_CITY_NOT_WORK_CITY` | Region and address | flag | Flag if client's contact address does not match work address (1=different, 0=same, at city level) | 2 levels: 0.0 82.0%; 1.0 18.0% | 0 | 0.012 |  |
-| `ORGANIZATION_TYPE` | Income, work and education | category | Type of organization where client works | 58 levels: Business Entity Type 3 22.1%; XNA 18.0%; Self-employed 12.5% | 0 | 0.074 |  |
+| `ORGANIZATION_TYPE` | Income, work and education | category | Type of organization where client works | 58 levels: Business Entity Type 3 22.1%; XNA 18.0%; Self-employed 12.5% | 0 | 0.059 |  |
 | `EXT_SOURCE_1` | External scores | score | Normalized score from external data source | 0.0843-0.889 (median 0.506) | 56.4 | 0.153 | normalized |
 | `EXT_SOURCE_2` | External scores | score | Normalized score from external data source | 0.0295-0.783 (median 0.566) | 0.2 | 0.301 | normalized |
 | `EXT_SOURCE_3` | External scores | score | Normalized score from external data source | 0.0647-0.833 (median 0.535) | 19.8 | 0.330 | normalized |
