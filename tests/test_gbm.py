@@ -4,8 +4,9 @@ import pickle
 import numpy as np
 import pandas as pd
 import pytest
+from _require import require  # noqa: E402
 
-lgb = pytest.importorskip("lightgbm")
+lgb = require("lightgbm")
 
 from credit_risk.models import gbm  # noqa: E402
 
@@ -58,7 +59,7 @@ def test_fold_indices_partition_rows():
 
 
 def test_suggest_reads_the_search_space():
-    optuna = pytest.importorskip("optuna")
+    optuna = require("optuna")
     space = {"num_leaves": [8, 128, "log"], "feature_fraction": [0.2, 1.0]}
     out = gbm.suggest(optuna.trial.FixedTrial({"num_leaves": 16, "feature_fraction": 0.5}), space)
     assert out == {"num_leaves": 16, "feature_fraction": 0.5}

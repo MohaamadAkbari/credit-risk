@@ -1,7 +1,9 @@
 """Phase 5 candidates: fit on the training fold, score once on the validation fold, compare (ADR 0007, D76-D80).
 
-Every candidate of configs/phase5.yaml uses the settings tuned by `make tune` (configs/gbm_params.json, D77) and gets
-its own number of trees from 5-fold person-grouped CV inside the training fold. It is refitted on the whole training
+Every LightGBM candidate of configs/phase5.yaml uses the settings tuned by `make tune` (configs/gbm_params.json, D77)
+and gets its own number of trees from 5-fold person-grouped CV inside the training fold. The scikit-learn families
+(logistic regression and MLP, D81) choose their setting from a small grid by the same CV; a reduced-proxy variant
+reuses the setting chosen for its full variant. It is refitted on the whole training
 fold once per seed (D79): the first seed is the reported model, the others measure seed noise. Each candidate is then
 judged on the validation fold exactly as the Phase 4 baselines were: amount-weighted profit at the break-even cutoff,
 paired bootstrap intervals against approving everyone and the stage C scorecard, the gates of ADR 0006, the economics
@@ -32,7 +34,7 @@ import yaml
 from sklearn.metrics import roc_auc_score
 
 from credit_risk.evaluate.profit import Economics, contributions, paired_bootstrap_lift, profit_per_1000, term_margin
-from credit_risk.models import gbm
+from credit_risk.models import gbm, sk
 from credit_risk.models.baselines import (
     APPROVE_ALL,
     decide,
@@ -62,34 +64,61 @@ def _features(cand: dict, cfg: dict, data: TrainingData, shapes: dict) -> tuple[
     return feats, (gbm.monotone_vector(feats, data.train.X, shapes) if cand.get("monotone") else None)
 
 
-def cv_step(cid: str, cand: dict, cfg: dict, tuned: dict, data: TrainingData, shapes: dict, econ: Economics) -> dict:
-    """Cross-validation inside the training fold: the number of trees and training-fold-only metrics."""
-    lc, tr = cfg["lightgbm"], data.train
+def family(cand: dict) -> str:
+    return cand.get("family", "lightgbm")
+
+
+def cv_step(cid: str, cand: dict, cfg: dict, tuned: dict, data: TrainingData, shapes: dict, econ: Economics,
+            sk_params: dict | None = None) -> dict:
+    """Cross-validation inside the training fold: the number of trees (LightGBM) or the grid setting (scikit-learn,
+    D81), and training-fold-only metrics. `sk_params` fixes the setting of a reduced variant to its full variant's."""
+    tr, fam = data.train, family(cand)
     feats, mono = _features(cand, cfg, data, shapes)
-    cv = gbm.cross_validate(gbm.params(lc, tuned, cfg["seeds"][0], mono), tr.X[feats], tr.y,
-                            gbm.fold_indices(data.cv_fold), lc["max_rounds"], lc["early_stopping_rounds"])
-    return {"id": cid, "stage": cand["stage"], "variant": cand["variant"], "monotone": bool(cand.get("monotone")),
-            "features": feats, "n_constrained": int(sum(1 for m in (mono or []) if m)), "rounds": cv.rounds,
-            "cv_logloss": cv.logloss, "cv_fold_logloss": cv.fold_logloss, "cv_auc": float(roc_auc_score(tr.y, cv.oof)),
-            "cv_lift": float(oof_lift(cv.oof, tr.y, tr.amount, econ)), "cv_seconds": cv.seconds, "valid_pred": {}}
+    folds = gbm.fold_indices(data.cv_fold)
+    res = {"id": cid, "family": fam, "stage": cand["stage"], "variant": cand["variant"],
+           "monotone": bool(cand.get("monotone")), "features": feats,
+           "n_constrained": int(sum(1 for m in (mono or []) if m)), "valid_pred": {}}
+    if fam == "lightgbm":
+        lc = cfg["lightgbm"]
+        cv = gbm.cross_validate(gbm.params(lc, tuned, cfg["seeds"][0], mono), tr.X[feats], tr.y, folds,
+                                lc["max_rounds"], lc["early_stopping_rounds"])
+        res.update(rounds=cv.rounds, params=dict(tuned))
+    else:
+        fc = cfg["sklearn"][fam]
+        settings = [sk_params] if sk_params is not None else sk.grid(fc["grid"])
+        cv = sk.cross_validate(fam, fc.get("fixed", {}), settings, tr.X[feats], tr.y, folds, cfg["seeds"][0])
+        res.update(rounds=None, params=cv.params, grid_results=cv.table)
+    res.update(cv_logloss=cv.logloss, cv_fold_logloss=cv.fold_logloss, cv_auc=float(roc_auc_score(tr.y, cv.oof)),
+               cv_lift=float(oof_lift(cv.oof, tr.y, tr.amount, econ)), cv_seconds=cv.seconds)
+    return res
 
 
 def seed_step(res: dict, seed: int, cand: dict, cfg: dict, tuned: dict, data: TrainingData, shapes: dict) -> None:
-    """Refit on the whole training fold with one seed and the CV number of trees; score the validation fold."""
+    """Refit on the whole training fold with one seed; score the validation fold. A deterministic model (logistic
+    regression) is fitted once and its predictions reused for the other seeds."""
     t = time.time()
     feats, mono = _features(cand, cfg, data, shapes)
-    m = gbm.GBM(feats, gbm.params(cfg["lightgbm"], tuned, seed, mono), res["rounds"]).fit(data.train.X, data.train.y)
+    fam, seed0 = family(cand), cfg["seeds"][0]
+    if fam == "lightgbm":
+        m = gbm.GBM(feats, gbm.params(cfg["lightgbm"], tuned, seed, mono), res["rounds"])
+    elif fam == "logreg" and seed != seed0:
+        res["valid_pred"][seed] = res["valid_pred"][seed0]
+        return
+    else:
+        m = sk.SKModel(fam, feats, cfg["sklearn"][fam].get("fixed", {}), res["params"], seed)
+    m.fit(data.train.X, data.train.y)
     res["valid_pred"][seed] = m.predict_proba(data.valid.X).astype("float64")
-    if seed == cfg["seeds"][0]:
-        res["model"], res["importance"] = m, m.importance()
+    if seed == seed0:
+        res["model"] = m
+        res["importance"] = m.importance() if fam == "lightgbm" else None
         res["train_auc"] = float(roc_auc_score(data.train.y, m.predict_proba(data.train.X)))
         res["fit_seconds"] = time.time() - t
 
 
 def fit_candidate(cid: str, cand: dict, cfg: dict, tuned: dict, data: TrainingData, shapes: dict,
-                  econ: Economics) -> dict:
-    """CV for the number of trees, then one refit per seed on the whole training fold."""
-    res = cv_step(cid, cand, cfg, tuned, data, shapes, econ)
+                  econ: Economics, sk_params: dict | None = None) -> dict:
+    """CV for the number of trees (or the grid setting), then one refit per seed on the whole training fold."""
+    res = cv_step(cid, cand, cfg, tuned, data, shapes, econ, sk_params)
     for s in cfg["seeds"]:
         seed_step(res, s, cand, cfg, tuned, data, shapes)
     return res
@@ -123,19 +152,34 @@ def fit_all(cfg: dict, data: TrainingData, ids: list[str], econ: Economics, mode
 
     for cid in ids:
         cand = cfg["candidates"][cid]
-        key = _key(cand, tuned, cfg["lightgbm"], cfg["seeds"], cfg["reduced_proxy_drop"], cfg["cv"],
-                   data.fingerprints)
+        fam, sk_params = family(cand), None
+        if fam == "lightgbm":
+            key = _key(cand, tuned, cfg["lightgbm"], cfg["seeds"], cfg["reduced_proxy_drop"], cfg["cv"],
+                       data.fingerprints)
+        else:
+            tune_on = cfg["sklearn"][fam]["tune_on"]
+            if cid != tune_on:                      # a reduced variant reuses its full variant's setting (D81)
+                if tune_on not in out:
+                    print(f"{cid} waits for {tune_on}; run again to continue")
+                    break
+                sk_params = out[tune_on]["params"]
+            key = _key(cand, cfg["sklearn"][fam], sk_params, cfg["seeds"], cfg["reduced_proxy_drop"], cfg["cv"],
+                       data.fingerprints)
         path = Path(models_dir) / f"{cid}.pkl"
         res = _load(path)
+        if res is not None and fam == "lightgbm":     # pickles from before D81 lack these; they do not change the fit
+            res.setdefault("family", fam)
+            res.setdefault("params", dict(tuned))
         if res is None or res.get("key") != key:
             if not room("cv"):
                 break
             t = time.time()
-            res = cv_step(cid, cand, cfg, tuned, data, shapes, econ)
+            res = cv_step(cid, cand, cfg, tuned, data, shapes, econ, sk_params)
             res["key"] = key
             _save(path, res)
             longest["cv"] = max(longest["cv"], time.time() - t)
-            print(f"{cid:>20}: {res['rounds']} trees, CV log-loss {res['cv_logloss']:.5f}, CV AUC {res['cv_auc']:.4f}, "
+            what = f"{res['rounds']} trees" if res["rounds"] else f"setting {res['params']}"
+            print(f"{cid:>20}: {what}, CV log-loss {res['cv_logloss']:.5f}, CV AUC {res['cv_auc']:.4f}, "
                   f"{time.time() - t:.0f}s", flush=True)
         for s in cfg["seeds"]:
             if s in res["valid_pred"]:
@@ -178,7 +222,9 @@ def baselines(data: TrainingData, econ: Economics, models_dir: Path = MODELS) ->
 
 # -------------------------------------------------------------------------------------------------------- evaluate
 def candidate_label(c: dict) -> str:
-    kind = "LightGBM, monotone" if c["monotone"] else "LightGBM"
+    fam = c.get("family", "lightgbm")
+    kind = {"logreg": "Logistic regression, all features", "mlp": "MLP"}.get(
+        fam, "LightGBM, monotone" if c["monotone"] else "LightGBM")
     var = ", reduced-proxy" if c["variant"] == "reduced" else ""
     return f"{kind}, stage {c['stage']}{var}"
 
@@ -192,8 +238,18 @@ def verdict(h: dict, lifts: dict, seed_sd: dict, targets: dict) -> tuple[str, st
     ev = f"{lift:+.1%} [{lo:+.1%}, {hi:+.1%}]"
     if h["test"] == "above_zero":
         return ("supported" if lo > 0 else "contradicted" if hi < 0 else "inconclusive"), ev
-    if h["test"] == "not_below_zero":
-        return ("not supported" if hi < 0 else "supported"), ev
+    if h["test"] == "not_below_zero":            # D82: no significant cost, with the bound the interval allows
+        if hi < 0:
+            return "not supported (significant cost)", ev
+        if lo > 0:
+            return "supported (significantly higher)", ev
+        return "supported (no significant cost)", ev + (f"; the cost may be up to {-lo:.1%}" if lo < 0 else "")
+    if h["test"] == "not_above_zero":
+        if lo > 0:
+            return "not supported (significant gain)", ev
+        if hi < 0:
+            return "supported (significantly lower)", ev
+        return "supported (no significant gain)", ev + (f"; the gain may be up to {hi:.1%}" if hi > 0 else "")
     if h["test"] == "point_at_target":
         return ("supported" if lift >= targets["min_lift"] else "not supported"), ev
     raise ValueError(f"unknown test {h['test']!r}")
@@ -255,16 +311,29 @@ def evaluate(cands: dict, base_pol: dict, base_lab: dict, data: TrainingData, cf
 
     thin = v.audit.THIN_FILE.to_numpy(dtype=bool)
     calib = {i: calibration(p, v.y, thin) for i, (_, p) in pol.items() if p is not None}
+    products = {}                                                     # D83: results per product (D24)
+    ct = v.audit.CONTRACT_TYPE.astype(str).to_numpy()
+    for i, (a, _) in pol.items():
+        ab = np.asarray(a, dtype=bool)
+        products[i] = {k: {"applicants": int((ct == k).sum()), "approved": float(ab[ct == k].mean()),
+                           "default_approved": float(v.y[(ct == k) & ab].mean()) if ((ct == k) & ab).any() else None,
+                           "profit_amount": profit_per_1000(ab[ct == k], v.y[ct == k], v.amount[ct == k],
+                                                            econ.margin, econ.lgd)}
+                       for k in sorted(set(ct))}
     block_of = {f: b for b, x in data.manifest["blocks"].items() for f in x["features"]}
     details = {}
     for cid, c in cands.items():
-        imp = c["importance"]
-        details[cid] = {"n_features": len(c["features"]), "n_constrained": c["n_constrained"], "rounds": c["rounds"],
+        imp = c.get("importance")
+        details[cid] = {"family": c.get("family", "lightgbm"), "n_features": len(c["features"]),
+                        "n_constrained": c["n_constrained"], "rounds": c["rounds"], "params": c.get("params"),
+                        "grid_results": c.get("grid_results"),
                         "cv_logloss": c["cv_logloss"], "cv_auc": c["cv_auc"], "cv_lift": c["cv_lift"],
-                        "train_auc": c["train_auc"], "top_features": imp.head(15).round(4).to_dict(),
-                        "gain_by_block": imp.groupby(imp.index.map(block_of)).sum().sort_values(ascending=False)
-                        .round(4).to_dict(),
-                        "zero_gain_features": int((imp == 0).sum())}
+                        "train_auc": c["train_auc"]}
+        if imp is not None:
+            details[cid].update(
+                top_features=imp.head(15).round(4).to_dict(),
+                gain_by_block=imp.groupby(imp.index.map(block_of)).sum().sort_values(ascending=False).round(4).to_dict(),
+                zero_gain_features=int((imp == 0).sum()))
     hyp = {}
     for hid, h in cfg["hypotheses"].items():
         vd, evid = verdict(h, lifts, seed_sd, bcfg["targets"])
@@ -272,7 +341,7 @@ def evaluate(cands: dict, base_pol: dict, base_lab: dict, data: TrainingData, cf
     return {"labels": lab, "candidates": list(cands), "results": results, "slices": slices,
             "gates": gates(results, slices, lifts, bcfg["targets"]), "targets": bcfg["targets"],
             "lifts": [{"policy": a, "reference": b, "lift": x[0], "low": x[1], "high": x[2]} for (a, b), x in lifts.items()],
-            "seed_spread": seed_sd, "hypotheses": hyp, "calibration": calib, "details": details,
+            "seed_spread": seed_sd, "hypotheses": hyp, "calibration": calib, "details": details, "products": products,
             "sensitivity": sensitivity(pol, v, bcfg["sensitivity"])}
 
 
@@ -285,7 +354,7 @@ def git_commit() -> str:
         return "unknown"
 
 
-def log_mlflow(r: dict, cands: dict, tuned: dict, data: TrainingData, cfg: dict) -> None:
+def log_mlflow(r: dict, cands: dict, data: TrainingData, cfg: dict) -> None:
     """One MLflow run per candidate (D80). Skipped, with a note, when MLflow is not installed."""
     try:
         import mlflow
@@ -300,8 +369,10 @@ def log_mlflow(r: dict, cands: dict, tuned: dict, data: TrainingData, cfg: dict)
     for cid, c in cands.items():
         res, sl, g = r["results"][cid], r["slices"][cid], r["gates"][cid]
         with mlflow.start_run(run_name=cid):
-            mlflow.log_params({**tuned, "stage": c["stage"], "variant": c["variant"], "monotone": c["monotone"],
-                               "rounds": c["rounds"], "n_features": len(c["features"]), "seed": cfg["seeds"][0]})
+            mlflow.log_params({**{k: str(v) for k, v in (c.get("params") or {}).items()},
+                               "family": c.get("family", "lightgbm"), "stage": c["stage"], "variant": c["variant"],
+                               "monotone": c["monotone"], "rounds": c["rounds"], "n_features": len(c["features"]),
+                               "seed": cfg["seeds"][0]})
             mlflow.log_metrics({"cv_logloss": c["cv_logloss"], "cv_auc": c["cv_auc"], "cv_lift": c["cv_lift"],
                                 "train_auc": c["train_auc"], "valid_auc": res["roc_auc"], "valid_brier": res["brier"],
                                 "valid_profit_per_1000": res["profit_amount"],
@@ -354,7 +425,7 @@ def write_markdown(r: dict, path: Path, tuning: dict, cfg: dict) -> None:
          "is per 1,000 of principal (D54); intervals are paired bootstrap 95% (D70). Each candidate is the seed-"
          f"{cfg['seeds'][0]} model, fixed in advance (D79).", "",
          "## Results", "",
-         "| Policy | Features | Trees | CV log-loss | ROC-AUC (valid) | Brier | Declined | Default among approved | Profit per 1,000 | Lift vs approve everyone [95% CI] | Lift vs scorecard C [95% CI] | Seed spread of lift (sd) |",
+         "| Policy | Features | Trees / setting | CV log-loss | ROC-AUC (valid) | Brier | Declined | Default among approved | Profit per 1,000 | Lift vs approve everyone [95% CI] | Lift vs scorecard C [95% CI] | Seed spread of lift (sd) |",
          "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for i in shown:
         m = res[i]
@@ -362,7 +433,8 @@ def write_markdown(r: dict, path: Path, tuning: dict, cfg: dict) -> None:
         brier = f"{m['brier']:.4f}" if "brier" in m else "—"
         if i in det:
             d, s = det[i], r["seed_spread"][i]
-            feats, trees, cvl, sd = str(d["n_features"]), str(d["rounds"]), f"{d['cv_logloss']:.5f}", f"{100 * s['sd']:.2f} pts"
+            trees = str(d["rounds"]) if d["rounds"] else ", ".join(f"{k}={v}" for k, v in d["params"].items())
+            feats, cvl, sd = str(d["n_features"]), f"{d['cv_logloss']:.5f}", f"{100 * s['sd']:.2f} pts"
         else:
             feats, trees, cvl, sd = ("20" if i.startswith("scorecard") else "1" if i.startswith("rule") else "—"), "—", "—", "—"
         a1 = "—" if i == APPROVE_ALL else f"**{li(i, APPROVE_ALL)}**"
@@ -375,7 +447,9 @@ def write_markdown(r: dict, path: Path, tuning: dict, cfg: dict) -> None:
         comp = f"{h['policy']} vs {h['reference']}" if "reference" in h else f"{h['policy']}, {len(cfg['seeds'])} seeds"
         L.append(f"| {hid} | {h['text']} | {comp} | {h['evidence']} | **{h['verdict']}** |")
     L += ["", "*Supported*: the interval lies on the stated side of zero (H2: the point reaches the target). "
-          "*Inconclusive*: the interval includes zero.", "",
+          "*Inconclusive*: the interval includes zero. For the \"no cost\" and \"no gain\" hypotheses an interval "
+          "that includes zero shows no significant difference, not equality, so the bound it still allows is given "
+          "(D82).", "",
           "## Gates (D12, D13, D72, D73)", "",
           f"| Policy | Lift ≥ {tg['min_lift']:.0%} (D12) | Default among approved ≤ {_pct(tg['max_default_approved'])} (D13) | "
           "Thin-file profit ≥ approve everyone's (D72) | Thin / record approval ratio ≥ "
@@ -425,6 +499,28 @@ def write_markdown(r: dict, path: Path, tuning: dict, cfg: dict) -> None:
         L.append(f"| {lab[i]} | {_pct(s['thin_file']['approved'])} | {s['thin_file']['profit_amount']:.1f} | "
                  f"{s['thin_approval_ratio']:.3f} | {_flag(s['gender']['approval_ratio'])} / {_flag(s['gender']['repayer_ratio'])} | "
                  f"{_flag(a['approval_ratio'])} / {_flag(a['repayer_ratio'])} | {low} ({_pct(a['approval'][low])}) |")
+    prods = sorted({k for x in r["products"].values() for k in x})
+    L += ["", "## Results per product (D24, D83)", "",
+          "| Policy | " + " | ".join(f"{k}: approved / default among approved / profit per 1,000" for k in prods) + " |",
+          "| --- | " + " | ".join("---" for _ in prods) + " |"]
+    for i in shown:
+        cells = []
+        for k in prods:
+            x = r["products"][i][k]
+            dr = "—" if x["default_approved"] is None else _pct(x["default_approved"], 2)
+            cells.append(f"{_pct(x['approved'])} / {dr} / {x['profit_amount']:.1f}")
+        L.append(f"| {lab[i]} | " + " | ".join(cells) + " |")
+    L += ["", "Applicants: " + ", ".join(f"{k} {r['products'][APPROVE_ALL][k]['applicants']:,}" for k in prods) + "."]
+    gs = [c for c in cands if det[c].get("grid_results")]
+    if gs:
+        L += ["", "## Grid search, scikit-learn families (D81)", "",
+              "Mean 5-fold CV log-loss inside the training fold for each setting; the lowest is chosen. A reduced-proxy "
+              "variant reuses its full variant's setting.", "",
+              "| Candidate | Setting | CV log-loss | Chosen |", "| --- | --- | --- | --- |"]
+        for c in gs:
+            for row in det[c]["grid_results"]:
+                st = ", ".join(f"{k}={v}" for k, v in row["params"].items())
+                L.append(f"| {lab[c]} | {st} | {row['logloss']:.5f} | {'yes' if row['params'] == det[c]['params'] else ''} |")
     sens, pols = r["sensitivity"], [i for i in shown if i != APPROVE_ALL]
     L += ["", "## Economics sensitivity (D71)", "",
           "Extra profit per 1,000 of principal over approving everyone (relative lift in brackets). Probability models "
@@ -445,6 +541,8 @@ def write_markdown(r: dict, path: Path, tuning: dict, cfg: dict) -> None:
           "| --- | --- | --- | --- | --- | --- |"]
     for c in cands:
         d = det[c]
+        if "gain_by_block" not in d:
+            continue
         blocks = ", ".join(f"{b} {_pct(v)}" for b, v in d["gain_by_block"].items())
         L.append(f"| {lab[c]} | {d['train_auc']:.4f} | {d['cv_auc']:.4f} | {res[c]['roc_auc']:.4f} | "
                  f"{d['zero_gain_features']} | {blocks} |")
@@ -465,8 +563,8 @@ def write_markdown(r: dict, path: Path, tuning: dict, cfg: dict) -> None:
           *[f"| `{k}` (fixed) | {v} |" for k, v in cfg["lightgbm"]["fixed"].items() if k not in ("verbose",)],
           "", "## Limits", "",
           "- One validation fold; the test fold is scored once, after Phase 6 chooses the candidate (D73 rule, D79).",
-          "- Settings tuned once, on stage C with all features, and reused by every candidate (D77); each candidate "
-          "chooses its own number of trees.",
+          "- LightGBM settings tuned once, on stage C with all features, and reused by every LightGBM candidate (D77); "
+          "each chooses its own number of trees. The logistic regression and the MLP choose from small fixed grids (D81).",
           "- The cutoff is the break-even; the profit-optimal cutoff and the review band are Phase 7.",
           "- Calibration is measured, not corrected (D78); recalibration and SHAP reason codes are Phase 6.",
           "- The economics are placeholders (ADR 0002); see the sensitivity table (D71)."]
@@ -499,7 +597,7 @@ def main(argv: list[str] | None = None) -> None:
     (a.reports / "experiments.json").write_text(json.dumps(r, indent=1, default=float) + "\n")
     write_markdown(r, a.reports / "experiments.md", tuning, cfg)
     if not a.no_mlflow:
-        log_mlflow(r, cands, tuning["params"], data, cfg)
+        log_mlflow(r, cands, data, cfg)
     for i in [REF, *cands]:
         x = next(z for z in r["lifts"] if z["policy"] == i and z["reference"] == APPROVE_ALL)
         print(f"{r['labels'][i]:>40}: AUC {r['results'][i]['roc_auc']:.4f}  lift {x['lift']:+.2%} "

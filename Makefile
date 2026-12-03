@@ -4,10 +4,10 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 check-reports lock phase3 test lint
 
 help:  ## List targets
-	@grep -E '^[a-z0-9]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
 install:  ## Install the package, dev tools and the Phase 5 model libraries (editable)
 	$(PY) -m pip install -e ".[dev,models]"
@@ -76,10 +76,16 @@ baselines: select  ## Phase 4 baselines: approve everyone, external-score rule, 
 tune:  ## Phase 5: tune LightGBM by 5-fold CV inside the training fold (resumable; ~1 h on 2 cores) -> configs/gbm_params.json
 	$(PY) -m credit_risk.models.tune $(ARGS)
 
-experiments:  ## Phase 5: fit every candidate (CV trees, 5 seeds), score on validation once -> reports/experiments.md
+experiments:  ## Phase 5: fit every candidate (resumable; ARGS="--time-budget 900" stops between steps), score on validation once -> reports/experiments.md
 	$(PY) -m credit_risk.models.experiments $(ARGS)
 
 phase5: tune experiments  ## Everything behind the Phase 5 reports
+
+check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments"; default experiments)
+	$(PY) scripts/check_reports.py $(ARGS)
+
+lock:  ## Rewrite requirements-lock.txt from the installed environment (run where the reported results were produced)
+	$(PY) scripts/write_lock.py
 
 verify:  ## Check data/processed against the fingerprints in configs/feature_manifest.json
 	$(PY) -m credit_risk.features.build --check

@@ -103,3 +103,40 @@ stated side of zero; "inconclusive" means it straddles zero.
 | Imbalance | Class weights or SMOTE | Distort probabilities that the break-even cutoff uses |
 | Features | Only the 20 scorecard features | Hides what gradient boosting can add; the scorecard comparison already covers that case |
 | Reporting | Best of several seeds | Optimistic by construction |
+| Inputs | PCA or another projection of the features | Blends features, which breaks named reason codes (D16, D53, D66), monotone constraints (D57), missingness as information (D39) and the proxy audit (D40, D74); trees gain little from rotated inputs, and per-tree feature sampling (`feature_fraction`) already gives the useful part (added after the Phase 5 review, finding 10) |
+
+## Amendment, 3 December 2026 (after the Phase 5 review)
+
+*Written after step 1's results were known and before any of the models below was fitted. The review
+(`docs/10_manager_review_phase5.md`) found that "gradient boosting beats the scorecard" mixes two effects (more
+features, and a non-linear model) and that the plan's MLP was missing. Step 1's numbers do not change.*
+
+### D81 — Two more families at stage C, each full and reduced-proxy (D74)
+
+| ID | Family | Settings chosen by 5-fold CV log-loss inside the training fold, from a fixed grid |
+| --- | --- | --- |
+| `logreg_C`, `logreg_C_reduced` | L2 logistic regression on all stage C features, through the D47 preprocessor with scaling (caps, median imputation with missing flags, one-hot with rare levels grouped) | `C` ∈ {0.01, 0.1, 1.0} |
+| `mlp_C`, `mlp_C_reduced` | Neural network (scikit-learn `MLPClassifier`, Adam, early stopping on 10% of the fitting rows), same preprocessing | hidden layers ∈ {(64,), (128, 64)} × L2 penalty `alpha` ∈ {0.0001, 0.01} |
+
+- As in D77, the grid is searched on the full variant; the reduced variant reuses the chosen setting.
+- Every fold refits the preprocessor on its own fitting rows (D21). No class weights (D78).
+- The logistic regression is deterministic, so its five "seeds" give one model; the MLP's seed sets its starting
+  weights and the early-stopping split.
+- The grids are small on purpose: these models answer a question (where the gain comes from), they are not expected
+  to win. The budget is about an hour on two cores.
+
+### D82 — Hypotheses H8–H10, and how "no cost" is worded
+
+| ID | Hypothesis | Measured as | If supported | If not |
+| --- | --- | --- | --- | --- |
+| H8 | More features alone add profit | `logreg_C` over the stage C scorecard, interval above zero | Part of the gain is data a linear model can use; a transparent all-feature model enters Phase 6 | The scorecard's 20 features already hold what a linear model can use |
+| H9 | Non-linearity adds profit | `gbm_C` over `logreg_C`, interval above zero | The trees earn their complexity | Phase 6 should prefer the linear model (simpler to explain, same money) |
+| H10 | The MLP does not beat gradient boosting | `mlp_C` over `gbm_C`, interval not above zero | Gradient boosting stays the main candidate | The MLP enters Phase 6 as a candidate |
+
+**Wording of the "costs nothing" hypotheses (H5, H6, H10).** An interval that includes zero shows no significant
+difference, not equality. Their verdict now reads "no significant cost" (or "no significant gain") and gives the bound
+the interval still allows, for example "at most 1.0%". The decision rule, and D73's use of it, are unchanged.
+
+### D83 — Reported beside every candidate from now on
+
+Results per product (cash and revolving loans, D24) are added to the slices.

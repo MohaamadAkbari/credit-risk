@@ -179,7 +179,7 @@ them. Evidence and alternatives: ADR 0006; the review: `docs/08_manager_review_p
 | D74 | **Phase 5 trains a full and a reduced-proxy variant** of every model family; the reduced one drops `DAYS_EMPLOYED`, `EMPLOYED_NA`, `NAME_INCOME_TYPE`, `DAYS_ID_PUBLISH`, `DAYS_REGISTRATION` (D40). `ORGANIZATION_TYPE = "XNA"` (pensioners) is an age proxy to test in Phase 6 | Dropping employment and income type costs nothing in the scorecard (+8.95% vs +8.33%) and closes about a fifth of the age gap; Phase 6 needs both to choose | Drop the proxies outright; wait for Phase 6 | Accepted (delegated, 3 Dec) |
 | D75 | **Decline reasons are measured against the median applicant (amends D69).** Education stays a model input; it is cited only when the applicant is below the median, which with the current bins is never (0% of declines, was 35%). Phase 6 tests it as a proxy | A reason should say what made the applicant riskier than usual; the best-bin method cited the typical case (no degree). Still 100% of declines have a showable reason, 4.0 on average | Best bin (cites typical values); remove education as an input (it is predictive and lawful) | Accepted (delegated, 3 Dec) |
 
-## P. Phase 5 protocol (3 December 2026)
+## P. Phase 5 protocol and review (3 December 2026)
 
 Engineer decisions under the owner's delegation, fixed before any Phase 5 model was scored on the validation fold;
 the owner may overturn any of them. Record: ADR 0007.
@@ -191,6 +191,10 @@ the owner may overturn any of them. Record: ADR 0007.
 | D78 | **No class weights or resampling** | Probabilities are compared with a break-even probability (D10); re-weighting would bias them | Class weights, SMOTE | Provisional |
 | D79 | **Evaluation of candidates:** scored once on validation at the break-even cutoff with the Phase 4 code; lifts vs approve everyone and vs the stage C scorecard with paired bootstrap intervals; gates of ADR 0006; five seeds per candidate, seed 42 reported (fixed in advance); Phase 5 reports, Phase 6 chooses (D73 rule) and scores the test fold once | Fair, paired, honest about noise; no best-seed or best-of-many selection on validation | Report the best seed; choose the final model in Phase 5 | Provisional |
 | D80 | **Tracking:** an MLflow run per candidate (local SQLite, not committed) with settings, metrics, gates, git commit and data fingerprints; the committed record is generated (`reports/experiments.md/.json`, `reports/tuning_trials.csv`, `configs/gbm_params.json`) | Every number traceable to code, data and settings, while the repository stays free of binary stores | Commit the MLflow store; no tracking | Provisional |
+| D81 | **Two more families after the Phase 5 review** (ADR 0007 amendment, pre-registered before fitting): L2 logistic regression and an MLP on all 158 stage C features through the D47 preprocessor, full and reduced-proxy; settings from fixed grids (C ∈ {0.01, 0.1, 1}; hidden layers (64) or (128, 64) × alpha ∈ {0.0001, 0.01}) by the same CV. Result: logistic regression +10.8%, MLP +10.8%, LightGBM +12.9% over approving everyone | Separates "more features" from "non-linear model" in the gain over the scorecard (review finding 1); completes the MLP of D76 | CatBoost (no sign LightGBM left a gap); larger grids (these models answer a question, they are not expected to win) | Provisional |
+| D82 | **Hypotheses H8–H10, and "no cost" verdicts give their bound**: an interval that includes zero reads "no significant cost; the cost may be up to x%"; a favourable significant difference says so | "No significant cost" is not "no cost" (review finding 4); the D73 rule is unchanged | Keep "supported" alone | Provisional |
+| D83 | **Results per product** (cash, revolving; D24) reported beside every candidate | D24 promised it; the review found it missing (finding 9) | Wait for Phase 6 | Provisional |
+| D84 | **Workflow:** CI installs the `models` extra and fails rather than skips when a model library is missing (`REQUIRE_MODEL_LIBS=1`); `make check-reports` regenerates a report in a temporary folder and compares it with the committed one; `make lock` writes the lock file from the environment; `make help` lists hyphenated targets | The review reproduced the reports by hand and found the Phase 5 tests silently skipped in CI and the lock file incomplete; these make the checks one command each | Manual checks at each review | Accepted (owner asked for workflow improvements, 3 Dec) |
 
 ## Open items
 
@@ -202,10 +206,11 @@ the owner may overturn any of them. Record: ADR 0007.
 6. **Phase 4 is done, reviewed and its review resolved** (`reports/baselines.md`, `docs/08_manager_review_phase4.md`,
    ADR 0006): the stage C scorecard gains +8.3% [+6.8%, +9.8%] over approving everyone, so Phase 5 must add about 1.7
    points to reach +10% (D12, kept by D71). It passes D13 and both thin-file guardrails (D72) and fails the age gate
-   (D73: 0.70 among repayers). **Phase 5 step 1 done (3 December)** under ADR 0007 (D76–D80):
-   LightGBM stage C gains +12.9% [+11.0%, +14.8%] over approving everyone, +4.2% [+3.1%, +5.4%] over the scorecard,
-   and passes every gate but age (0.76 among repayers; `docs/09_phase5_report.md`, `reports/experiments.md`). Next:
-   the MLP (step 2), then Phase 6.
+   (D73: 0.70 among repayers). **Phase 5 is done and reviewed (3 December)** under ADR 0007 (D76–D84):
+   LightGBM stage C gains +12.9% [+11.0%, +14.8%] over approving everyone, +4.2% [+3.1%, +5.4%] over the scorecard
+   (about half from using all 158 features, half from non-linearity); a logistic regression and an MLP on all features
+   reach +10.8%. Every candidate passes every gate but age (0.74–0.79 among repayers). `docs/09_phase5_report.md`,
+   `docs/10_manager_review_phase5.md`, `reports/experiments.md`. Next: Phase 6.
 7. **Age fairness:** gated by D73 from Phase 5 on; Phase 5 trains the reduced-proxy variant (D74); Phase 6 runs the
    audit and the less-discriminatory-alternative search; Phase 7 checks the cutoff and review band, which also narrow the
    gap (a cutoff of 18.7% earns +8.6% with an age ratio of 0.77 among repayers on validation).
