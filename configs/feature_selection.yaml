@@ -1,0 +1,27 @@
+# Feature-selection rule for the Phase 4 scorecard (D62, D67, ADR 0004). Read by `make select`.
+# Everything is measured on the TRAINING fold only (D63). The gradient-boosting models of Phase 5 use every
+# feature of their stage; this rule is for the logistic scorecard, which needs a short, stable list.
+
+seed: 42                 # for the random halves of the training fold
+fine_bins: 10            # quantile bins per numeric feature, plus a bin for missing values (as in feature shapes)
+min_level_share: 0.01    # category levels rarer than this in training are grouped as OTHER
+max_top_share: 0.99      # a feature whose most common value covers this share or more is near-constant
+min_iv: 0.02             # information value needed on the whole training fold ...
+min_iv_half: 0.02        # ... and on each random half of it (stability)
+min_pattern_rho: 0.5     # rank correlation of bin WoE between the two halves (same risk pattern)
+review_iv: 0.5           # above this, a feature is flagged for a leakage check (kept if the leakage table allows it)
+max_corr: 0.7            # |correlation| above which the weaker of two features is dropped; checked on WoE values
+                         # (all rows) and as rank correlation of the values where both are present
+min_overlap_share: 0.01  # rank correlation is ignored for pairs present together on fewer rows than this share
+max_features: 20         # cap per stage, strongest first
+
+# No or limited bureau history may be a model input (owner, 2 Dec; D53) and is carried ONCE, by one flag (D67).
+# Applicants with no bureau record get a neutral bin (WoE 0) in the other bureau features, so the scorecard does not
+# spread the same fact over several missing bins; their IV is measured on applicants who have a record.
+no_record:
+  flag: BUR_NO_RECORD
+  always_neutral_blocks: [bureau]                  # every value of a no-record applicant is neutral (counts are 0, the rest missing)
+  neutral_if_missing_blocks: [application_bureau]  # neutral only when missing (external-score means still exist for them)
+always_include:                                    # kept whatever their IV; counted within the cap
+  B: [BUR_NO_RECORD]
+  C: [BUR_NO_RECORD]

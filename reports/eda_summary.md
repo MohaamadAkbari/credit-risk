@@ -89,7 +89,7 @@ not per loan (ADR 0003); the flat 12% margin fits a median loan but not a 10- or
 
 So these columns are bureau information and enter the model at stage B (D50). The model will rank thin-file
 applicants less well; `EXT_SOURCE_2`, present for nearly all of them, still ranks them (0.672). A decline reason
-built from these missing flags means "no credit history" and is handled as one reason (D53).
+built from these missing flags would mean "no credit history", so it is never given (D53, owner decision of 2 December).
 
 **Rule for Phase 3:** add missing-indicator flags for these columns and a "missing" level for categories. `OWN_CAR_AGE`
 is missing for every applicant without a car, so `FLAG_OWN_CAR` already covers it.

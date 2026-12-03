@@ -36,7 +36,7 @@ def _bureau():
         "CREDIT_CURRENCY": ["currency 1", "currency 1", "currency 2", "currency 1"],
         "DAYS_CREDIT": [-5.0, -800.0, -100.0, -50.0], "CREDIT_DAY_OVERDUE": [10.0, 0.0, 0.0, 0.0],
         "DAYS_CREDIT_ENDDATE": [300.0, -400.0, 100.0, -10.0], "DAYS_ENDDATE_FACT": [np.nan, -400.0, np.nan, -10.0],
-        "AMT_CREDIT_MAX_OVERDUE": [50.0, 0.0, np.nan, 0.0], "CNT_CREDIT_PROLONG": [0, 1, 0, 0],
+        "AMT_CREDIT_MAX_OVERDUE": [50.0, 0.0, 70.0, 0.0], "CNT_CREDIT_PROLONG": [0, 1, 0, 0],
         "AMT_CREDIT_SUM": [1000.0, 500.0, 9999.0, 300.0], "AMT_CREDIT_SUM_DEBT": [400.0, 0.0, 9999.0, 0.0],
         "AMT_CREDIT_SUM_OVERDUE": [20.0, 0.0, 0.0, 0.0], "CREDIT_TYPE": ["Consumer credit", "Credit card", "Car loan", "Microloan"],
         "DAYS_CREDIT_UPDATE": [-1.0, -300.0, -2.0, 40.0], "AMT_ANNUITY": [50.0, np.nan, 999.0, np.nan]})
@@ -49,6 +49,7 @@ def test_bureau_counts_amounts_and_post_application_row_dropped():
     assert a.BUR_OVERDUE_NOW_COUNT == 1 and a.BUR_CARD_COUNT == 1
     assert a.BUR_ACTIVE_DEBT_SUM == 400 and a.BUR_ACTIVE_CREDIT_SUM == 1000     # currency 2 excluded
     assert a.BUR_ACTIVE_DEBT_RATIO == pytest.approx(0.4) and a.BUR_ACTIVE_END_MAX == 300
+    assert a.BUR_MAX_OVERDUE_MAX == 50                  # main currency only (D48): the currency-2 row is left out
     assert 2 not in out.index                       # its only row was updated after the application
 
 
@@ -76,6 +77,19 @@ def test_previous_refusals_and_running_loans():
     assert r.PREV_APPROVED_CREDIT_MEAN == 1000 and r.PREV_ASKED_VS_GRANTED_MEAN == pytest.approx(1.1)
     assert r.PREV_RUNNING_COUNT == 1 and r.PREV_RUNNING_ANNUITY_SUM == 100
     assert r.PREV_REJECT_HC_COUNT == 1 and r.PREV_REJECT_SCO_COUNT == 1
+
+
+def test_running_loans_include_open_revolving_and_exclude_ended():
+    """Phase 3 review, finding 2: a revolving line has no planned last due date but is still open."""
+    p = pd.DataFrame({"SK_ID_CURR": [1, 1, 1], "NAME_CONTRACT_STATUS": ["Approved"] * 3,
+                      "AMT_APPLICATION": [0.0, 0.0, 0.0], "AMT_CREDIT": [500.0, 900.0, 300.0],
+                      "AMT_ANNUITY": [20.0, 50.0, 30.0], "CNT_PAYMENT": [0.0, 12.0, 6.0],
+                      "DAYS_DECISION": [-100.0, -400.0, -900.0], "CODE_REJECT_REASON": ["XAP"] * 3,
+                      "NAME_YIELD_GROUP": ["XNA"] * 3,
+                      "DAYS_LAST_DUE": [365243.0, 365243.0, -50.0],                # open card, open loan, ended loan
+                      "DAYS_LAST_DUE_1ST_VERSION": [365243.0, 200.0, -60.0]})
+    r = previous.features(p).loc[1]
+    assert r.PREV_RUNNING_COUNT == 2 and r.PREV_RUNNING_ANNUITY_SUM == 70
 
 
 def test_installment_lateness_shares():

@@ -105,6 +105,8 @@ def build_all(interim: Path, out: Path, availability: Path = AVAILABILITY, bb_ma
         raw = fn(interim)
         covered[name] = int(ids.isin(raw.index).sum())           # applicants with at least one source row
         blocks[name] = _tidy(raw, ids, name)
+        if name == "bureau":
+            blocks[name] = bureau.add_no_record_flag(blocks[name])
         del raw
         timing[name] = round(time.time() - t0, 1)
         print(f"{name:>12}: {blocks[name].shape[1]:>3} features in {timing[name]}s")

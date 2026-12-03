@@ -58,6 +58,7 @@ def test_build_all_on_mini_tables(tmp_path):
     assert set(a.columns) < set(b.columns) < set(c.columns)
     assert not set(c.columns) & {"TARGET", "CODE_GENDER", "DAYS_BIRTH", "GENDER", "AGE", "AGE_BAND"}
     assert c.filter(like="_COUNT").isna().sum().sum() == 0          # no rows in a table = zero, not missing
+    assert (b.BUR_NO_RECORD == (b.BUR_COUNT == 0)).all() and "BUR_NO_RECORD" not in a
     assert set(pd.read_parquet(out / "audit.parquet").columns) == {"GENDER", "AGE", "AGE_BAND", "THIN_FILE", "CONTRACT_TYPE"}
     assert m["stages"]["C"]["features"] == c.shape[1]
     assert set(m["files"]) == {"features_A", "features_B", "features_C", "audit"}

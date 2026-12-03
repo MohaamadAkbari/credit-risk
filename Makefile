@@ -4,7 +4,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary eda checks dashboard preliminary phase2 split features shapes phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines phase3 test lint
 
 help:  ## List targets
 	@grep -E '^[a-z0-9]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -62,7 +62,16 @@ features: validate  ## Stage A/B/C feature tables and the audit table in data/pr
 shapes: split features  ## Shape and information value of every feature, training fold only
 	$(PY) -m credit_risk.features.shapes
 
-phase3: validate split features shapes  ## Everything behind the Phase 3 reports
+feature-dictionary:  ## What each of the 158 features means and how it is computed (reads committed configs; no data needed)
+	$(PY) -m credit_risk.features.dictionary
+
+select: feature-dictionary  ## Scorecard features per stage, training fold only (needs data/processed from make phase3)
+	$(PY) -m credit_risk.features.select
+
+phase3: validate split features shapes feature-dictionary  ## Everything behind the Phase 3 reports
+
+baselines: select  ## Phase 4 baselines: approve everyone, external-score rule, WoE scorecards A/B/C (reports/baselines.md)
+	$(PY) -m credit_risk.models.baselines
 
 verify:  ## Check data/processed against the fingerprints in configs/feature_manifest.json
 	$(PY) -m credit_risk.features.build --check
