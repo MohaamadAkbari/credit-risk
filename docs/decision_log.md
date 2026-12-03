@@ -179,6 +179,19 @@ them. Evidence and alternatives: ADR 0006; the review: `docs/08_manager_review_p
 | D74 | **Phase 5 trains a full and a reduced-proxy variant** of every model family; the reduced one drops `DAYS_EMPLOYED`, `EMPLOYED_NA`, `NAME_INCOME_TYPE`, `DAYS_ID_PUBLISH`, `DAYS_REGISTRATION` (D40). `ORGANIZATION_TYPE = "XNA"` (pensioners) is an age proxy to test in Phase 6 | Dropping employment and income type costs nothing in the scorecard (+8.95% vs +8.33%) and closes about a fifth of the age gap; Phase 6 needs both to choose | Drop the proxies outright; wait for Phase 6 | Accepted (delegated, 3 Dec) |
 | D75 | **Decline reasons are measured against the median applicant (amends D69).** Education stays a model input; it is cited only when the applicant is below the median, which with the current bins is never (0% of declines, was 35%). Phase 6 tests it as a proxy | A reason should say what made the applicant riskier than usual; the best-bin method cited the typical case (no degree). Still 100% of declines have a showable reason, 4.0 on average | Best bin (cites typical values); remove education as an input (it is predictive and lawful) | Accepted (delegated, 3 Dec) |
 
+## P. Phase 5 protocol (3 December 2026)
+
+Engineer decisions under the owner's delegation, fixed before any Phase 5 model was scored on the validation fold;
+the owner may overturn any of them. Record: ADR 0007.
+
+| ID | Decision | Rationale | Alternatives considered | Status |
+| --- | --- | --- | --- | --- |
+| D76 | **Phase 5 candidates:** LightGBM at stages A, B, C, each full and reduced-proxy (D74), plus monotone LightGBM (D57 shapes) at stage C, full and reduced; all features of the stage, never gender or age (D23). A small MLP follows under the same protocol; CatBoost only if a gap remains | Covers the main model, the D25 data ablation, the D74 proxy cost and the regulator-friendly monotone variant in one comparable set | Scorecard features only (hides what boosting adds); every family at once (budget) | Provisional |
+| D77 | **Tuning:** one Optuna TPE study (seed 42, 40 trials, 10 random) on stage C full; objective mean 5-fold person-grouped CV log-loss inside the training fold; learning rate 0.05, trees by early stopping (100); other candidates reuse the settings with their own CV tree count; CV ROC-AUC and out-of-fold profit recorded per trial | Proper, smooth, rewards the calibration the break-even cutoff needs; profit in small folds is noisy and tunes the cutoff implicitly (Phase 7's job); one study keeps ablations about data, not tuning luck | Tune on validation (biased, Phase 4 review finding 5); profit objective; a study per candidate | Provisional |
+| D78 | **No class weights or resampling** | Probabilities are compared with a break-even probability (D10); re-weighting would bias them | Class weights, SMOTE | Provisional |
+| D79 | **Evaluation of candidates:** scored once on validation at the break-even cutoff with the Phase 4 code; lifts vs approve everyone and vs the stage C scorecard with paired bootstrap intervals; gates of ADR 0006; five seeds per candidate, seed 42 reported (fixed in advance); Phase 5 reports, Phase 6 chooses (D73 rule) and scores the test fold once | Fair, paired, honest about noise; no best-seed or best-of-many selection on validation | Report the best seed; choose the final model in Phase 5 | Provisional |
+| D80 | **Tracking:** an MLflow run per candidate (local SQLite, not committed) with settings, metrics, gates, git commit and data fingerprints; the committed record is generated (`reports/experiments.md/.json`, `reports/tuning_trials.csv`, `configs/gbm_params.json`) | Every number traceable to code, data and settings, while the repository stays free of binary stores | Commit the MLflow store; no tracking | Provisional |
+
 ## Open items
 
 1. Decline cap (D14), after experiments E4 and E6 (the term-scaled margin raises the preliminary cutoff's decline rate to about 16%).
@@ -189,7 +202,10 @@ them. Evidence and alternatives: ADR 0006; the review: `docs/08_manager_review_p
 6. **Phase 4 is done, reviewed and its review resolved** (`reports/baselines.md`, `docs/08_manager_review_phase4.md`,
    ADR 0006): the stage C scorecard gains +8.3% [+6.8%, +9.8%] over approving everyone, so Phase 5 must add about 1.7
    points to reach +10% (D12, kept by D71). It passes D13 and both thin-file guardrails (D72) and fails the age gate
-   (D73: 0.70 among repayers). **Phase 5 has not started; it waits for the owner.**
+   (D73: 0.70 among repayers). **Phase 5 step 1 done (3 December)** under ADR 0007 (D76–D80):
+   LightGBM stage C gains +12.9% [+11.0%, +14.8%] over approving everyone, +4.2% [+3.1%, +5.4%] over the scorecard,
+   and passes every gate but age (0.76 among repayers; `docs/09_phase5_report.md`, `reports/experiments.md`). Next:
+   the MLP (step 2), then Phase 6.
 7. **Age fairness:** gated by D73 from Phase 5 on; Phase 5 trains the reduced-proxy variant (D74); Phase 6 runs the
    audit and the less-discriminatory-alternative search; Phase 7 checks the cutoff and review band, which also narrow the
    gap (a cutoff of 18.7% earns +8.6% with an age ratio of 0.77 among repayers on validation).

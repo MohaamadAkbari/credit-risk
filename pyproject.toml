@@ -27,6 +27,11 @@ dev = [
     "ipykernel",
     "kaggle",
 ]
+models = [            # Phase 5 (ADR 0007): gradient boosting, tuning, experiment tracking
+    "lightgbm>=4.5",
+    "optuna>=4.0",
+    "mlflow-skinny>=3.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

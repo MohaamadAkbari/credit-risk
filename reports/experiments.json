@@ -1,0 +1,2510 @@
+{
+ "economics": {
+  "margin": 0.12,
+  "lgd": 0.6,
+  "break_even": 0.16666666666666666
+ },
+ "rows": {
+  "train": 215251,
+  "valid": 46133
+ },
+ "fingerprints": {
+  "features_C_sha256": "006c4ccaac29d66f19c28ce2f70eb0937df84e55c5cfe91336c654f955cce619",
+  "split_train_sha256": "537c310581fc7145d6dd8cd28083ea584cfd2756fb226e2146b120fc4938d424",
+  "split_valid_sha256": "23c5818c239da69d833a072014ccd5ea362572fb162ba84d13939d4946b20f9e"
+ },
+ "tuning": {
+  "tuned_on": "gbm_C",
+  "objective": "mean 5-fold CV binary log-loss, training fold only (D77)",
+  "trials": 40,
+  "seed": 42,
+  "best_trial": 22,
+  "cv_logloss": 0.23696326494578018,
+  "cv_auc": 0.7876041355226084,
+  "cv_lift": 0.12772084127115857,
+  "rounds": 1776,
+  "fold_logloss": [
+   0.23692687498118306,
+   0.2364399264788945,
+   0.23692278729292857,
+   0.23812776754935078,
+   0.23639896842654476
+  ],
+  "params": {
+   "num_leaves": 9,
+   "min_child_samples": 864,
+   "feature_fraction": 0.2588732330517377,
+   "bagging_fraction": 0.690764322534147,
+   "lambda_l1": 0.07613835121767513,
+   "lambda_l2": 60.019319596272325,
+   "min_split_gain": 0.48084869682261,
+   "cat_smooth": 18.320852960428407
+  },
+  "logloss_vs_lift_spearman": -0.5313320825515948,
+  "logloss_vs_auc_spearman": -0.9833020637898688
+ },
+ "labels": {
+  "approve_all": "Approve everyone",
+  "rule_A": "Rule: EXT_SOURCE_12_MEAN \u2265 0.192 (stage A)",
+  "rule_BC": "Rule: EXT_SOURCE_MEAN \u2265 0.333 (stages B, C)",
+  "scorecard_A": "Scorecard, stage A",
+  "scorecard_B": "Scorecard, stage B",
+  "scorecard_C": "Scorecard, stage C",
+  "gbm_A": "LightGBM, stage A",
+  "gbm_B": "LightGBM, stage B",
+  "gbm_C": "LightGBM, stage C",
+  "gbm_A_reduced": "LightGBM, stage A, reduced-proxy",
+  "gbm_B_reduced": "LightGBM, stage B, reduced-proxy",
+  "gbm_C_reduced": "LightGBM, stage C, reduced-proxy",
+  "gbm_mono_C": "LightGBM, monotone, stage C",
+  "gbm_mono_C_reduced": "LightGBM, monotone, stage C, reduced-proxy"
+ },
+ "candidates": [
+  "gbm_A",
+  "gbm_B",
+  "gbm_C",
+  "gbm_A_reduced",
+  "gbm_B_reduced",
+  "gbm_C_reduced",
+  "gbm_mono_C",
+  "gbm_mono_C_reduced"
+ ],
+ "results": {
+  "approve_all": {
+   "declined": 0.0,
+   "declined_principal": 0.0,
+   "default_approved": 0.08074480306938633,
+   "default_approved_amount": 0.07596718436959904,
+   "profit_unit": 61.86374179004184,
+   "profit_amount": 65.3036272538887,
+   "profit_term": 75.27541126782123
+  },
+  "rule_A": {
+   "declined": 0.06650337068909462,
+   "declined_principal": 0.05576838919321414,
+   "default_approved": 0.07082317427145013,
+   "default_approved_amount": 0.06736093633368032,
+   "profit_unit": 64.41809550647044,
+   "profit_amount": 67.5126789945552,
+   "profit_term": 77.22908193485591
+  },
+  "rule_BC": {
+   "declined": 0.13118591897340304,
+   "declined_principal": 0.10802685087052522,
+   "default_approved": 0.06030288665452459,
+   "default_approved_amount": 0.05875088986834275,
+   "profit_unit": 66.53545184575034,
+   "profit_amount": 69.30574219551923,
+   "profit_term": 79.11144550971935
+  },
+  "scorecard_A": {
+   "declined": 0.0983244098584527,
+   "declined_principal": 0.07435737947500565,
+   "default_approved": 0.06418732120104816,
+   "default_approved_amount": 0.06283556338771754,
+   "profit_unit": 66.53024949602238,
+   "profit_amount": 69.199556062412,
+   "profit_term": 79.90677443621644,
+   "roc_auc": 0.716540655239166,
+   "pr_auc": 0.19136182595516205,
+   "brier": 0.07017898108051461,
+   "mean_pd": 0.08025114962204279
+  },
+  "scorecard_B": {
+   "declined": 0.12357748249626077,
+   "declined_principal": 0.0944412307244803,
+   "default_approved": 0.05864166996438465,
+   "default_approved_amount": 0.058506497701076625,
+   "profit_unit": 68.16638848546596,
+   "profit_amount": 70.52068043504062,
+   "profit_term": 81.05152594212751,
+   "roc_auc": 0.7435709483711443,
+   "pr_auc": 0.21174886576275403,
+   "brier": 0.06902249386937626,
+   "mean_pd": 0.08018934854430133
+  },
+  "scorecard_C": {
+   "declined": 0.12403268809745738,
+   "declined_principal": 0.09358571133533733,
+   "default_approved": 0.058201974709856226,
+   "default_approved_amount": 0.05827153770084366,
+   "profit_unit": 68.4082977478161,
+   "profit_amount": 70.740643475715,
+   "profit_term": 81.38829477127827,
+   "roc_auc": 0.7520128467593172,
+   "pr_auc": 0.21975073261010356,
+   "brier": 0.06863034729992509,
+   "mean_pd": 0.07998599238078019
+  },
+  "gbm_A": {
+   "declined": 0.10474064118960402,
+   "declined_principal": 0.08684031949860704,
+   "default_approved": 0.06082177186993051,
+   "default_approved_amount": 0.05945075785603692,
+   "profit_unit": 68.2262155073375,
+   "profit_amount": 70.49177642461042,
+   "profit_term": 81.08397996260317,
+   "roc_auc": 0.7419197340251111,
+   "pr_auc": 0.2261958302772185,
+   "brier": 0.06873927784850502,
+   "mean_pd": 0.07996208127227586
+  },
+  "gbm_B": {
+   "declined": 0.12075954306028225,
+   "declined_principal": 0.10372563322908501,
+   "default_approved": 0.05542133030915635,
+   "default_approved_amount": 0.054654285843704395,
+   "profit_unit": 70.42420826740079,
+   "profit_amount": 72.28355449867422,
+   "profit_term": 82.58931931912905,
+   "roc_auc": 0.7718690661126366,
+   "pr_auc": 0.26009281353735186,
+   "brier": 0.067008965625529,
+   "mean_pd": 0.08012057454172103
+  },
+  "gbm_C": {
+   "declined": 0.12661218650423778,
+   "declined_principal": 0.10971900232601184,
+   "default_approved": 0.05219398391740296,
+   "default_approved_amount": 0.05166204473876252,
+   "profit_unit": 71.98491318578894,
+   "profit_amount": 73.71822927390791,
+   "profit_term": 83.90937453818118,
+   "roc_auc": 0.7862436554328738,
+   "pr_auc": 0.2788181759335206,
+   "brier": 0.06599398473604469,
+   "mean_pd": 0.08000676162107256
+  },
+  "gbm_A_reduced": {
+   "declined": 0.10383022998721092,
+   "declined_principal": 0.0861662186095401,
+   "default_approved": 0.06073579566069226,
+   "default_approved_amount": 0.05910843464681307,
+   "profit_unit": 68.35107190080855,
+   "profit_amount": 70.76904903819019,
+   "profit_term": 81.40297884422738,
+   "roc_auc": 0.7405831747587197,
+   "pr_auc": 0.22220785911055252,
+   "brier": 0.06885231757311909,
+   "mean_pd": 0.08003958802569283
+  },
+  "gbm_B_reduced": {
+   "declined": 0.12015260225868685,
+   "declined_principal": 0.10300006559671149,
+   "default_approved": 0.05567873860556787,
+   "default_approved_amount": 0.05467687145610791,
+   "profit_unit": 70.30975657338566,
+   "profit_amount": 72.32748404955042,
+   "profit_term": 82.63584345332731,
+   "roc_auc": 0.7717350025131385,
+   "pr_auc": 0.25816498732503224,
+   "brier": 0.06707191946721996,
+   "mean_pd": 0.08013894374089317
+  },
+  "gbm_C_reduced": {
+   "declined": 0.12587518695944333,
+   "declined_principal": 0.10900550990091151,
+   "default_approved": 0.05229876506472251,
+   "default_approved_amount": 0.05183035026290308,
+   "profit_unit": 71.97971083606097,
+   "profit_amount": 73.66933812890083,
+   "profit_term": 83.90408302816684,
+   "roc_auc": 0.7848186425506648,
+   "pr_auc": 0.277088640196343,
+   "brier": 0.06605652317181919,
+   "mean_pd": 0.07998014109893373
+  },
+  "gbm_mono_C": {
+   "declined": 0.12977694925541372,
+   "declined_principal": 0.1132675502104491,
+   "default_approved": 0.05218452647835401,
+   "default_approved_amount": 0.051710173284468385,
+   "profit_unit": 71.72999804911888,
+   "profit_amount": 73.39367015712935,
+   "profit_term": 83.5293190524398,
+   "roc_auc": 0.7845654865676858,
+   "pr_auc": 0.2760285953665615,
+   "brier": 0.06617001948280118,
+   "mean_pd": 0.08000313488690806
+  },
+  "gbm_mono_C_reduced": {
+   "declined": 0.1281728914226259,
+   "declined_principal": 0.11212975659837132,
+   "default_approved": 0.05248632521133764,
+   "default_approved_amount": 0.05177612696505947,
+   "profit_unit": 71.6727722021113,
+   "profit_amount": 73.44568184357553,
+   "profit_term": 83.59319065690364,
+   "roc_auc": 0.7836959975894128,
+   "pr_auc": 0.2748247759980246,
+   "brier": 0.06621424201900039,
+   "mean_pd": 0.08015438457442493
+  }
+ },
+ "slices": {
+  "approve_all": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 1.0,
+    "default_approved": 0.09983609000149009,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 51.02667433606024
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 1.0,
+    "default_approved": 0.07749479985794734,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 67.53818008345964
+   },
+   "thin_approval_ratio": 1.0,
+   "gender": {
+    "approval": {
+     "M": 1.0,
+     "F": 1.0
+    },
+    "approval_among_repayers": {
+     "M": 1.0,
+     "F": 1.0
+    },
+    "approval_ratio": 1.0,
+    "repayer_ratio": 1.0
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 1.0,
+     "35-44": 1.0,
+     "25-34": 1.0,
+     "65+": 1.0,
+     "55-64": 1.0,
+     "<25": 1.0
+    },
+    "approval_among_repayers": {
+     "45-54": 1.0,
+     "35-44": 1.0,
+     "25-34": 1.0,
+     "65+": 1.0,
+     "55-64": 1.0,
+     "<25": 1.0
+    },
+    "approval_ratio": 1.0,
+    "repayer_ratio": 1.0
+   }
+  },
+  "rule_A": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.9126806735210848,
+    "default_approved": 0.08424489795918368,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 56.06589236401057
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.9370402313429049,
+    "default_approved": 0.06859772604223065,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 69.30426923107107
+   },
+   "thin_approval_ratio": 0.9740037225649217,
+   "gender": {
+    "approval": {
+     "M": 0.9236670259303874,
+     "F": 0.9386034255599472
+    },
+    "approval_among_repayers": {
+     "M": 0.9381049954073342,
+     "F": 0.946310387542028
+    },
+    "approval_ratio": 0.9840865702992196,
+    "repayer_ratio": 0.9913290689368773
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.9504723733180647,
+     "35-44": 0.9480925578486554,
+     "25-34": 0.9179596766700734,
+     "65+": 0.9192273924495171,
+     "55-64": 0.930370696293037,
+     "<25": 0.8517924023542001
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9575253924284395,
+     "35-44": 0.958212519188129,
+     "25-34": 0.9327470253491982,
+     "65+": 0.9215328467153284,
+     "55-64": 0.9362373000116782,
+     "<25": 0.8715083798882681
+    },
+    "approval_ratio": 0.8961779703081991,
+    "repayer_ratio": 0.9095147083098818
+   }
+  },
+  "rule_BC": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.7785724929220682,
+    "default_approved": 0.07311004784688996,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 55.416478930095366
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.8841763482319517,
+    "default_approved": 0.058383061739729174,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 71.47961590015628
+   },
+   "thin_approval_ratio": 0.8805624516861882,
+   "gender": {
+    "approval": {
+     "M": 0.8393457173651176,
+     "F": 0.8841238471673254
+    },
+    "approval_among_repayers": {
+     "M": 0.8644103723592171,
+     "F": 0.9000176959830118
+    },
+    "approval_ratio": 0.9493531025707835,
+    "repayer_ratio": 0.9604370849787527
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.9134459394980438,
+     "35-44": 0.8969668542839274,
+     "25-34": 0.8000557465390691,
+     "65+": 0.9078138718173837,
+     "55-64": 0.905290947090529,
+     "<25": 0.6206527554842162
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9257207345850005,
+     "35-44": 0.9159986355108306,
+     "25-34": 0.8286601138127263,
+     "65+": 0.9124087591240876,
+     "55-64": 0.9163844447039589,
+     "<25": 0.6480446927374302
+    },
+    "approval_ratio": 0.6794630406100189,
+    "repayer_ratio": 0.7000434024284309
+   }
+  },
+  "scorecard_A": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8571002831172702,
+    "default_approved": 0.07597357440890125,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 57.83622860921017
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.909263862817716,
+    "default_approved": 0.06229599665225276,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 70.97808371183676
+   },
+   "thin_approval_ratio": 0.9426309767345243,
+   "gender": {
+    "approval": {
+     "M": 0.8609649400874912,
+     "F": 0.9228260869565217
+    },
+    "approval_among_repayers": {
+     "M": 0.8853953225464566,
+     "F": 0.9342063351619182
+    },
+    "approval_ratio": 0.9329655416731355,
+    "repayer_ratio": 0.9477513577265545
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.9280465693291344,
+     "35-44": 0.9133051907442151,
+     "25-34": 0.8157576883768466,
+     "65+": 0.9956101843722563,
+     "55-64": 0.987020129798702,
+     "<25": 0.6966292134831461
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9399815327793167,
+     "35-44": 0.9308374552276991,
+     "25-34": 0.8398344542162441,
+     "65+": 0.9963503649635036,
+     "55-64": 0.9904239168515707,
+     "<25": 0.7200496585971446
+    },
+    "approval_ratio": 0.6997007708618196,
+    "repayer_ratio": 0.7226872031341306
+   }
+  },
+  "scorecard_B": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8086723290120698,
+    "default_approved": 0.07131011608623548,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 57.71384518934904
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.8879559636751053,
+    "default_approved": 0.05667761748321668,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 72.52513825603494
+   },
+   "thin_approval_ratio": 0.9107121998089933,
+   "gender": {
+    "approval": {
+     "M": 0.8345273568756736,
+     "F": 0.8981884057971015
+    },
+    "approval_among_repayers": {
+     "M": 0.8628559316046068,
+     "F": 0.9148469297469475
+    },
+    "approval_ratio": 0.9291228337946185,
+    "repayer_ratio": 0.9431697298730383
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.9134459394980438,
+     "35-44": 0.8887585991244528,
+     "25-34": 0.7852829136857753,
+     "65+": 0.9859525899912204,
+     "55-64": 0.965680343196568,
+     "<25": 0.608346709470305
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9293115830511952,
+     "35-44": 0.9096878731025072,
+     "25-34": 0.8158303155716503,
+     "65+": 0.9863138686131386,
+     "55-64": 0.9730234730818639,
+     "<25": 0.6443202979515829
+    },
+    "approval_ratio": 0.6170141603621349,
+    "repayer_ratio": 0.6532609126317621
+   }
+  },
+  "scorecard_C": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8170168380271197,
+    "default_approved": 0.07094656210103957,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 58.10668528705334
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.8860027395870326,
+    "default_approved": 0.05620132844709116,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 72.71804349808959
+   },
+   "thin_approval_ratio": 0.9221380493788683,
+   "gender": {
+    "approval": {
+     "M": 0.8349711532365435,
+     "F": 0.897266139657444
+    },
+    "approval_among_repayers": {
+     "M": 0.8639157775736593,
+     "F": 0.9142452663245443
+    },
+    "approval_ratio": 0.9305724537374348,
+    "repayer_ratio": 0.9449496862551775
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.9173585265769635,
+     "35-44": 0.8815666041275797,
+     "25-34": 0.7882560624361238,
+     "65+": 0.9780509218612818,
+     "55-64": 0.958420415795842,
+     "<25": 0.6474050294275013
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9333128141992408,
+     "35-44": 0.9036329524134402,
+     "25-34": 0.8191412312467666,
+     "65+": 0.9799270072992701,
+     "55-64": 0.9664837089804975,
+     "<25": 0.6821849782743638
+    },
+    "approval_ratio": 0.6619338676103447,
+    "repayer_ratio": 0.6961589722427399
+   }
+  },
+  "gbm_A": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8532260467888542,
+    "default_approved": 0.07125392944463849,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 59.55265989533225
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.9024148952361626,
+    "default_approved": 0.05914265635980323,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 72.20390883368911
+   },
+   "thin_approval_ratio": 0.9454919807873565,
+   "gender": {
+    "approval": {
+     "M": 0.8524694097508401,
+     "F": 0.9174901185770751
+    },
+    "approval_among_repayers": {
+     "M": 0.8806613438846888,
+     "F": 0.9316935055742347
+    },
+    "approval_ratio": 0.9291319791791601,
+    "repayer_ratio": 0.9452264490583809
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.9241339822502147,
+     "35-44": 0.9061913696060038,
+     "25-34": 0.8127845396264982,
+     "65+": 0.9973661106233538,
+     "55-64": 0.970080299197008,
+     "<25": 0.7073301230604602
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9380322150405253,
+     "35-44": 0.9262323042810847,
+     "25-34": 0.8419037765131919,
+     "65+": 0.9981751824817519,
+     "55-64": 0.9761765736307368,
+     "<25": 0.7417752948479206
+    },
+    "approval_ratio": 0.7091980723291058,
+    "repayer_ratio": 0.7431313739975511
+   }
+  },
+  "gbm_B": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8313217106243481,
+    "default_approved": 0.0682918085678437,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 59.787971932617566
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.8873978996499416,
+    "default_approved": 0.053368779121287485,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 74.2392967036689
+   },
+   "thin_approval_ratio": 0.9368082919198768,
+   "gender": {
+    "approval": {
+     "M": 0.8345273568756736,
+     "F": 0.9024703557312252
+    },
+    "approval_among_repayers": {
+     "M": 0.867872535858122,
+     "F": 0.9212882675632631
+    },
+    "approval_ratio": 0.9247144258821655,
+    "repayer_ratio": 0.9420206100676592
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.9130642236854661,
+     "35-44": 0.8871169480925578,
+     "25-34": 0.8000557465390691,
+     "65+": 0.9885864793678666,
+     "55-64": 0.947860521394786,
+     "<25": 0.6912787586944891
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9293115830511952,
+     "35-44": 0.9128432543066689,
+     "25-34": 0.8346611484738748,
+     "65+": 0.9917883211678832,
+     "55-64": 0.95877612986103,
+     "<25": 0.7374301675977654
+    },
+    "approval_ratio": 0.699259774558635,
+    "repayer_ratio": 0.7435358451583725
+   }
+  },
+  "gbm_C": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8252123379526151,
+    "default_approved": 0.062116287468400144,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 63.099028846336786
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.8815889604789204,
+    "default_approved": 0.050612879093054036,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 75.38029011418553
+   },
+   "thin_approval_ratio": 0.9360511246696205,
+   "gender": {
+    "approval": {
+     "M": 0.8347809547961706,
+     "F": 0.8934453227931489
+    },
+    "approval_among_repayers": {
+     "M": 0.8715466685508373,
+     "F": 0.915023889577066
+    },
+    "approval_ratio": 0.9343391626769305,
+    "repayer_ratio": 0.9524851520037095
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.9034258994178834,
+     "35-44": 0.8777360850531583,
+     "25-34": 0.8028430734925207,
+     "65+": 0.9894644424934153,
+     "55-64": 0.934990650093499,
+     "<25": 0.7110754414125201
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9229506514825074,
+     "35-44": 0.9057649667405765,
+     "25-34": 0.8416968442834971,
+     "65+": 0.9927007299270073,
+     "55-64": 0.9492000467126007,
+     "<25": 0.7579143389199255
+    },
+    "approval_ratio": 0.7186467859528486,
+    "repayer_ratio": 0.7634872384708074
+   }
+  },
+  "gbm_A_reduced": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8591864103710326,
+    "default_approved": 0.07041276448144294,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 60.83924615005663
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.9024656283293593,
+    "default_approved": 0.05916743963796835,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 72.32320903776909
+   },
+   "thin_approval_ratio": 0.9520433614314542,
+   "gender": {
+    "approval": {
+     "M": 0.8509478222278577,
+     "F": 0.9196640316205533
+    },
+    "approval_among_repayers": {
+     "M": 0.8793895287218257,
+     "F": 0.9338524155016811
+    },
+    "approval_ratio": 0.9252811820077276,
+    "repayer_ratio": 0.9416793426072609
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.92795114037599,
+     "35-44": 0.9006410256410257,
+     "25-34": 0.8190095698225401,
+     "65+": 0.9973661106233538,
+     "55-64": 0.965460345396546,
+     "<25": 0.7330123060460139
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9428542115522724,
+     "35-44": 0.921371311615214,
+     "25-34": 0.8470770822555613,
+     "65+": 0.9981751824817519,
+     "55-64": 0.9719724395655728,
+     "<25": 0.765983860955928
+    },
+    "approval_ratio": 0.7349480779809946,
+    "repayer_ratio": 0.76738419708199
+   }
+  },
+  "gbm_B_reduced": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8313217106243481,
+    "default_approved": 0.06954651371213479,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 59.52545766493047
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.8881081629546953,
+    "default_approved": 0.05346890977121476,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 74.33118921315516
+   },
+   "thin_approval_ratio": 0.9360590807527078,
+   "gender": {
+    "approval": {
+     "M": 0.8372535345210169,
+     "F": 0.9019762845849802
+    },
+    "approval_among_repayers": {
+     "M": 0.8704868225817848,
+     "F": 0.9205450362767652
+    },
+    "approval_ratio": 0.9282434015504701,
+    "repayer_ratio": 0.9456211138811352
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.913541368451188,
+     "35-44": 0.8840681676047529,
+     "25-34": 0.8066524203289046,
+     "65+": 0.9920983318700615,
+     "55-64": 0.9458805411945881,
+     "<25": 0.6939539860888175
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9300297527444342,
+     "35-44": 0.9090056285178236,
+     "25-34": 0.8414899120538024,
+     "65+": 0.9945255474452555,
+     "55-64": 0.9564404998248277,
+     "<25": 0.7405338299193048
+    },
+    "approval_ratio": 0.6994810532346577,
+    "repayer_ratio": 0.744610162928035
+   }
+  },
+  "gbm_C_reduced": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.823573237967516,
+    "default_approved": 0.06169712321331645,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 63.10503198046059
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.882730455075846,
+    "default_approved": 0.050806057645334635,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 75.3228072082148
+   },
+   "thin_approval_ratio": 0.9329838267523611,
+   "gender": {
+    "approval": {
+     "M": 0.8359855449185317,
+     "F": 0.8939393939393939
+    },
+    "approval_among_repayers": {
+     "M": 0.8723945453260793,
+     "F": 0.9155901610334454
+    },
+    "approval_ratio": 0.9351702705868321,
+    "repayer_ratio": 0.9528221058441582
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.905811623246493,
+     "35-44": 0.8748436522826767,
+     "25-34": 0.8063736876335594,
+     "65+": 0.990342405618964,
+     "55-64": 0.9351006489935101,
+     "<25": 0.7142857142857143
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9256181389145378,
+     "35-44": 0.902268463244073,
+     "25-34": 0.8455250905328505,
+     "65+": 0.9927007299270073,
+     "55-64": 0.9495503912180311,
+     "<25": 0.7597765363128491
+    },
+    "approval_ratio": 0.7212512664640324,
+    "repayer_ratio": 0.76536312849162
+   }
+  },
+  "gbm_mono_C": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8219341379824169,
+    "default_approved": 0.06182015953589558,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 63.113530164040206
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.8784435087007255,
+    "default_approved": 0.05064972567138319,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 75.00266305933727
+   },
+   "thin_approval_ratio": 0.9356710247630042,
+   "gender": {
+    "approval": {
+     "M": 0.8319913776707031,
+     "F": 0.8900856389986824
+    },
+    "approval_among_repayers": {
+     "M": 0.8686497562354272,
+     "F": 0.9115908688727659
+    },
+    "approval_ratio": 0.934731829407636,
+    "repayer_ratio": 0.9528943146496873
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.8999904571046856,
+     "35-44": 0.8792213883677298,
+     "25-34": 0.79596766700734,
+     "65+": 0.9885864793678666,
+     "55-64": 0.9326806731932681,
+     "<25": 0.6934189406099518
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9195649943572382,
+     "35-44": 0.9062766501790892,
+     "25-34": 0.8351784790481117,
+     "65+": 0.9917883211678832,
+     "55-64": 0.9475651056872592,
+     "<25": 0.7374301675977654
+    },
+    "approval_ratio": 0.7014246655015409,
+    "repayer_ratio": 0.7435358451583725
+   }
+  },
+  "gbm_mono_C_reduced": {
+   "thin_file": {
+    "applicants": 6711,
+    "approved": 0.8256593652212785,
+    "default_approved": 0.06424833062624075,
+    "observed_default": 0.09983609000149009,
+    "profit_amount": 62.0084360460278
+   },
+   "with_record": {
+    "applicants": 39422,
+    "approved": 0.8796864694840445,
+    "default_approved": 0.05060699558810808,
+    "observed_default": 0.07749479985794734,
+    "profit_amount": 75.23577879959294
+   },
+   "thin_approval_ratio": 0.9385836816446045,
+   "gender": {
+    "approval": {
+     "M": 0.8328155709123185,
+     "F": 0.892094861660079
+    },
+    "approval_among_repayers": {
+     "M": 0.8694269766127323,
+     "F": 0.9132542912758804
+    },
+    "approval_ratio": 0.933550462741766,
+    "repayer_ratio": 0.9520097358623759
+   },
+   "age_band": {
+    "approval": {
+     "45-54": 0.9054299074339155,
+     "35-44": 0.8760944340212633,
+     "25-34": 0.802935984390969,
+     "65+": 0.9877085162423178,
+     "55-64": 0.927950720492795,
+     "<25": 0.7073301230604602
+    },
+    "approval_among_repayers": {
+     "45-54": 0.9248999692212989,
+     "35-44": 0.9026095855364148,
+     "25-34": 0.8420072426280393,
+     "65+": 0.9908759124087592,
+     "55-64": 0.9430106271166647,
+     "<25": 0.7517070142768467
+    },
+    "approval_ratio": 0.7161324534807681,
+    "repayer_ratio": 0.7586288099884199
+   }
+  }
+ },
+ "gates": {
+  "rule_A": {
+   "lift_d12": false,
+   "default_d13": false,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": true,
+   "all": false
+  },
+  "rule_BC": {
+   "lift_d12": false,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": false,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "scorecard_A": {
+   "lift_d12": false,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "scorecard_B": {
+   "lift_d12": false,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": false,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "scorecard_C": {
+   "lift_d12": false,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "gbm_A": {
+   "lift_d12": false,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "gbm_B": {
+   "lift_d12": true,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "gbm_C": {
+   "lift_d12": true,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "gbm_A_reduced": {
+   "lift_d12": false,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "gbm_B_reduced": {
+   "lift_d12": true,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "gbm_C_reduced": {
+   "lift_d12": true,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "gbm_mono_C": {
+   "lift_d12": true,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  },
+  "gbm_mono_C_reduced": {
+   "lift_d12": true,
+   "default_d13": true,
+   "thin_profit_d72": true,
+   "thin_ratio_d72": true,
+   "gender_d15": true,
+   "age_d73": false,
+   "all": false
+  }
+ },
+ "targets": {
+  "min_lift": 0.1,
+  "max_default_approved": 0.065,
+  "min_thin_approval_ratio": 0.92,
+  "min_repayer_ratio": 0.8
+ },
+ "lifts": [
+  {
+   "policy": "rule_A",
+   "reference": "approve_all",
+   "lift": 0.03382739724514994,
+   "low": 0.023539593045344198,
+   "high": 0.044682316048935314
+  },
+  {
+   "policy": "rule_BC",
+   "reference": "approve_all",
+   "lift": 0.061284726590622896,
+   "low": 0.045493013377995425,
+   "high": 0.07798501570691888
+  },
+  {
+   "policy": "scorecard_A",
+   "reference": "approve_all",
+   "lift": 0.059658689300314593,
+   "low": 0.04749145020267258,
+   "high": 0.07278769982738735
+  },
+  {
+   "policy": "scorecard_B",
+   "reference": "approve_all",
+   "lift": 0.07988917921617045,
+   "low": 0.06469816904251505,
+   "high": 0.09512525963388035
+  },
+  {
+   "policy": "scorecard_C",
+   "reference": "approve_all",
+   "lift": 0.08325749197189558,
+   "low": 0.06821023083726305,
+   "high": 0.09840815723991364
+  },
+  {
+   "policy": "gbm_A",
+   "reference": "approve_all",
+   "lift": 0.07944656964537566,
+   "low": 0.06558175295841759,
+   "high": 0.09377123516918935
+  },
+  {
+   "policy": "gbm_B",
+   "reference": "approve_all",
+   "lift": 0.10688421973328999,
+   "low": 0.08964820450991041,
+   "high": 0.12372545795124167
+  },
+  {
+   "policy": "gbm_C",
+   "reference": "approve_all",
+   "lift": 0.12885351662480793,
+   "low": 0.10980732656976942,
+   "high": 0.1482412608617082
+  },
+  {
+   "policy": "gbm_A_reduced",
+   "reference": "approve_all",
+   "lift": 0.08369246876674885,
+   "low": 0.0699088435173828,
+   "high": 0.09889646331841669
+  },
+  {
+   "policy": "gbm_B_reduced",
+   "reference": "approve_all",
+   "lift": 0.10755691668326839,
+   "low": 0.09000885057183078,
+   "high": 0.12532304438779845
+  },
+  {
+   "policy": "gbm_C_reduced",
+   "reference": "approve_all",
+   "lift": 0.1281048423617841,
+   "low": 0.10868034467751837,
+   "high": 0.14783113597279252
+  },
+  {
+   "policy": "gbm_mono_C",
+   "reference": "approve_all",
+   "lift": 0.12388351525693997,
+   "low": 0.10509575550948658,
+   "high": 0.1437191813555985
+  },
+  {
+   "policy": "gbm_mono_C_reduced",
+   "reference": "approve_all",
+   "lift": 0.12467997463650793,
+   "low": 0.10629209219281435,
+   "high": 0.14432900636044776
+  },
+  {
+   "policy": "gbm_A",
+   "reference": "scorecard_C",
+   "lift": -0.0035180207427716326,
+   "low": -0.013990580594590546,
+   "high": 0.0064342238699327476
+  },
+  {
+   "policy": "gbm_B",
+   "reference": "scorecard_C",
+   "lift": 0.021810814082980245,
+   "low": 0.012534095062663854,
+   "high": 0.032578059869290486
+  },
+  {
+   "policy": "gbm_C",
+   "reference": "scorecard_C",
+   "lift": 0.04209158486401243,
+   "low": 0.03101651753506243,
+   "high": 0.05388528787813489
+  },
+  {
+   "policy": "gbm_A_reduced",
+   "reference": "scorecard_C",
+   "lift": 0.0004015451525394287,
+   "low": -0.009484700754481401,
+   "high": 0.011160450421897249
+  },
+  {
+   "policy": "gbm_B_reduced",
+   "reference": "scorecard_C",
+   "lift": 0.02243180858794691,
+   "low": 0.013061015858693148,
+   "high": 0.03320646936525164
+  },
+  {
+   "policy": "gbm_C_reduced",
+   "reference": "scorecard_C",
+   "lift": 0.04140045254452973,
+   "low": 0.030177237553673315,
+   "high": 0.05348307794978375
+  },
+  {
+   "policy": "gbm_mono_C",
+   "reference": "scorecard_C",
+   "lift": 0.037503570098639694,
+   "low": 0.026923010985598968,
+   "high": 0.04896066395330424
+  },
+  {
+   "policy": "gbm_mono_C_reduced",
+   "reference": "scorecard_C",
+   "lift": 0.038238814844667735,
+   "low": 0.027792934985566637,
+   "high": 0.04911970058731998
+  },
+  {
+   "policy": "gbm_B",
+   "reference": "gbm_A",
+   "lift": 0.025418256780350257,
+   "low": 0.01583843444099047,
+   "high": 0.03614245955670544
+  },
+  {
+   "policy": "gbm_C",
+   "reference": "gbm_B",
+   "lift": 0.01984787252347986,
+   "low": 0.011526814313783124,
+   "high": 0.02961439870589522
+  },
+  {
+   "policy": "gbm_B_reduced",
+   "reference": "gbm_A_reduced",
+   "lift": 0.022021420840616868,
+   "low": 0.011722741897742667,
+   "high": 0.032627905277049465
+  },
+  {
+   "policy": "gbm_C_reduced",
+   "reference": "gbm_B_reduced",
+   "lift": 0.01855247831420659,
+   "low": 0.010169068776143436,
+   "high": 0.028130777038886633
+  },
+  {
+   "policy": "gbm_C_reduced",
+   "reference": "gbm_C",
+   "lift": -0.0006632164864597279,
+   "low": -0.006305279656423854,
+   "high": 0.004643735870997061
+  },
+  {
+   "policy": "gbm_mono_C",
+   "reference": "gbm_C",
+   "lift": -0.004402698219630574,
+   "low": -0.010280984934614216,
+   "high": 0.0010699450104611477
+  },
+  {
+   "policy": "gbm_mono_C_reduced",
+   "reference": "gbm_C_reduced",
+   "lift": -0.0030359480756292356,
+   "low": -0.008957552125616438,
+   "high": 0.0025520110095415267
+  },
+  {
+   "policy": "gbm_A",
+   "reference": "scorecard_A",
+   "lift": 0.018673824453916188,
+   "low": 0.008918809348904677,
+   "high": 0.028224391566314136
+  },
+  {
+   "policy": "gbm_B",
+   "reference": "scorecard_B",
+   "lift": 0.024997972974146965,
+   "low": 0.015501335354503576,
+   "high": 0.03491611842222566
+  }
+ ],
+ "seed_spread": {
+  "gbm_A": {
+   "lifts": [
+    0.07944656964537566,
+    0.07876958939534418,
+    0.07709790983765008,
+    0.07800091990343949,
+    0.07828962565882724
+   ],
+   "sd": 0.0008757175065639758,
+   "min": 0.07709790983765008,
+   "max": 0.07944656964537566,
+   "mean": 0.07832092288812734,
+   "auc_sd": 0.0003166337304512426
+  },
+  "gbm_B": {
+   "lifts": [
+    0.10688421973329021,
+    0.10717913399540424,
+    0.10692470093588602,
+    0.10680021213199375,
+    0.10905256184209144
+   ],
+   "sd": 0.0009521501063318855,
+   "min": 0.10680021213199375,
+   "max": 0.10905256184209144,
+   "mean": 0.10736816572773314,
+   "auc_sd": 0.0004219020170754874
+  },
+  "gbm_C": {
+   "lifts": [
+    0.12885351662480793,
+    0.130627513332654,
+    0.12985432940797348,
+    0.1295123075389819,
+    0.1276533052521045
+   ],
+   "sd": 0.001120892282969103,
+   "min": 0.1276533052521045,
+   "max": 0.130627513332654,
+   "mean": 0.12930019443130436,
+   "auc_sd": 0.0005928402939224591
+  },
+  "gbm_A_reduced": {
+   "lifts": [
+    0.08369246876674885,
+    0.08401993676878994,
+    0.08474393439100458,
+    0.08001332476848377,
+    0.08079678795376943
+   ],
+   "sd": 0.002105613101973862,
+   "min": 0.08001332476848377,
+   "max": 0.08474393439100458,
+   "mean": 0.08265329052975931,
+   "auc_sd": 0.000504679706633719
+  },
+  "gbm_B_reduced": {
+   "lifts": [
+    0.10755691668326817,
+    0.10633292831865404,
+    0.10377834694225707,
+    0.10735589566792636,
+    0.10504738130579394
+   ],
+   "sd": 0.0015980837752278695,
+   "min": 0.10377834694225707,
+   "max": 0.10755691668326817,
+   "mean": 0.10601429378357992,
+   "auc_sd": 0.0003141499725319752
+  },
+  "gbm_C_reduced": {
+   "lifts": [
+    0.1281048423617841,
+    0.12382048827137182,
+    0.12870322309653282,
+    0.12491271779362889,
+    0.12532952084134252
+   ],
+   "sd": 0.002119440780184263,
+   "min": 0.12382048827137182,
+   "max": 0.12870322309653282,
+   "mean": 0.12617415847293204,
+   "auc_sd": 0.0007668936593086933
+  },
+  "gbm_mono_C": {
+   "lifts": [
+    0.12388351525693997,
+    0.12480349424183701,
+    0.12471204422682813,
+    0.12380871669080129,
+    0.12422742725798885
+   ],
+   "sd": 0.0004589478897779939,
+   "min": 0.12380871669080129,
+   "max": 0.12480349424183701,
+   "mean": 0.12428703953487905,
+   "auc_sd": 0.00032757786994082533
+  },
+  "gbm_mono_C_reduced": {
+   "lifts": [
+    0.12467997463650815,
+    0.12266538645159475,
+    0.1253884222127355,
+    0.12284117382924209,
+    0.12347012763738285
+   ],
+   "sd": 0.001184540550712742,
+   "min": 0.12266538645159475,
+   "max": 0.1253884222127355,
+   "mean": 0.12380901695349267,
+   "auc_sd": 0.0004268971015014703
+  }
+ },
+ "hypotheses": {
+  "H1": {
+   "text": "Gradient boosting beats the stage C scorecard in money",
+   "policy": "gbm_C",
+   "reference": "scorecard_C",
+   "test": "above_zero",
+   "verdict": "supported",
+   "evidence": "+4.2% [+3.1%, +5.4%]"
+  },
+  "H2": {
+   "text": "gbm_C reaches the +10% target",
+   "policy": "gbm_C",
+   "reference": "approve_all",
+   "test": "point_at_target",
+   "verdict": "supported",
+   "evidence": "+12.9% [+11.0%, +14.8%]"
+  },
+  "H3": {
+   "text": "Home Credit's own history adds profit",
+   "policy": "gbm_C",
+   "reference": "gbm_B",
+   "test": "above_zero",
+   "verdict": "supported",
+   "evidence": "+2.0% [+1.2%, +3.0%]"
+  },
+  "H4": {
+   "text": "The credit bureau adds profit",
+   "policy": "gbm_B",
+   "reference": "gbm_A",
+   "test": "above_zero",
+   "verdict": "supported",
+   "evidence": "+2.5% [+1.6%, +3.6%]"
+  },
+  "H5": {
+   "text": "Dropping the age proxies costs no significant profit",
+   "policy": "gbm_C_reduced",
+   "reference": "gbm_C",
+   "test": "not_below_zero",
+   "verdict": "supported",
+   "evidence": "-0.1% [-0.6%, +0.5%]"
+  },
+  "H6": {
+   "text": "Monotone constraints cost no significant profit",
+   "policy": "gbm_mono_C",
+   "reference": "gbm_C",
+   "test": "not_below_zero",
+   "verdict": "supported",
+   "evidence": "-0.4% [-1.0%, +0.1%]"
+  },
+  "H7": {
+   "text": "Seed noise is small (sd of gbm_C's lift < 0.3 points)",
+   "policy": "gbm_C",
+   "test": "seed_sd",
+   "max_sd": 0.003,
+   "verdict": "supported",
+   "evidence": "sd 0.11 points"
+  }
+ },
+ "calibration": {
+  "scorecard_A": {
+   "mean_pred": 0.08025114962204279,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.00502736111275022,
+   "deciles": {
+    "pred": [
+     0.0167,
+     0.0268,
+     0.0356,
+     0.045,
+     0.0555,
+     0.0684,
+     0.0845,
+     0.1067,
+     0.1404,
+     0.2228
+    ],
+    "obs": [
+     0.0245,
+     0.0247,
+     0.0299,
+     0.0462,
+     0.0622,
+     0.0618,
+     0.0822,
+     0.1008,
+     0.1429,
+     0.2323
+    ]
+   },
+   "thin_pred": 0.09274107744745122,
+   "thin_obs": 0.09983609000149009
+  },
+  "scorecard_B": {
+   "mean_pred": 0.08018934854430133,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.002238742018122187,
+   "deciles": {
+    "pred": [
+     0.0135,
+     0.0217,
+     0.0294,
+     0.0381,
+     0.0484,
+     0.0615,
+     0.0802,
+     0.1075,
+     0.1517,
+     0.2498
+    ],
+    "obs": [
+     0.018,
+     0.0219,
+     0.0293,
+     0.041,
+     0.0477,
+     0.054,
+     0.0804,
+     0.1097,
+     0.1552,
+     0.2503
+    ]
+   },
+   "thin_pred": 0.10111192406592444,
+   "thin_obs": 0.09983609000149009
+  },
+  "scorecard_C": {
+   "mean_pred": 0.07998599238078019,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.0017729897577508564,
+   "deciles": {
+    "pred": [
+     0.0131,
+     0.0209,
+     0.0283,
+     0.0367,
+     0.0468,
+     0.06,
+     0.0784,
+     0.1058,
+     0.151,
+     0.2587
+    ],
+    "obs": [
+     0.0156,
+     0.0197,
+     0.0299,
+     0.0364,
+     0.044,
+     0.0603,
+     0.0776,
+     0.1106,
+     0.1535,
+     0.2599
+    ]
+   },
+   "thin_pred": 0.09932224006853688,
+   "thin_obs": 0.09983609000149009
+  },
+  "gbm_A": {
+   "mean_pred": 0.07996208127227586,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.0034947004901829696,
+   "deciles": {
+    "pred": [
+     0.0144,
+     0.0241,
+     0.0324,
+     0.0412,
+     0.0508,
+     0.0626,
+     0.078,
+     0.1005,
+     0.1391,
+     0.2564
+    ],
+    "obs": [
+     0.0163,
+     0.0232,
+     0.0282,
+     0.0395,
+     0.055,
+     0.065,
+     0.0737,
+     0.1023,
+     0.1502,
+     0.254
+    ]
+   },
+   "thin_pred": 0.0942167979887939,
+   "thin_obs": 0.09983609000149009
+  },
+  "gbm_B": {
+   "mean_pred": 0.08012057454172103,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.0029276300050447668,
+   "deciles": {
+    "pred": [
+     0.0106,
+     0.0184,
+     0.0257,
+     0.034,
+     0.044,
+     0.057,
+     0.0745,
+     0.1017,
+     0.148,
+     0.2872
+    ],
+    "obs": [
+     0.0104,
+     0.0171,
+     0.0275,
+     0.0312,
+     0.0405,
+     0.0598,
+     0.0789,
+     0.1069,
+     0.1515,
+     0.2835
+    ]
+   },
+   "thin_pred": 0.10117418516477365,
+   "thin_obs": 0.09983609000149009
+  },
+  "gbm_C": {
+   "mean_pred": 0.08000676162107256,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.0031615763210675633,
+   "deciles": {
+    "pred": [
+     0.0084,
+     0.0154,
+     0.0222,
+     0.0301,
+     0.0399,
+     0.0529,
+     0.0711,
+     0.0995,
+     0.1511,
+     0.3094
+    ],
+    "obs": [
+     0.0087,
+     0.0141,
+     0.0228,
+     0.0327,
+     0.0418,
+     0.0531,
+     0.0754,
+     0.101,
+     0.1591,
+     0.2987
+    ]
+   },
+   "thin_pred": 0.09993323541511274,
+   "thin_obs": 0.09983609000149009
+  },
+  "gbm_A_reduced": {
+   "mean_pred": 0.08003958802569283,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.002025286737134593,
+   "deciles": {
+    "pred": [
+     0.0145,
+     0.0247,
+     0.0331,
+     0.0418,
+     0.0516,
+     0.0632,
+     0.0788,
+     0.1007,
+     0.1392,
+     0.2528
+    ],
+    "obs": [
+     0.0154,
+     0.0241,
+     0.0297,
+     0.0399,
+     0.0509,
+     0.0642,
+     0.0806,
+     0.103,
+     0.1444,
+     0.2553
+    ]
+   },
+   "thin_pred": 0.09241437953510208,
+   "thin_obs": 0.09983609000149009
+  },
+  "gbm_B_reduced": {
+   "mean_pred": 0.08013894374089317,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.004311299043707907,
+   "deciles": {
+    "pred": [
+     0.0109,
+     0.0187,
+     0.026,
+     0.0342,
+     0.0442,
+     0.0571,
+     0.0747,
+     0.1015,
+     0.1479,
+     0.286
+    ],
+    "obs": [
+     0.01,
+     0.0189,
+     0.0217,
+     0.0388,
+     0.0399,
+     0.054,
+     0.0826,
+     0.1054,
+     0.1561,
+     0.2802
+    ]
+   },
+   "thin_pred": 0.10099457296691979,
+   "thin_obs": 0.09983609000149009
+  },
+  "gbm_C_reduced": {
+   "mean_pred": 0.07998014109893373,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.0019255382101387758,
+   "deciles": {
+    "pred": [
+     0.009,
+     0.0161,
+     0.0228,
+     0.0306,
+     0.0405,
+     0.0533,
+     0.0714,
+     0.0999,
+     0.1506,
+     0.3056
+    ],
+    "obs": [
+     0.0098,
+     0.0134,
+     0.0234,
+     0.0314,
+     0.0449,
+     0.0522,
+     0.0718,
+     0.1064,
+     0.1502,
+     0.3039
+    ]
+   },
+   "thin_pred": 0.09963718076124801,
+   "thin_obs": 0.09983609000149009
+  },
+  "gbm_mono_C": {
+   "mean_pred": 0.08000313488690806,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.005050766721461312,
+   "deciles": {
+    "pred": [
+     0.0083,
+     0.0147,
+     0.0209,
+     0.0283,
+     0.0377,
+     0.0504,
+     0.0688,
+     0.0983,
+     0.1527,
+     0.3201
+    ],
+    "obs": [
+     0.0095,
+     0.0152,
+     0.0204,
+     0.0327,
+     0.042,
+     0.0548,
+     0.0737,
+     0.103,
+     0.1569,
+     0.2991
+    ]
+   },
+   "thin_pred": 0.1000737052313767,
+   "thin_obs": 0.09983609000149009
+  },
+  "gbm_mono_C_reduced": {
+   "mean_pred": 0.08015438457442493,
+   "mean_obs": 0.08074480306938633,
+   "ece": 0.0035274543808377877,
+   "deciles": {
+    "pred": [
+     0.0088,
+     0.0154,
+     0.0217,
+     0.0291,
+     0.0385,
+     0.0511,
+     0.0694,
+     0.0986,
+     0.1518,
+     0.3172
+    ],
+    "obs": [
+     0.0095,
+     0.0158,
+     0.0219,
+     0.0332,
+     0.0405,
+     0.0533,
+     0.077,
+     0.101,
+     0.1526,
+     0.3026
+    ]
+   },
+   "thin_pred": 0.09990335914105691,
+   "thin_obs": 0.09983609000149009
+  }
+ },
+ "details": {
+  "gbm_A": {
+   "n_features": 83,
+   "n_constrained": 0,
+   "rounds": 1191,
+   "cv_logloss": 0.2511404606151849,
+   "cv_auc": 0.7401434661648956,
+   "cv_lift": 0.07647521160937742,
+   "train_auc": 0.7795659175864244,
+   "top_features": {
+    "EXT_SOURCE_12_MEAN": 0.1296,
+    "CREDIT_TERM": 0.1239,
+    "EXT_SOURCE_2": 0.0857,
+    "ORGANIZATION_TYPE": 0.0692,
+    "EXT_SOURCE_12_MIN": 0.0629,
+    "CREDIT_GOODS": 0.0491,
+    "EXT_SOURCE_1": 0.0487,
+    "DAYS_EMPLOYED": 0.0464,
+    "OCCUPATION_TYPE": 0.038,
+    "DAYS_LAST_PHONE_CHANGE": 0.0304,
+    "AMT_GOODS_PRICE": 0.0294,
+    "AMT_ANNUITY": 0.0209,
+    "DAYS_ID_PUBLISH": 0.0197,
+    "DAYS_REGISTRATION": 0.0154,
+    "NAME_EDUCATION_TYPE": 0.0137
+   },
+   "gain_by_block": {
+    "application": 1.0
+   },
+   "zero_gain_features": 10
+  },
+  "gbm_B": {
+   "n_features": 117,
+   "n_constrained": 0,
+   "rounds": 1290,
+   "cv_logloss": 0.24240451082348016,
+   "cv_auc": 0.771153403310526,
+   "cv_lift": 0.10758492613037718,
+   "train_auc": 0.8098415291302091,
+   "top_features": {
+    "EXT_SOURCE_MEAN": 0.1119,
+    "EXT_SOURCE_12_MEAN": 0.1003,
+    "EXT_SOURCE_3": 0.0986,
+    "EXT_SOURCE_MIN": 0.0606,
+    "CREDIT_TERM": 0.0605,
+    "ORGANIZATION_TYPE": 0.0594,
+    "CREDIT_GOODS": 0.0322,
+    "EXT_SOURCE_12_MIN": 0.0309,
+    "OCCUPATION_TYPE": 0.0301,
+    "DAYS_EMPLOYED": 0.0276,
+    "BUR_ACTIVE_DEBT_RATIO": 0.0229,
+    "EXT_SOURCE_1": 0.0214,
+    "BUR_DAYS_CREDIT_MAX": 0.0174,
+    "AMT_GOODS_PRICE": 0.016,
+    "AMT_ANNUITY": 0.0159
+   },
+   "gain_by_block": {
+    "application": 0.5851,
+    "application_bureau": 0.2803,
+    "bureau": 0.1347
+   },
+   "zero_gain_features": 14
+  },
+  "gbm_C": {
+   "n_features": 158,
+   "n_constrained": 0,
+   "rounds": 1776,
+   "cv_logloss": 0.23696326494578018,
+   "cv_auc": 0.7876041355226084,
+   "cv_lift": 0.12772084127115857,
+   "train_auc": 0.8366952044112173,
+   "top_features": {
+    "EXT_SOURCE_MEAN": 0.1216,
+    "EXT_SOURCE_MIN": 0.0686,
+    "EXT_SOURCE_3": 0.0618,
+    "ORGANIZATION_TYPE": 0.0527,
+    "EXT_SOURCE_12_MEAN": 0.0471,
+    "CREDIT_TERM": 0.0302,
+    "OCCUPATION_TYPE": 0.0278,
+    "EXT_SOURCE_12_MIN": 0.0259,
+    "CREDIT_GOODS": 0.0254,
+    "DAYS_EMPLOYED": 0.0234,
+    "INST_LATE_SHARE_1Y": 0.0163,
+    "CC_UTIL_LATEST_MEAN": 0.016,
+    "EXT_SOURCE_1": 0.0159,
+    "BUR_ACTIVE_DEBT_RATIO": 0.0158,
+    "PREV_TERM_MEAN": 0.0148
+   },
+   "gain_by_block": {
+    "application": 0.4182,
+    "application_bureau": 0.2592,
+    "bureau": 0.0956,
+    "previous": 0.0879,
+    "installments": 0.0587,
+    "pos": 0.0404,
+    "credit_card": 0.0399
+   },
+   "zero_gain_features": 20
+  },
+  "gbm_A_reduced": {
+   "n_features": 78,
+   "n_constrained": 0,
+   "rounds": 1210,
+   "cv_logloss": 0.25189731313045655,
+   "cv_auc": 0.7372849586085083,
+   "cv_lift": 0.07123228070936616,
+   "train_auc": 0.7753650077301881,
+   "top_features": {
+    "EXT_SOURCE_12_MEAN": 0.1442,
+    "CREDIT_TERM": 0.1342,
+    "EXT_SOURCE_2": 0.0942,
+    "ORGANIZATION_TYPE": 0.0823,
+    "EXT_SOURCE_12_MIN": 0.0801,
+    "CREDIT_GOODS": 0.0498,
+    "OCCUPATION_TYPE": 0.0465,
+    "EXT_SOURCE_1": 0.0453,
+    "DAYS_LAST_PHONE_CHANGE": 0.0274,
+    "AMT_GOODS_PRICE": 0.027,
+    "AMT_ANNUITY": 0.0248,
+    "AMT_CREDIT": 0.0188,
+    "OWN_CAR_AGE": 0.0133,
+    "NAME_EDUCATION_TYPE": 0.0117,
+    "REGION_POPULATION_RELATIVE": 0.0117
+   },
+   "gain_by_block": {
+    "application": 1.0
+   },
+   "zero_gain_features": 11
+  },
+  "gbm_B_reduced": {
+   "n_features": 112,
+   "n_constrained": 0,
+   "rounds": 1271,
+   "cv_logloss": 0.24273140807679594,
+   "cv_auc": 0.7696945746300852,
+   "cv_lift": 0.10659855556527154,
+   "train_auc": 0.8064234175693253,
+   "top_features": {
+    "EXT_SOURCE_MEAN": 0.1504,
+    "EXT_SOURCE_3": 0.0901,
+    "CREDIT_TERM": 0.0676,
+    "ORGANIZATION_TYPE": 0.0587,
+    "EXT_SOURCE_MIN": 0.056,
+    "EXT_SOURCE_12_MIN": 0.0547,
+    "EXT_SOURCE_12_MEAN": 0.0537,
+    "CREDIT_GOODS": 0.035,
+    "OCCUPATION_TYPE": 0.0332,
+    "EXT_SOURCE_2": 0.0276,
+    "BUR_ACTIVE_DEBT_RATIO": 0.0252,
+    "BUR_DAYS_CREDIT_MAX": 0.0211,
+    "EXT_SOURCE_1": 0.0185,
+    "BUR_ACTIVE_END_MAX": 0.0167,
+    "AMT_GOODS_PRICE": 0.0158
+   },
+   "gain_by_block": {
+    "application": 0.5461,
+    "application_bureau": 0.3093,
+    "bureau": 0.1446
+   },
+   "zero_gain_features": 14
+  },
+  "gbm_C_reduced": {
+   "n_features": 153,
+   "n_constrained": 0,
+   "rounds": 1439,
+   "cv_logloss": 0.2374285768889024,
+   "cv_auc": 0.7859548172575266,
+   "cv_lift": 0.12679780261816975,
+   "train_auc": 0.8273203173012249,
+   "top_features": {
+    "EXT_SOURCE_MEAN": 0.1489,
+    "EXT_SOURCE_3": 0.0654,
+    "EXT_SOURCE_MIN": 0.06,
+    "ORGANIZATION_TYPE": 0.0576,
+    "EXT_SOURCE_12_MIN": 0.039,
+    "CREDIT_TERM": 0.0349,
+    "EXT_SOURCE_2": 0.0328,
+    "OCCUPATION_TYPE": 0.0309,
+    "CREDIT_GOODS": 0.0284,
+    "EXT_SOURCE_1": 0.0186,
+    "CC_UTIL_LATEST_MEAN": 0.0182,
+    "INST_LATE_SHARE": 0.0169,
+    "BUR_ACTIVE_DEBT_RATIO": 0.0161,
+    "INST_LATE_SHARE_1Y": 0.0148,
+    "PREV_TERM_MEAN": 0.0144
+   },
+   "gain_by_block": {
+    "application": 0.3952,
+    "application_bureau": 0.2804,
+    "bureau": 0.0983,
+    "previous": 0.0853,
+    "installments": 0.0596,
+    "credit_card": 0.0413,
+    "pos": 0.04
+   },
+   "zero_gain_features": 21
+  },
+  "gbm_mono_C": {
+   "n_features": 158,
+   "n_constrained": 45,
+   "rounds": 1323,
+   "cv_logloss": 0.23794252009244574,
+   "cv_auc": 0.7855621417548497,
+   "cv_lift": 0.12649429166233506,
+   "train_auc": 0.8193513814735683,
+   "top_features": {
+    "EXT_SOURCE_MEAN": 0.134,
+    "EXT_SOURCE_MIN": 0.0722,
+    "EXT_SOURCE_3": 0.0646,
+    "ORGANIZATION_TYPE": 0.0505,
+    "EXT_SOURCE_12_MEAN": 0.049,
+    "CREDIT_TERM": 0.0326,
+    "OCCUPATION_TYPE": 0.0282,
+    "EXT_SOURCE_12_MIN": 0.0254,
+    "CREDIT_GOODS": 0.0249,
+    "DAYS_EMPLOYED": 0.0208,
+    "INST_LATE_SHARE_1Y": 0.0176,
+    "CC_UTIL_LATEST_MEAN": 0.0175,
+    "PREV_TERM_MEAN": 0.0161,
+    "AMT_ANNUITY": 0.0153,
+    "POS_MONTHS_COUNT": 0.0145
+   },
+   "gain_by_block": {
+    "application": 0.4042,
+    "application_bureau": 0.2785,
+    "bureau": 0.0911,
+    "previous": 0.0817,
+    "installments": 0.0553,
+    "pos": 0.0447,
+    "credit_card": 0.0444
+   },
+   "zero_gain_features": 20
+  },
+  "gbm_mono_C_reduced": {
+   "n_features": 153,
+   "n_constrained": 41,
+   "rounds": 1163,
+   "cv_logloss": 0.2382443037675607,
+   "cv_auc": 0.7844218194949101,
+   "cv_lift": 0.12424889528182281,
+   "train_auc": 0.8145843191670441,
+   "top_features": {
+    "EXT_SOURCE_MEAN": 0.1606,
+    "EXT_SOURCE_3": 0.0658,
+    "EXT_SOURCE_MIN": 0.0605,
+    "ORGANIZATION_TYPE": 0.0541,
+    "EXT_SOURCE_12_MIN": 0.0374,
+    "CREDIT_TERM": 0.0372,
+    "OCCUPATION_TYPE": 0.0327,
+    "EXT_SOURCE_2": 0.0312,
+    "CREDIT_GOODS": 0.0276,
+    "CC_UTIL_LATEST_MEAN": 0.0204,
+    "EXT_SOURCE_1": 0.0166,
+    "PREV_TERM_MEAN": 0.0162,
+    "POS_MONTHS_COUNT": 0.0158,
+    "AMT_ANNUITY": 0.0144,
+    "INST_LATE_SHARE_1Y": 0.0144
+   },
+   "gain_by_block": {
+    "application": 0.3849,
+    "application_bureau": 0.2938,
+    "bureau": 0.093,
+    "previous": 0.0839,
+    "installments": 0.0543,
+    "credit_card": 0.0452,
+    "pos": 0.0449
+   },
+   "zero_gain_features": 22
+  }
+ },
+ "sensitivity": [
+  {
+   "margin": 0.08,
+   "lgd": 0.5,
+   "break_even": 0.13793103448275865,
+   "approve_all_profit": 35.939033065632565,
+   "gain": {
+    "rule_A": 2.7089870554237976,
+    "rule_BC": 5.024373439711134,
+    "scorecard_A": 4.878521044392166,
+    "scorecard_B": 6.286684497070709,
+    "scorecard_C": 6.623422954021805,
+    "gbm_A": 5.968519254503754,
+    "gbm_B": 7.530503590789003,
+    "gbm_C": 8.587252732274749,
+    "gbm_A_reduced": 6.1383077851935965,
+    "gbm_B_reduced": 7.552883175055101,
+    "gbm_C_reduced": 8.74975610379964,
+    "gbm_mono_C": 8.899932348984464,
+    "gbm_mono_C_reduced": 8.917002688915055
+   },
+   "lift": {
+    "rule_A": 0.07537729383193459,
+    "rule_BC": 0.13980268836213616,
+    "scorecard_A": 0.13574436005228407,
+    "scorecard_B": 0.17492636726174138,
+    "scorecard_C": 0.18429608114180418,
+    "gbm_A": 0.16607345121400252,
+    "gbm_B": 0.20953550912281504,
+    "gbm_C": 0.23893944827598834,
+    "gbm_A_reduced": 0.17079780009617118,
+    "gbm_B_reduced": 0.210158218816346,
+    "gbm_C_reduced": 0.24346108833314095,
+    "gbm_mono_C": 0.24763972733298734,
+    "gbm_mono_C_reduced": 0.2481147078339767
+   }
+  },
+  {
+   "margin": 0.08,
+   "lgd": 0.6,
+   "break_even": 0.11764705882352942,
+   "approve_all_profit": 28.34231462867266,
+   "gain": {
+    "rule_A": 3.945272950403279,
+    "rule_BC": 7.380670251668569,
+    "scorecard_A": 8.129991135091075,
+    "scorecard_B": 9.974730030352426,
+    "scorecard_C": 10.119869874732984,
+    "gbm_A": 9.442237217975297,
+    "gbm_B": 11.49426114064893,
+    "gbm_C": 12.632567021987072,
+    "gbm_A_reduced": 9.163436560548789,
+    "gbm_B_reduced": 11.424455482797129,
+    "gbm_C_reduced": 12.524598534319274,
+    "gbm_mono_C": 12.526723674219902,
+    "gbm_mono_C_reduced": 12.779961559797854
+   },
+   "lift": {
+    "rule_A": 0.1392008028311147,
+    "rule_BC": 0.26041169708143297,
+    "scorecard_A": 0.2868499359211236,
+    "scorecard_B": 0.35193773553912333,
+    "scorecard_C": 0.3570586950049295,
+    "gbm_A": 0.33314982709362084,
+    "gbm_B": 0.40555125053268215,
+    "gbm_C": 0.44571402115504233,
+    "gbm_A_reduced": 0.3233129220603086,
+    "gbm_B_reduced": 0.4030883021543876,
+    "gbm_C_reduced": 0.44190457619324763,
+    "gbm_mono_C": 0.44197955736286865,
+    "gbm_mono_C_reduced": 0.4509145328190287
+   }
+  },
+  {
+   "margin": 0.08,
+   "lgd": 0.75,
+   "break_even": 0.0963855421686747,
+   "approve_all_profit": 16.9472369732328,
+   "gain": {
+    "rule_A": 5.79970179287249,
+    "rule_BC": 10.915115469604736,
+    "scorecard_A": 13.272295265901526,
+    "scorecard_B": 15.877773217801984,
+    "scorecard_C": 16.78163802084155,
+    "gbm_A": 15.583826104715744,
+    "gbm_B": 17.823591467971024,
+    "gbm_C": 19.409857198184735,
+    "gbm_A_reduced": 14.997062489709737,
+    "gbm_B_reduced": 17.721395665798315,
+    "gbm_C_reduced": 19.519671743710145,
+    "gbm_mono_C": 19.006334071289576,
+    "gbm_mono_C_reduced": 19.307825745885157
+   },
+   "lift": {
+    "rule_A": 0.3422210831200856,
+    "rule_BC": 0.6440646039731752,
+    "scorecard_A": 0.7831539316328888,
+    "scorecard_B": 0.9368945063363441,
+    "scorecard_C": 0.9902285574543623,
+    "gbm_A": 0.919549666375086,
+    "gbm_B": 1.0517107594661228,
+    "gbm_C": 1.1453110161167572,
+    "gbm_A_reduced": 0.8849267000512677,
+    "gbm_B_reduced": 1.0456805256094697,
+    "gbm_C_reduced": 1.1517908066394753,
+    "gbm_mono_C": 1.121500460594786,
+    "gbm_mono_C_reduced": 1.1392904799986434
+   }
+  },
+  {
+   "margin": 0.08,
+   "lgd": 0.9,
+   "break_even": 0.0816326530612245,
+   "approve_all_profit": 5.552159317792949,
+   "gain": {
+    "rule_A": 7.654130635341694,
+    "rule_BC": 14.449560687540888,
+    "scorecard_A": 19.346838385318506,
+    "scorecard_B": 22.895446576457253,
+    "scorecard_C": 23.543056349613092,
+    "gbm_A": 22.208415409202523,
+    "gbm_B": 25.32018758243031,
+    "gbm_C": 26.221803080586838,
+    "gbm_A_reduced": 22.26224013050544,
+    "gbm_B_reduced": 25.224689285969664,
+    "gbm_C_reduced": 26.821811367692753,
+    "gbm_mono_C": 26.71479563650648,
+    "gbm_mono_C_reduced": 26.33433439031766
+   },
+   "lift": {
+    "rule_A": 1.378586275579769,
+    "rule_BC": 2.6025118986111453,
+    "scorecard_A": 3.4845611009968476,
+    "scorecard_B": 4.123701296373907,
+    "scorecard_C": 4.240342360883791,
+    "gbm_A": 3.999960040417327,
+    "gbm_B": 4.560421654560049,
+    "gbm_C": 4.722811716975428,
+    "gbm_A_reduced": 4.009654416645045,
+    "gbm_B_reduced": 4.543221446317716,
+    "gbm_C_reduced": 4.8308792728150225,
+    "gbm_mono_C": 4.811604658190165,
+    "gbm_mono_C_reduced": 4.743079743033361
+   }
+  },
+  {
+   "margin": 0.12,
+   "lgd": 0.5,
+   "break_even": 0.1935483870967742,
+   "approve_all_profit": 72.9003456908486,
+   "gain": {
+    "rule_A": 0.97276584568705,
+    "rule_BC": 1.6458181296731027,
+    "scorecard_A": 2.0589345035807867,
+    "scorecard_B": 3.0085683913456194,
+    "scorecard_C": 3.5292651992168373,
+    "gbm_A": 3.517196380545059,
+    "gbm_B": 4.523784301512009,
+    "gbm_C": 5.290250768756366,
+    "gbm_A_reduced": 3.3690116790973548,
+    "gbm_B_reduced": 4.54048755135662,
+    "gbm_C_reduced": 5.6799296966968456,
+    "gbm_mono_C": 5.417093077674593,
+    "gbm_mono_C_reduced": 5.569449542423911
+   },
+   "lift": {
+    "rule_A": 0.013343775485129994,
+    "rule_BC": 0.022576273323210216,
+    "scorecard_A": 0.028243137725466827,
+    "scorecard_B": 0.04126960390701262,
+    "scorecard_C": 0.0484121874288983,
+    "gbm_A": 0.04824663514574512,
+    "gbm_B": 0.062054360080762816,
+    "gbm_C": 0.07256825353326768,
+    "gbm_A_reduced": 0.04621393283077779,
+    "gbm_B_reduced": 0.06228348450652965,
+    "gbm_C_reduced": 0.07791361814364972,
+    "gbm_mono_C": 0.07430819465036653,
+    "gbm_mono_C_reduced": 0.07639812252801237
+   }
+  },
+  {
+   "margin": 0.12,
+   "lgd": 0.6,
+   "break_even": 0.16666666666666666,
+   "approve_all_profit": 65.3036272538887,
+   "gain": {
+    "rule_A": 2.209051740666496,
+    "rule_BC": 4.0021149416305235,
+    "scorecard_A": 3.895928808523294,
+    "scorecard_B": 5.217053181151911,
+    "scorecard_C": 5.437016221826298,
+    "gbm_A": 5.188149170721715,
+    "gbm_B": 6.9799272447855145,
+    "gbm_C": 8.414602020019203,
+    "gbm_A_reduced": 5.465421784301483,
+    "gbm_B_reduced": 7.023856795661715,
+    "gbm_C_reduced": 8.365710875012127,
+    "gbm_mono_C": 8.090042903240644,
+    "gbm_mono_C_reduced": 8.142054589686822
+   },
+   "lift": {
+    "rule_A": 0.03382739724514994,
+    "rule_BC": 0.061284726590622896,
+    "scorecard_A": 0.05965868930031437,
+    "scorecard_B": 0.07988917921617045,
+    "scorecard_C": 0.08325749197189558,
+    "gbm_A": 0.07944656964537566,
+    "gbm_B": 0.10688421973329021,
+    "gbm_C": 0.12885351662480793,
+    "gbm_A_reduced": 0.08369246876674885,
+    "gbm_B_reduced": 0.10755691668326817,
+    "gbm_C_reduced": 0.1281048423617841,
+    "gbm_mono_C": 0.12388351525693997,
+    "gbm_mono_C_reduced": 0.12467997463650815
+   }
+  },
+  {
+   "margin": 0.12,
+   "lgd": 0.75,
+   "break_even": 0.13793103448275862,
+   "approve_all_profit": 53.908549598448836,
+   "gain": {
+    "rule_A": 4.063480583135728,
+    "rule_BC": 7.536560159566704,
+    "scorecard_A": 7.317781566588245,
+    "scorecard_B": 9.430026745606085,
+    "scorecard_C": 9.9351344310327,
+    "gbm_A": 8.952778881755641,
+    "gbm_B": 11.295755386183508,
+    "gbm_C": 12.88087909841213,
+    "gbm_A_reduced": 9.207461677790405,
+    "gbm_B_reduced": 11.329324762582651,
+    "gbm_C_reduced": 13.124634155699475,
+    "gbm_mono_C": 13.349898523476703,
+    "gbm_mono_C_reduced": 13.375504033372586
+   },
+   "lift": {
+    "rule_A": 0.07537729383193525,
+    "rule_BC": 0.13980268836213616,
+    "scorecard_A": 0.13574436005228385,
+    "scorecard_B": 0.17492636726174182,
+    "scorecard_C": 0.18429608114180418,
+    "gbm_A": 0.16607345121400274,
+    "gbm_B": 0.20953550912281504,
+    "gbm_C": 0.23893944827598856,
+    "gbm_A_reduced": 0.1707978000961714,
+    "gbm_B_reduced": 0.210158218816346,
+    "gbm_C_reduced": 0.24346108833314117,
+    "gbm_mono_C": 0.24763972733298756,
+    "gbm_mono_C_reduced": 0.24811470783397693
+   }
+  },
+  {
+   "margin": 0.12,
+   "lgd": 0.9,
+   "break_even": 0.11764705882352941,
+   "approve_all_profit": 42.51347194300898,
+   "gain": {
+    "rule_A": 5.917909425604918,
+    "rule_BC": 11.07100537750285,
+    "scorecard_A": 12.19498670263662,
+    "scorecard_B": 14.962095045528642,
+    "scorecard_C": 15.179804812099484,
+    "gbm_A": 14.163355826962949,
+    "gbm_B": 17.241391710973396,
+    "gbm_C": 18.94885053298062,
+    "gbm_A_reduced": 13.74515484082319,
+    "gbm_B_reduced": 17.13668322419572,
+    "gbm_C_reduced": 18.786897801478936,
+    "gbm_mono_C": 18.79008551132985,
+    "gbm_mono_C_reduced": 19.169942339696796
+   },
+   "lift": {
+    "rule_A": 0.1392008028311147,
+    "rule_BC": 0.26041169708143297,
+    "scorecard_A": 0.28684993592112384,
+    "scorecard_B": 0.35193773553912355,
+    "scorecard_C": 0.3570586950049297,
+    "gbm_A": 0.33314982709362106,
+    "gbm_B": 0.4055512505326824,
+    "gbm_C": 0.44571402115504277,
+    "gbm_A_reduced": 0.3233129220603088,
+    "gbm_B_reduced": 0.4030883021543885,
+    "gbm_C_reduced": 0.4419045761932483,
+    "gbm_mono_C": 0.44197955736286865,
+    "gbm_mono_C_reduced": 0.45091453281902916
+   }
+  },
+  {
+   "margin": 0.18,
+   "lgd": 0.5,
+   "break_even": 0.2647058823529412,
+   "approve_all_profit": 128.34231462867265,
+   "gain": {
+    "rule_A": -1.6315659689181246,
+    "rule_BC": -3.422014835383976,
+    "scorecard_A": 0.573913939891213,
+    "scorecard_B": 0.9600409554904559,
+    "scorecard_C": 1.0953406993197348,
+    "gbm_A": 1.4283550420801703,
+    "gbm_B": 2.40969589513287,
+    "gbm_C": 3.2113462343009758,
+    "gbm_A_reduced": 1.2844219875552767,
+    "gbm_B_reduced": 2.5520077490381823,
+    "gbm_C_reduced": 3.0378178169488024,
+    "gbm_mono_C": 2.824209043114422,
+    "gbm_mono_C_reduced": 3.014772617409477
+   },
+   "lift": {
+    "rule_A": -0.012712611375590877,
+    "rule_BC": -0.026663184665827067,
+    "scorecard_A": 0.004471743723429844,
+    "scorecard_B": 0.007480315110944602,
+    "scorecard_C": 0.008534525051140385,
+    "gbm_A": 0.011129260417445108,
+    "gbm_B": 0.018775537141469956,
+    "gbm_C": 0.02502172602693209,
+    "gbm_A_reduced": 0.010007782634055218,
+    "gbm_B_reduced": 0.01988438307678808,
+    "gbm_C_reduced": 0.023669651164839767,
+    "gbm_mono_C": 0.022005283692175803,
+    "gbm_mono_C_reduced": 0.02349009074779418
+   }
+  },
+  {
+   "margin": 0.18,
+   "lgd": 0.6,
+   "break_even": 0.23076923076923075,
+   "approve_all_profit": 120.74559619171274,
+   "gain": {
+    "rule_A": -0.3952800739386362,
+    "rule_BC": -1.0657180234265127,
+    "scorecard_A": 1.2026988471474311,
+    "scorecard_B": 2.284893736180777,
+    "scorecard_C": 2.6100626446457653,
+    "gbm_A": 2.761141121544881,
+    "gbm_B": 3.8965120734833647,
+    "gbm_C": 4.996082819857747,
+    "gbm_A_reduced": 2.6501683728159833,
+    "gbm_B_reduced": 3.92263236337962,
+    "gbm_C_reduced": 4.822013267076926,
+    "gbm_mono_C": 4.602966259845303,
+    "gbm_mono_C_reduced": 4.709128195879671
+   },
+   "lift": {
+    "rule_A": -0.003273660376905463,
+    "rule_BC": -0.008826144033728833,
+    "scorecard_A": 0.009960602167534693,
+    "scorecard_B": 0.018923205551554467,
+    "scorecard_C": 0.02161621398184721,
+    "gbm_A": 0.02286742712472023,
+    "gbm_B": 0.03227042804357616,
+    "gbm_C": 0.04137693611554383,
+    "gbm_A_reduced": 0.021948364631105832,
+    "gbm_B_reduced": 0.03248675303363857,
+    "gbm_C_reduced": 0.03993531374362358,
+    "gbm_mono_C": 0.038121193691710076,
+    "gbm_mono_C_reduced": 0.03900041363332862
+   }
+  },
+  {
+   "margin": 0.18,
+   "lgd": 0.75,
+   "break_even": 0.1935483870967742,
+   "approve_all_profit": 109.3505185362729,
+   "gain": {
+    "rule_A": 1.4591487685305538,
+    "rule_BC": 2.4687271945096256,
+    "scorecard_A": 3.088401755371166,
+    "scorecard_B": 4.512852587018429,
+    "scorecard_C": 5.293897798825228,
+    "gbm_A": 5.275794570817595,
+    "gbm_B": 6.785676452267978,
+    "gbm_C": 7.935376153134527,
+    "gbm_A_reduced": 5.0535175186459895,
+    "gbm_B_reduced": 6.810731327034915,
+    "gbm_C_reduced": 8.519894545045275,
+    "gbm_mono_C": 8.125639616511904,
+    "gbm_mono_C_reduced": 8.354174313635852
+   },
+   "lift": {
+    "rule_A": 0.013343775485129772,
+    "rule_BC": 0.022576273323209772,
+    "scorecard_A": 0.028243137725466827,
+    "scorecard_B": 0.04126960390701262,
+    "scorecard_C": 0.04841218742889808,
+    "gbm_A": 0.04824663514574512,
+    "gbm_B": 0.062054360080762594,
+    "gbm_C": 0.07256825353326768,
+    "gbm_A_reduced": 0.04621393283077735,
+    "gbm_B_reduced": 0.06228348450652943,
+    "gbm_C_reduced": 0.07791361814364994,
+    "gbm_mono_C": 0.07430819465036675,
+    "gbm_mono_C_reduced": 0.07639812252801215
+   }
+  },
+  {
+   "margin": 0.18,
+   "lgd": 0.9,
+   "break_even": 0.16666666666666666,
+   "approve_all_profit": 97.95544088083307,
+   "gain": {
+    "rule_A": 3.3135776109997295,
+    "rule_BC": 6.003172412445778,
+    "scorecard_A": 5.8438932127849625,
+    "scorecard_B": 7.825579771727888,
+    "scorecard_C": 8.155524332739418,
+    "gbm_A": 7.782223756082587,
+    "gbm_B": 10.469890867178265,
+    "gbm_C": 12.621903030028804,
+    "gbm_A_reduced": 8.198132676452218,
+    "gbm_B_reduced": 10.535785193492558,
+    "gbm_C_reduced": 12.548566312518162,
+    "gbm_mono_C": 12.135064354860944,
+    "gbm_mono_C_reduced": 12.213081884530226
+   },
+   "lift": {
+    "rule_A": 0.03382739724514994,
+    "rule_BC": 0.061284726590622896,
+    "scorecard_A": 0.059658689300314593,
+    "scorecard_B": 0.07988917921617067,
+    "scorecard_C": 0.08325749197189514,
+    "gbm_A": 0.07944656964537566,
+    "gbm_B": 0.10688421973328999,
+    "gbm_C": 0.12885351662480793,
+    "gbm_A_reduced": 0.08369246876674863,
+    "gbm_B_reduced": 0.10755691668326817,
+    "gbm_C_reduced": 0.12810484236178388,
+    "gbm_mono_C": 0.12388351525693975,
+    "gbm_mono_C_reduced": 0.12467997463650793
+   }
+  }
+ ]
+}
