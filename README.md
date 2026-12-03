@@ -7,7 +7,7 @@ expected profit is as high as possible, every decline comes with reasons, and ap
 gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk) data:
 307,511 applications with credit-bureau records and earlier loans, 58 million rows in eight tables.
 
-> **Status:** Phases 0–4 complete (problem, formulation, data, pipeline, baselines); a Phase 4 manager review is next.
+> **Status:** Phases 0–4 complete (problem, formulation, data, pipeline, baselines) and reviewed ([Phase 4 review](docs/08_manager_review_phase4.md)); three owner decisions are open before Phase 5.
 > Reviews: [Phase 2](docs/04_manager_review_phase2.md), [Phase 3](docs/05_manager_review_phase3.md),
 > [senior review](docs/06_senior_review_phase4_prep.md); Phase 4 work and decisions: [Phase 4 report](docs/07_phase4_report.md).
 > The best baseline, a WoE scorecard, gains **+8.3% [+6.8%, +9.8%]** in profit over approving everyone on the validation
@@ -98,7 +98,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── features/                  per-table aggregations, stage builder, audit table, preprocessor, shapes, dictionary, selection
 │   ├── evaluate/                  profit of a decision policy, with paired bootstrap intervals
 │   └── models/                    baselines: external-score rule, WoE scorecard
-├── tests/                         83 unit tests (run without the data)
+├── tests/                         84 unit tests (run without the data)
 └── monitoring/                    (Phase 9)
 ```
 
@@ -131,7 +131,7 @@ make test lint     # unit tests and static checks (no data needed)
 | 1 Formulation | ✅ | [ML formulation](docs/02_ml_formulation.md), [ADR 0001](docs/decisions/0001-primary-metric.md), [ADR 0002](docs/decisions/0002-economic-assumptions.md) |
 | 2 Data | ✅ | [Data card](data/README.md), [EDA](notebooks/01_eda.ipynb), [leakage table](reports/leakage_table.md), [manager review](docs/04_manager_review_phase2.md) |
 | 3 Pipeline | ✅ | [Features report](reports/features.md): cleaning, person-grouped locked split, 158 features, shapes, preprocessor |
-| 4 Baselines | ✅ (review next) | [Baselines](reports/baselines.md): stage C scorecard +8.3% [+6.8%, +9.8%] over approving everyone ([ADR 0005](docs/decisions/0005-baselines-and-scorecard.md)); [feature selection](reports/feature_selection.md); [Phase 4 report](docs/07_phase4_report.md) |
+| 4 Baselines | ✅ reviewed | [Baselines](reports/baselines.md): stage C scorecard +8.3% [+6.8%, +9.8%] over approving everyone ([ADR 0005](docs/decisions/0005-baselines-and-scorecard.md)); [feature selection](reports/feature_selection.md); [Phase 4 report](docs/07_phase4_report.md) |
 | 5 Models | | LightGBM with tuning, monotonic variant, table ablation (main → bureau → all) |
 | 6 Evaluation | | Calibration, slices, fairness, profit with confidence intervals, model card |
 | 7 Decision policy | | Profit curve, review band, reason codes; experiments E1–E7 |

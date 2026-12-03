@@ -173,11 +173,17 @@ written by Claude in the engineer role, and the owner may overturn them.
 3. **Owner may overturn** D49–D52 and D54–D57 (decided on the owner's instruction in the Phase 2 review). D53 was decided by the owner on 2 December.
 4. Real values for D06–D09 if any become available.
 5. Experiments E1–E7 once a calibrated model exists; review capacity from E1.
-6. **Phase 4 baselines are done** (`reports/baselines.md`): the stage C scorecard gains +8.3% [+6.8%, +9.8%] over
-   approving everyone, so Phase 5 must add about 1.7 points to reach the +10% target (D12). A Phase 4 manager review
-   comes next.
+6. **Phase 4 baselines are done and reviewed** (`reports/baselines.md`, `docs/08_manager_review_phase4.md`): the stage C
+   scorecard gains +8.3% [+6.8%, +9.8%] over approving everyone, so Phase 5 must add about 1.7 points to reach +10% (D12).
+   **Owner decisions needed before Phase 5** (Phase 4 review): (a) the +10% target depends heavily on the placeholder
+   economics (+2.2% to +35.7% for the same scorecard across ADR 0002's ranges): keep it at the central values with a
+   sensitivity table, or restate it; (b) D01's thin-file goal needs a measurable form, since every policy declines
+   thin-file applicants more often (18.3% vs 11.4% for the scorecard); (c) whether education may be shown as a decline
+   reason. Engineer actions: tune Phase 5 by cross-validation inside the training fold (reword D70); measure decline
+   reasons against the median applicant (D69).
 7. **Age fairness risk (measured, not judged):** every scorecard and the three-score rule approve applicants under 25 at
-   0.62–0.70 of the best-served band's rate (0.65–0.72 among people who repay), below the 0.8 line of D15. Phase 6
-   tests the age proxies (D40); the owner may want to weigh in on D15 earlier.
+   0.62–0.70 of the best-served band's rate (0.65–0.72 among people who repay), below the 0.8 line of D15. The Phase 4
+   review confirms it is not noise (stage C: 0.66, 95% interval 0.64–0.68). **Owner decision needed before Phase 5:**
+   whether D15 applies to age as written, and whether Phase 5 also trains a variant without the strongest age proxies (D40).
 8. Still open from the reviews: a lock file (Phase 3 finding 9); a drift test of the selected features on Kaggle's test
    file, deferred with finding 1 by D64 (senior review finding 10). Phase 3 findings 2, 6, 7 and 8 were fixed on 2 Dec.

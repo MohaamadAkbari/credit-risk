@@ -25,28 +25,12 @@ from credit_risk.data.split import load_split
 from credit_risk.evaluate.profit import Economics, contributions, paired_bootstrap_lift, profit_per_1000, term_margin
 from credit_risk.features.build import load_stage
 from credit_risk.models.rules import ScoreRule
-from credit_risk.models.scorecard import Scorecard
+from credit_risk.models.scorecard import NeutralRule, Scorecard
 from credit_risk.paths import FEATURE_MANIFEST, PROCESSED
 
 CONFIG = Path("configs/baselines.yaml")
 STAGES = ["A", "B", "C"]
 APPROVE_ALL = "Approve everyone"
-
-
-class NeutralRule:
-    """Rows of a feature that go to the neutral no-record bin (D67). Reads the no-record flag from the rows it is
-    given, so it works on any applicants, not only those it was built on."""
-
-    def __init__(self, flag: str, always: set, if_missing: set):
-        self.flag, self.always, self.if_missing = flag, set(always), set(if_missing)
-
-    def __call__(self, X: pd.DataFrame, name: str) -> pd.Series:
-        nr = X[self.flag].eq(1)
-        if name in self.always:
-            return nr
-        if name in self.if_missing:
-            return nr & X[name].isna()
-        return pd.Series(False, index=X.index)
 
 
 def reason_maps(cfg: dict, manifest: dict) -> tuple[dict, dict, dict]:

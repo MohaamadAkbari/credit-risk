@@ -79,3 +79,17 @@ def test_rule_threshold_beats_approving_everyone_on_training():
     assert r.approve(X)[0] == 1                        # no score: approve, as today
     with pytest.raises(KeyError):
         ScoreRule("absent", (0.01, 0.4, 0.01)).fit(X, y, pd.Series(np.ones(len(X))), 0.12, 0.6)
+
+
+def test_fitted_scorecard_survives_pickling_in_an_importable_module():
+    """The saved model must load in any program (the D22 fallback, later phases), so every object it holds must live
+    in an importable module, not in the script that fitted it (Phase 4 review)."""
+    import pickle
+
+    from credit_risk.models.scorecard import NeutralRule
+    X, y = _data()
+    X["flag"] = 0.0
+    sc = Scorecard(CFG).fit(X, y, ["rising", "cat"], NeutralRule("flag", {"rising"}, set()))
+    assert type(sc.neutral).__module__ == "credit_risk.models.scorecard"
+    back = pickle.loads(pickle.dumps(sc))
+    assert np.allclose(back.predict_proba(X), sc.predict_proba(X))

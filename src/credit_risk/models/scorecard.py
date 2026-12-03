@@ -148,6 +148,22 @@ def vif(W: pd.DataFrame) -> pd.Series:
     return pd.Series(np.diag(np.linalg.pinv(np.atleast_2d(c))), index=W.columns)
 
 
+class NeutralRule:
+    """Rows of a feature that go to the neutral no-record bin (D67). Reads the no-record flag from the rows it is
+    given, so it works on any applicants, not only those it was built on."""
+
+    def __init__(self, flag: str, always: set, if_missing: set):
+        self.flag, self.always, self.if_missing = flag, set(always), set(if_missing)
+
+    def __call__(self, X: pd.DataFrame, name: str) -> pd.Series:
+        nr = X[self.flag].eq(1)
+        if name in self.always:
+            return nr
+        if name in self.if_missing:
+            return nr & X[name].isna()
+        return pd.Series(False, index=X.index)
+
+
 class Scorecard:
     def __init__(self, cfg: dict, monotone: dict[str, int] | None = None, never_remove: list[str] | None = None):
         self.cfg, self.monotone = cfg, monotone or {}

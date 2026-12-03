@@ -95,7 +95,9 @@ Records: `docs/decision_log.md` (sections L, M, N), ADR 0004 and ADR 0005.
 
 ## Open items
 
-1. **A manager review of Phase 4**, as for the earlier phases, before Phase 5 starts.
+1. **Manager review of Phase 4: done** (`docs/08_manager_review_phase4.md`). It fixed one defect (the saved model could
+   not be reloaded) and raised three owner decisions for before Phase 5: the age gap (confirmed, 95% interval
+   0.64–0.68), how the +10% target depends on the placeholder economics, and a measurable thin-file goal.
 2. **Age fairness** (result 6): owner's view on D15, or wait for the Phase 6 audit.
 3. Still open from earlier reviews: a lock file to pin package versions; a drift test on Kaggle's test file (deferred
    by D64).
@@ -103,6 +105,6 @@ Records: `docs/decision_log.md` (sections L, M, N), ADR 0004 and ADR 0005.
 
 ## Next: Phase 5
 
-Gradient boosting (LightGBM with tuning on the validation fold), a variant with monotone constraints from the feature
+Gradient boosting (LightGBM, tuned by cross-validation inside the training fold, Phase 4 review finding 5), a variant with monotone constraints from the feature
 shapes (D57), and a small neural network for comparison, each for stages A, B and C. Experiments tracked in MLflow.
 The bar is the stage C scorecard: +8.3% over approving everyone.
