@@ -1,0 +1,16 @@
+# Feature-selection rule for the Phase 4 scorecard (D62, ADR 0004). Read by `make select`.
+# Everything is measured on the TRAINING fold only (D63). The gradient-boosting models of Phase 5 use every
+# feature of their stage; this rule is for the logistic scorecard, which needs a short, stable list.
+
+seed: 42                 # for the random halves of the training fold
+fine_bins: 10            # quantile bins per numeric feature, plus a bin for missing values (as in feature shapes)
+min_level_share: 0.01    # category levels rarer than this in training are grouped as OTHER
+max_top_share: 0.99      # a feature whose most common value covers this share or more is near-constant
+min_iv: 0.02             # information value needed on the whole training fold ...
+min_iv_half: 0.02        # ... and on each random half of it (stability)
+min_pattern_rho: 0.5     # rank correlation of bin WoE between the two halves (same risk pattern)
+review_iv: 0.5           # above this, a feature is flagged for a leakage check (kept if the leakage table allows it)
+max_corr: 0.7            # |correlation| above which the weaker of two features is dropped; checked on WoE values
+                         # (all rows) and as rank correlation of the values where both are present
+min_overlap_share: 0.01  # rank correlation is ignored for pairs present together on fewer rows than this share
+max_features: 20         # cap per stage, strongest first

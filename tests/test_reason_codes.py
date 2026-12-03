@@ -27,3 +27,8 @@ def test_each_feature_in_at_most_one_group():
             assert f not in seen, f"{f} in {seen[f]} and {name}"
             seen[f] = name
     assert not set(CFG["hidden"]) & set(seen)
+
+
+def test_no_credit_history_is_never_a_decline_reason():
+    """Owner decision, 2 December 2026 (D53): the bureau group counts in the score but is never shown."""
+    assert CFG["groups"]["credit_bureau_history"]["show"] is False

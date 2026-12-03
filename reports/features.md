@@ -132,9 +132,12 @@ which refuses a table that differs from the manifest. A result can therefore be 
 - **Preprocessing is fitted on the training fold only** (D21): caps at the 0.1% and 99.9% quantiles, median imputation
   with missing flags, one-hot encoding with levels under 50 training rows grouped. Unseen levels at scoring time
   map to that group instead of failing.
-- **Reason-code groups** (`configs/reason_codes.yaml`, D52, D53): related features give one reason between them, and all
-  bureau features and their missing flags give the single reason "No or limited credit-bureau history". A test checks
-  that every listed feature exists and belongs to one group only.
+- **Reason-code groups** (`configs/reason_codes.yaml`, D52, D53): related features give one reason between them. All
+  bureau features and their missing flags form one group that counts in the score but is **never given as a decline
+  reason** (owner decision, 2 December). Tests check that every listed feature exists, belongs to one group only, and
+  that the bureau group stays hidden.
+- **Feature dictionary** (`make feature-dictionary`, `reports/feature_dictionary.md`): what each of the 157 features
+  means, how it is computed, which rows it uses and when it is missing.
 
 ## Checks on the real data (training fold only, relocked split)
 

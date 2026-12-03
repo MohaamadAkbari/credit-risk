@@ -101,6 +101,7 @@ The application ID does not hide a time order either: across ID deciles the defa
 | Product mix and loan terms | 90.5% cash loans; revolving loans 9.5% train but 0.9% in Kaggle's test, whose loans are also shorter (median 16.3 vs 20.0 months); a model tells the two files apart with ROC-AUC 0.887 | Kaggle test is not our test set (D20); usable as a strongly shifted population for drift tests (D41) |
 | Loan size | Default is hump-shaped in the amount (6.1% for the largest fifth, 10.1% in the middle); 7.52% weighted by amount | Profit weighted by amount (D54, ADR 0003) |
 | Pensioners coded as a placeholder | 55,374 rows have `DAYS_EMPLOYED = 365243`; all pensioners or unemployed; `FLAG_EMP_PHONE = 0` marks the same rows | Recode plus flag; it is a strong age proxy |
+| **Outcomes looked at before the split** | The Phase 2 analysis computed default rates on all 307,511 applications, including the 46,127 now in the test fold; some choices used them (D51, D54, D55) | No model has seen the test fold; from Phase 3 on, anything that looks at outcomes uses the training fold only (D63, Phase 3 review finding 4) |
 
 ## Sensitive attributes and proxies
 

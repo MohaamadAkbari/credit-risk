@@ -40,7 +40,7 @@ review_capacity:            # share of applications that can be manually reviewe
 
 thin_file:
   definition: no_record_in_bureau_table   # 14.3% of applications (D30)
-  decline_reason: "No or limited credit-bureau history"   # D53: allowed, at most once; see configs/reason_codes.yaml
+  decline_reason: null   # D53 (owner, 2 Dec 2026): "no or limited credit-bureau history" is never a decline reason
 
 fairness:                   # D15, D56: fixed before any model is trained
   groups: [gender, age_band]
