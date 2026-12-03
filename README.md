@@ -7,12 +7,11 @@ expected profit is as high as possible, every decline comes with reasons, and ap
 gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk) data:
 307,511 applications with credit-bureau records and earlier loans, 58 million rows in eight tables.
 
-> **Status:** Phases 0–3 complete (problem, formulation, data, pipeline); the Phase 2 and Phase 3 manager reviews and a
-> senior review are done ([Phase 2](docs/04_manager_review_phase2.md), [Phase 3](docs/05_manager_review_phase3.md),
-> [senior review](docs/06_senior_review_phase4_prep.md)). Phase 4 has started:
-> every feature is documented in a [feature dictionary](reports/feature_dictionary.md), and the scorecard's features are
-> [chosen by a fixed rule](reports/feature_selection.md) on the training fold. No model is trained yet; the numbers
-> below come from the data analysis, a rough check and single-feature tests.
+> **Status:** Phases 0–4 complete (problem, formulation, data, pipeline, baselines); a Phase 4 manager review is next.
+> Reviews: [Phase 2](docs/04_manager_review_phase2.md), [Phase 3](docs/05_manager_review_phase3.md),
+> [senior review](docs/06_senior_review_phase4_prep.md); Phase 4 work and decisions: [Phase 4 report](docs/07_phase4_report.md).
+> The best baseline, a WoE scorecard, gains **+8.3% [+6.8%, +9.8%]** in profit over approving everyone on the validation
+> fold ([baselines](reports/baselines.md)); the target for the final system is +10%.
 
 ## The problem
 
@@ -55,6 +54,12 @@ flowchart LR
 
 From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/preliminary_check.md):
 
+- **Baselines (Phase 4, validation fold):** approving everyone makes 65.3 per 1,000 of principal. A one-rule policy on
+  the external scores gains +6.1%, and a 20-feature WoE scorecard +8.3% [+6.8%, +9.8%], with 5.8% default among approved
+  loans (limit 6.5%). Bureau data adds +1.9%; Home Credit's own history adds +0.3% in a scorecard, not significant.
+  Applicants under 25 are approved at about 0.66 of the best-served age band's rate, under the 0.8 fairness line: a
+  Phase 6 issue ([baselines](reports/baselines.md)).
+
 - **8.07%** of applicants have payment difficulty (**7.52%** weighted by loan amount: large loans are safer). Thin-file applicants (no bureau record, 14.3%) are riskier, **10.1% vs 7.7%**, and 96.9% of them lack the third external score.
 - **Every column is documented** in a [data dictionary](reports/data_dictionary.md) (group, kind, unit, range, levels, missing share, IV, how to chart it), and a stakeholder dashboard, "Credit risk: what the data says", draws the findings from aggregated data (`make dashboard`).
 - **No leakage found:** every event date is on or before the application; the only later dates are contracted end dates and 17 bureau rows, which are dropped ([leakage table](reports/leakage_table.md)).
@@ -70,6 +75,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── reason_codes.yaml          one decline reason per group of related features (bureau group never shown, D53)
 │   ├── feature_definitions.yaml   meaning and computation of the 79 engineered features
 │   ├── feature_selection.yaml     thresholds of the scorecard feature-selection rule (ADR 0004)
+│   ├── baselines.yaml             scorecard, rule and evaluation settings of the Phase 4 baselines (ADR 0005)
 │   ├── selected_features.json     scorecard features per stage (generated)
 │   ├── feature_availability.csv   leakage verdict for all 218 columns (generated)
 │   ├── data_contract.json         the data release this project was built on, checked by make validate
@@ -82,15 +88,17 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── 01_problem_brief.md
 │   ├── 02_ml_formulation.md
 │   ├── 04_manager_review_phase2.md
-│   ├── decision_log.md            D01–D67
+│   ├── decision_log.md            D01–D70
 │   └── decisions/                 architecture decision records
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
-├── reports/                       EDA summary, leakage table, features, preliminary check, figures
+├── reports/                       EDA summary, leakage table, features, feature selection, baselines, figures
 ├── scripts/                       preliminary profit check and the Phase 2 review checks (exploration, not the pipeline)
 ├── src/credit_risk/               the package
 │   ├── data/                      interim conversion, data checks, cleaning rules, split, leakage table
-│   └── features/                  per-table aggregations, stage builder, audit table, preprocessor, shapes
-├── tests/                         74 unit tests (run without the data)
+│   ├── features/                  per-table aggregations, stage builder, audit table, preprocessor, shapes, dictionary, selection
+│   ├── evaluate/                  profit of a decision policy, with paired bootstrap intervals
+│   └── models/                    baselines: external-score rule, WoE scorecard
+├── tests/                         83 unit tests (run without the data)
 └── monitoring/                    (Phase 9)
 ```
 
@@ -109,6 +117,7 @@ make phase3        # locked person-grouped split, feature tables for stages A, B
 make verify        # check the feature tables against their fingerprints
 make feature-dictionary   # what each of the 158 features means (reports/feature_dictionary.md)
 make select        # scorecard features per stage, training fold only (reports/feature_selection.md)
+make baselines     # approve everyone, external-score rule, WoE scorecards; scored on the validation fold (reports/baselines.md)
 make test lint     # unit tests and static checks (no data needed)
 ```
 
@@ -122,7 +131,7 @@ make test lint     # unit tests and static checks (no data needed)
 | 1 Formulation | ✅ | [ML formulation](docs/02_ml_formulation.md), [ADR 0001](docs/decisions/0001-primary-metric.md), [ADR 0002](docs/decisions/0002-economic-assumptions.md) |
 | 2 Data | ✅ | [Data card](data/README.md), [EDA](notebooks/01_eda.ipynb), [leakage table](reports/leakage_table.md), [manager review](docs/04_manager_review_phase2.md) |
 | 3 Pipeline | ✅ | [Features report](reports/features.md): cleaning, person-grouped locked split, 158 features, shapes, preprocessor |
-| 4 Baselines | ⏳ started | [Feature selection](reports/feature_selection.md) for the scorecard ([ADR 0004](docs/decisions/0004-scorecard-feature-selection.md)); next: approve everyone, logistic scorecard |
+| 4 Baselines | ✅ (review next) | [Baselines](reports/baselines.md): stage C scorecard +8.3% [+6.8%, +9.8%] over approving everyone ([ADR 0005](docs/decisions/0005-baselines-and-scorecard.md)); [feature selection](reports/feature_selection.md); [Phase 4 report](docs/07_phase4_report.md) |
 | 5 Models | | LightGBM with tuning, monotonic variant, table ablation (main → bureau → all) |
 | 6 Evaluation | | Calibration, slices, fairness, profit with confidence intervals, model card |
 | 7 Decision policy | | Profit curve, review band, reason codes; experiments E1–E7 |

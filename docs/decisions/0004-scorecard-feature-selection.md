@@ -1,6 +1,6 @@
 # ADR 0004 — Choose the scorecard's features by a fixed rule on the training fold
 
-**Date:** 2026-12-02, revised the same day after the senior review · **Status:** Proposed (engineer, at the owner's request) · **Related:** D03, D20, D40, D52, D53, D57, D62, D63, D66, D67; Phase 3 review finding 3; senior review findings 1, 4, 5
+**Date:** 2026-12-02, revised the same day after the senior review · **Status:** Accepted (owner, 2 December 2026) · **Related:** D03, D20, D40, D52, D53, D57, D62, D63, D66, D67; Phase 3 review finding 3; senior review findings 1, 4, 5
 
 ## Context
 

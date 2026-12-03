@@ -1,0 +1,21 @@
+# Phase 4 baselines (D03, D68-D70, ADR 0005). Read by `make baselines`. Everything is fitted on the TRAINING fold and
+# scored on the VALIDATION fold; the test fold is not read (D20, D63).
+
+scorecard:                  # WoE logistic scorecard on the D62 features of each stage (ADR 0005)
+  start_bins: 20            # numeric features start from 20 quantile bins before merging
+  min_bin_share: 0.05       # every bin holds at least 5% of the training fold
+  min_missing_share: 0.005  # a missing bin smaller than this gets WoE 0 (too few rows to estimate)
+  monotone_from: configs/feature_shapes.csv   # +1 / -1 shapes (D57) get bins whose default rate moves one way
+  max_vif: 5.0              # variance inflation factor above which a feature is removed
+  never_remove: [BUR_NO_RECORD]               # carries "no bureau record" once (D67)
+  points: {base_score: 600, base_odds: 50, pdo: 20}   # 600 points = 50:1 good:bad; 20 points double the odds
+  reasons_per_decline: 4    # D16
+
+rule:                       # one-rule policy: approve when the external score is at or above a threshold (D03 c)
+  score: {A: EXT_SOURCE_12_MEAN, B: EXT_SOURCE_MEAN, C: EXT_SOURCE_MEAN}   # the strongest feature each stage may use
+  grid_quantiles: [0.005, 0.40, 0.005]       # candidate thresholds: training-fold quantiles 0.5%, 1.0%, ..., 40%
+  missing: approve          # no score at all (0.1%): approve, as today
+
+evaluation:
+  bootstrap_reps: 1000      # paired bootstrap over validation applications for every lift's 95% interval (D70)
+  seed: 42
