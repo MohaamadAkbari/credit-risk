@@ -13,9 +13,11 @@ Built on the training fold only, from the features chosen by the D62 rule:
    refitted. BUR_NO_RECORD is never removed (D67). Removed features are not replaced.
 4. Points: 600 points at good:bad odds of 50:1, 20 points to double the odds; the intercept is spread evenly over
    the features, so an applicant's score is the sum of the points of their bins.
-5. Reasons for a decline (D16): the points each feature loses against its best bin, summed per reason group of
-   configs/reason_codes.yaml; hidden groups are never shown (D53), and missing or no-record bins of features with
-   `missing_to` count for that group (D66). The four groups losing most points are the reasons.
+5. Reasons for a decline (D16): the points each feature loses against the MEDIAN training applicant's points for
+   that feature (D75; the first version used each feature's best bin, which cited typical values such as having no
+   degree), summed per reason group of configs/reason_codes.yaml. Only groups with a real loss are cited; hidden groups
+   are never shown (D53), and missing or no-record bins of features with `missing_to` count for that group (D66). The
+   four groups losing most points are the reasons.
 """
 from __future__ import annotations
 
@@ -179,7 +181,8 @@ class Scorecard:
         self.neutral = neutral
         self.bins = {f: fit_bins(f, X[f], y, neutral(X, f), self.cfg, self.monotone.get(f, 0)) for f in features}
         W = self._woe_matrix(X, features, neutral)
-        active = list(features)
+        active = [f for f in features if W[f].nunique() > 1]
+        self.removed += [(f, "one bin") for f in features if f not in active]   # no information: one WoE value
         while True:
             lr = LogisticRegression(penalty=None, max_iter=5000).fit(W[active], y)
             coef = pd.Series(lr.coef_[0], index=active)
@@ -197,6 +200,7 @@ class Scorecard:
         p = self.cfg["points"]
         self.factor = p["pdo"] / np.log(2)
         self.offset = p["base_score"] - self.factor * np.log(p["base_odds"])
+        self.reference_points = self.points(X).median()          # the median training applicant, per feature (D75)
         return self
 
     def woe(self, X: pd.DataFrame) -> pd.DataFrame:
@@ -227,11 +231,16 @@ class Scorecard:
     def labels(self, X: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame({f: self.bins[f].label(X[f], self.neutral(X, f)) for f in self.features}, index=X.index)
 
-    def reasons(self, X: pd.DataFrame, groups: dict, shown: dict, missing_to: dict, k: int = 4) -> pd.DataFrame:
-        """Per applicant: points lost per reason group against each feature's best bin, and the top k shown groups."""
+    def reasons(self, X: pd.DataFrame, groups: dict, shown: dict, missing_to: dict, k: int = 4,
+                reference: str = "median") -> pd.DataFrame:
+        """Per applicant: points lost per reason group against the reference applicant (the median training applicant,
+        D75, or each feature's best bin), and the top k shown groups with a real loss."""
         pts, labs = self.points(X), self.labels(X)
-        best = pd.Series({f: max(self._point(f, w) for w in self.bins[f].woe.values()) for f in self.features})
-        loss = best - pts
+        if reference == "median":
+            ref = self.reference_points
+        else:
+            ref = pd.Series({f: max(self._point(f, w) for w in self.bins[f].woe.values()) for f in self.features})
+        loss = ref - pts
         by_group: dict[str, pd.Series] = {}
         for f in self.features:
             g = pd.Series(groups.get(f, f), index=X.index)
@@ -243,7 +252,7 @@ class Scorecard:
         G = pd.DataFrame(by_group)
         visible = G[[c for c in G.columns if shown.get(c, True)]]
         hidden = G[[c for c in G.columns if not shown.get(c, True)]]
-        top = visible.apply(lambda r: [c for c in r.sort_values(ascending=False).index if r[c] > 0][:k], axis=1)
+        top = visible.apply(lambda r: [c for c in r.sort_values(ascending=False).index if r[c] > 1e-9][:k], axis=1)
         return pd.DataFrame({"reasons": top, "hidden_loss": hidden.sum(axis=1) if hidden.shape[1] else 0.0,
                              "shown_loss": visible.sum(axis=1),
-                             "largest_is_hidden": G.idxmax(axis=1).map(lambda c: not shown.get(c, True))})
+                             "largest_is_hidden": G.idxmax(axis=1).map(lambda c: not shown.get(c, True)) & (G.max(axis=1) > 0)})

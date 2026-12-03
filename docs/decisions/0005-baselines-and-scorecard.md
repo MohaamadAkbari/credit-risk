@@ -1,6 +1,6 @@
 # ADR 0005 — Phase 4 baselines: how they are built and how they are judged
 
-**Date:** 2026-12-02 · **Status:** Accepted for the third baseline (owner); the construction and evaluation details are Provisional (engineer) · **Related:** D03, D10, D12, D13, D16, D20, D22, D53, D54, D57, D62, D63, D66, D67, D68, D69, D70
+**Date:** 2026-12-02 · **Status:** Accepted for the third baseline (owner); the construction and evaluation details are Provisional (engineer); amended 3 Dec by ADR 0006 (reasons against the median applicant, D75; cross-validated tuning and gates, D70) · **Related:** D03, D10, D12, D13, D16, D20, D22, D53, D54, D57, D62, D63, D66, D67, D68, D69, D70
 
 ## Context
 

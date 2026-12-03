@@ -19,8 +19,9 @@ import hashlib
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 
 from credit_risk.data.io import load
 from credit_risk.paths import INTERIM, PROCESSED, SPLIT_MANIFEST
@@ -53,6 +54,27 @@ def make_split(labels: pd.DataFrame, seed: int = SEED) -> pd.DataFrame:
     fold = pd.concat([train.assign(fold="train"), valid.assign(fold="valid"), test.assign(fold="test")])
     out = labels.merge(fold[["PERSON", "fold"]], on="PERSON")[["SK_ID_CURR", "TARGET", "fold"]]
     return out.sort_values("SK_ID_CURR").reset_index(drop=True)
+
+
+def cv_folds(train: pd.DataFrame, n_splits: int = 5, seed: int = SEED) -> pd.Series:
+    """Cross-validation folds INSIDE the training fold, for tuning in Phase 5 (D70 as amended).
+
+    train: SK_ID_CURR, TARGET and, when available, the PERSON_KEY columns of the training-fold applications.
+    Returns the CV fold number (0 .. n_splits-1) per SK_ID_CURR. Whole persons stay in one CV fold (D20, D49), so a
+    person never trains and validates the same model; folds are stratified on TARGET; the seed is fixed. Row order
+    does not change the result.
+    """
+    labels = train.sort_values("SK_ID_CURR").reset_index(drop=True)
+    groups = person_groups(labels).to_numpy()
+    # The seed permutes the rows; the splitter then runs without its own shuffle, because scikit-learn's
+    # StratifiedGroupKFold(shuffle=True) balances default rates much less well (0.079-0.087 across folds of a 8% sample,
+    # against 0.0815 in every fold without it).
+    order = np.random.default_rng(seed).permutation(len(labels))
+    cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=False)
+    fold = np.empty(len(labels), dtype=int)
+    for k, (_, idx) in enumerate(cv.split(labels.iloc[order], labels["TARGET"].iloc[order], groups[order])):
+        fold[order[idx]] = k
+    return pd.Series(fold, index=pd.Index(labels["SK_ID_CURR"], name="SK_ID_CURR"), name="cv_fold")
 
 
 def fingerprint(ids: pd.Series) -> str:

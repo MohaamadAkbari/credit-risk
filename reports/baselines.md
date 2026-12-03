@@ -15,7 +15,19 @@
 | Scorecard, stage B | 0.744 | 12.4% / 9.4% | 5.86% / 5.85% | 70.5 | **+8.0%** [+6.5%, +9.5%] | +10.2% | +7.7% |
 | Scorecard, stage C | 0.752 | 12.4% / 9.4% | 5.82% / 5.83% | 70.7 | **+8.3%** [+6.8%, +9.8%] | +10.6% | +8.1% |
 
-**Against the targets.** The best baseline, *Scorecard, stage C*, gains +8.3% over approving everyone (95% CI +6.8% to +9.8%); the target for the final system is at least +10% (D12). Its default rate among approved loans is 5.82%, against the 6.5% limit (D13).
+**Against the targets.** The best baseline, *Scorecard, stage C*, gains +8.3% over approving everyone (95% CI +6.8% to +9.8%); the target for the final system is at least +10% at the central economics (D12, kept by D71). Its default rate among approved loans is 5.82%, against the 6.5% limit (D13).
+
+## Gates (D12, D13, D72, D73)
+
+Every candidate in later phases is checked the same way. A baseline is not expected to pass them all; the table shows how far each simple policy gets.
+
+| Policy | Lift ≥ 10% (D12) | Default among approved ≤ 6.5% (D13) | Thin-file profit ≥ approve everyone's (D72) | Thin / record approval ratio ≥ 0.92 (D72) | Gender ratio among repayers ≥ 0.8 (D15) | Age ratio among repayers ≥ 0.8 (D73) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rule: EXT_SOURCE_12_MEAN ≥ 0.192 (stage A) | **no** (+3.4%) | **no** (7.08%) | yes (56.1 vs 51.0) | yes (0.974) | yes (0.99) | yes (0.91) |
+| Rule: EXT_SOURCE_MEAN ≥ 0.333 (stages B, C) | **no** (+6.1%) | yes (6.03%) | yes (55.4 vs 51.0) | **no** (0.881) | yes (0.96) | **no** (0.70) |
+| Scorecard, stage A | **no** (+6.0%) | yes (6.42%) | yes (57.8 vs 51.0) | yes (0.943) | yes (0.95) | **no** (0.72) |
+| Scorecard, stage B | **no** (+8.0%) | yes (5.86%) | yes (57.7 vs 51.0) | **no** (0.911) | yes (0.94) | **no** (0.65) |
+| Scorecard, stage C | **no** (+8.3%) | yes (5.82%) | yes (58.1 vs 51.0) | yes (0.922) | yes (0.94) | **no** (0.70) |
 
 ## What each step adds
 
@@ -25,6 +37,25 @@
 | Scorecard, stage C over Scorecard, stage B | +0.3% [-0.4%, +1.0%] |
 | Scorecard, stage C over Rule: EXT_SOURCE_MEAN ≥ 0.333 (stages B, C) | +2.1% [+1.0%, +3.1%] |
 | Scorecard, stage A over Rule: EXT_SOURCE_12_MEAN ≥ 0.192 (stage A) | +2.5% [+1.4%, +3.6%] |
+
+## Economics sensitivity (D71)
+
+The margin and loss given default are placeholders (ADR 0002). Scorecards move their cutoff to each break-even; rules keep the threshold chosen at the central economics. *Gain* is extra profit per 1,000 of principal over approving everyone; the relative lift is shown in brackets where approving everyone makes money. The lift depends on the economics only through the break-even, and it is large where approving everyone barely breaks even, so the D12 target is read at the central economics and this table is reported beside it (D71).
+
+| Margin | LGD | Break-even | Approve everyone: profit | Rule: EXT_SOURCE_12_MEAN ≥ 0.192 (stage A) | Rule: EXT_SOURCE_MEAN ≥ 0.333 (stages B, C) | Scorecard, stage A | Scorecard, stage B | Scorecard, stage C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 8% | 50% | 13.8% | 35.9 | +2.7 (+8%) | +5.0 (+14%) | +4.9 (+14%) | +6.3 (+17%) | +6.6 (+18%) |
+| 8% | 60% | 11.8% | 28.3 | +3.9 (+14%) | +7.4 (+26%) | +8.1 (+29%) | +10.0 (+35%) | +10.1 (+36%) |
+| 8% | 75% | 9.6% | 16.9 | +5.8 (+34%) | +10.9 (+64%) | +13.3 (+78%) | +15.9 (+94%) | +16.8 (+99%) |
+| 8% | 90% | 8.2% | 5.6 | +7.7 (+138%) | +14.4 (+260%) | +19.3 (+348%) | +22.9 (+412%) | +23.5 (+424%) |
+| 12% | 50% | 19.4% | 72.9 | +1.0 (+1%) | +1.6 (+2%) | +2.1 (+3%) | +3.0 (+4%) | +3.5 (+5%) |
+| 12% | 60% | 16.7% | 65.3 ◀ central | +2.2 (+3%) | +4.0 (+6%) | +3.9 (+6%) | +5.2 (+8%) | +5.4 (+8%) |
+| 12% | 75% | 13.8% | 53.9 | +4.1 (+8%) | +7.5 (+14%) | +7.3 (+14%) | +9.4 (+17%) | +9.9 (+18%) |
+| 12% | 90% | 11.8% | 42.5 | +5.9 (+14%) | +11.1 (+26%) | +12.2 (+29%) | +15.0 (+35%) | +15.2 (+36%) |
+| 18% | 50% | 26.5% | 128.3 | -1.6 (-1%) | -3.4 (-3%) | +0.6 (+0%) | +1.0 (+1%) | +1.1 (+1%) |
+| 18% | 60% | 23.1% | 120.7 | -0.4 (-0%) | -1.1 (-1%) | +1.2 (+1%) | +2.3 (+2%) | +2.6 (+2%) |
+| 18% | 75% | 19.4% | 109.4 | +1.5 (+1%) | +2.5 (+2%) | +3.1 (+3%) | +4.5 (+4%) | +5.3 (+5%) |
+| 18% | 90% | 16.7% | 98.0 | +3.3 (+3%) | +6.0 (+6%) | +5.8 (+6%) | +7.8 (+8%) | +8.2 (+8%) |
 
 ## Scorecards
 
@@ -43,20 +74,20 @@ Scores use 600 points at good:bad odds of 50:1 and 20 points to double the odds;
 | Rule: EXT_SOURCE_12_MEAN ≥ 0.192 (stage A) | 0.192 | 6.5% |
 | Rule: EXT_SOURCE_MEAN ≥ 0.333 (stages B, C) | 0.333 | 13.0% |
 
-## Thin-file applicants (D30)
+## Thin-file applicants (D30, D72)
 
-| Policy | Thin file: approved | Default among approved | Profit per 1,000 | With a bureau record: approved | Default among approved | Profit per 1,000 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Approve everyone | 100.0% | 9.98% | 51.0 | 100.0% | 7.75% | 67.5 |
-| Rule: EXT_SOURCE_12_MEAN ≥ 0.192 (stage A) | 91.3% | 8.42% | 56.1 | 93.7% | 6.86% | 69.3 |
-| Rule: EXT_SOURCE_MEAN ≥ 0.333 (stages B, C) | 77.9% | 7.31% | 55.4 | 88.4% | 5.84% | 71.5 |
-| Scorecard, stage A | 85.7% | 7.60% | 57.8 | 90.9% | 6.23% | 71.0 |
-| Scorecard, stage B | 80.9% | 7.13% | 57.7 | 88.8% | 5.67% | 72.5 |
-| Scorecard, stage C | 81.7% | 7.09% | 58.1 | 88.6% | 5.62% | 72.7 |
+| Policy | Thin file: approved | Default among approved | Profit per 1,000 | With a bureau record: approved | Default among approved | Profit per 1,000 | Approval ratio, thin / record |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Approve everyone | 100.0% | 9.98% | 51.0 | 100.0% | 7.75% | 67.5 | 1.000 |
+| Rule: EXT_SOURCE_12_MEAN ≥ 0.192 (stage A) | 91.3% | 8.42% | 56.1 | 93.7% | 6.86% | 69.3 | 0.974 |
+| Rule: EXT_SOURCE_MEAN ≥ 0.333 (stages B, C) | 77.9% | 7.31% | 55.4 | 88.4% | 5.84% | 71.5 | 0.881 |
+| Scorecard, stage A | 85.7% | 7.60% | 57.8 | 90.9% | 6.23% | 71.0 | 0.943 |
+| Scorecard, stage B | 80.9% | 7.13% | 57.7 | 88.8% | 5.67% | 72.5 | 0.911 |
+| Scorecard, stage C | 81.7% | 7.09% | 58.1 | 88.6% | 5.62% | 72.7 | 0.922 |
 
 Thin-file applicants: 6,711 in the validation fold, observed default 9.98%.
 
-## Fairness, measured not judged (D15; the audit is Phase 6)
+## Fairness, measured (D15 as amended by D73; the audit is Phase 6)
 
 | Policy | Gender approval ratio | Gender ratio among people who repay | Age-band approval ratio (lowest / highest) | Age-band ratio among people who repay | Lowest-approval age band |
 | --- | --- | --- | --- | --- | --- |
@@ -66,22 +97,25 @@ Thin-file applicants: 6,711 in the validation fold, observed default 9.98%.
 | Scorecard, stage B | 0.93 | 0.94 | **0.62** | **0.65** | <25 (60.8%) |
 | Scorecard, stage C | 0.93 | 0.94 | **0.66** | **0.70** | <25 (64.7%) |
 
-The D15 threshold is 0.8 for each ratio; values below it are in bold. Age is a protected attribute here; Phase 6 measures how much the age proxies (employment length, income type, document dates; D40) drive the gap.
+Ratios below 0.8 are in bold. The gate is the ratio among people who repay (D73): it compares applicants who would have repaid, so it is not driven by the difference in default rates between groups. The plain approval ratio is reported beside it. Phase 6 measures how much the age proxies (employment length, income type, document dates; D40, D74) drive the gap.
 
 ## Decline reasons (stage C scorecard)
 
-Of 5,722 declines, 100.0% have at least one reason that may be shown, 4.0 on average (up to 4, D16). For 0.0% the largest single loss of points is in the never-shown bureau group, and that group accounts for 7.3% of all points lost by declined applicants, so in this scorecard no decline rests mainly on missing bureau history (D53).
+Points lost are measured against the median training applicant (D75), so a value held by most applicants is never cited. Of 5,722 declines, 100.0% have at least one reason that may be shown, 4.0 on average (up to 4, D16). For 0.3% the largest single loss of points is in the never-shown bureau group, and that group accounts for 9.3% of all points lost by declined applicants. Those declines need the Phase 7 rule of D53 (for example manual review).
 
 | Reason group | Share of declines citing it |
 | --- | --- |
-| external_scores | 99.9% |
-| employment | 91.5% |
-| financed_above_price | 35.6% |
-| repayment_burden | 35.2% |
-| NAME_EDUCATION_TYPE | 34.9% |
-| region | 27.5% |
-| PREV_REFUSED_SHARE | 21.9% |
+| external_scores | 94.7% |
+| employment | 68.9% |
+| financed_above_price | 55.1% |
+| INST_LATE_SHARE | 39.7% |
+| PREV_REFUSED_SHARE | 33.1% |
+| INST_LATE_SHARE_1Y | 32.3% |
+| repayment_burden | 26.4% |
 | CC_UTIL_LATEST_MEAN | 19.2% |
+| region | 16.4% |
+| loan_size | 10.9% |
+| PREV_LAST_REFUSAL_DAYS | 1.5% |
 
 ## Stage C scorecard: points
 
@@ -228,6 +262,6 @@ Of 5,722 declines, 100.0% have at least one reason that may be shown, 4.0 on ave
 ## Limits
 
 - One validation fold; the test fold is scored once, at the end (Phase 6).
-- The economics are placeholders (ADR 0002); the term-scaled margin column is the E6 sensitivity.
-- Approve or decline only; the manual-review band is Phase 7.
+- The economics are placeholders (ADR 0002); see the sensitivity table (D71). The term-scaled margin column is E6.
+- Approve or decline only, at the break-even cutoff; the manual-review band and the cutoff itself are Phase 7.
 - The label is payment difficulty, not write-off, and only granted loans have labels (reject inference).

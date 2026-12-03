@@ -10,6 +10,7 @@ scorecard:                  # WoE logistic scorecard on the D62 features of each
   never_remove: [BUR_NO_RECORD]               # carries "no bureau record" once (D67)
   points: {base_score: 600, base_odds: 50, pdo: 20}   # 600 points = 50:1 good:bad; 20 points double the odds
   reasons_per_decline: 4    # D16
+  reason_reference: median  # D75: points lost against the median training applicant ("best": against the best bin)
 
 rule:                       # one-rule policy: approve when the external score is at or above a threshold (D03 c)
   score: {A: EXT_SOURCE_12_MEAN, B: EXT_SOURCE_MEAN, C: EXT_SOURCE_MEAN}   # the strongest feature each stage may use
@@ -19,3 +20,14 @@ rule:                       # one-rule policy: approve when the external score i
 evaluation:
   bootstrap_reps: 1000      # paired bootstrap over validation applications for every lift's 95% interval (D70)
   seed: 42
+
+targets:                    # gates every policy is checked against (reports/baselines.md, "Gates")
+  min_lift: 0.10            # D12, kept by D71: amount-weighted profit lift over approve-everyone, central economics
+  max_default_approved: 0.065   # D13: default rate among approved applications
+  min_thin_approval_ratio: 0.92 # D72: thin-file approval / record-holder approval (the Phase 4 scorecard level)
+  min_repayer_ratio: 0.8    # D15 as amended by D73: approval ratio among people who repay, gender and age band
+  # D72 also requires thin-file profit per 1,000 >= approve-everyone's thin-file profit (no number to set)
+
+sensitivity:                # D71: economics grid reported beside every lift
+  margin: [0.08, 0.12, 0.18]
+  lgd: [0.50, 0.60, 0.75, 0.90]

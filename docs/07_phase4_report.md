@@ -90,21 +90,39 @@ Records: `docs/decision_log.md` (sections L, M, N), ADR 0004 and ADR 0005.
 | New settings | `configs/feature_definitions.yaml`, `configs/feature_selection.yaml`, `configs/baselines.yaml`; generated `selected_features.json`, `feature_selection.csv`, `feature_dictionary.csv` |
 | Changed settings | `configs/reason_codes.yaml` (D53, D66, earlier-loans group), `configs/economics.yaml` (D53), `configs/feature_manifest.json` (rebuild) |
 | Reports | `reports/baselines.md`, `reports/feature_dictionary.md`, `reports/feature_selection.md`, scorecard points tables; regenerated feature shapes, data dictionary, dashboard data |
-| Documents | `docs/05_manager_review_phase3.md`, `docs/06_senior_review_phase4_prep.md`, this report, ADR 0004, ADR 0005, decision log D62–D70 |
+| Documents | `docs/05_manager_review_phase3.md`, `docs/06_senior_review_phase4_prep.md`, this report, ADR 0004, ADR 0005, ADR 0006, decision log D62–D75 |
 | Make targets | `feature-dictionary`, `select`, `baselines` |
+
+## After the review (3 December)
+
+The owner asked Claude to decide the review's open questions and fix the engineering findings, and to wait before
+Phase 5. Decisions D71–D75 and ADR 0006 record them; the owner may overturn any of them.
+
+| Review finding | Resolution |
+| --- | --- |
+| 2. Age gap (High) | D73 amends D15: the gate is approval among people who repay (≥ 0.8), the plain ratio is reported; a failing model triggers a less-discriminatory-alternative search, then an owner-signed exception. D74: Phase 5 also trains a reduced-proxy variant |
+| 3. Target vs economics (Medium) | D71: +10% stays, at the central economics; a margin × LGD grid is reported beside every lift. The lift depends on the economics only through the break-even |
+| 4. Thin-file goal (Medium) | D72: thin-file profit ≥ approve-everyone's (51.0), thin / record approval ratio ≥ 0.92 |
+| 5. Tuning bias (Medium) | D70 amended: tune by 5-fold person-grouped CV inside the training fold (`cv_folds`); validation scores finished candidates once |
+| 6. Reasons cite typical values (Medium) | D75: points lost against the median applicant; education stays an input and is now cited for 0% of declines (was 35%) |
+| 8. No end-to-end test, label lookups | Policies keyed by ID (`approve_all`, `rule_A`, `rule_BC`, `scorecard_A/B/C`); the runner split into `fit_baselines`, `decide`, `evaluate`; `tests/test_baselines.py` runs it end to end on synthetic data |
+| Phase 3 finding 9: no lock file | `requirements-lock.txt` |
+
+Engineering changes: `configs/baselines.yaml` gains `targets` (the gate thresholds), `sensitivity` (the grid) and
+`reason_reference`; `reports/baselines.md` gains the **Gates** and **Economics sensitivity** tables and a thin-file
+approval-ratio column. A scorecard now drops a feature whose WoE has a single value ("one bin") instead of failing.
+Profits, lifts and intervals are unchanged to the last digit; only the reason statistics moved. 89 tests pass; lint is
+clean.
 
 ## Open items
 
-1. **Manager review of Phase 4: done** (`docs/08_manager_review_phase4.md`). It fixed one defect (the saved model could
-   not be reloaded) and raised three owner decisions for before Phase 5: the age gap (confirmed, 95% interval
-   0.64–0.68), how the +10% target depends on the placeholder economics, and a measurable thin-file goal.
-2. **Age fairness** (result 6): owner's view on D15, or wait for the Phase 6 audit.
-3. Still open from earlier reviews: a lock file to pin package versions; a drift test on Kaggle's test file (deferred
-   by D64).
-4. Provisional decisions (D63, D65, D68 details, D69, D70) stand until the owner overturns them.
+1. **Phase 5 waits for the owner.** The review is resolved (`docs/08_manager_review_phase4.md`, "Resolution").
+2. Still open from earlier reviews: a drift test on Kaggle's test file (deferred by D64).
+3. Provisional decisions (D63, D65, D68 details, D69, D70) and the delegated D71–D75 stand until the owner overturns them.
 
 ## Next: Phase 5
 
 Gradient boosting (LightGBM, tuned by cross-validation inside the training fold, Phase 4 review finding 5), a variant with monotone constraints from the feature
 shapes (D57), and a small neural network for comparison, each for stages A, B and C. Experiments tracked in MLflow.
-The bar is the stage C scorecard: +8.3% over approving everyone.
+The bar is the stage C scorecard: +8.3% over approving everyone. Every candidate is checked against the gates of ADR 0006
+(+10% lift, D13, the thin-file guardrails, the age gate among repayers), in a full and a reduced-proxy variant (D74).

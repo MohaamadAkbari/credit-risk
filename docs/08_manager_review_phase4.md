@@ -181,3 +181,31 @@ byte for byte after the fix.
 | Owner: age fairness and D15 (2) | Reason method against the median; owner view on education (6) | End-to-end test, policy IDs (8) |
 | Owner: confirm or restate the +10% target (3) | Reword D70 for cross-validated tuning (5) | Lock file (Phase 3 finding 9) |
 | Owner: a measurable thin-file goal (4) | | |
+
+## Resolution (3 December 2026)
+
+The owner delegated the decisions ("make decisions on the issues, and fix engineering issues; wait for Phase 5").
+Recorded as D71–D75 with the evidence in ADR 0006; the owner may overturn any of them.
+
+| # | Status | What was done |
+| --- | --- | --- |
+| 1 | Fixed (2 Dec) | `NeutralRule` moved to `scorecard.py`; pickle round-trip test |
+| 2 | Decided | **D73** (amends D15): gate on the approval ratio among people who repay, ≥ 0.8; less-discriminatory-alternative search, then an owner-signed exception. **D74**: Phase 5 trains a reduced-proxy variant. Evidence: external scores are 54% of the under-25 points gap; dropping them reaches 0.80 / 0.82 but cuts the lift to +4.9%; dropping employment and income type costs nothing and gives 0.70 / 0.73 |
+| 3 | Decided | **D71**: +10% stays at the central economics. Lift depends on the economics only through the break-even, so the new sensitivity table in `reports/baselines.md` shows the whole dependence. The share-of-achievable-gain option was tested and rejected (2.9%–34.4% across the grid) |
+| 4 | Decided | **D72**: thin-file profit ≥ approve-everyone's (51.0) and thin / record approval ratio ≥ 0.92 |
+| 5 | Fixed | D70 amended; `credit_risk.data.split.cv_folds` (person-grouped, stratified, seed 42) with a test. scikit-learn's `StratifiedGroupKFold(shuffle=True)` balanced default rates poorly (0.079–0.087 across folds), so the seed permutes the rows and the splitter runs unshuffled (0.0815 in every fold) |
+| 6 | Fixed and decided | **D75**: reasons against the median applicant (`reason_reference: median`). Education stays an input; it is cited for 0% of declines (was 35%). Every decline still has a showable reason (4.0 on average); 0.3% now have their largest loss in the hidden bureau group, which Phase 7 handles under D53 |
+| 7 | Noted | Wording kept as "in a scorecard" |
+| 8 | Fixed | Policies keyed by ID; runner split into `fit_baselines`, `decide`, `evaluate`; `write_markdown` takes the points table as an argument; `tests/test_baselines.py` runs the whole chain on synthetic data |
+| 9 | Noted | No change |
+
+Also: a **Gates** table in `reports/baselines.md` checks every policy against D12, D13, D72 and D73 (no baseline passes
+all; the stage C scorecard misses the lift and the age gate); the gate thresholds live in `configs/baselines.yaml`;
+`requirements-lock.txt` closes Phase 3 finding 9; a scorecard drops a single-bin feature instead of failing.
+
+**Re-run:** `make baselines` gives the same profits, lifts and intervals as before to the last digit; 89 tests pass;
+lint is clean. A new observation for Phase 7: on validation a cutoff of 18.7% earns slightly more than the break-even
+(+8.6% against +8.3%) and narrows the age gap (0.77 among repayers), so the decision layer should choose the cutoff.
+
+**Phase 5 has not started.**
+

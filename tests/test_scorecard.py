@@ -93,3 +93,14 @@ def test_fitted_scorecard_survives_pickling_in_an_importable_module():
     assert type(sc.neutral).__module__ == "credit_risk.models.scorecard"
     back = pickle.loads(pickle.dumps(sc))
     assert np.allclose(back.predict_proba(X), sc.predict_proba(X))
+
+
+def test_reasons_measured_against_the_median_applicant():
+    X, y = _data()
+    sc = Scorecard(CFG).fit(X, y, ["rising", "falling", "cat"], no_neutral)
+    groups, shown = {"rising": "r", "falling": "f", "cat": "c"}, {"r": True, "f": True, "c": True}
+    pts = sc.points(X)
+    typical = X[(pts >= sc.reference_points - 1e-9).all(axis=1)]   # at or above the median applicant everywhere
+    assert len(typical) > 0
+    assert (sc.reasons(typical, groups, shown, {}).reasons.str.len() == 0).all()
+    assert (sc.reasons(typical, groups, shown, {}, reference="best").reasons.str.len() > 0).mean() > 0.5   # old rule
