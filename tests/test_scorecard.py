@@ -1,10 +1,12 @@
 """WoE scorecard and one-rule policy (credit_risk.models) on small synthetic data."""
+import warnings
+
 import numpy as np
 import pandas as pd
 import pytest
 
 from credit_risk.models.rules import ScoreRule
-from credit_risk.models.scorecard import MISSING, NEUTRAL, Scorecard, _coarsen, fit_bins
+from credit_risk.models.scorecard import MISSING, NEUTRAL, OTHER, Scorecard, _coarsen, fit_bins
 
 CFG = {"start_bins": 20, "min_bin_share": 0.05, "min_missing_share": 0.005, "max_vif": 5.0,
        "never_remove": [], "points": {"base_score": 600, "base_odds": 50, "pdo": 20}}
@@ -104,3 +106,14 @@ def test_reasons_measured_against_the_median_applicant():
     assert len(typical) > 0
     assert (sc.reasons(typical, groups, shown, {}).reasons.str.len() == 0).all()
     assert (sc.reasons(typical, groups, shown, {}, reference="best").reasons.str.len() > 0).mean() > 0.5   # old rule
+
+
+def test_unseen_and_missing_levels_label_without_warnings():
+    X, y = _data()
+    b = fit_bins("cat", X["cat"], y, no_neutral(X, "cat"), CFG)
+    new = pd.Series(["never seen", None, "never seen"], index=[0, 1, 2])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")                # pandas 3 warns when a float column is filled with a string
+        lab = b.label(new, pd.Series(False, index=new.index))
+    assert lab.tolist() == [OTHER, MISSING, OTHER]
+    assert (b.transform(new, pd.Series(False, index=new.index)) == 0).all()

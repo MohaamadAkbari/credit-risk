@@ -88,3 +88,10 @@ def test_check_and_load_stage_refuse_a_changed_table(tmp_path):
     assert len(check(tmp_path, manifest)) == 1
     with pytest.raises(ValueError, match="differs"):
         load_stage("A", tmp_path, manifest)
+
+
+def test_fingerprint_same_for_object_and_string_text_columns():
+    # pandas 3 reads text as its "str" dtype, pandas 2 as object: the same table must keep its fingerprint
+    a = pd.DataFrame({"GENDER": pd.Series(["F", "M", None], dtype=object), "AGE": [30.0, 41.0, 25.0]})
+    assert fingerprint(a) == fingerprint(a.assign(GENDER=a.GENDER.astype("string")))
+    assert fingerprint(a) != fingerprint(a.assign(GENDER=["F", "F", None]))

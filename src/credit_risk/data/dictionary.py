@@ -136,7 +136,7 @@ def levels_of(s: pd.Series) -> tuple[int, str]:
 def build(interim: Path, raw: Path, availability: Path, processed: Path) -> pd.DataFrame:
     avail = pd.read_csv(availability).set_index(["table", "column"])
     desc = pd.read_csv(raw / "HomeCredit_columns_description.csv", encoding="latin-1")
-    desc["Special"] = desc.Special.fillna("").str.strip()
+    desc["Special"] = desc.Special.astype("object").fillna("").astype(str).str.strip()
     special = {}
     for r in desc.itertuples():
         t = "application_train" if r.Table.startswith("application") else r.Table.replace(".csv", "")
