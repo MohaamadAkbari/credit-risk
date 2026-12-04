@@ -7,6 +7,7 @@ annotated-doc==0.0.6
 annotated-types==0.8.0
 anyio==4.16.0
 cachetools==7.3.6
+catboost==1.2.10
 certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
@@ -23,6 +24,7 @@ fonttools==4.65.0
 gitdb==4.0.12
 GitPython==3.2.1
 google-auth==2.63.2
+graphviz==0.21
 greenlet==3.5.6
 h11==0.16.0
 idna==3.20
@@ -37,6 +39,7 @@ matplotlib==3.10.9
 mlflow-skinny==3.18.0
 narwhals==2.30.0
 numpy==2.2.6
+nvidia-nccl-cu12==2.32.7
 opentelemetry-api==1.45.3
 opentelemetry-proto==1.45.3
 opentelemetry-sdk==1.45.3
@@ -45,6 +48,7 @@ optuna==5.1.0
 packaging==26.4
 pandas==2.3.3
 pillow==12.3.0
+plotly==7.2.0
 pluggy==1.7.0
 protobuf==7.36.2
 pyarrow==25.0.1
@@ -77,3 +81,4 @@ typing-inspection==0.4.5
 tzdata==2026.6
 urllib3==2.8.0
 uvicorn==0.54.0
+xgboost==3.2.0

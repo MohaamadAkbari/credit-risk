@@ -1,6 +1,7 @@
 # P01 Credit Default Risk — Phase 5 report: model development
 
-*3 December 2026. What was done in Phase 5, what it shows, and what is left. Protocol fixed before any result: ADR 0007
+*3–4 December 2026. **Phase 5 is complete** (closing review: `docs/11_phase5_closing_review.md`; decisions for Phase 6:
+ADR 0009). What was done in Phase 5, what it shows, and what is left. Protocol fixed before any result: ADR 0007
 (D76–D80), amended after the Phase 5 review and before the added models were fitted (D81–D83). Every choice was made on
 the training fold (5-fold person-grouped cross-validation inside it); each finished candidate was scored once on the
 validation fold; the test fold was not read. Generated numbers: `reports/experiments.md` and `.json`; review:
@@ -15,7 +16,7 @@ scorecard comes from using more data (+2.3%) and half from the trees' non-linear
 no better than the logistic regression and is significantly worse than LightGBM. Every model-based candidate meets the
 profit target, the default-rate limit, both thin-file guardrails and the gender gate. **Every candidate fails the age
 gate** (0.74–0.79 among repayers, 0.8 needed), so Phase 6 runs the less-discriminatory-alternative search of D73 and
-Phase 7 tests the cutoff. All eleven pre-registered hypotheses held.
+Phase 7 tests the cutoff. All ten pre-registered hypotheses held.
 
 ## Work done, in order
 
@@ -30,6 +31,7 @@ Phase 7 tests the cutoff. All eleven pre-registered hypotheses held.
 | 7 | **Amendment before new fits**: logistic regression and MLP on all features, H8–H10, wording of "no cost" | ADR 0007 amendment, D81–D83 |
 | 8 | **Step 2**: four more candidates; per-product results; the whole report regenerated on the owner's machine with MLflow | `credit_risk.models.sk`; 12 MLflow runs |
 | 9 | **Workflows**: CI runs the model tests instead of skipping them; a lock file generated from the environment; a report-reproduction check; tests for the tuning loop | `make check-reports`, `make lock`; 118 tests |
+| 10 | **Model screening on a sample** (owner's request): nine families with training curves, the best three tuned, on 30,000 sample rows and a 15,000-row hold-out from the training fold | ADR 0008, D85–D89, `credit_risk.models.zoo`, `.screen`; `make screen`; `reports/screening.md`; 140 tests |
 
 ## Results (validation fold, 46,133 applicants)
 
@@ -91,6 +93,50 @@ H5 and H6 now give the bound their interval still allows (D82): "no significant 
 8. **By product**, the models change cash loans more than revolving loans: LightGBM raises cash-loan profit from 64.2 to
    73.0 per 1,000 and revolving from 86.0 to 87.1, approving 94% of revolving applications (D24, D83).
 
+## Model screening on a sample (ADR 0008)
+
+The owner asked to see more model families, tuning of the best of them, and the training curves over epochs. To keep
+the validation fold for real candidates, this ran on a sample of the training fold: 22,500 rows to fit, a 7,500-row
+early-stopping fold that chooses the epoch, and a 15,000-row hold-out that is only scored (a test checks that changing
+its labels changes nothing in any model). Full results: `reports/screening.md`.
+
+| Model (hold-out, 15,000 applicants) | Stopped at | Hold-out log-loss | ROC-AUC | Lift vs approve everyone [95% CI] |
+| --- | --- | --- | --- | --- |
+| Tuned LightGBM | 498 rounds | 0.2442 | 0.764 | +12.2% [+9.1%, +15.5%] |
+| Tuned XGBoost | 697 rounds | 0.2448 | 0.762 | +11.3% [+8.5%, +14.4%] |
+| Tuned CatBoost | 850 rounds | 0.2454 | 0.761 | +12.2% [+9.3%, +15.4%] |
+| CatBoost (defaults) | 424 rounds | 0.2460 | 0.758 | +11.3% [+8.4%, +14.5%] |
+| LightGBM (defaults) | 115 rounds | 0.2483 | 0.750 | +10.6% [+7.8%, +13.7%] |
+| XGBoost (defaults) | 108 rounds | 0.2498 | 0.744 | +9.9% [+7.1%, +12.8%] |
+| Random forest | 325 trees | 0.2510 | 0.744 | +10.6% [+8.0%, +13.6%] |
+| MLP (64 units) | 3 epochs | 0.2517 | 0.748 | +9.8% [+6.7%, +13.3%] |
+| Linear SVM | 38 epochs | 0.2656 | 0.690 | +5.2% [+2.9%, +7.9%] |
+| RBF SVM (Nyström) | 49 epochs | 0.2664 | 0.708 | +1.3% [+0.8%, +2.1%] |
+| Logistic regression (SGD) | 38 epochs | 0.2903 | 0.718 | +8.0% [+5.0%, +11.3%] |
+| No model (predict the average) | — | 0.2806 | — | — |
+
+What the curves and the table show:
+
+1. **The three boosting libraries lead, and tuning brings them level.** At their defaults CatBoost is best (0.2460),
+   then LightGBM and XGBoost. Twenty tuning trials each improve the hold-out log-loss by 0.0006–0.005 and leave the three
+   within 0.0012 of each other; their profit intervals overlap almost completely. On 15,000 applicants none can be told
+   apart from the others.
+2. **Tuning on the sample found what Phase 5 found on the full data.** The tuned LightGBM uses 7 leaves, at least 207
+   rows per leaf, 20% of the features per tree and an L2 penalty of 57; the full-data study chose 9 leaves, 864 rows,
+   26% and 60. Small, heavily regularised trees win on both.
+3. **The curves show over-fitting directly.** For every boosting model the loss on the fitting rows keeps falling while
+   the early-stopping and hold-out lines flatten and then rise slightly; the chosen round sits at the bottom of the
+   early-stopping line. Tuning narrows the gap between fitting and hold-out loss (LightGBM: 0.086 → 0.030), which is
+   what the regularisation buys. The MLP over-fits after 3 epochs; the random forest's in-sample loss (0.20) says little,
+   since its trees have seen those rows.
+4. **The linear models and SVMs fall behind at their defaults.** Stochastic gradient descent with its default step size
+   is noisy: the SGD logistic regression ends worse than predicting the average (0.2903 against 0.2806), while the same
+   model fitted exactly on the full data reached 0.242 in Phase 5. The SVMs optimise hinge loss, which ranks reasonably
+   but gives poor probabilities after Platt scaling; the RBF SVM's probabilities sit so close together that it declines
+   only 0.3% of applicants. These defaults were fixed in advance, and none of these families was among the three tuned.
+5. **Numbers here are not comparable with the Phase 5 table**: different training size (22,500 against 215,251) and a
+   different evaluation set (hold-out from the training fold, not the validation fold).
+
 ## Gates for the leading candidates
 
 | Gate | LightGBM C | LightGBM C, reduced | Logistic regression (158) | Scorecard C |
@@ -117,15 +163,22 @@ Under D73 a failing candidate is not shipped as it is. The levers, in the order 
 - Tuning and some candidates were fitted in a cloud workspace, the rest on the owner's machine; the same library versions
   and LightGBM's deterministic mode give bit-identical predictions on both (checked in the review). The final report and
   the MLflow store (12 runs) were produced on the owner's machine, and `make check-reports` confirms it reproduces.
-- `requirements-lock.txt` now pins the 75 packages behind these numbers, generated by `make lock`.
+- `requirements-lock.txt` pins the 80 packages behind these numbers, generated by `make lock`. XGBoost is pinned at
+  3.2.0, the newest release for the project's Python 3.10. CatBoost's results depend on the platform build, so its
+  screening fits were rerun on the owner's machine (closing review finding 1, D89); every committed report is produced
+  in the environment the lock file describes.
+- `make screen` reruns the screening (about an hour on 2 cores; `ARGS="--time-budget 150"` stops between trials and
+  resumes from the SQLite study); with its cached
+  fits in `data/models/screening/`, `make check-reports ARGS=screening` regenerates and compares the report.
 
-## Open items
+## Open items, and what Phase 6 does with them
 
-1. **Phase 6**: the D73 choice among LightGBM C, its reduced-proxy and monotone variants; recalibration check; SHAP reason
-   codes that add up the hidden bureau group as a whole (review finding 2); the fairness audit, with the age ratio
-   against each band; then the test fold, once.
-2. **Phase 7**: the cutoff and the review band, now with a model that meets the profit target.
-3. Unchanged: D14 (decline cap; LightGBM C declines 12.7%), real values for D06–D09, the drift test on Kaggle's test
-   file (D64).
-4. If anything is re-tuned: widen the lower bounds of leaves and feature fraction (review finding 5); a monotone model's
-   own study only if Phase 6 leans to it (finding 6).
+Phase 5 is closed; the decisions below are in ADR 0009.
+
+1. **Phase 6** (D90–D97): LightGBM only; the D73 rule among the four stage C variants on validation after a calibration
+   check (on Phase 5's numbers it selects the reduced-proxy variant); exact SHAP reason codes with the hidden bureau
+   group summed as one unit; education never shown as a reason; the fairness audit with the under-25 ratio against each
+   band; slices and error analysis. The test fold is scored once, at the end of Phase 7, on the frozen system (D92).
+2. **Phase 7**: the cutoff and the review band, the age gate judged on the whole system, D14 (LightGBM C declines 12.7%).
+3. Unchanged: real values for D06–D09; the drift test on Kaggle's test file, now in Phase 9 (D97).
+4. If anything is re-tuned: widen the lower bounds of leaves and feature fraction (review finding 5).

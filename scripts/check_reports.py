@@ -2,6 +2,7 @@
 
     baselines    -> reports/baselines.md and .json            (python -m credit_risk.models.baselines)
     experiments  -> reports/experiments.md and .json          (python -m credit_risk.models.experiments)
+    screening    -> reports/screening.md and .json            (python -m credit_risk.models.screen --only report)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -21,7 +22,8 @@ from pathlib import Path
 
 REPORTS = Path("reports")
 MODULES = {"baselines": ["credit_risk.models.baselines"],
-           "experiments": ["credit_risk.models.experiments", "--no-mlflow"]}
+           "experiments": ["credit_risk.models.experiments", "--no-mlflow"],
+           "screening": ["credit_risk.models.screen", "--only", "report"]}
 RTOL = 1e-9
 
 
@@ -63,7 +65,7 @@ def main(argv: list[str] | None = None) -> None:
     extra = [a for a in args if a not in MODULES]
     bad = []
     for n in names:
-        found = check(n, extra if n == "experiments" else [])
+        found = check(n, extra if n in ("experiments", "screening") else [])
         print(f"{n}: {'reproduces' if not found else f'{len(found)} difference(s)'}")
         bad += found
     for b in bad[:30]:

@@ -31,6 +31,8 @@ models = [            # Phase 5 (ADR 0007): gradient boosting, tuning, experimen
     "lightgbm>=4.5",
     "optuna>=4.0",
     "mlflow-skinny>=3.0",
+    "xgboost>=2.0",       # model screening on a sample (ADR 0008)
+    "catboost>=1.2",
 ]
 
 [tool.setuptools.packages.find]
