@@ -1,7 +1,8 @@
 # ADR 0009 — Phase 6 plan: the candidate set, the choice rule, and one look at the test fold
 
 **Date:** 2026-12-04 · **Status:** Accepted (decided by Claude as manager on the owner's delegation, 4 December: "be a
-manager… review the results and make decisions for Phase 6"; the owner may overturn any of them) · **Related:** D10,
+manager… review the results and make decisions for Phase 6"; the owner may overturn any of them). **Amended by the owner
+the same day: D98 (age-gate fallback of 0.75) and D99 (XGBoost and CatBoost carried into Phase 6); see the end.** · **Related:** D10,
 D16, D20, D22, D53, D63, D73, D75, D79, D86–D89, ADR 0006, ADR 0007, ADR 0008, `docs/11_phase5_closing_review.md`
 
 ## Context
@@ -32,6 +33,8 @@ Phase 5 is closed (`docs/11_phase5_closing_review.md`). It leaves:
 
 ### D90 — LightGBM is the model family; the other families are not carried
 
+*Amended by D99: XGBoost and CatBoost are carried as well.*
+
 Phase 6 evaluates LightGBM only. CatBoost, XGBoost, the random forest, the MLP, the SVMs and the linear models stop at
 Phase 5.
 
@@ -44,6 +47,8 @@ Phase 5.
   regression (the most transparent model that meets the profit target), reported beside the chosen model.
 
 ### D91 — The candidate set and the choice rule, fixed now
+
+*Amended by D99: the candidate set grows to eight; the rule is unchanged.*
 
 The candidates are the four stage C LightGBM variants above, exactly as fitted in Phase 5 (seed 42, D79). Phase 6
 applies the D73 rule on the validation fold once, after the calibration check (D93):
@@ -118,16 +123,59 @@ On the validation fold, with bootstrap intervals:
 
 ## What Phase 6 does not do
 
-Choose the cutoff, size the review band or run experiments E1–E7 (Phase 7); read the test fold (D92); refit any model
-family other than LightGBM (D90).
+Choose the cutoff, size the review band or run experiments E1–E7 (Phase 7); read the test fold (D92); fit any model
+family other than the three boosting libraries (D90, as amended by D99).
 
 ## Alternatives considered
 
 | Question | Alternative | Why not |
 | --- | --- | --- |
-| Family | Carry CatBoost or XGBoost into Phase 6 | Level with LightGBM after tuning; no full-data evidence; CatBoost not reproducible across machines; doubles the audit |
+| Family | Carry CatBoost or XGBoost into Phase 6 | Level with LightGBM after tuning; no full-data evidence; CatBoost not reproducible across machines; doubles the audit. **Overturned by the owner (D99)** |
 | Family | Carry the logistic regression as a candidate | 1.8% less profit, interval below zero; D73 admits only candidates level on profit. Kept as a benchmark |
 | Choice | Choose the monotone variant for explainability | D73 fixes the rule (profit-level set, then age ratio); the monotone variant has the lowest age ratio of the four. Explainability comes from the reason codes (D94) |
 | Choice | Choose now, in Phase 5 | Calibration may change the numbers; the rule is fixed now and applied in Phase 6 |
 | Test fold | Score it in Phase 6 as planned | Phase 7 changes the policy; one look at the frozen system is cleaner |
 | Education | Let the owner decide later | The owner delegated Phase 6 decisions; a reason code needs the answer before it is built |
+
+## Amendment — owner decisions, 4 December 2026
+
+The owner read this plan and changed two things. Both are owner decisions, not delegated ones.
+
+### D98 — If the age gate still fails after Phase 7, the gate becomes 0.75
+
+- **The target stays 0.8.** Phase 6 and Phase 7 still use every lever D73 lists to reach 0.8: the choice among
+  candidates (D91), the cutoff and the review band.
+- **Fallback:** if the frozen system at the end of Phase 7 still has an age ratio among repayers below 0.8, the gate
+  is 0.75 instead, measured the same way (lowest age band over highest, D73). Between 0.75 and 0.8 no signed exception is
+  needed; below 0.75 D73's route still applies (ship only with an owner-signed exception). The gender gate stays 0.8.
+- **Where it lives:** `configs/baselines.yaml` keeps `min_repayer_ratio: 0.8`, which the committed Phase 4 and 5 reports
+  use; Phase 7 adds the 0.75 fallback where the finished system is judged.
+- **Context, recorded for the model card:** the fallback was set after Phase 5's results were known. On validation the
+  candidates sit at 0.744–0.765 (LightGBM C 0.763 [0.744, 0.786]), so their intervals straddle 0.75 and passing is not
+  assured. The model card states which gate the system was judged against, and why.
+
+### D99 — XGBoost and CatBoost are carried into Phase 6
+
+The owner wants all three boosting libraries compared on the full data, since the sample could not tell them apart.
+Phase 6 therefore starts with the work Phase 5 did for LightGBM, under the same protocol (ADR 0007), before any of the
+new models is scored on validation:
+
+1. **Variants:** XGBoost and CatBoost at stage C, full and reduced-proxy (D74): four new candidates. No monotone variants:
+   LightGBM's had the lowest age ratio of its four and cost up to 1% of profit.
+2. **Tuning, as D77:** one Optuna TPE study per library on stage C full, 40 trials, objective mean 5-fold person-grouped
+   CV log-loss inside the training fold, learning rate 0.05, rounds by early stopping (patience 100). Search spaces from
+   `configs/screening.yaml`; the screening's best settings are enqueued as the first trial. The reduced-proxy variant
+   reuses the settings with its own CV round count. Resumable with `--time-budget`.
+3. **Evaluation, as D79:** five seeds each, seed 42 reported; scored once on validation with the Phase 4 code, the same
+   lifts, intervals and gates.
+4. **Reproducibility (D89):** CatBoost is tuned and fitted on the owner's machine; XGBoost stays at 3.2.0.
+5. **Reason codes (D94) apply unchanged:** both libraries give exact TreeSHAP values (XGBoost `pred_contribs`, CatBoost
+   `ShapValues`), summed by reason group the same way.
+6. **Candidate set and rule:** eight candidates (four LightGBM, two XGBoost, two CatBoost). The calibration check (D93)
+   runs on each; the D73 rule then runs once over all eight. Benchmarks are unchanged.
+
+**Written before the fits:** we expect both libraries to land within LightGBM C's profit interval, as on the sample. If
+one of them is the most profitable, the D73 rule decides from its interval, as for any candidate.
+
+**Cost:** about a day of compute on the owner's machine, most of it CatBoost's study. The audit, slices and error
+analysis (D96, D97) cover only the chosen model and the benchmarks, so they do not grow.

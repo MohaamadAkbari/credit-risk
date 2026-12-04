@@ -175,10 +175,11 @@ Under D73 a failing candidate is not shipped as it is. The levers, in the order 
 
 Phase 5 is closed; the decisions below are in ADR 0009.
 
-1. **Phase 6** (D90–D97): LightGBM only; the D73 rule among the four stage C variants on validation after a calibration
-   check (on Phase 5's numbers it selects the reduced-proxy variant); exact SHAP reason codes with the hidden bureau
-   group summed as one unit; education never shown as a reason; the fairness audit with the under-25 ratio against each
+1. **Phase 6** (D90–D99): XGBoost and CatBoost tuned and fitted on the full training fold first (D99, owner); then the
+   D73 rule among eight stage C candidates on validation after a calibration check (among the four LightGBM variants
+   alone it would select the reduced-proxy one); exact SHAP reason codes with the hidden bureau group summed as one unit; education never shown as a reason; the fairness audit with the under-25 ratio against each
    band; slices and error analysis. The test fold is scored once, at the end of Phase 7, on the frozen system (D92).
-2. **Phase 7**: the cutoff and the review band, the age gate judged on the whole system, D14 (LightGBM C declines 12.7%).
+2. **Phase 7**: the cutoff and the review band, the age gate judged on the whole system (0.8; 0.75 if it still fails,
+   D98), D14 (LightGBM C declines 12.7%).
 3. Unchanged: real values for D06–D09; the drift test on Kaggle's test file, now in Phase 9 (D97).
 4. If anything is re-tuned: widen the lower bounds of leaves and feature fraction (review finding 5).

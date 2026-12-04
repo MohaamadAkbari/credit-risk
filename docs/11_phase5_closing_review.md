@@ -70,6 +70,13 @@ be reproduced on the owner's machine. The decisions for Phase 6 are in ADR 0009 
 | D96 | **Fairness audit**: ratios with intervals, the under-25 ratio against each band, proxies by band; the age gate is judged on the whole system after Phase 7 |
 | D97 | **Evaluation content**: slices, error analysis of 100 cases, economics grid, decline rate against D14; Kaggle's test file and the drift test move to Phase 9; outputs `reports/evaluation.md`, `docs/model_card.md` |
 
+**Owner amendments, 4 December** (ADR 0009, end):
+
+| ID | Decision |
+| --- | --- |
+| D98 | If the finished system still fails the 0.8 age gate after Phase 7, the gate becomes 0.75; below 0.75 an owner-signed exception is still needed |
+| D99 | XGBoost and CatBoost are carried into Phase 6: tuned and fitted on the full training fold under the Phase 5 protocol, then eight candidates go through the D73 rule |
+
 ## Checks
 
 | Check | Result |
@@ -86,3 +93,5 @@ be reproduced on the owner's machine. The decisions for Phase 6 are in ADR 0009 
 | --- | --- | --- |
 | Commit Phase 5 and merge it to `main` (owner) | Read ADR 0009 and overturn anything that should not stand (owner) | Real values for the economics (D06–D09) |
 | | | D14 decline cap (Phase 7, E4) |
+
+*The owner read ADR 0009 on 4 December and amended it (D98, D99); D90 and D91 are amended accordingly.*

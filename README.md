@@ -9,7 +9,8 @@ gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c
 
 > **Status:** Phases 0–5 complete and reviewed (problem, formulation, data, pipeline, baselines, models;
 > [closing review](docs/11_phase5_closing_review.md)). Phase 6 is planned in [ADR 0009](docs/decisions/0009-phase6-plan.md):
-> LightGBM only, four candidate variants, the fairness rule on validation, the test fold once at the end of Phase 7.
+> LightGBM, XGBoost and CatBoost (eight candidates), the fairness rule on validation, the test fold once at the end of
+> Phase 7; the age gate falls back to 0.75 if the finished system still fails 0.8 (D98, D99).
 > Earlier Phase 5 documents:
 > [Phase 5 report](docs/09_phase5_report.md), [Phase 5 review](docs/10_manager_review_phase5.md),
 > [ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md) (D76–D84), [model screening](reports/screening.md)
@@ -167,7 +168,7 @@ make lock          # rewrite requirements-lock.txt from the installed environmen
 | 3 Pipeline | ✅ | [Features report](reports/features.md): cleaning, person-grouped locked split, 158 features, shapes, preprocessor |
 | 4 Baselines | ✅ reviewed | [Baselines](reports/baselines.md): stage C scorecard +8.3% [+6.8%, +9.8%] over approving everyone ([ADR 0005](docs/decisions/0005-baselines-and-scorecard.md)); [feature selection](reports/feature_selection.md); [Phase 4 report](docs/07_phase4_report.md); gates for later phases: [ADR 0006](docs/decisions/0006-targets-and-fairness-gates.md) |
 | 5 Models | ✅ complete | [Experiments](reports/experiments.md): LightGBM stage C +12.9% [+11.0%, +14.8%]; logistic regression and MLP on all features +10.8%; table ablation, reduced-proxy and monotone variants ([ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md), [Phase 5 report](docs/09_phase5_report.md), [review](docs/10_manager_review_phase5.md)) |
-| 6 Evaluation | planned ([ADR 0009](docs/decisions/0009-phase6-plan.md)) | LightGBM C variants chosen by the fairness rule on validation; calibration check, SHAP reason codes by group, fairness audit, slices, error analysis, model card |
+| 6 Evaluation | planned ([ADR 0009](docs/decisions/0009-phase6-plan.md)) | Full-data XGBoost and CatBoost, then eight stage C candidates chosen by the fairness rule on validation; calibration check, SHAP reason codes by group, fairness audit, slices, error analysis, model card |
 | 7 Decision policy | | Profit curve, cutoff, review band, D53 rule; experiments E1–E7; the age gate on the whole system; **the test fold scored once** (D92) |
 | 8 Deployment | | FastAPI `/score`, Docker, one AWS deployment |
 | 9 Monitoring | | PSI drift, approval-rate and fairness alerts, runbook |
