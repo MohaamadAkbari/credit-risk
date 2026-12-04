@@ -47,7 +47,7 @@ def _fold(n, seed):
         "CREDIT_TERM": 12 + 30 * risk + rng.normal(0, 5, n),
         "BUR_NO_RECORD": nr.astype(int),
         "BUR_DEBT": np.where(nr, np.nan, risk + rng.normal(0, 0.4, n)),
-        "EDUCATION": pd.Series(np.where(rng.random(n) < 0.25, "higher", "secondary")).astype("category"),
+        "EDUCATION": pd.Categorical(np.where(rng.random(n) < 0.25, "higher", "secondary")),  # not a Series: X has its own index
         "AMT_CREDIT": rng.uniform(50_000, 1_000_000, n)}, index=pd.RangeIndex(seed * 10**6, seed * 10**6 + n))
     y = (rng.random(n) < 0.01 + 0.3 * risk**2).astype(int)
     audit = pd.DataFrame({"THIN_FILE": nr, "GENDER": np.where(rng.random(n) < 0.5, "F", "M"),
