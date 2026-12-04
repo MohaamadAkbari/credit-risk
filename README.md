@@ -7,11 +7,21 @@ expected profit is as high as possible, every decline comes with reasons, and ap
 gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk) data:
 307,511 applications with credit-bureau records and earlier loans, 58 million rows in eight tables.
 
-> **Status:** Phases 0–4 complete (problem, formulation, data, pipeline, baselines) and reviewed ([Phase 4 review](docs/08_manager_review_phase4.md)); the review's decisions are recorded in [ADR 0006](docs/decisions/0006-targets-and-fairness-gates.md) (D71–D75). Phase 5 waits for the owner.
-> Reviews: [Phase 2](docs/04_manager_review_phase2.md), [Phase 3](docs/05_manager_review_phase3.md),
-> [senior review](docs/06_senior_review_phase4_prep.md); Phase 4 work and decisions: [Phase 4 report](docs/07_phase4_report.md).
-> The best baseline, a WoE scorecard, gains **+8.3% [+6.8%, +9.8%]** in profit over approving everyone on the validation
-> fold ([baselines](reports/baselines.md)); the target for the final system is +10%.
+> **Status:** Phases 0–5 complete and reviewed (problem, formulation, data, pipeline, baselines, models;
+> [closing review](docs/11_phase5_closing_review.md)). Phase 6 is planned in [ADR 0009](docs/decisions/0009-phase6-plan.md):
+> LightGBM, XGBoost and CatBoost (eight candidates), the fairness rule on validation, the test fold once at the end of
+> Phase 7; the age gate falls back to 0.75 if the finished system still fails 0.8 (D98, D99).
+> Earlier Phase 5 documents:
+> [Phase 5 report](docs/09_phase5_report.md), [Phase 5 review](docs/10_manager_review_phase5.md),
+> [ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md) (D76–D84), [model screening](reports/screening.md)
+> ([ADR 0008](docs/decisions/0008-model-screening-on-a-sample.md), D85–D89).
+> Earlier reviews: [Phase 2](docs/04_manager_review_phase2.md), [Phase 3](docs/05_manager_review_phase3.md),
+> [senior review](docs/06_senior_review_phase4_prep.md), [Phase 4](docs/08_manager_review_phase4.md).
+>
+> **Result so far (validation fold):** LightGBM on all 158 features gains **+12.9% [+11.0%, +14.8%]** in profit over
+> approving everyone, against +8.3% for the WoE scorecard, so the +10% target is met
+> ([experiments](reports/experiments.md)). It fails one gate: applicants under 25 who would repay are approved at 0.76
+> of the best-served age band's rate (0.8 needed), which Phases 6 and 7 address.
 
 ## The problem
 
@@ -54,6 +64,20 @@ flowchart LR
 
 From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/preliminary_check.md):
 
+- **Models (Phase 5, validation fold):** twelve candidates from three families, every choice made by cross-validation
+  inside the training fold. LightGBM on all 158 stage C features earns 73.7 per 1,000 of principal, **+12.9%** over
+  approving everyone and **+4.2% [+3.1%, +5.4%]** over the scorecard. A logistic regression on the same features reaches
+  +10.8%, so about half of that gain is more data and half is non-linearity; a small neural network adds nothing. The
+  credit bureau adds +2.5% and Home Credit's own history +2.0%; 40 tuning trials add about 0.15 points. Dropping five
+  age proxies or adding monotone constraints costs no significant profit (at most 0.6% and 1.0%). Every candidate passes
+  the profit, default, thin-file and gender gates, and fails the age gate (0.74–0.79 among repayers)
+  ([experiments](reports/experiments.md), [Phase 5 report](docs/09_phase5_report.md)).
+- **Model screening (Phase 5, a sample of the training fold):** nine families (SGD logistic regression, linear and RBF
+  SVMs, random forest, MLP, LightGBM, XGBoost, CatBoost) with training curves over epochs and rounds, the best three
+  tuned. Tuned LightGBM, XGBoost and CatBoost finish level (hold-out log-loss 0.244–0.245), ahead of the random forest
+  and the MLP; the SVMs and SGD logistic regression trail at their defaults ([screening](reports/screening.md),
+  [ADR 0008](docs/decisions/0008-model-screening-on-a-sample.md)).
+
 - **Baselines (Phase 4, validation fold):** approving everyone makes 65.3 per 1,000 of principal. A one-rule policy on
   the external scores gains +6.1%, and a 20-feature WoE scorecard +8.3% [+6.8%, +9.8%], with 5.8% default among approved
   loans (limit 6.5%). Bureau data adds +1.9%; Home Credit's own history adds +0.3% in a scorecard, not significant.
@@ -78,6 +102,9 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── feature_definitions.yaml   meaning and computation of the 79 engineered features
 │   ├── feature_selection.yaml     thresholds of the scorecard feature-selection rule (ADR 0004)
 │   ├── baselines.yaml             scorecard, rule and evaluation settings of the Phase 4 baselines (ADR 0005)
+│   ├── phase5.yaml                Phase 5 candidates, tuning space, grids, seeds, hypotheses (ADR 0007)
+│   ├── gbm_params.json            LightGBM settings chosen by `make tune` (generated)
+│   ├── screening.yaml             model screening on a sample: families, defaults, search spaces (ADR 0008)
 │   ├── selected_features.json     scorecard features per stage (generated)
 │   ├── feature_availability.csv   leakage verdict for all 218 columns (generated)
 │   ├── data_contract.json         the data release this project was built on, checked by make validate
@@ -94,13 +121,13 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   └── decisions/                 architecture decision records
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
 ├── reports/                       EDA summary, leakage table, features, feature selection, baselines, figures
-├── scripts/                       preliminary profit check and the Phase 2 review checks (exploration, not the pipeline)
+├── scripts/                       report-reproduction check, lock writer; preliminary and Phase 2 review checks
 ├── src/credit_risk/               the package
 │   ├── data/                      interim conversion, data checks, cleaning rules, split, leakage table
 │   ├── features/                  per-table aggregations, stage builder, audit table, preprocessor, shapes, dictionary, selection
 │   ├── evaluate/                  profit of a decision policy, with paired bootstrap intervals
-│   └── models/                    baselines: external-score rule, WoE scorecard
-├── tests/                         89 unit tests (run without the data)
+│   └── models/                    baselines (rule, WoE scorecard); Phase 5: gbm, sk, tune, experiments; zoo, screen (screening)
+├── tests/                         139 unit tests (run without the data)
 └── monitoring/                    (Phase 9)
 ```
 
@@ -110,8 +137,8 @@ Requires Python 3.10+ and a Kaggle account that has accepted the
 [competition rules](https://www.kaggle.com/c/home-credit-default-risk/rules).
 
 ```bash
-make install       # pip install -e ".[dev]"
-# exact versions of the Phase 4 run: pip install -r requirements-lock.txt && pip install -e . --no-deps
+make install       # pip install -e ".[dev,models]"
+# exact versions behind the reported numbers: pip install -r requirements-lock.txt && pip install -e ".[dev,models]" --no-deps
 make data          # download and unzip into data/home-credit-default-risk/ (needs Kaggle API credentials)
 make interim       # raw CSV -> Parquet in data/interim/ (about 1 minute)
 make validate      # check the data against rules and the recorded release (split and features run it first)
@@ -121,7 +148,12 @@ make verify        # check the feature tables against their fingerprints
 make feature-dictionary   # what each of the 158 features means (reports/feature_dictionary.md)
 make select        # scorecard features per stage, training fold only (reports/feature_selection.md)
 make baselines     # approve everyone, external-score rule, WoE scorecards; scored on the validation fold (reports/baselines.md)
+make tune          # Phase 5: 40 Optuna trials, 5-fold CV inside the training fold (about 1 h on 2 cores; resumable)
+make experiments   # Phase 5: 12 candidates x 5 seeds, scored once on validation (reports/experiments.md; MLflow in data/models/)
+make screen        # Phase 5: nine families on a sample, curves and tuning of the best three (reports/screening.md)
+make check-reports # regenerate a report in a temporary folder and compare it with the committed one
 make test lint     # unit tests and static checks (no data needed)
+make lock          # rewrite requirements-lock.txt from the installed environment
 ```
 
 `make help` lists every target. The pipeline was tested on a 4-core machine with 4 GB of memory.
@@ -135,9 +167,9 @@ make test lint     # unit tests and static checks (no data needed)
 | 2 Data | ✅ | [Data card](data/README.md), [EDA](notebooks/01_eda.ipynb), [leakage table](reports/leakage_table.md), [manager review](docs/04_manager_review_phase2.md) |
 | 3 Pipeline | ✅ | [Features report](reports/features.md): cleaning, person-grouped locked split, 158 features, shapes, preprocessor |
 | 4 Baselines | ✅ reviewed | [Baselines](reports/baselines.md): stage C scorecard +8.3% [+6.8%, +9.8%] over approving everyone ([ADR 0005](docs/decisions/0005-baselines-and-scorecard.md)); [feature selection](reports/feature_selection.md); [Phase 4 report](docs/07_phase4_report.md); gates for later phases: [ADR 0006](docs/decisions/0006-targets-and-fairness-gates.md) |
-| 5 Models | | LightGBM tuned by cross-validation inside the training fold, monotonic and reduced-proxy variants (D74), table ablation (main → bureau → all) |
-| 6 Evaluation | | Calibration, slices, fairness, profit with confidence intervals, model card |
-| 7 Decision policy | | Profit curve, review band, reason codes; experiments E1–E7 |
+| 5 Models | ✅ complete | [Experiments](reports/experiments.md): LightGBM stage C +12.9% [+11.0%, +14.8%]; logistic regression and MLP on all features +10.8%; table ablation, reduced-proxy and monotone variants ([ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md), [Phase 5 report](docs/09_phase5_report.md), [review](docs/10_manager_review_phase5.md)) |
+| 6 Evaluation | planned ([ADR 0009](docs/decisions/0009-phase6-plan.md)) | Full-data XGBoost and CatBoost, then eight stage C candidates chosen by the fairness rule on validation; calibration check, SHAP reason codes by group, fairness audit, slices, error analysis, model card |
+| 7 Decision policy | | Profit curve, cutoff, review band, D53 rule; experiments E1–E7; the age gate on the whole system; **the test fold scored once** (D92) |
 | 8 Deployment | | FastAPI `/score`, Docker, one AWS deployment |
 | 9 Monitoring | | PSI drift, approval-rate and fairness alerts, runbook |
 | 10 Iteration | | Challenger model, reject-inference discussion, model-risk pack |

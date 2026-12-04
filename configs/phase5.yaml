@@ -1,0 +1,95 @@
+# Phase 5 model development (ADR 0007, D76-D80). Read by `make tune` and `make experiments`.
+# Tuning reads the TRAINING fold only (5-fold person-grouped CV, D70 as amended); the validation fold scores each
+# finished candidate once; the test fold is not read (D20, D63).
+
+cv:
+  n_splits: 5
+  seed: 42
+
+lightgbm:
+  fixed:                      # never tuned
+    objective: binary
+    learning_rate: 0.05
+    bagging_freq: 1
+    verbose: -1
+    num_threads: 4
+    deterministic: true       # identical results for identical data, settings and thread count
+    force_row_wise: true
+  max_rounds: 5000
+  early_stopping_rounds: 100
+  monotone_constraints_method: intermediate   # used by the monotone candidates only (D57 shapes)
+  search:                     # Optuna TPE; [low, high] or [low, high, log]
+    num_leaves: [8, 128, log]
+    min_child_samples: [20, 2000, log]
+    feature_fraction: [0.2, 1.0]
+    bagging_fraction: [0.5, 1.0]
+    lambda_l1: [0.001, 10.0, log]
+    lambda_l2: [0.001, 100.0, log]
+    min_split_gain: [0.0, 1.0]
+    cat_smooth: [1.0, 100.0, log]
+  tuning:
+    trials: 40
+    startup_trials: 10        # random before TPE
+    seed: 42
+    tune_on: gbm_C            # one study; the other candidates reuse its settings (D77)
+
+reduced_proxy_drop: [DAYS_EMPLOYED, EMPLOYED_NA, NAME_INCOME_TYPE, DAYS_ID_PUBLISH, DAYS_REGISTRATION]   # D74
+
+candidates:                   # D76
+  gbm_A:              {stage: A, variant: full}
+  gbm_B:              {stage: B, variant: full}
+  gbm_C:              {stage: C, variant: full}
+  gbm_A_reduced:      {stage: A, variant: reduced}
+  gbm_B_reduced:      {stage: B, variant: reduced}
+  gbm_C_reduced:      {stage: C, variant: reduced}
+  gbm_mono_C:         {stage: C, variant: full, monotone: true}
+  gbm_mono_C_reduced: {stage: C, variant: reduced, monotone: true}
+  logreg_C:           {stage: C, variant: full, family: logreg}      # D81 (review finding 1)
+  logreg_C_reduced:   {stage: C, variant: reduced, family: logreg}
+  mlp_C:              {stage: C, variant: full, family: mlp}
+  mlp_C_reduced:      {stage: C, variant: reduced, family: mlp}
+
+sklearn:                      # D81: scikit-learn families, through the D47 preprocessor (scaled); grid by 5-fold CV log-loss
+  logreg:
+    fixed: {max_iter: 2000}
+    grid: {C: [0.01, 0.1, 1.0]}
+    tune_on: logreg_C         # the reduced variant reuses the chosen setting
+  mlp:
+    fixed: {solver: adam, batch_size: 512, learning_rate_init: 0.001, max_iter: 100, early_stopping: true,
+            validation_fraction: 0.1, n_iter_no_change: 5}
+    grid: {hidden_layer_sizes: [[64], [128, 64]], alpha: [0.0001, 0.01]}
+    tune_on: mlp_C
+
+seeds: [42, 7, 123, 2024, 31337]   # D79: the first is the reported model; the rest measure seed noise
+
+comparisons:                  # paired lifts reported besides "vs approve everyone" and "vs scorecard C"
+  - [gbm_B, gbm_A]
+  - [gbm_C, gbm_B]
+  - [gbm_B_reduced, gbm_A_reduced]
+  - [gbm_C_reduced, gbm_B_reduced]
+  - [gbm_C_reduced, gbm_C]
+  - [gbm_mono_C, gbm_C]
+  - [gbm_mono_C_reduced, gbm_C_reduced]
+  - [gbm_A, scorecard_A]
+  - [gbm_B, scorecard_B]
+  - [logreg_C, scorecard_C]
+  - [gbm_C, logreg_C]
+  - [mlp_C, gbm_C]
+  - [logreg_C_reduced, logreg_C]
+  - [mlp_C_reduced, mlp_C]
+
+hypotheses:                   # ADR 0007; judged by the paired bootstrap 95% interval on validation
+  H1: {text: Gradient boosting beats the stage C scorecard in money, policy: gbm_C, reference: scorecard_C, test: above_zero}
+  H2: {text: gbm_C reaches the +10% target, policy: gbm_C, reference: approve_all, test: point_at_target}
+  H3: {text: Home Credit's own history adds profit, policy: gbm_C, reference: gbm_B, test: above_zero}
+  H4: {text: The credit bureau adds profit, policy: gbm_B, reference: gbm_A, test: above_zero}
+  H5: {text: Dropping the age proxies costs no significant profit, policy: gbm_C_reduced, reference: gbm_C, test: not_below_zero}
+  H6: {text: Monotone constraints cost no significant profit, policy: gbm_mono_C, reference: gbm_C, test: not_below_zero}
+  H7: {text: "Seed noise is small (sd of gbm_C's lift < 0.3 points)", policy: gbm_C, test: seed_sd, max_sd: 0.003}
+  H8: {text: More features alone add profit, policy: logreg_C, reference: scorecard_C, test: above_zero}       # D82
+  H9: {text: Non-linearity adds profit, policy: gbm_C, reference: logreg_C, test: above_zero}
+  H10: {text: The MLP does not beat gradient boosting, policy: mlp_C, reference: gbm_C, test: not_above_zero}
+
+tracking:
+  mlflow_uri: sqlite:///data/models/mlflow.db
+  experiment: p01-credit-risk-phase5

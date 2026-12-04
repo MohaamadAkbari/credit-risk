@@ -55,7 +55,8 @@ def make_preprocessor(X: pd.DataFrame, scale: bool = False, min_frequency: int =
     if scale:
         num_steps.append(("scale", StandardScaler()))
     cat_steps = [("as_object", FunctionTransformer(_as_object, feature_names_out="one-to-one")),
-                 ("impute", SimpleImputer(strategy="constant", fill_value="MISSING")),
+                 ("impute", SimpleImputer(strategy="constant", fill_value="MISSING",
+                                            keep_empty_features=True)),  # all-missing -> one "MISSING" level (scikit-learn >= 1.8 would drop it)
                  ("onehot", OneHotEncoder(min_frequency=min_frequency, handle_unknown="infrequent_if_exist",
                                           sparse_output=False))]
     return ColumnTransformer([("num", Pipeline(num_steps), num), ("cat", Pipeline(cat_steps), cat)],

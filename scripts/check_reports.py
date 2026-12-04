@@ -1,0 +1,77 @@
+"""Check that a committed report reproduces: regenerate it into a temporary folder and compare.
+
+    baselines    -> reports/baselines.md and .json            (python -m credit_risk.models.baselines)
+    experiments  -> reports/experiments.md and .json          (python -m credit_risk.models.experiments)
+    screening    -> reports/screening.md and .json            (python -m credit_risk.models.screen --only report)
+
+The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
+(the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
+data/models/phase5/ when they match the current settings, so a check takes about a minute; without them it refits
+everything. Nothing in reports/ is touched, and MLflow is not written.
+
+Usage: python scripts/check_reports.py [baselines] [experiments]   (or: make check-reports). Exit 1 on any difference.
+"""
+from __future__ import annotations
+
+import json
+import math
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REPORTS = Path("reports")
+MODULES = {"baselines": ["credit_risk.models.baselines"],
+           "experiments": ["credit_risk.models.experiments", "--no-mlflow"],
+           "screening": ["credit_risk.models.screen", "--only", "report"]}
+RTOL = 1e-9
+
+
+def diff(a, b, path: str = "") -> list[str]:
+    """Differences between two JSON values: structure exactly, numbers to RTOL."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = [f"{path}/{k}: only in one file" for k in set(a) ^ set(b)]
+        for k in sorted(set(a) & set(b)):
+            out += diff(a[k], b[k], f"{path}/{k}")
+        return out
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return [f"{path}: length {len(a)} vs {len(b)}"]
+        return [d for i, (x, y) in enumerate(zip(a, b, strict=True)) for d in diff(x, y, f"{path}[{i}]")]
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+        same = (math.isnan(a) and math.isnan(b)) if (a != a or b != b) else math.isclose(a, b, rel_tol=RTOL, abs_tol=1e-12)
+        return [] if same else [f"{path}: {a!r} vs {b!r}"]
+    return [] if a == b else [f"{path}: {a!r} vs {b!r}"]
+
+
+def check(name: str, extra: list[str]) -> list[str]:
+    with tempfile.TemporaryDirectory() as tmp:
+        cmd = [sys.executable, "-W", "ignore", "-m", *MODULES[name], "--reports", tmp, *extra]
+        run = subprocess.run(cmd, capture_output=True, text=True)
+        if run.returncode != 0:
+            return [f"{name}: regeneration failed\n{run.stderr[-2000:]}"]
+        problems = []
+        md_new, md_old = Path(tmp, f"{name}.md").read_text(), (REPORTS / f"{name}.md").read_text()
+        if md_new != md_old:
+            problems.append(f"{name}.md differs from the committed report")
+        problems += [f"{name}.json{d}" for d in diff(json.loads(Path(tmp, f"{name}.json").read_text()),
+                                                       json.loads((REPORTS / f"{name}.json").read_text()))]
+        return problems
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = list(sys.argv[1:] if argv is None else argv)
+    names = [a for a in args if a in MODULES] or ["experiments"]
+    extra = [a for a in args if a not in MODULES]
+    bad = []
+    for n in names:
+        found = check(n, extra if n in ("experiments", "screening") else [])
+        print(f"{n}: {'reproduces' if not found else f'{len(found)} difference(s)'}")
+        bad += found
+    for b in bad[:30]:
+        print("  " + b)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -82,7 +82,9 @@ class FeatureBins:
             idx = np.searchsorted(self.edges, x.to_numpy(dtype="float64"), side="right")
             lab = pd.Series(np.asarray(self.labels, dtype=object)[np.minimum(idx, len(self.labels) - 1)], index=x.index)
         else:
-            lab = x.astype("object").map(self.level_group).fillna(OTHER)
+            # astype(object) after map: when no level is known the map gives float64 NaN, and pandas 3 refuses to fill
+            # a float column with a string
+            lab = x.astype("object").map(self.level_group).astype("object").fillna(OTHER)
         lab = lab.where(~miss, MISSING)
         return lab.where(~neutral, NEUTRAL)
 
@@ -184,7 +186,7 @@ class Scorecard:
         active = [f for f in features if W[f].nunique() > 1]
         self.removed += [(f, "one bin") for f in features if f not in active]   # no information: one WoE value
         while True:
-            lr = LogisticRegression(penalty=None, max_iter=5000).fit(W[active], y)
+            lr = LogisticRegression(C=np.inf, max_iter=5000).fit(W[active], y)    # no penalty (penalty=None is deprecated)
             coef = pd.Series(lr.coef_[0], index=active)
             wrong = [f for f in active if coef[f] > 0 and f not in self.never_remove]
             v = vif(W[active]) if len(active) > 1 else pd.Series(1.0, index=active)
