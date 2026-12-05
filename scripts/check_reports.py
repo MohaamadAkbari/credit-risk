@@ -23,7 +23,8 @@ from pathlib import Path
 REPORTS = Path("reports")
 MODULES = {"baselines": ["credit_risk.models.baselines"],
            "experiments": ["credit_risk.models.experiments", "--no-mlflow"],
-           "screening": ["credit_risk.models.screen", "--only", "report"]}
+           "screening": ["credit_risk.models.screen", "--only", "report"],
+           "evaluation": ["credit_risk.evaluate.phase6", "--no-mlflow"]}    # D108; reads cached SHAP values
 RTOL = 1e-9
 
 

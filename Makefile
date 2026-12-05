@@ -4,7 +4,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate check-reports lock phase3 test lint
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -83,6 +83,18 @@ phase5: tune experiments screen  ## Everything behind the Phase 5 reports
 
 screen:  ## Phase 5: nine model families on a sample of the training fold, curves and tuning of the best three (~1 h on 2 cores) -> reports/screening.md
 	$(PY) -m credit_risk.models.screen $(ARGS)
+
+tune-boost:  ## Phase 6: tune XGBoost or CatBoost by 5-fold CV in the training fold (ARGS="--lib xgboost --time-budget 150"; resumable)
+	$(PY) -m credit_risk.models.tune_boost $(ARGS)
+
+fit-boost:  ## Phase 6: fit the XGBoost and CatBoost candidates, five seeds each (resumable; ARGS="--time-budget 150")
+	$(PY) -m credit_risk.models.fit_boost $(ARGS)
+
+oof:  ## Phase 6: out-of-fold training predictions of the four LightGBM candidates, checked against Phase 5 (D93)
+	$(PY) -m credit_risk.models.oof $(ARGS)
+
+evaluate:  ## Phase 6: calibration, the D73 choice of eight candidates, reason codes, audit -> reports/evaluation.md (ARGS="--rehearse" for a training-only dry run)
+	$(PY) -m credit_risk.evaluate.phase6 $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments screening"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

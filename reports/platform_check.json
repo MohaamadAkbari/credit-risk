@@ -1,0 +1,54 @@
+{
+ "environment": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.10.12",
+  "numpy": "2.2.6",
+  "pandas": "2.3.3",
+  "scikit-learn": "1.7.2",
+  "lightgbm": "4.7.0",
+  "xgboost": "3.2.0",
+  "catboost": "1.2.10",
+  "optuna": "5.1.0"
+ },
+ "tolerance": 1e-06,
+ "checks": {
+  "lgbm_cv": {
+   "what": "LightGBM gbm_C, 5-fold CV (Phase 5)",
+   "rounds_new": 1776,
+   "rounds_saved": 1776,
+   "cv_logloss_new": 0.23696326494578016,
+   "cv_logloss_saved": 0.23696326494578018,
+   "max_abs_diff": 1.1102230246251565e-16,
+   "bit_identical": false,
+   "seconds": 98.8730309009552,
+   "reproduces": true
+  },
+  "lgbm_refit": {
+   "what": "LightGBM gbm_C refitted, seed 42: validation predictions",
+   "max_abs_diff": 5.551115123125783e-17,
+   "bit_identical": false,
+   "seconds": 22.23251461982727,
+   "reproduces": true
+  },
+  "xgb_cv": {
+   "what": "XGBoost xgb_C, lockstep 5-fold CV (Phase 6)",
+   "rounds_new": 1972,
+   "rounds_saved": 2214,
+   "cv_logloss_new": 0.2367447240733182,
+   "cv_logloss_saved": 0.23659325296332612,
+   "max_abs_diff": 0.14232772588729858,
+   "bit_identical": false,
+   "seconds": 180.90464901924133,
+   "reproduces": false
+  },
+  "xgb_refit": {
+   "what": "XGBoost xgb_C refitted, seed 42: validation predictions",
+   "max_abs_diff": 0.15401124954223633,
+   "bit_identical": false,
+   "seconds": 31.54626202583313,
+   "reproduces": false
+  }
+ },
+ "all_reproduce": false
+}

@@ -485,7 +485,7 @@
     "with_a_shown_reason": 1.0,
     "mean_shown_reasons": 3.999779541446208,
     "largest_loss_hidden": 0.0,
-    "hidden_share_of_lost_points": -0.003355330544624049,
+    "hidden_share_of_lost_points": -0.018575831944733067,
     "group_shares": {
      "external_scores": 0.9711,
      "employment": 0.8673,
@@ -597,7 +597,7 @@
     "with_a_shown_reason": 1.0,
     "mean_shown_reasons": 3.9850903350289424,
     "largest_loss_hidden": 0.00333274864058937,
-    "hidden_share_of_lost_points": 0.12518577142325144,
+    "hidden_share_of_lost_points": 0.10683637184747109,
     "group_shares": {
      "external_scores": 0.9884,
      "employment": 0.8397,
@@ -700,7 +700,7 @@
     "with_a_shown_reason": 1.0,
     "mean_shown_reasons": 3.981300244669696,
     "largest_loss_hidden": 0.0029709891646277527,
-    "hidden_share_of_lost_points": 0.09254256227021967,
+    "hidden_share_of_lost_points": 0.07628633457210489,
     "group_shares": {
      "external_scores": 0.947,
      "employment": 0.6893,
