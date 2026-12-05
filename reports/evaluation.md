@@ -4,6 +4,8 @@
 
 Every policy approves below the break-even 16.7% (margin 12%, LGD 60%); profit is per 1,000 of principal; intervals are paired bootstrap 95%.
 
+Produced on macOS-27.2.1-arm64-arm-64bit, Python 3.10.12; numpy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2, lightgbm 4.7.0, xgboost 3.2.0, catboost 1.2.10, optuna 5.1.0 (D104).
+
 ## 1. Calibration (D93)
 
 Measured on each candidate's out-of-fold training predictions; corrected only above 0.5 points of decile error or 0.3 points of mean error, with a calibrator fitted on out-of-fold predictions (never on validation).
@@ -99,6 +101,32 @@ Which inputs carry age: mean SHAP contribution by age band (log-odds; positive r
 | 45-54 | -0.144 | -0.012 | +0.029 | -0.008 | 8.0% |
 | 55-64 | -0.131 | -0.127 | -0.018 | -0.017 | 68.4% |
 | 65+ | -0.177 | -0.176 | -0.033 | -0.022 | 90.0% |
+
+### Calibration within groups (D106)
+
+Mean predicted against observed default per group, with an approximate 95% interval on the observed rate. Reported, not gated: gender and age are not inputs (D23), so a gap cannot be corrected without them. **Bold**: the mean prediction lies outside the interval.
+
+| Group | Level | Applicants | CatBoost, stage C: predicted − observed (pts) | Scorecard, stage C: predicted − observed (pts) | Logistic regression, all features, stage C: predicted − observed (pts) | Observed [95% CI] |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gender | F | 30,360 | **+0.38** | **+0.44** | **+0.50** | 6.93% [6.65%, 7.22%] |
+| Gender | M | 15,773 | **-1.14** | **-1.08** | **-1.05** | 10.27% [9.80%, 10.74%] |
+| Age band | <25 | 1,869 | +0.18 | +0.59 | +0.46 | 13.80% [12.24%, 15.37%] |
+| Age band | 25-34 | 10,763 | +0.32 | **+0.61** | +0.38 | 10.20% [9.63%, 10.77%] |
+| Age band | 35-44 | 12,792 | **-0.57** | -0.37 | **-0.56** | 8.33% [7.85%, 8.81%] |
+| Age band | 45-54 | 10,479 | -0.01 | -0.14 | +0.16 | 6.99% [6.50%, 7.47%] |
+| Age band | 55-64 | 9,091 | -0.22 | **-0.59** | -0.12 | 5.81% [5.33%, 6.29%] |
+| Age band | 65+ | 1,139 | -0.54 | +0.33 | +0.16 | 3.78% [2.67%, 4.88%] |
+| Income type | Commercial associate | 10,736 | -0.13 | +0.43 | -0.07 | 7.51% [7.01%, 8.01%] |
+| Income type | Pensioner | 8,286 | -0.33 | **-0.70** | -0.10 | 5.48% [4.99%, 5.97%] |
+| Income type | State servant | 3,235 | **-0.95** | -0.34 | **-1.02** | 6.43% [5.58%, 7.27%] |
+| Income type | Working | 23,866 | +0.04 | -0.05 | +0.15 | 9.45% [9.08%, 9.82%] |
+| Region rating | 1 | 4,837 | -0.14 | -0.13 | +0.03 | 4.92% [4.31%, 5.53%] |
+| Region rating | 2 | 34,146 | -0.06 | -0.01 | -0.01 | 7.83% [7.54%, 8.11%] |
+| Region rating | 3 | 7,150 | -0.51 | -0.35 | -0.20 | 11.40% [10.66%, 12.14%] |
+| Bureau record | bureau record | 39,422 | -0.14 | -0.08 | -0.06 | 7.75% [7.49%, 8.01%] |
+| Bureau record | thin file | 6,711 | -0.09 | -0.05 | +0.16 | 9.98% [9.27%, 10.70%] |
+| Product | Cash loans | 41,587 | -0.13 | -0.23 | -0.02 | 8.33% [8.07%, 8.60%] |
+| Product | Revolving loans | 4,546 | -0.16 | **+1.33** | -0.16 | 5.70% [5.02%, 6.37%] |
 
 ## 6. Slices (D97)
 
@@ -204,9 +232,44 @@ The 50 approved applicants who defaulted with the lowest predicted risk (what ma
 | credit_bureau_history | 2 | 7 |
 | employment | 3 | 0 |
 | repayment_burden | 3 | 0 |
-| POS_MONTHS_COUNT | 1 | 0 |
 | INST_LATE_SHARE_1Y | 0 | 1 |
+| POS_MONTHS_COUNT | 1 | 0 |
 | education | 1 | 0 |
+
+Context of the cases (D107): count among the 50, and in brackets the share among ALL approved defaulters / ALL declined repayers, so over-representation shows.
+
+| Attribute | Level | Approved defaulters: cases (population share) | Declined repayers: cases (population share) |
+| --- | --- | --- | --- |
+| External scores available | 0 of 3 | 0 (0%) | 0 (0%) |
+| External scores available | 1 of 3 | 5 (13%) | 5 (16%) |
+| External scores available | 2 of 3 | 17 (53%) | 36 (53%) |
+| External scores available | 3 of 3 | 28 (34%) | 9 (31%) |
+| External-score level (training-fold thirds) | none | 0 (0%) | 0 (0%) |
+| External-score level (training-fold thirds) | low (bottom third) | 0 (43%) | 50 (87%) |
+| External-score level (training-fold thirds) | middle third | 13 (37%) | 0 (11%) |
+| External-score level (training-fold thirds) | high (top third) | 37 (20%) | 0 (2%) |
+| Bureau record | bureau record | 44 (84%) | 42 (80%) |
+| Bureau record | thin file | 6 (16%) | 8 (20%) |
+| Product | Cash loans | 44 (90%) | 49 (95%) |
+| Product | Revolving loans | 6 (10%) | 1 (5%) |
+| Earlier Home Credit loans | earlier Home Credit loans | 48 (95%) | 49 (96%) |
+| Earlier Home Credit loans | no earlier Home Credit loan | 2 (5%) | 1 (4%) |
+| Loan size (training-fold quarters) | smallest quarter | 12 (22%) | 9 (21%) |
+| Loan size (training-fold quarters) | second quarter | 10 (27%) | 18 (35%) |
+| Loan size (training-fold quarters) | third quarter | 14 (25%) | 18 (29%) |
+| Loan size (training-fold quarters) | largest quarter | 14 (26%) | 5 (15%) |
+| Income type | Commercial associate | 13 (23%) | 10 (21%) |
+| Income type | Maternity leave | 0 (0%) | — |
+| Income type | Pensioner | 18 (16%) | 0 (7%) |
+| Income type | State servant | 11 (7%) | 2 (3%) |
+| Income type | Unemployed | — | 0 (0%) |
+| Income type | Working | 8 (55%) | 38 (69%) |
+| Age band | <25 | 0 (5%) | 12 (9%) |
+| Age band | 25-34 | 5 (24%) | 15 (37%) |
+| Age band | 35-44 | 13 (29%) | 11 (27%) |
+| Age band | 45-54 | 12 (22%) | 8 (17%) |
+| Age band | 55-64 | 19 (18%) | 4 (10%) |
+| Age band | 65+ | 1 (2%) | 0 (0%) |
 
 ## 9. Economics sensitivity (D71)
 

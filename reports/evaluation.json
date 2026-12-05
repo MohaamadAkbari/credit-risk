@@ -1,5 +1,17 @@
 {
  "mode": "validation",
+ "environment": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.10.12",
+  "numpy": "2.2.6",
+  "pandas": "2.3.3",
+  "scikit-learn": "1.7.2",
+  "lightgbm": "4.7.0",
+  "xgboost": "3.2.0",
+  "catboost": "1.2.10",
+  "optuna": "5.1.0"
+ },
  "economics": {
   "margin": 0.12,
   "lgd": 0.6,
@@ -4143,6 +4155,563 @@
    }
   }
  },
+ "calibration_by_group": {
+  "cat_C": {
+   "gender": {
+    "F": {
+     "n": 30360,
+     "mean_pred": 0.07315542763905597,
+     "observed": 0.06933465085638998,
+     "observed_low": 0.06647721081364447,
+     "observed_high": 0.0721920908991355,
+     "gap": 0.0038207767826659855,
+     "outside": true
+    },
+    "M": {
+     "n": 15773,
+     "mean_pred": 0.09134648620864631,
+     "observed": 0.10270715780130603,
+     "observed_low": 0.09796947067315899,
+     "observed_high": 0.10744484492945307,
+     "gap": -0.011360671592659716,
+     "outside": true
+    }
+   },
+   "age_band": {
+    "25-34": {
+     "n": 10763,
+     "mean_pred": 0.10522525929191037,
+     "observed": 0.10201616649633002,
+     "observed_low": 0.09629798204620549,
+     "observed_high": 0.10773435094645456,
+     "gap": 0.0032090927955803483,
+     "outside": false
+    },
+    "35-44": {
+     "n": 12792,
+     "mean_pred": 0.0775888563874465,
+     "observed": 0.08333333333333333,
+     "observed_low": 0.07854370358527556,
+     "observed_high": 0.0881229630813911,
+     "gap": -0.0057444769458868256,
+     "outside": true
+    },
+    "45-54": {
+     "n": 10479,
+     "mean_pred": 0.06975882300801611,
+     "observed": 0.0698539937016891,
+     "observed_low": 0.06497345979415833,
+     "observed_high": 0.07473452760921986,
+     "gap": -9.51706936729857e-05,
+     "outside": false
+    },
+    "55-64": {
+     "n": 9091,
+     "mean_pred": 0.055840498558091096,
+     "observed": 0.05807941920580794,
+     "observed_low": 0.053271374269188085,
+     "observed_high": 0.0628874641424278,
+     "gap": -0.002238920647716844,
+     "outside": false
+    },
+    "65+": {
+     "n": 1139,
+     "mean_pred": 0.03231477075364446,
+     "observed": 0.03775241439859526,
+     "observed_low": 0.02668337355113086,
+     "observed_high": 0.04882145524605966,
+     "gap": -0.0054376436449508,
+     "outside": false
+    },
+    "<25": {
+     "n": 1869,
+     "mean_pred": 0.13980502452790924,
+     "observed": 0.13804173354735153,
+     "observed_low": 0.1224030661753909,
+     "observed_high": 0.15368040091931215,
+     "gap": 0.001763290980557719,
+     "outside": false
+    }
+   },
+   "income_type": {
+    "Commercial associate": {
+     "n": 10736,
+     "mean_pred": 0.07373994523995178,
+     "observed": 0.07507451564828614,
+     "observed_low": 0.07008986802664519,
+     "observed_high": 0.0800591632699271,
+     "gap": -0.0013345704083343596,
+     "outside": false
+    },
+    "Pensioner": {
+     "n": 8286,
+     "mean_pred": 0.05152070266019922,
+     "observed": 0.05479121409606565,
+     "observed_low": 0.049891136654492435,
+     "observed_high": 0.05969129153763887,
+     "gap": -0.00327051143586643,
+     "outside": false
+    },
+    "State servant": {
+     "n": 3235,
+     "mean_pred": 0.0547899258507,
+     "observed": 0.0642967542503864,
+     "observed_low": 0.055844305974594624,
+     "observed_high": 0.07274920252617818,
+     "gap": -0.009506828399686404,
+     "outside": true
+    },
+    "Working": {
+     "n": 23866,
+     "mean_pred": 0.0948974381341768,
+     "observed": 0.09448587949384062,
+     "observed_low": 0.09077482508509174,
+     "observed_high": 0.09819693390258949,
+     "gap": 0.0004115586403361793,
+     "outside": false
+    }
+   },
+   "region_rating": {
+    "1": {
+     "n": 4837,
+     "mean_pred": 0.04780454550823096,
+     "observed": 0.049204052098408106,
+     "observed_low": 0.04310851296777697,
+     "observed_high": 0.05529959122903924,
+     "gap": -0.001399506590177145,
+     "outside": false
+    },
+    "2": {
+     "n": 34146,
+     "mean_pred": 0.07766014593655757,
+     "observed": 0.07825221109353951,
+     "observed_low": 0.07540355176835384,
+     "observed_high": 0.08110087041872518,
+     "gap": -0.0005920651569819441,
+     "outside": false
+    },
+    "3": {
+     "n": 7150,
+     "mean_pred": 0.10892209514933009,
+     "observed": 0.11398601398601399,
+     "observed_low": 0.10661971872380045,
+     "observed_high": 0.12135230924822753,
+     "gap": -0.005063918836683903,
+     "outside": false
+    }
+   },
+   "thin_file": {
+    "bureau record": {
+     "n": 39422,
+     "mean_pred": 0.07604675964626398,
+     "observed": 0.07749479985794734,
+     "observed_low": 0.0748553863407444,
+     "observed_high": 0.08013421337515028,
+     "gap": -0.001448040211683363,
+     "outside": false
+    },
+    "thin file": {
+     "n": 6711,
+     "mean_pred": 0.09892587562445224,
+     "observed": 0.09983609000149009,
+     "observed_low": 0.09266364821056919,
+     "observed_high": 0.10700853179241099,
+     "gap": -0.0009102143770378518,
+     "outside": false
+    }
+   },
+   "product": {
+    "Cash loans": {
+     "n": 41587,
+     "mean_pred": 0.08199416355421411,
+     "observed": 0.0833433524899608,
+     "observed_low": 0.08068681405139429,
+     "observed_high": 0.08599989092852732,
+     "gap": -0.0013491889357466896,
+     "outside": false
+    },
+    "Revolving loans": {
+     "n": 4546,
+     "mean_pred": 0.05541478890488674,
+     "observed": 0.05697316322041355,
+     "observed_low": 0.05023504621557588,
+     "observed_high": 0.06371128022525122,
+     "gap": -0.0015583743155268073,
+     "outside": false
+    }
+   }
+  },
+  "scorecard_C": {
+   "gender": {
+    "F": {
+     "n": 30360,
+     "mean_pred": 0.07377468849537128,
+     "observed": 0.06933465085638998,
+     "observed_low": 0.06647721081364447,
+     "observed_high": 0.0721920908991355,
+     "gap": 0.004440037638981292,
+     "outside": true
+    },
+    "M": {
+     "n": 15773,
+     "mean_pred": 0.09194156113504584,
+     "observed": 0.10270715780130603,
+     "observed_low": 0.09796947067315899,
+     "observed_high": 0.10744484492945307,
+     "gap": -0.010765596666260188,
+     "outside": true
+    }
+   },
+   "age_band": {
+    "25-34": {
+     "n": 10763,
+     "mean_pred": 0.10811354571460097,
+     "observed": 0.10201616649633002,
+     "observed_low": 0.09629798204620549,
+     "observed_high": 0.10773435094645456,
+     "gap": 0.006097379218270943,
+     "outside": true
+    },
+    "35-44": {
+     "n": 12792,
+     "mean_pred": 0.07964228157404207,
+     "observed": 0.08333333333333333,
+     "observed_low": 0.07854370358527556,
+     "observed_high": 0.0881229630813911,
+     "gap": -0.0036910517592912556,
+     "outside": false
+    },
+    "45-54": {
+     "n": 10479,
+     "mean_pred": 0.0684603393989121,
+     "observed": 0.0698539937016891,
+     "observed_low": 0.06497345979415833,
+     "observed_high": 0.07473452760921986,
+     "gap": -0.001393654302776992,
+     "outside": false
+    },
+    "55-64": {
+     "n": 9091,
+     "mean_pred": 0.05217563446318803,
+     "observed": 0.05807941920580794,
+     "observed_low": 0.053271374269188085,
+     "observed_high": 0.0628874641424278,
+     "gap": -0.005903784742619912,
+     "outside": true
+    },
+    "65+": {
+     "n": 1139,
+     "mean_pred": 0.04107470679924782,
+     "observed": 0.03775241439859526,
+     "observed_low": 0.02668337355113086,
+     "observed_high": 0.04882145524605966,
+     "gap": 0.003322292400652564,
+     "outside": false
+    },
+    "<25": {
+     "n": 1869,
+     "mean_pred": 0.14396733417376567,
+     "observed": 0.13804173354735153,
+     "observed_low": 0.1224030661753909,
+     "observed_high": 0.15368040091931215,
+     "gap": 0.005925600626414146,
+     "outside": false
+    }
+   },
+   "income_type": {
+    "Commercial associate": {
+     "n": 10736,
+     "mean_pred": 0.079382402889705,
+     "observed": 0.07507451564828614,
+     "observed_low": 0.07008986802664519,
+     "observed_high": 0.0800591632699271,
+     "gap": 0.0043078872414188535,
+     "outside": false
+    },
+    "Pensioner": {
+     "n": 8286,
+     "mean_pred": 0.047779947583376524,
+     "observed": 0.05479121409606565,
+     "observed_low": 0.049891136654492435,
+     "observed_high": 0.05969129153763887,
+     "gap": -0.007011266512689129,
+     "outside": true
+    },
+    "State servant": {
+     "n": 3235,
+     "mean_pred": 0.060936659827067086,
+     "observed": 0.0642967542503864,
+     "observed_low": 0.055844305974594624,
+     "observed_high": 0.07274920252617818,
+     "gap": -0.003360094423319318,
+     "outside": false
+    },
+    "Working": {
+     "n": 23866,
+     "mean_pred": 0.09403307248155562,
+     "observed": 0.09448587949384062,
+     "observed_low": 0.09077482508509174,
+     "observed_high": 0.09819693390258949,
+     "gap": -0.000452807012284992,
+     "outside": false
+    }
+   },
+   "region_rating": {
+    "1": {
+     "n": 4837,
+     "mean_pred": 0.047900477903429946,
+     "observed": 0.049204052098408106,
+     "observed_low": 0.04310851296777697,
+     "observed_high": 0.05529959122903924,
+     "gap": -0.0013035741949781604,
+     "outside": false
+    },
+    "2": {
+     "n": 34146,
+     "mean_pred": 0.07814179081534635,
+     "observed": 0.07825221109353951,
+     "observed_low": 0.07540355176835384,
+     "observed_high": 0.08110087041872518,
+     "gap": -0.00011042027819316291,
+     "outside": false
+    },
+    "3": {
+     "n": 7150,
+     "mean_pred": 0.11049924275564244,
+     "observed": 0.11398601398601399,
+     "observed_low": 0.10661971872380045,
+     "observed_high": 0.12135230924822753,
+     "gap": -0.003486771230371555,
+     "outside": false
+    }
+   },
+   "thin_file": {
+    "bureau record": {
+     "n": 39422,
+     "mean_pred": 0.07669428830101446,
+     "observed": 0.07749479985794734,
+     "observed_low": 0.0748553863407444,
+     "observed_high": 0.08013421337515028,
+     "gap": -0.0008005115569328786,
+     "outside": false
+    },
+    "thin file": {
+     "n": 6711,
+     "mean_pred": 0.09932224006853797,
+     "observed": 0.09983609000149009,
+     "observed_low": 0.09266364821056919,
+     "observed_high": 0.10700853179241099,
+     "gap": -0.0005138499329521151,
+     "outside": false
+    }
+   },
+   "product": {
+    "Cash loans": {
+     "n": 41587,
+     "mean_pred": 0.08105140571793594,
+     "observed": 0.0833433524899608,
+     "observed_low": 0.08068681405139429,
+     "observed_high": 0.08599989092852732,
+     "gap": -0.0022919467720248637,
+     "outside": false
+    },
+    "Revolving loans": {
+     "n": 4546,
+     "mean_pred": 0.07023954617482357,
+     "observed": 0.05697316322041355,
+     "observed_low": 0.05023504621557588,
+     "observed_high": 0.06371128022525122,
+     "gap": 0.013266382954410023,
+     "outside": true
+    }
+   }
+  },
+  "logreg_C": {
+   "gender": {
+    "F": {
+     "n": 30360,
+     "mean_pred": 0.07429229720042986,
+     "observed": 0.06933465085638998,
+     "observed_low": 0.06647721081364447,
+     "observed_high": 0.0721920908991355,
+     "gap": 0.004957646344039876,
+     "outside": true
+    },
+    "M": {
+     "n": 15773,
+     "mean_pred": 0.09224565728180496,
+     "observed": 0.10270715780130603,
+     "observed_low": 0.09796947067315899,
+     "observed_high": 0.10744484492945307,
+     "gap": -0.010461500519501066,
+     "outside": true
+    }
+   },
+   "age_band": {
+    "25-34": {
+     "n": 10763,
+     "mean_pred": 0.10581228825556255,
+     "observed": 0.10201616649633002,
+     "observed_low": 0.09629798204620549,
+     "observed_high": 0.10773435094645456,
+     "gap": 0.0037961217592325236,
+     "outside": false
+    },
+    "35-44": {
+     "n": 12792,
+     "mean_pred": 0.07776007350713345,
+     "observed": 0.08333333333333333,
+     "observed_low": 0.07854370358527556,
+     "observed_high": 0.0881229630813911,
+     "gap": -0.005573259826199883,
+     "outside": true
+    },
+    "45-54": {
+     "n": 10479,
+     "mean_pred": 0.07141229683894461,
+     "observed": 0.0698539937016891,
+     "observed_low": 0.06497345979415833,
+     "observed_high": 0.07473452760921986,
+     "gap": 0.0015583031372555095,
+     "outside": false
+    },
+    "55-64": {
+     "n": 9091,
+     "mean_pred": 0.05689689523859699,
+     "observed": 0.05807941920580794,
+     "observed_low": 0.053271374269188085,
+     "observed_high": 0.0628874641424278,
+     "gap": -0.001182523967210948,
+     "outside": false
+    },
+    "65+": {
+     "n": 1139,
+     "mean_pred": 0.039344033590503626,
+     "observed": 0.03775241439859526,
+     "observed_low": 0.02668337355113086,
+     "observed_high": 0.04882145524605966,
+     "gap": 0.0015916191919083666,
+     "outside": false
+    },
+    "<25": {
+     "n": 1869,
+     "mean_pred": 0.14261551046769388,
+     "observed": 0.13804173354735153,
+     "observed_low": 0.1224030661753909,
+     "observed_high": 0.15368040091931215,
+     "gap": 0.0045737769203423595,
+     "outside": false
+    }
+   },
+   "income_type": {
+    "Commercial associate": {
+     "n": 10736,
+     "mean_pred": 0.07436196743072684,
+     "observed": 0.07507451564828614,
+     "observed_low": 0.07008986802664519,
+     "observed_high": 0.0800591632699271,
+     "gap": -0.0007125482175592973,
+     "outside": false
+    },
+    "Pensioner": {
+     "n": 8286,
+     "mean_pred": 0.05379995134646269,
+     "observed": 0.05479121409606565,
+     "observed_low": 0.049891136654492435,
+     "observed_high": 0.05969129153763887,
+     "gap": -0.0009912627496029627,
+     "outside": false
+    },
+    "State servant": {
+     "n": 3235,
+     "mean_pred": 0.05413540882646263,
+     "observed": 0.0642967542503864,
+     "observed_low": 0.055844305974594624,
+     "observed_high": 0.07274920252617818,
+     "gap": -0.010161345423923773,
+     "outside": true
+    },
+    "Working": {
+     "n": 23866,
+     "mean_pred": 0.09596118964601331,
+     "observed": 0.09448587949384062,
+     "observed_low": 0.09077482508509174,
+     "observed_high": 0.09819693390258949,
+     "gap": 0.0014753101521726986,
+     "outside": false
+    }
+   },
+   "region_rating": {
+    "1": {
+     "n": 4837,
+     "mean_pred": 0.04953424519763277,
+     "observed": 0.049204052098408106,
+     "observed_low": 0.04310851296777697,
+     "observed_high": 0.05529959122903924,
+     "gap": 0.00033019309922466267,
+     "outside": false
+    },
+    "2": {
+     "n": 34146,
+     "mean_pred": 0.07819033162842927,
+     "observed": 0.07825221109353951,
+     "observed_low": 0.07540355176835384,
+     "observed_high": 0.08110087041872518,
+     "gap": -6.187946511024278e-05,
+     "outside": false
+    },
+    "3": {
+     "n": 7150,
+     "mean_pred": 0.1120308653854076,
+     "observed": 0.11398601398601399,
+     "observed_low": 0.10661971872380045,
+     "observed_high": 0.12135230924822753,
+     "gap": -0.001955148600606388,
+     "outside": false
+    }
+   },
+   "thin_file": {
+    "bureau record": {
+     "n": 39422,
+     "mean_pred": 0.07685085807630006,
+     "observed": 0.07749479985794734,
+     "observed_low": 0.0748553863407444,
+     "observed_high": 0.08013421337515028,
+     "gap": -0.0006439417816472837,
+     "outside": false
+    },
+    "thin file": {
+     "n": 6711,
+     "mean_pred": 0.1014588538559171,
+     "observed": 0.09983609000149009,
+     "observed_low": 0.09266364821056919,
+     "observed_high": 0.10700853179241099,
+     "gap": 0.0016227638544270145,
+     "outside": false
+    }
+   },
+   "product": {
+    "Cash loans": {
+     "n": 41587,
+     "mean_pred": 0.08316668017711584,
+     "observed": 0.0833433524899608,
+     "observed_low": 0.08068681405139429,
+     "observed_high": 0.08599989092852732,
+     "gap": -0.000176672312844961,
+     "outside": false
+    },
+    "Revolving loans": {
+     "n": 4546,
+     "mean_pred": 0.05540082859332241,
+     "observed": 0.05697316322041355,
+     "observed_low": 0.05023504621557588,
+     "observed_high": 0.06371128022525122,
+     "gap": -0.0015723346270911376,
+     "outside": false
+    }
+   }
+  }
+ },
  "proxies": {
   "mean_by_band": {
    "25-34": {
@@ -5077,306 +5646,869 @@
   }
  },
  "errors": {
+  "approved_defaulters_context": {
+   "external_scores_available": {
+    "0 of 3": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.0004631773969430292
+    },
+    "1 of 3": {
+     "cases": 5,
+     "share": 0.1,
+     "population_share": 0.12737378415933304
+    },
+    "2 of 3": {
+     "cases": 17,
+     "share": 0.34,
+     "population_share": 0.5345067160722556
+    },
+    "3 of 3": {
+     "cases": 28,
+     "share": 0.56,
+     "population_share": 0.33765632237146825
+    }
+   },
+   "external_score_level": {
+    "high (top third)": {
+     "cases": 37,
+     "share": 0.74,
+     "population_share": 0.20101899027327466
+    },
+    "low (bottom third)": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.4256600277906438
+    },
+    "middle third": {
+     "cases": 13,
+     "share": 0.26,
+     "population_share": 0.37285780453913847
+    },
+    "none": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.0004631773969430292
+    }
+   },
+   "bureau_record": {
+    "bureau record": {
+     "cases": 44,
+     "share": 0.88,
+     "population_share": 0.8397406206577119
+    },
+    "thin file": {
+     "cases": 6,
+     "share": 0.12,
+     "population_share": 0.1602593793422881
+    }
+   },
+   "product": {
+    "Cash loans": {
+     "cases": 44,
+     "share": 0.88,
+     "population_share": 0.9027327466419639
+    },
+    "Revolving loans": {
+     "cases": 6,
+     "share": 0.12,
+     "population_share": 0.09726725335803613
+    }
+   },
+   "earlier_home_credit": {
+    "earlier Home Credit loans": {
+     "cases": 48,
+     "share": 0.96,
+     "population_share": 0.951829550717925
+    },
+    "no earlier Home Credit loan": {
+     "cases": 2,
+     "share": 0.04,
+     "population_share": 0.048170449282075034
+    }
+   },
+   "loan_size": {
+    "largest quarter": {
+     "cases": 14,
+     "share": 0.28,
+     "population_share": 0.26308476146364057
+    },
+    "second quarter": {
+     "cases": 10,
+     "share": 0.2,
+     "population_share": 0.2667901806391848
+    },
+    "smallest quarter": {
+     "cases": 12,
+     "share": 0.24,
+     "population_share": 0.22278832792959705
+    },
+    "third quarter": {
+     "cases": 14,
+     "share": 0.28,
+     "population_share": 0.24733672996757758
+    }
+   },
+   "income_type": {
+    "Commercial associate": {
+     "cases": 13,
+     "share": 0.26,
+     "population_share": 0.2288096340898564
+    },
+    "Maternity leave": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.0004631773969430292
+    },
+    "Pensioner": {
+     "cases": 18,
+     "share": 0.36,
+     "population_share": 0.15655396016674386
+    },
+    "State servant": {
+     "cases": 11,
+     "share": 0.22,
+     "population_share": 0.06530801296896711
+    },
+    "Working": {
+     "cases": 8,
+     "share": 0.16,
+     "population_share": 0.5488652153774896
+    }
+   },
+   "age_band": {
+    "25-34": {
+     "cases": 5,
+     "share": 0.1,
+     "population_share": 0.24224177860120427
+    },
+    "35-44": {
+     "cases": 13,
+     "share": 0.26,
+     "population_share": 0.2904122278832793
+    },
+    "45-54": {
+     "cases": 12,
+     "share": 0.24,
+     "population_share": 0.22278832792959705
+    },
+    "55-64": {
+     "cases": 19,
+     "share": 0.38,
+     "population_share": 0.17647058823529413
+    },
+    "65+": {
+     "cases": 1,
+     "share": 0.02,
+     "population_share": 0.018527095877721167
+    },
+    "<25": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.04955998147290412
+    }
+   }
+  },
   "approved_defaulters": [
    {
     "id": 433980,
     "pred": 0.0035920637618225395,
     "dominant_group": "external_scores",
-    "contribution": -1.453657515347004
+    "contribution": -1.453657515347004,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "35-44"
    },
    {
     "id": 267336,
     "pred": 0.0037799086746334687,
     "dominant_group": "external_scores",
-    "contribution": -0.601305715739727
+    "contribution": -0.601305715739727,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "State servant",
+    "age_band": "55-64"
    },
    {
     "id": 407009,
     "pred": 0.005455623169565671,
     "dominant_group": "external_scores",
-    "contribution": -1.3838186860084534
+    "contribution": -1.3838186860084534,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "45-54"
    },
    {
     "id": 154532,
     "pred": 0.006367863260889858,
     "dominant_group": "external_scores",
-    "contribution": -1.0102849155664444
+    "contribution": -1.0102849155664444,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 428707,
     "pred": 0.006724698486368824,
     "dominant_group": "external_scores",
-    "contribution": -1.1924280785024166
+    "contribution": -1.1924280785024166,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "45-54"
    },
    {
     "id": 319477,
     "pred": 0.006732854399515423,
     "dominant_group": "external_scores",
-    "contribution": -1.1092664692550898
+    "contribution": -1.1092664692550898,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "State servant",
+    "age_band": "35-44"
    },
    {
     "id": 330017,
     "pred": 0.0069056650998844836,
     "dominant_group": "external_scores",
-    "contribution": -1.2648502513766289
+    "contribution": -1.2648502513766289,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Commercial associate",
+    "age_band": "55-64"
    },
    {
     "id": 175242,
     "pred": 0.007183368747972983,
     "dominant_group": "external_scores",
-    "contribution": -0.7656761147081852
+    "contribution": -0.7656761147081852,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 264249,
     "pred": 0.007435323280745306,
     "dominant_group": "external_scores",
-    "contribution": -0.8773419037461281
+    "contribution": -0.8773419037461281,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 405577,
     "pred": 0.00771453755957716,
     "dominant_group": "external_scores",
-    "contribution": -1.0694977715611458
+    "contribution": -1.0694977715611458,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Commercial associate",
+    "age_band": "45-54"
    },
    {
     "id": 210426,
     "pred": 0.008462330376615052,
     "dominant_group": "employment",
-    "contribution": -0.487054911442101
+    "contribution": -0.487054911442101,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "State servant",
+    "age_band": "35-44"
    },
    {
     "id": 247649,
     "pred": 0.008671948680085506,
     "dominant_group": "external_scores",
-    "contribution": -0.8730569034814835
+    "contribution": -0.8730569034814835,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 141591,
     "pred": 0.008757007798425481,
     "dominant_group": "external_scores",
-    "contribution": -0.9996949229389429
+    "contribution": -0.9996949229389429,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "45-54"
    },
    {
     "id": 156201,
     "pred": 0.008984967624343868,
     "dominant_group": "external_scores",
-    "contribution": -1.065015058964491
+    "contribution": -1.065015058964491,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "State servant",
+    "age_band": "45-54"
    },
    {
     "id": 270623,
     "pred": 0.009015713183397589,
     "dominant_group": "credit_bureau_history",
-    "contribution": -0.6161532481855829
+    "contribution": -0.6161532481855829,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "45-54"
    },
    {
     "id": 158570,
     "pred": 0.009030755173207379,
     "dominant_group": "external_scores",
-    "contribution": -0.8609183356165886
+    "contribution": -0.8609183356165886,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "State servant",
+    "age_band": "35-44"
    },
    {
     "id": 239459,
     "pred": 0.00903619284879211,
     "dominant_group": "external_scores",
-    "contribution": -0.8778277253732085
+    "contribution": -0.8778277253732085,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Commercial associate",
+    "age_band": "35-44"
    },
    {
     "id": 238741,
     "pred": 0.0093303368794091,
     "dominant_group": "external_scores",
-    "contribution": -0.6635587383061647
+    "contribution": -0.6635587383061647,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 183324,
     "pred": 0.010023435459778124,
     "dominant_group": "repayment_burden",
-    "contribution": -0.3196362806484103
+    "contribution": -0.3196362806484103,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 267427,
     "pred": 0.010476630531113794,
     "dominant_group": "external_scores",
-    "contribution": -1.0311870500445366
+    "contribution": -1.0311870500445366,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Pensioner",
+    "age_band": "45-54"
    },
    {
     "id": 284980,
     "pred": 0.010741964648704796,
     "dominant_group": "external_scores",
-    "contribution": -0.44553244672715664
+    "contribution": -0.44553244672715664,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 325597,
     "pred": 0.011052655218545038,
     "dominant_group": "employment",
-    "contribution": -0.4790245434269309
+    "contribution": -0.4790245434269309,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "State servant",
+    "age_band": "35-44"
    },
    {
     "id": 179740,
     "pred": 0.011121629799965506,
     "dominant_group": "external_scores",
-    "contribution": -0.9456033352762461
+    "contribution": -0.9456033352762461,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Revolving loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "55-64"
    },
    {
     "id": 325670,
     "pred": 0.011244894143062643,
     "dominant_group": "external_scores",
-    "contribution": -0.787607453763485
+    "contribution": -0.787607453763485,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "State servant",
+    "age_band": "45-54"
    },
    {
     "id": 271803,
     "pred": 0.011267434283695235,
     "dominant_group": "external_scores",
-    "contribution": -1.1560342144221067
+    "contribution": -1.1560342144221067,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 279017,
     "pred": 0.011509933274161922,
     "dominant_group": "repayment_burden",
-    "contribution": -0.4287162348628044
+    "contribution": -0.4287162348628044,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 427696,
     "pred": 0.011516831178425753,
     "dominant_group": "external_scores",
-    "contribution": -0.6812282782047987
+    "contribution": -0.6812282782047987,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "State servant",
+    "age_band": "35-44"
    },
    {
     "id": 158353,
     "pred": 0.011576362065939223,
     "dominant_group": "credit_bureau_history",
-    "contribution": -0.5785476769178786
+    "contribution": -0.5785476769178786,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "bureau record",
+    "product": "Revolving loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Pensioner",
+    "age_band": "45-54"
    },
    {
     "id": 357541,
     "pred": 0.01161695667864932,
     "dominant_group": "external_scores",
-    "contribution": -0.451161103323102
+    "contribution": -0.451161103323102,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "no earlier Home Credit loan",
+    "loan_size": "smallest quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 193936,
     "pred": 0.011687867501509996,
     "dominant_group": "external_scores",
-    "contribution": -0.9862037338316441
+    "contribution": -0.9862037338316441,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 136089,
     "pred": 0.01190503576472878,
     "dominant_group": "external_scores",
-    "contribution": -0.8899427652359009
+    "contribution": -0.8899427652359009,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 171754,
     "pred": 0.011908953006628396,
     "dominant_group": "external_scores",
-    "contribution": -0.7590947411954403
+    "contribution": -0.7590947411954403,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 173837,
     "pred": 0.01200374568475056,
     "dominant_group": "external_scores",
-    "contribution": -0.23645547591149807
+    "contribution": -0.23645547591149807,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "45-54"
    },
    {
     "id": 453796,
     "pred": 0.01223756414700543,
     "dominant_group": "employment",
-    "contribution": -0.2971406700089574
+    "contribution": -0.2971406700089574,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "bureau record",
+    "product": "Revolving loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 256766,
     "pred": 0.012436790080237677,
     "dominant_group": "education",
-    "contribution": -0.1757274568080902
+    "contribution": -0.1757274568080902,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "thin file",
+    "product": "Revolving loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "25-34"
    },
    {
     "id": 436778,
     "pred": 0.01263629948621397,
     "dominant_group": "external_scores",
-    "contribution": -0.6003523916006088
+    "contribution": -0.6003523916006088,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Revolving loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 146481,
     "pred": 0.012660471305273034,
     "dominant_group": "external_scores",
-    "contribution": -0.7177603570744395
+    "contribution": -0.7177603570744395,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Commercial associate",
+    "age_band": "35-44"
    },
    {
     "id": 122940,
     "pred": 0.012691563447815498,
     "dominant_group": "external_scores",
-    "contribution": -0.6525496859103441
+    "contribution": -0.6525496859103441,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 192560,
     "pred": 0.013007195713554933,
     "dominant_group": "external_scores",
-    "contribution": -0.6518980078399181
+    "contribution": -0.6518980078399181,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "35-44"
    },
    {
     "id": 336074,
     "pred": 0.013108840027606384,
     "dominant_group": "external_scores",
-    "contribution": -0.5622804728336632
+    "contribution": -0.5622804728336632,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 388813,
     "pred": 0.01324027698740473,
     "dominant_group": "external_scores",
-    "contribution": -0.4012180930003524
+    "contribution": -0.4012180930003524,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "thin file",
+    "product": "Revolving loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 313579,
     "pred": 0.013284078170474603,
     "dominant_group": "external_scores",
-    "contribution": -0.6695682117715478
+    "contribution": -0.6695682117715478,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "State servant",
+    "age_band": "35-44"
    },
    {
     "id": 388041,
     "pred": 0.01332648714921743,
     "dominant_group": "external_scores",
-    "contribution": -0.3957456760108471
+    "contribution": -0.3957456760108471,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "State servant",
+    "age_band": "25-34"
    },
    {
     "id": 248121,
     "pred": 0.013402377284002509,
     "dominant_group": "external_scores",
-    "contribution": -0.7910538329742849
+    "contribution": -0.7910538329742849,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "State servant",
+    "age_band": "25-34"
    },
    {
     "id": 417618,
     "pred": 0.0134433145591915,
     "dominant_group": "POS_MONTHS_COUNT",
-    "contribution": -0.18769051134586334
+    "contribution": -0.18769051134586334,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Pensioner",
+    "age_band": "55-64"
    },
    {
     "id": 112830,
     "pred": 0.013455170681103207,
     "dominant_group": "external_scores",
-    "contribution": -0.5905121322721243
+    "contribution": -0.5905121322721243,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Commercial associate",
+    "age_band": "55-64"
    },
    {
     "id": 321282,
     "pred": 0.013759613676635427,
     "dominant_group": "external_scores",
-    "contribution": -1.1704221237450838
+    "contribution": -1.1704221237450838,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Commercial associate",
+    "age_band": "45-54"
    },
    {
     "id": 302538,
     "pred": 0.013855297318501006,
     "dominant_group": "external_scores",
-    "contribution": -1.2042198609560728
+    "contribution": -1.2042198609560728,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "high (top third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "no earlier Home Credit loan",
+    "loan_size": "largest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "45-54"
    },
    {
     "id": 405248,
     "pred": 0.013959689622757707,
     "dominant_group": "external_scores",
-    "contribution": -0.586223213467747
+    "contribution": -0.586223213467747,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 147418,
     "pred": 0.01409055045110497,
     "dominant_group": "repayment_burden",
-    "contribution": -0.44855193234980106
+    "contribution": -0.44855193234980106,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "middle third",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Pensioner",
+    "age_band": "65+"
    }
   ],
   "approved_defaulters_by_group": {
@@ -5387,306 +6519,869 @@
    "education": 1,
    "POS_MONTHS_COUNT": 1
   },
+  "declined_repayers_context": {
+   "external_scores_available": {
+    "0 of 3": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.0004968944099378882
+    },
+    "1 of 3": {
+     "cases": 5,
+     "share": 0.1,
+     "population_share": 0.15751552795031057
+    },
+    "2 of 3": {
+     "cases": 36,
+     "share": 0.72,
+     "population_share": 0.5319254658385093
+    },
+    "3 of 3": {
+     "cases": 9,
+     "share": 0.18,
+     "population_share": 0.3100621118012422
+    }
+   },
+   "external_score_level": {
+    "high (top third)": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.018633540372670808
+    },
+    "low (bottom third)": {
+     "cases": 50,
+     "share": 1.0,
+     "population_share": 0.8732919254658386
+    },
+    "middle third": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.1075776397515528
+    },
+    "none": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.0004968944099378882
+    }
+   },
+   "bureau_record": {
+    "bureau record": {
+     "cases": 42,
+     "share": 0.84,
+     "population_share": 0.7980124223602485
+    },
+    "thin file": {
+     "cases": 8,
+     "share": 0.16,
+     "population_share": 0.20198757763975156
+    }
+   },
+   "product": {
+    "Cash loans": {
+     "cases": 49,
+     "share": 0.98,
+     "population_share": 0.9485714285714286
+    },
+    "Revolving loans": {
+     "cases": 1,
+     "share": 0.02,
+     "population_share": 0.05142857142857143
+    }
+   },
+   "earlier_home_credit": {
+    "earlier Home Credit loans": {
+     "cases": 49,
+     "share": 0.98,
+     "population_share": 0.9629813664596273
+    },
+    "no earlier Home Credit loan": {
+     "cases": 1,
+     "share": 0.02,
+     "population_share": 0.03701863354037267
+    }
+   },
+   "loan_size": {
+    "largest quarter": {
+     "cases": 5,
+     "share": 0.1,
+     "population_share": 0.15428571428571428
+    },
+    "second quarter": {
+     "cases": 18,
+     "share": 0.36,
+     "population_share": 0.34658385093167704
+    },
+    "smallest quarter": {
+     "cases": 9,
+     "share": 0.18,
+     "population_share": 0.21142857142857144
+    },
+    "third quarter": {
+     "cases": 18,
+     "share": 0.36,
+     "population_share": 0.28770186335403725
+    }
+   },
+   "income_type": {
+    "Commercial associate": {
+     "cases": 10,
+     "share": 0.2,
+     "population_share": 0.20894409937888198
+    },
+    "Pensioner": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.0670807453416149
+    },
+    "State servant": {
+     "cases": 2,
+     "share": 0.04,
+     "population_share": 0.0337888198757764
+    },
+    "Unemployed": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.0004968944099378882
+    },
+    "Working": {
+     "cases": 38,
+     "share": 0.76,
+     "population_share": 0.6896894409937888
+    }
+   },
+   "age_band": {
+    "25-34": {
+     "cases": 15,
+     "share": 0.3,
+     "population_share": 0.37217391304347824
+    },
+    "35-44": {
+     "cases": 11,
+     "share": 0.22,
+     "population_share": 0.2653416149068323
+    },
+    "45-54": {
+     "cases": 8,
+     "share": 0.16,
+     "population_share": 0.16919254658385094
+    },
+    "55-64": {
+     "cases": 4,
+     "share": 0.08,
+     "population_share": 0.09664596273291925
+    },
+    "65+": {
+     "cases": 0,
+     "share": 0.0,
+     "population_share": 0.002732919254658385
+    },
+    "<25": {
+     "cases": 12,
+     "share": 0.24,
+     "population_share": 0.09391304347826086
+    }
+   }
+  },
   "declined_repayers": [
    {
     "id": 127569,
     "pred": 0.9108898301476681,
     "dominant_group": "credit_bureau_history",
-    "contribution": 2.6809149805048946
+    "contribution": 2.6809149805048946,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "55-64"
    },
    {
     "id": 281935,
     "pred": 0.8702740678789779,
     "dominant_group": "credit_bureau_history",
-    "contribution": 2.117038150961889
+    "contribution": 2.117038150961889,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "45-54"
    },
    {
     "id": 438529,
     "pred": 0.8442432319089378,
     "dominant_group": "external_scores",
-    "contribution": 2.1252122442238033
+    "contribution": 2.1252122442238033,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "<25"
    },
    {
     "id": 132493,
     "pred": 0.8327600689003052,
     "dominant_group": "external_scores",
-    "contribution": 1.1740366406738758
+    "contribution": 1.1740366406738758,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 172577,
     "pred": 0.7631504506293257,
     "dominant_group": "credit_bureau_history",
-    "contribution": 2.7516639528475935
+    "contribution": 2.7516639528475935,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "no earlier Home Credit loan",
+    "loan_size": "smallest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "<25"
    },
    {
     "id": 394720,
     "pred": 0.7560476899200952,
     "dominant_group": "external_scores",
-    "contribution": 2.1681999303400517
+    "contribution": 2.1681999303400517,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "<25"
    },
    {
     "id": 365641,
     "pred": 0.7560340395405833,
     "dominant_group": "external_scores",
-    "contribution": 1.6807199008762836
+    "contribution": 1.6807199008762836,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "<25"
    },
    {
     "id": 120114,
     "pred": 0.7495341531693838,
     "dominant_group": "external_scores",
-    "contribution": 1.7580743096768856
+    "contribution": 1.7580743096768856,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "<25"
    },
    {
     "id": 211240,
     "pred": 0.7370329318168491,
     "dominant_group": "external_scores",
-    "contribution": 0.6306723961606622
+    "contribution": 0.6306723961606622,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 260873,
     "pred": 0.7218753926581258,
     "dominant_group": "credit_bureau_history",
-    "contribution": 2.2569172734802123
+    "contribution": 2.2569172734802123,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Working",
+    "age_band": "<25"
    },
    {
     "id": 240221,
     "pred": 0.7206403377825132,
     "dominant_group": "external_scores",
-    "contribution": 1.1849173684604466
+    "contribution": 1.1849173684604466,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 181548,
     "pred": 0.7174319819059689,
     "dominant_group": "external_scores",
-    "contribution": 1.1564050242304802
+    "contribution": 1.1564050242304802,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "State servant",
+    "age_band": "<25"
    },
    {
     "id": 271817,
     "pred": 0.7076117053804876,
     "dominant_group": "external_scores",
-    "contribution": 0.6498492136597633
+    "contribution": 0.6498492136597633,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "45-54"
    },
    {
     "id": 407111,
     "pred": 0.7030271825814703,
     "dominant_group": "external_scores",
-    "contribution": 0.8420935235917568
+    "contribution": 0.8420935235917568,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "thin file",
+    "product": "Revolving loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Working",
+    "age_band": "<25"
    },
    {
     "id": 320907,
     "pred": 0.6998526765697994,
     "dominant_group": "external_scores",
-    "contribution": 1.4525174405425787
+    "contribution": 1.4525174405425787,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 378488,
     "pred": 0.693552398415797,
     "dominant_group": "external_scores",
-    "contribution": 1.1975767239928246
+    "contribution": 1.1975767239928246,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 225469,
     "pred": 0.6917921580976221,
     "dominant_group": "INST_LATE_SHARE_1Y",
-    "contribution": 0.6480560898780823
+    "contribution": 0.6480560898780823,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "45-54"
    },
    {
     "id": 168260,
     "pred": 0.6906655287848464,
     "dominant_group": "external_scores",
-    "contribution": 1.9624703959561884
+    "contribution": 1.9624703959561884,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 440774,
     "pred": 0.6901673958885239,
     "dominant_group": "external_scores",
-    "contribution": 1.858987171202898
+    "contribution": 1.858987171202898,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 171698,
     "pred": 0.6785202303543488,
     "dominant_group": "external_scores",
-    "contribution": 2.0755196535028517
+    "contribution": 2.0755196535028517,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 166832,
     "pred": 0.6758635869979421,
     "dominant_group": "external_scores",
-    "contribution": 1.559389851463493
+    "contribution": 1.559389851463493,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "<25"
    },
    {
     "id": 194898,
     "pred": 0.6661514799735097,
     "dominant_group": "external_scores",
-    "contribution": 1.402947649359703
+    "contribution": 1.402947649359703,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "25-34"
    },
    {
     "id": 111969,
     "pred": 0.6660871150821503,
     "dominant_group": "external_scores",
-    "contribution": 1.3820986561477184
+    "contribution": 1.3820986561477184,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 230816,
     "pred": 0.6633574489639497,
     "dominant_group": "external_scores",
-    "contribution": 1.2849458204582334
+    "contribution": 1.2849458204582334,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 125159,
     "pred": 0.6576026624286522,
     "dominant_group": "external_scores",
-    "contribution": 1.6728650238364935
+    "contribution": 1.6728650238364935,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "25-34"
    },
    {
     "id": 371672,
     "pred": 0.6565173182874898,
     "dominant_group": "external_scores",
-    "contribution": 1.1817633991595358
+    "contribution": 1.1817633991595358,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 120232,
     "pred": 0.6546934853406601,
     "dominant_group": "credit_bureau_history",
-    "contribution": 1.4802601803585276
+    "contribution": 1.4802601803585276,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "55-64"
    },
    {
     "id": 242902,
     "pred": 0.6520664970859965,
     "dominant_group": "external_scores",
-    "contribution": 1.2103537544608116
+    "contribution": 1.2103537544608116,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Working",
+    "age_band": "45-54"
    },
    {
     "id": 248372,
     "pred": 0.6507283624337564,
     "dominant_group": "external_scores",
-    "contribution": 1.424802747555077
+    "contribution": 1.424802747555077,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Commercial associate",
+    "age_band": "35-44"
    },
    {
     "id": 358610,
     "pred": 0.648689443319457,
     "dominant_group": "external_scores",
-    "contribution": 0.7705219972413033
+    "contribution": 0.7705219972413033,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Commercial associate",
+    "age_band": "<25"
    },
    {
     "id": 152592,
     "pred": 0.6465079222170602,
     "dominant_group": "external_scores",
-    "contribution": 2.0865410414990038
+    "contribution": 2.0865410414990038,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "State servant",
+    "age_band": "45-54"
    },
    {
     "id": 441848,
     "pred": 0.6458299536006753,
     "dominant_group": "external_scores",
-    "contribution": 1.7843170510604978
+    "contribution": 1.7843170510604978,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 332887,
     "pred": 0.6455029804809461,
     "dominant_group": "external_scores",
-    "contribution": 1.5870198346674442
+    "contribution": 1.5870198346674442,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Commercial associate",
+    "age_band": "35-44"
    },
    {
     "id": 288767,
     "pred": 0.6435314316480691,
     "dominant_group": "external_scores",
-    "contribution": 1.4875993370078504
+    "contribution": 1.4875993370078504,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "55-64"
    },
    {
     "id": 410330,
     "pred": 0.6430673860329452,
     "dominant_group": "external_scores",
-    "contribution": 0.9508855398744345
+    "contribution": 0.9508855398744345,
+    "external_scores_available": "1 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "thin file",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 356803,
     "pred": 0.6404902392785866,
     "dominant_group": "external_scores",
-    "contribution": 1.776585234561935
+    "contribution": 1.776585234561935,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "<25"
    },
    {
     "id": 233318,
     "pred": 0.6372370675055647,
     "dominant_group": "external_scores",
-    "contribution": 1.0828821565955877
+    "contribution": 1.0828821565955877,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Commercial associate",
+    "age_band": "<25"
    },
    {
     "id": 190005,
     "pred": 0.6369688771633768,
     "dominant_group": "external_scores",
-    "contribution": 1.3883507084101439
+    "contribution": 1.3883507084101439,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 379740,
     "pred": 0.6368071771565063,
     "dominant_group": "external_scores",
-    "contribution": 1.2560680154711008
+    "contribution": 1.2560680154711008,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 325932,
     "pred": 0.6230218560613476,
     "dominant_group": "credit_bureau_history",
-    "contribution": 1.8008306777192047
+    "contribution": 1.8008306777192047,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 156066,
     "pred": 0.6187784397206165,
     "dominant_group": "external_scores",
-    "contribution": 1.9081488975789398
+    "contribution": 1.9081488975789398,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 371949,
     "pred": 0.617110844143268,
     "dominant_group": "external_scores",
-    "contribution": 1.910355817526579
+    "contribution": 1.910355817526579,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "largest quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 338043,
     "pred": 0.6130380951244102,
     "dominant_group": "external_scores",
-    "contribution": 1.230139646679163
+    "contribution": 1.230139646679163,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "35-44"
    },
    {
     "id": 209864,
     "pred": 0.6109072765828106,
     "dominant_group": "external_scores",
-    "contribution": 0.9971911914763041
+    "contribution": 0.9971911914763041,
+    "external_scores_available": "3 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Commercial associate",
+    "age_band": "25-34"
    },
    {
     "id": 410342,
     "pred": 0.6106998482991733,
     "dominant_group": "external_scores",
-    "contribution": 1.3080473523586988
+    "contribution": 1.3080473523586988,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "smallest quarter",
+    "income_type": "Working",
+    "age_band": "45-54"
    },
    {
     "id": 100804,
     "pred": 0.6104154238636792,
     "dominant_group": "external_scores",
-    "contribution": 1.4667886048555374
+    "contribution": 1.4667886048555374,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Commercial associate",
+    "age_band": "25-34"
    },
    {
     "id": 223862,
     "pred": 0.6101600984539877,
     "dominant_group": "external_scores",
-    "contribution": 1.2295519411563873
+    "contribution": 1.2295519411563873,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "25-34"
    },
    {
     "id": 222284,
     "pred": 0.6089503972379439,
     "dominant_group": "credit_bureau_history",
-    "contribution": 0.8915569213640993
+    "contribution": 0.8915569213640993,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "second quarter",
+    "income_type": "Working",
+    "age_band": "45-54"
    },
    {
     "id": 429895,
     "pred": 0.6086336686395698,
     "dominant_group": "external_scores",
-    "contribution": 1.5623481813818216
+    "contribution": 1.5623481813818216,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "45-54"
    },
    {
     "id": 277766,
     "pred": 0.6074966828700066,
     "dominant_group": "external_scores",
-    "contribution": 1.9831934310495853
+    "contribution": 1.9831934310495853,
+    "external_scores_available": "2 of 3",
+    "external_score_level": "low (bottom third)",
+    "bureau_record": "bureau record",
+    "product": "Cash loans",
+    "earlier_home_credit": "earlier Home Credit loans",
+    "loan_size": "third quarter",
+    "income_type": "Working",
+    "age_band": "55-64"
    }
   ],
   "declined_repayers_by_group": {

@@ -94,24 +94,56 @@ def slice_table(approve, y, amount, p, slice_values, margin: float, lgd: float, 
     return pd.DataFrame(rows)
 
 
-def error_cases(p, y, approve, G: pd.DataFrame, n: int = 50) -> dict:
+def error_cases(p, y, approve, G: pd.DataFrame, n: int = 50, context: pd.DataFrame | None = None) -> dict:
     """D97: the `n` approved applicants who defaulted with the lowest predicted risk, and the `n` declined applicants
     who repaid with the highest. Each is labelled by its dominant reason group: for an approved defaulter, the group
     that LOWERED its predicted risk most (what made it look safe); for a declined repayer, the group that RAISED it
-    most. Returns {kind: DataFrame of cases, kind + "_by_group": counts}."""
+    most. With `context` (one categorical column per attribute, rows aligned with G), each case carries its context,
+    and every attribute is tabulated against its share among ALL approved defaulters / ALL declined repayers, so
+    over-representation shows (D107). Returns {kind: DataFrame of cases, kind + "_by_group": counts,
+    kind + "_context": {attribute: {level: {"cases": n, "share": share among the cases, "population_share": ...}}}}."""
     p, y, a = np.asarray(p, float), np.asarray(y), np.asarray(approve, bool)
     idx = G.index
-    fn = np.flatnonzero(a & (y == 1))
-    fn = fn[np.argsort(p[fn], kind="stable")[:n]]
-    fp = np.flatnonzero(~a & (y == 0))
-    fp = fp[np.argsort(-p[fp], kind="stable")[:n]]
+    fn_all = np.flatnonzero(a & (y == 1))
+    fn = fn_all[np.argsort(p[fn_all], kind="stable")[:n]]
+    fp_all = np.flatnonzero(~a & (y == 0))
+    fp = fp_all[np.argsort(-p[fp_all], kind="stable")[:n]]
     V = G.to_numpy()
     names = np.array(G.columns)
     out = {}
-    for kind, rows, pick in [("approved_defaulters", fn, np.argmin), ("declined_repayers", fp, np.argmax)]:
+    for kind, rows, pop, pick in [("approved_defaulters", fn, fn_all, np.argmin),
+                                  ("declined_repayers", fp, fp_all, np.argmax)]:
         j = pick(V[rows], axis=1) if len(rows) else np.array([], int)
         df = pd.DataFrame({"id": idx[rows], "pred": p[rows], "dominant_group": names[j],
                            "contribution": V[rows, j] if len(rows) else []})
+        if context is not None:
+            ctx = context.reset_index(drop=True).astype(object)
+            for col in ctx.columns:
+                df[col] = ctx[col].to_numpy()[rows]
+            out[kind + "_context"] = {
+                col: {str(lv): {"cases": int((df[col] == lv).sum()), "share": float((df[col] == lv).mean()),
+                                "population_share": float((ctx[col].to_numpy()[pop] == lv).mean()) if len(pop) else
+                                float("nan")}
+                      for lv in sorted(set(ctx[col].to_numpy()[pop]) | set(df[col]), key=str)}
+                for col in ctx.columns}
         out[kind] = df
         out[kind + "_by_group"] = df.dominant_group.value_counts().to_dict()
+    return out
+
+
+def calibration_by_group(p, y, groups, min_n: int = 30) -> dict:
+    """D106: per level with at least `min_n` applicants, mean predicted, observed default with an approximate 95%
+    interval (normal approximation), and the gap predicted minus observed."""
+    p, y = np.asarray(p, float), np.asarray(y, float)
+    g = pd.Series(groups).astype(object).where(pd.notna(groups), "missing").astype(str).to_numpy()
+    out = {}
+    for v in sorted(set(g)):
+        m = g == v
+        if m.sum() < min_n:
+            continue
+        o = y[m].mean()
+        half = 1.96 * np.sqrt(o * (1 - o) / m.sum())
+        out[v] = {"n": int(m.sum()), "mean_pred": float(p[m].mean()), "observed": float(o),
+                  "observed_low": float(o - half), "observed_high": float(o + half), "gap": float(p[m].mean() - o),
+                  "outside": bool(not (o - half <= p[m].mean() <= o + half))}
     return out

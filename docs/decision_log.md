@@ -230,6 +230,18 @@ new candidates was fitted. Record: ADR 0010; progress: `docs/12_phase6_progress.
 | D103 | **Validation predictions saved, not scored, until all eight candidates exist**; the evaluation code is rehearsed on a training-fold sample with out-of-fold predictions | Keeps the single look of D91; lets the pipeline be tested early | Scoring the six finished candidates now | Accepted |
 | D104 | **The owner's Mac is the reference environment from here on** (amends D89): `.venv-lock` from `scripts/setup_lock_env.sh` (Python 3.10.12, the locked versions). The CatBoost study restarts from trial 0 there (two Linux trials archived). `scripts/check_platform.py` runs first; a LightGBM check that fails means the four LightGBM candidates are refitted on the Mac, an XGBoost check that fails means its study and candidates are rerun there. `make lock` on the Mac at the end | No three-minute session limit; CatBoost results differ by platform, so one study does not mix machines | Continue in the three-minute Linux sessions (about 12 more hours of slices) | Accepted (owner, 4 Dec). Check run on the Mac: LightGBM reproduces (within 1e-16); XGBoost does not (1,972 vs 2,214 rounds, predictions up to 0.15 apart), so its study and candidates are rerun there; Linux results archived |
 
+**Phase 6 results (5 December 2026, Claude as manager under the owner's delegation).** Record: ADR 0011; review:
+`docs/13_manager_review_phase6.md`.
+
+| ID | Decision | Why | Rejected | Status |
+| --- | --- | --- | --- | --- |
+| D105 | **CatBoost C is the model; the choice is frozen** (`frozen_choice: cat_C`). Phase 7 reports LightGBM C and XGBoost C at the same decline rate as a check | The pre-registered D73 rule chose it; all eight are level on profit, and the age-ratio edge is within noise (+0.0095 [−0.0026, +0.0228] vs LightGBM C), so the model card says the libraries are interchangeable | Switch to LightGBM C or XGBoost C; a new tie-breaker written after the results | Accepted (delegated) |
+| D106 | **Calibration within gender, age band, income type, region, bureau record and product is reported, not gated** | Every model understates men's risk about 1 point and overstates women's about 0.4; correcting it needs gender (D23) | Gate now (cannot be met); ignore it | Accepted (delegated); owner may make it a gate |
+| D107 | **Error analysis redone**: each of the 100 cases with context (external scores, bureau record, product, earlier loans, loan size, income, age) against its population share, plus a written read | 82 of 100 cases shared one label; D97 asks which errors are fixable | — | Accepted (delegated) |
+| D108 | **Phase 6 closes when**: evaluation regenerated on the Mac with D106/D107, environment and an MLflow run; `evaluation` in `check-reports`, which reproduces with baselines and experiments; `make lock` on the Mac; model card and Phase 6 report; committed and merged | Reproducibility (D104) and the outputs D97 lists | — | Accepted (delegated) |
+| D109 | **No more CatBoost tuning**; `rsm` from 0.05 if ever re-tuned | D99 fixed 40 trials; cannot change the choice | 20 more trials | Accepted (delegated) |
+| D110 | **Carried forward**: reason-group names and the D105 check (Phase 7); serving-platform prediction check and pinned retraining (Phase 8); calibration-by-group monitoring (Phase 9) | Open items of the review | — | Accepted (delegated) |
+
 ## Open items
 
 1. Decline cap (D14), after experiments E4 and E6 (the term-scaled margin raises the preliminary cutoff's decline rate to about 16%).
@@ -259,3 +271,6 @@ new candidates was fitted. Record: ADR 0010; progress: `docs/12_phase6_progress.
    predictions: only the monotone LightGBM variant needs a correction (0.57 points). Every model overstates the risk
    of under-25s by about 2 points out of fold; the external scores carry most of the age signal. D95 applied (education
    hidden; Phase 4 report regenerated). `docs/12_phase6_progress.md`.
+10. **Phase 6 is closed (5 Dec)** pending the commit and merge: CatBoost C chosen by the D73 rule and frozen (D105);
+   +12.5% [+10.7%, +14.4%] over approving everyone; fails only the age gate (0.773). Gender calibration gap reported
+   (D106). `docs/14_phase6_report.md`, `docs/model_card.md`, `docs/15_phase6_closing_review.md`. Phase 7 next.

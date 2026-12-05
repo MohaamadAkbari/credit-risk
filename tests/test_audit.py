@@ -55,3 +55,18 @@ def test_error_cases_pick_the_extremes_and_label_them():
     out = audit.error_cases(p, y, approve, G, n=1)
     assert out["approved_defaulters"].pred.tolist() == [0.01] and out["approved_defaulters_by_group"] == {"a": 1}
     assert out["declined_repayers"].pred.tolist() == [0.9] and out["declined_repayers_by_group"] == {"b": 1}
+    ctx = pd.DataFrame({"product": ["cash", "rev", "cash", "rev", "cash", "cash"]}, index=G.index)
+    out = audit.error_cases(p, y, approve, G, n=1, context=ctx)
+    a = out["approved_defaulters_context"]["product"]        # all approved defaulters: rows 0, 1 (cash, rev)
+    assert a["cash"] == {"cases": 1, "share": 1.0, "population_share": 0.5} and a["rev"]["cases"] == 0
+    assert out["declined_repayers"]["product"].tolist() == ["rev"]
+
+
+def test_calibration_by_group_flags_gaps_outside_the_interval():
+    rng = np.random.default_rng(3)
+    g = np.repeat(["F", "M"], 5000)
+    y = (rng.random(10_000) < np.where(g == "M", 0.10, 0.07)).astype(int)
+    p = np.full(10_000, 0.085)                               # one prediction for everybody, between the two rates
+    out = audit.calibration_by_group(p, y, g)
+    assert out["M"]["gap"] < 0 < out["F"]["gap"] and out["M"]["outside"] and out["F"]["n"] == 5000
+    assert out["M"]["observed_low"] < out["M"]["observed"] < out["M"]["observed_high"]

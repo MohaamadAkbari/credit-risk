@@ -24,7 +24,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
 import time
+from importlib import metadata
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +40,7 @@ from credit_risk.evaluate.profit import Economics, contributions, paired_bootstr
 from credit_risk.features.build import load_stage
 from credit_risk.models import boost, gbm
 from credit_risk.models.baselines import Fold
-from credit_risk.models.experiments import _features, baselines, evaluate
+from credit_risk.models.experiments import _features, baselines, evaluate, git_commit
 from credit_risk.models.oof import oof_path
 from credit_risk.models.training import MODELS, TrainingData, load_training_data
 from credit_risk.models.tune_boost import MODELS6, load_pickle, save_pickle
@@ -222,8 +224,65 @@ def slice_values(X: pd.DataFrame, au: pd.DataFrame) -> dict:
             "ext_scores": (ext.astype(str) + " of 3 external scores").to_numpy(dtype=object)}
 
 
+def error_context(X: pd.DataFrame, au: pd.DataFrame, train_X: pd.DataFrame) -> pd.DataFrame:
+    """D107: the attributes each error case is described by. Cut points come from the TRAINING fold."""
+    ext_n = X[["EXT_SOURCE_1", "EXT_SOURCE_2", "EXT_SOURCE_3"]].notna().sum(axis=1)
+    q = train_X.EXT_SOURCE_MEAN.quantile([1 / 3, 2 / 3]).to_numpy()
+    em = X.EXT_SOURCE_MEAN.to_numpy()
+    level = np.select([np.isnan(em), em < q[0], em < q[1]], ["none", "low (bottom third)", "middle third"],
+                      "high (top third)")
+    lq = train_X.AMT_CREDIT.quantile([0.25, 0.5, 0.75]).to_numpy()
+    amt = X.AMT_CREDIT.to_numpy()
+    loan = np.select([amt < lq[0], amt < lq[1], amt < lq[2]], ["smallest quarter", "second quarter", "third quarter"],
+                     "largest quarter")
+    prior = np.where(X.PREV_APPROVED_COUNT.fillna(0).to_numpy() > 0, "earlier Home Credit loans",
+                     "no earlier Home Credit loan")
+    return pd.DataFrame({"external_scores_available": (ext_n.astype(str) + " of 3").to_numpy(),
+                         "external_score_level": level,
+                         "bureau_record": au.THIN_FILE.map({True: "thin file", False: "bureau record"}).to_numpy(),
+                         "product": au.CONTRACT_TYPE.to_numpy(dtype=object), "earlier_home_credit": prior,
+                         "loan_size": loan, "income_type": X.NAME_INCOME_TYPE.astype(object).to_numpy(),
+                         "age_band": au.AGE_BAND.to_numpy(dtype=object)}, index=X.index)
+
+
+def environment() -> dict:
+    """Where the report was produced (D104, D108)."""
+    libs = ["numpy", "pandas", "scikit-learn", "lightgbm", "xgboost", "catboost", "optuna"]
+    return {"platform": platform.platform(), "machine": platform.machine(), "python": platform.python_version(),
+            **{p: metadata.version(p) for p in libs}}
+
+
+def log_mlflow(out: dict, cands: dict, cid: str, data: TrainingData, p5: dict) -> None:
+    """D108: one MLflow run for the chosen model (experiment p01-credit-risk-phase6)."""
+    try:
+        import mlflow
+    except ImportError:
+        print("MLflow not installed: run not tracked (the committed record is reports/evaluation.json)")
+        return
+    mlflow.set_tracking_uri(p5["tracking"]["mlflow_uri"])
+    mlflow.set_experiment("p01-credit-risk-phase6")
+    c, res = cands[cid], out["results"][cid]
+    lift = {(x["policy"], x["reference"]): x for x in out["lifts"]}
+    with mlflow.start_run(run_name=f"{cid} (chosen, D105)"):
+        mlflow.log_params({**{k: str(v) for k, v in (c.get("params") or {}).items()}, "family": c["family"],
+                           "rounds": c["rounds"], "n_features": len(c["features"]), "seed": p5["seeds"][0],
+                           "calibrated": out["calibration"][cid]["corrected"]})
+        mlflow.log_metrics({"cv_logloss": c["cv_logloss"], "valid_auc": res["roc_auc"], "valid_brier": res["brier"],
+                            "valid_profit_per_1000": res["profit_amount"],
+                            "lift_vs_approve_all": lift[(cid, "approve_all")]["lift"],
+                            "lift_vs_scorecard_C": lift[(cid, REF)]["lift"], "declined": res["declined"],
+                            "default_among_approved": res["default_approved"],
+                            "age_repayer_ratio": out["fairness"][cid]["age_band"]["repayer_ratio"],
+                            "gender_repayer_ratio": out["fairness"][cid]["gender"]["repayer_ratio"],
+                            "share_flagged_d53": out["reasons"]["share_flagged"]})
+        mlflow.set_tags({"git_commit": git_commit(), "phase": "6", "adrs": "0009, 0010, 0011", "chosen": "true",
+                         **{f"env_{k}": str(v) for k, v in out["environment"].items()}, **data.fingerprints})
+    print("MLflow run logged (experiment p01-credit-risk-phase6)")
+
+
 # -------------------------------------------------------------------------------------------------------------- run
-def run(rehearse: bool, ids: list[str] | None, time_budget: float | None, out_dir: Path) -> dict | None:
+def run(rehearse: bool, ids: list[str] | None, time_budget: float | None, out_dir: Path,
+        track: bool = False) -> dict | None:
     start = time.time()
 
     def budget(need: float = 60.0) -> bool:
@@ -248,6 +307,10 @@ def run(rehearse: bool, ids: list[str] | None, time_budget: float | None, out_di
     be = econ.break_even
     r["approve"] = {i: (cands[i]["valid_pred"][seeds[0]] < be) for i in cands}
     pick = choose(r, ids, data, econ, bcfg["evaluation"]["bootstrap_reps"], bcfg["evaluation"]["seed"])   # 2. D91
+    frozen = p6.get("frozen_choice")
+    if not rehearse and frozen and pick["chosen"] != frozen:                    # D105
+        raise RuntimeError(f"the D73 rule now chooses {pick['chosen']}, but {frozen} is frozen (D105): something "
+                           "changed in the candidates or the data; investigate before going on")
     cid = pick["chosen"]
     c = cands[cid]
     p = c["valid_pred"][seeds[0]]
@@ -296,14 +359,20 @@ def run(rehearse: bool, ids: list[str] | None, time_budget: float | None, out_di
         a = np.asarray(r["approve"][i] if i in r["approve"] else base_pol[i][0], dtype=bool)
         slices[i] = {k: audit.slice_table(a, v.y, v.amount, pi, sv[k], econ.margin, econ.lgd).to_dict(orient="records")
                      for k in SLICES}
-    errors = audit.error_cases(p, v.y, ~declined, G)
-    out = {"mode": "rehearsal" if rehearse else "validation", "economics": {"margin": econ.margin, "lgd": econ.lgd,
-                                                                             "break_even": be},
+    errors = audit.error_cases(p, v.y, ~declined, G, context=error_context(v.X, au, data.train.X))      # D107
+    cal_groups = {}                                                                                    # D106
+    for i in shown:
+        pi = cands[i]["valid_pred"][seeds[0]] if i in cands else base_pol[i][1]
+        cal_groups[i] = {k: audit.calibration_by_group(pi, v.y, sv[k])
+                         for k in ("gender", "age_band", "income_type", "region_rating", "thin_file", "product")}
+    out = {"mode": "rehearsal" if rehearse else "validation", "environment": environment(),
+           "economics": {"margin": econ.margin, "lgd": econ.lgd, "break_even": be},
            "rows": {"train": int(len(data.train.y)), "valid": int(len(v.y))}, "fingerprints": data.fingerprints,
            "candidates": ids, "calibration": calib, "choice": pick,
            **{k: r[k] for k in ("labels", "results", "gates", "lifts", "hypotheses", "seed_spread", "products",
                                 "sensitivity", "targets", "details")},
-           "fairness": fair, "proxies": proxy_rec, "slices": slices, "reasons": reason_rec,
+           "fairness": fair, "calibration_by_group": cal_groups, "proxies": proxy_rec, "slices": slices,
+           "reasons": reason_rec,
            "errors": {k: (x.to_dict(orient="records") if isinstance(x, pd.DataFrame) else x) for k, x in errors.items()},
            "decline_rate_cap": econ_cap()}
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -311,6 +380,8 @@ def run(rehearse: bool, ids: list[str] | None, time_budget: float | None, out_di
     from credit_risk.evaluate.phase6_report import write_markdown
     write_markdown(out, out_dir / "evaluation.md")
     print(f"chosen: {cid} ({r['labels'][cid]}); most profitable: {pick['best']}; report -> {out_dir}/evaluation.md")
+    if track and not rehearse:
+        log_mlflow(out, cands, cid, data, p5)
     return out
 
 
@@ -335,11 +406,13 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--rehearse", action="store_true", help="training-fold sample with out-of-fold predictions")
     ap.add_argument("--candidates", default=None, help="comma-separated IDs (default: the eight of configs/phase6.yaml)")
     ap.add_argument("--time-budget", type=float, default=None)
+    ap.add_argument("--reports", type=Path, default=None, help="output folder (default: reports/; rehearsal: its own)")
+    ap.add_argument("--no-mlflow", action="store_true", help="do not log the MLflow run of the chosen model (D108)")
     a = ap.parse_args(argv)
     if not a.rehearse and a.candidates:
         raise SystemExit("--candidates is for --rehearse only: the validation run scores all eight together (D91)")
-    out_dir = MODELS6 / "rehearsal" if a.rehearse else Path("reports")
-    run(a.rehearse, a.candidates.split(",") if a.candidates else None, a.time_budget, out_dir)
+    out_dir = a.reports or (MODELS6 / "rehearsal" if a.rehearse else Path("reports"))
+    run(a.rehearse, a.candidates.split(",") if a.candidates else None, a.time_budget, out_dir, track=not a.no_mlflow)
 
 
 if __name__ == "__main__":

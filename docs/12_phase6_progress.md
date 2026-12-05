@@ -34,10 +34,11 @@ D91 foresaw this: the monotone variant enters the D73 rule with calibrated predi
 
 ## Findings for the owner
 
-1. **Every model overstates the risk of applicants under 25**, by 1.8–2.7 points out of fold (the monotone variant the
-   most), and understates it slightly for 65+ (−0.3 to −0.4). Age is not an input (D23), so this comes through the
-   inputs that carry age. It pushes under-25s over the cutoff and is part of the age gap D73 gates. Correcting by age
-   would make age an input of the decision; it is not proposed. The validation audit will show whether it holds.
+1. **Out of fold, every model overstates the risk of applicants under 25**, by 1.8–2.7 points (the monotone variant
+   the most), and understates it slightly for 65+ (−0.3 to −0.4). *Reworded after the validation run (D108):* this is
+   training-fold evidence that validation neither confirms nor rules out. On validation the chosen model overstates
+   under-25 risk by only +0.18 points, on 1,869 applicants (±1.6 points). Correcting by age would make age an input of
+   the decision; it is not proposed.
 2. **The external scores carry most of the age signal** (training-fold rehearsal, reduced-proxy LightGBM): their mean
    SHAP contribution is +0.56 log-odds for under-25s and −0.15 for 65+, against +0.02 to −0.12 for the employment
    group. Dropping the five D74 proxies cannot close the gap; the external scores are a vendor's input.

@@ -8,8 +8,12 @@ REF = "scorecard_C"
 BANDS = ["<25", "25-34", "35-44", "45-54", "55-64", "65+"]      # configs/economics.yaml, fairness.age_bands
 
 
+ORDER = [*BANDS, "0 of 3", "1 of 3", "2 of 3", "3 of 3", "none", "low (bottom third)", "middle third",
+         "high (top third)", "smallest quarter", "second quarter", "third quarter", "largest quarter"]
+
+
 def _k(x):
-    return (BANDS.index(x) if x in BANDS else len(BANDS), str(x))
+    return (ORDER.index(x) if x in ORDER else len(ORDER), str(x))
 
 
 def _pct(x, d=1):
@@ -39,6 +43,9 @@ def write_markdown(r: dict, path: Path) -> None:
          "The test fold is not read (D92).*", "",
          f"Every policy approves below the break-even {_pct(e['break_even'])} (margin {e['margin']:.0%}, LGD "
          f"{e['lgd']:.0%}); profit is per 1,000 of principal; intervals are paired bootstrap 95%.", "",
+         *([f"Produced on {r['environment']['platform']}, Python {r['environment']['python']}; " +
+            ", ".join(f"{k} {v}" for k, v in r["environment"].items() if k not in ("platform", "machine", "python")) +
+            " (D104).", ""] if "environment" in r else []),
          "## 1. Calibration (D93)", "",
          "Measured on each candidate's out-of-fold training predictions; corrected only above 0.5 points of decile error "
          "or 0.3 points of mean error, with a calibrator fitted on out-of-fold predictions (never on validation).", "",
@@ -131,6 +138,27 @@ def write_markdown(r: dict, path: Path) -> None:
             L.append(f"| {b} | " + " | ".join(f"{pr[b][c]:+.3f}" for c in cols) +
                      f" | {_pct(r['proxies']['xna_share_by_band'].get(b))} |")
 
+    if "calibration_by_group" in r:
+        L += ["", "### Calibration within groups (D106)", "",
+              "Mean predicted against observed default per group, with an approximate 95% interval on the observed "
+              "rate. Reported, not gated: gender and age are not inputs (D23), so a gap cannot be corrected without "
+              "them. **Bold**: the mean prediction lies outside the interval.", ""]
+        titles = {"gender": "Gender", "age_band": "Age band", "income_type": "Income type",
+                  "region_rating": "Region rating", "thin_file": "Bureau record", "product": "Product"}
+        L += ["| Group | Level | Applicants | " + " | ".join(f"{lab[i]}: predicted − observed (pts)" for i in shown) +
+              " | Observed [95% CI] |", "| --- | --- | --- |" + " --- |" * len(shown) + " --- |"]
+        cg = r["calibration_by_group"]
+        for k, title in titles.items():
+            for lv in sorted(cg[cid][k], key=_k):
+                x = cg[cid][k][lv]
+                cells = []
+                for i in shown:
+                    y_ = cg[i][k].get(lv)
+                    s = "—" if y_ is None else _pts(y_["gap"])
+                    cells.append(f"**{s}**" if y_ is not None and y_["outside"] else s)
+                L.append(f"| {title} | {lv} | {x['n']:,} | " + " | ".join(cells) +
+                         f" | {_pct(x['observed'], 2)} [{_pct(x['observed_low'], 2)}, {_pct(x['observed_high'], 2)}] |")
+
     L += ["", "## 6. Slices (D97)", "", f"Chosen model: {lab[cid]}.", ""]
     names = {"income_type": "Income type", "age_band": "Age band", "gender": "Gender", "product": "Product",
              "thin_file": "Bureau record", "education": "Education", "region_rating": "Region rating",
@@ -163,10 +191,27 @@ def write_markdown(r: dict, path: Path) -> None:
           "The 50 approved applicants who defaulted with the lowest predicted risk (what made them look safe: the reason "
           "group that lowered their risk most) and the 50 declined applicants who repaid with the highest (the group "
           "that raised it most).", "", "| Dominant group | Approved defaulters | Declined repayers |", "| --- | --- | --- |"]
-    keys = sorted(set(er["approved_defaulters_by_group"]) | set(er["declined_repayers_by_group"]),
-                  key=lambda k: -(er["approved_defaulters_by_group"].get(k, 0) + er["declined_repayers_by_group"].get(k, 0)))
+    keys = sorted(set(er["approved_defaulters_by_group"]) | set(er["declined_repayers_by_group"]),     # ties by name:
+                  key=lambda k: (-(er["approved_defaulters_by_group"].get(k, 0) +                       # set order
+                                   er["declined_repayers_by_group"].get(k, 0)), str(k)))                # varies by run
     for k in keys:
         L.append(f"| {k} | {er['approved_defaulters_by_group'].get(k, 0)} | {er['declined_repayers_by_group'].get(k, 0)} |")
+    if "approved_defaulters_context" in er:
+        names = {"external_scores_available": "External scores available", "external_score_level":
+                 "External-score level (training-fold thirds)", "bureau_record": "Bureau record", "product": "Product",
+                 "earlier_home_credit": "Earlier Home Credit loans", "loan_size": "Loan size (training-fold quarters)",
+                 "income_type": "Income type", "age_band": "Age band"}
+        L += ["", "Context of the cases (D107): count among the 50, and in brackets the share among ALL approved "
+              "defaulters / ALL declined repayers, so over-representation shows.", "",
+              "| Attribute | Level | Approved defaulters: cases (population share) | Declined repayers: cases (population share) |",
+              "| --- | --- | --- | --- |"]
+        ad, dr = er["approved_defaulters_context"], er["declined_repayers_context"]
+        for col, title in names.items():
+            for lv in sorted(set(ad.get(col, {})) | set(dr.get(col, {})), key=_k):
+                a_, d_ = ad.get(col, {}).get(lv), dr.get(col, {}).get(lv)
+                fa = "—" if a_ is None else f"{a_['cases']} ({_pct(a_['population_share'], 0)})"
+                fd = "—" if d_ is None else f"{d_['cases']} ({_pct(d_['population_share'], 0)})"
+                L.append(f"| {title} | {lv} | {fa} | {fd} |")
 
     sens = r["sensitivity"]
     L += ["", "## 9. Economics sensitivity (D71)", "",

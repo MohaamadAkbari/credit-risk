@@ -31,6 +31,8 @@ candidates:                   # D99: stage C, full and reduced-proxy (D74); no m
 
 lightgbm_candidates: [gbm_C, gbm_C_reduced, gbm_mono_C, gbm_mono_C_reduced]   # D91, fitted in Phase 5 (data/models/phase5)
 
+frozen_choice: cat_C          # D105 (ADR 0011): `make evaluate` stops if the D73 rule would ever choose differently
+
 calibration:                  # D93: correct a candidate only above these, measured on its out-of-fold predictions
   max_decile_error: 0.005     # mean |predicted - observed| over risk deciles: 0.5 points
   max_mean_error: 0.003       # |mean predicted - default rate|: 0.3 points

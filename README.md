@@ -7,10 +7,13 @@ expected profit is as high as possible, every decline comes with reasons, and ap
 gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk) data:
 307,511 applications with credit-bureau records and earlier loans, 58 million rows in eight tables.
 
-> **Status:** Phases 0–5 complete and reviewed (problem, formulation, data, pipeline, baselines, models;
-> [closing review](docs/11_phase5_closing_review.md)). Phase 6 is planned in [ADR 0009](docs/decisions/0009-phase6-plan.md):
-> LightGBM, XGBoost and CatBoost (eight candidates), the fairness rule on validation, the test fold once at the end of
-> Phase 7; the age gate falls back to 0.75 if the finished system still fails 0.8 (D98, D99).
+> **Status:** Phases 0–6 complete and reviewed (problem, formulation, data, pipeline, baselines, models, evaluation;
+> [Phase 6 closing review](docs/15_phase6_closing_review.md)). The model is **CatBoost on 158 features**, chosen by the
+> pre-registered fairness rule among eight level candidates: +12.5% profit over approving everyone, +3.9% over the
+> scorecard; it passes every gate but age (0.773 against 0.8). See the [model card](docs/model_card.md),
+> [Phase 6 report](docs/14_phase6_report.md), [evaluation](reports/evaluation.md) and ADR
+> [0009](docs/decisions/0009-phase6-plan.md)–[0011](docs/decisions/0011-phase6-results-and-close-out.md) (D90–D110).
+> Phase 7 sets the cutoff and review band and reads the test fold once.
 > Earlier Phase 5 documents:
 > [Phase 5 report](docs/09_phase5_report.md), [Phase 5 review](docs/10_manager_review_phase5.md),
 > [ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md) (D76–D84), [model screening](reports/screening.md)
