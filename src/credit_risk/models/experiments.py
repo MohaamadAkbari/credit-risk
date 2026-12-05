@@ -223,7 +223,8 @@ def baselines(data: TrainingData, econ: Economics, models_dir: Path = MODELS) ->
 # -------------------------------------------------------------------------------------------------------- evaluate
 def candidate_label(c: dict) -> str:
     fam = c.get("family", "lightgbm")
-    kind = {"logreg": "Logistic regression, all features", "mlp": "MLP"}.get(
+    kind = {"logreg": "Logistic regression, all features", "mlp": "MLP", "xgboost": "XGBoost",
+            "catboost": "CatBoost"}.get(
         fam, "LightGBM, monotone" if c["monotone"] else "LightGBM")
     var = ", reduced-proxy" if c["variant"] == "reduced" else ""
     return f"{kind}, stage {c['stage']}{var}"
@@ -250,6 +251,12 @@ def verdict(h: dict, lifts: dict, seed_sd: dict, targets: dict) -> tuple[str, st
         if hi < 0:
             return "supported (significantly lower)", ev
         return "supported (no significant gain)", ev + (f"; the gain may be up to {hi:.1%}" if hi > 0 else "")
+    if h["test"] == "includes_zero":             # D102: level with the reference
+        if lo > 0:
+            return "not supported (significantly higher)", ev
+        if hi < 0:
+            return "not supported (significantly lower)", ev
+        return "supported (level)", ev
     if h["test"] == "point_at_target":
         return ("supported" if lift >= targets["min_lift"] else "not supported"), ev
     raise ValueError(f"unknown test {h['test']!r}")

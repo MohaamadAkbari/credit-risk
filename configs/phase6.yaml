@@ -1,0 +1,51 @@
+# Phase 6 (ADR 0009, D90-D99; fitting protocol ADR 0010, D100-D103). Read by `make tune-boost` and `make fit-boost`.
+# XGBoost and CatBoost are tuned and fitted on the TRAINING fold only, under the Phase 5 protocol (ADR 0007, D77, D79):
+# 5-fold person-grouped CV inside it (the Phase 5 folds, configs/phase5.yaml `cv`), the number of rounds by early stopping
+# on the mean CV curve, a refit on the whole training fold per seed. Validation predictions are saved for the evaluation
+# step and are not scored before all eight candidates exist (D91, D99). The test fold is not read (D92).
+
+boosting:
+  learning_rate: 0.05         # as D77
+  max_rounds: 5000            # as configs/phase5.yaml
+  early_stopping_rounds: 100  # patience on the mean CV curve, as D77
+  chunk: 100                  # D100: rounds per training step; each step continues from the saved model
+  threads: 4
+  xgboost:
+    fixed: {objective: "binary:logistic", eval_metric: logloss, tree_method: hist}
+    search_from: configs/screening.yaml   # D101: tuning.search.xgboost, as D99 says
+  catboost:
+    fixed: {loss_function: Logloss}
+    step: 250                 # rounds per lockstep CV step; scheduling only: snapshots make results independent of it
+    search_from: configs/screening.yaml   # tuning.search.catboost
+  tuning:
+    trials: 40                # D99, as D77
+    startup_trials: 10        # random before TPE, as D77
+    seed: 42
+    first_trial_from: reports/screening.json   # D101: the screening's best settings are trial 0
+
+candidates:                   # D99: stage C, full and reduced-proxy (D74); no monotone variants
+  xgb_C:          {stage: C, variant: full, family: xgboost}
+  xgb_C_reduced:  {stage: C, variant: reduced, family: xgboost}
+  cat_C:          {stage: C, variant: full, family: catboost}
+  cat_C_reduced:  {stage: C, variant: reduced, family: catboost}
+
+lightgbm_candidates: [gbm_C, gbm_C_reduced, gbm_mono_C, gbm_mono_C_reduced]   # D91, fitted in Phase 5 (data/models/phase5)
+
+calibration:                  # D93: correct a candidate only above these, measured on its out-of-fold predictions
+  max_decile_error: 0.005     # mean |predicted - observed| over risk deciles: 0.5 points
+  max_mean_error: 0.003       # |mean predicted - default rate|: 0.3 points
+
+comparisons:                  # paired profit lifts reported beside the D73 rule (credit_risk.evaluate.phase6)
+  - [xgb_C, gbm_C]
+  - [cat_C, gbm_C]
+  - [xgb_C_reduced, xgb_C]
+  - [cat_C_reduced, cat_C]
+  - [gbm_C_reduced, gbm_C]
+  - [gbm_mono_C, gbm_C]
+  - [gbm_C, logreg_C]
+
+hypotheses:                   # D102: written before the fits (ADR 0010); judged by the paired 95% interval on validation
+  H11: {text: XGBoost is level with LightGBM on profit, policy: xgb_C, reference: gbm_C, test: includes_zero}
+  H12: {text: CatBoost is level with LightGBM on profit, policy: cat_C, reference: gbm_C, test: includes_zero}
+  H13: {text: Dropping the age proxies costs XGBoost no significant profit, policy: xgb_C_reduced, reference: xgb_C, test: not_below_zero}
+  H14: {text: Dropping the age proxies costs CatBoost no significant profit, policy: cat_C_reduced, reference: cat_C, test: not_below_zero}

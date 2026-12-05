@@ -101,7 +101,7 @@ Ratios below 0.8 are in bold. The gate is the ratio among people who repay (D73)
 
 ## Decline reasons (stage C scorecard)
 
-Points lost are measured against the median training applicant (D75), so a value held by most applicants is never cited. Of 5,722 declines, 100.0% have at least one reason that may be shown, 4.0 on average (up to 4, D16). For 0.3% the largest single loss of points is in the never-shown bureau group, and that group accounts for 9.3% of all points lost by declined applicants. Those declines need the Phase 7 rule of D53 (for example manual review).
+Points lost are measured against the median training applicant (D75), so a value held by most applicants is never cited. Of 5,722 declines, 100.0% have at least one reason that may be shown, 4.0 on average (up to 4, D16). For 0.3% the largest single loss of points is in the never-shown bureau group, and that group accounts for 7.6% of all points lost by declined applicants. Those declines need the Phase 7 rule of D53 (for example manual review).
 
 | Reason group | Share of declines citing it |
 | --- | --- |

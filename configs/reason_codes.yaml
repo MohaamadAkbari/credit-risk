@@ -58,6 +58,15 @@ groups:
     # PREV_APPROVED_COUNT and POS_LOAN_COUNT correlate 0.95 (Phase 3 review, finding 7)
     features: [PREV_APPROVED_COUNT, POS_LOAN_COUNT]
 
+  education:
+    reason: "Education"   # internal label only: never shown (show: false)
+    features: [NAME_EDUCATION_TYPE]
+    show: false
+    policy: >-
+      Predictive and lawful, so it stays a model input (D75), but never given as the reason a person is refused
+      credit: as a reason it is sensitive and close to social background (Phase 4 review finding 6). Decided in
+      ADR 0009, D95 (4 December 2026); Phase 6 reports how often it would otherwise have been cited.
+
 # Not shown as reasons (they would read as arbitrary to an applicant); their contribution is
 # still counted in the score.
 hidden: [DOCUMENT_COUNT, PHONE_CHANGE_DAY0, CAR_AGE_CODED]

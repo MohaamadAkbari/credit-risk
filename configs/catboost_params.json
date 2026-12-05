@@ -1,0 +1,28 @@
+{
+ "library": "catboost",
+ "tuned_on": "cat_C",
+ "objective": "mean 5-fold CV binary log-loss, training fold only (D77, D99)",
+ "trials": 40,
+ "seed": 42,
+ "best_trial": 39,
+ "cv_logloss": 0.23721324623421652,
+ "cv_auc": 0.7872097019776287,
+ "cv_lift": 0.1300239088199091,
+ "rounds": 4146,
+ "fold_logloss": [
+  0.2375625834060982,
+  0.23700348586648887,
+  0.2371951473240645,
+  0.2382644170638386,
+  0.23604059751059295
+ ],
+ "params": {
+  "depth": 4,
+  "l2_leaf_reg": 26.315205278175995,
+  "random_strength": 5.194850166560797,
+  "bagging_temperature": 2.0457937370281507,
+  "rsm": 0.11209254903585948
+ },
+ "logloss_vs_lift_spearman": -0.5891181988742965,
+ "logloss_vs_auc_spearman": -0.952532833020638
+}
