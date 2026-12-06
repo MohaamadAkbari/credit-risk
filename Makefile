@@ -99,8 +99,8 @@ evaluate:  ## Phase 6: calibration, the D73 choice of eight candidates, reason c
 policy:  ## Phase 7: E1-E4, E6, E7 and the D53 rule on out-of-fold predictions -> reports/decision_policy.md (ADR 0012; resumable, ARGS="--time-budget 150")
 	$(PY) -m credit_risk.policy.run $(ARGS)
 
-policy-test:  ## Phase 7: E5, the ONE look at the test fold; refuses without a frozen policy, and a second time (D92, D111)
-	$(PY) -m credit_risk.policy.final
+policy-test:  ## Phase 7: E5, the ONE look at the test fold (refuses without a frozen policy, with uncommitted changes, or a second time; ARGS=--rehearse: dry run on training data)
+	$(PY) -m credit_risk.policy.final $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

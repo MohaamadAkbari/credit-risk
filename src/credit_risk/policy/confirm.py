@@ -90,20 +90,49 @@ def _half_width(p: float, n: int) -> float:
     return 1.96 * float(np.sqrt(max(p * (1 - p), 1e-12) / n))
 
 
+def _share_n(s: dict, key: str, n: int) -> int:
+    """The number of applicants a share is measured over: default among auto-approved is a rate over the
+    auto-approved, the other shares over all applicants."""
+    return max(int(round(n * s["auto_approved"])), 1) if key == "default_auto_approved" else n
+
+
 def gaps(oof: dict, val: dict, ci: dict, n_valid: int) -> list[dict]:
     """Out of fold beside validation. A gap: the out-of-fold value lies outside validation's 95% interval (bootstrap
-    where available, otherwise a binomial half-width around the validation share)."""
+    where available, otherwise a binomial half-width around the validation share, over its own denominator)."""
     rows = []
-    def add(name, o, v, lo=None, hi=None, share=True):
+
+    def add(name, o, v, lo=None, hi=None, n=None):
         if lo is None:
-            h = _half_width(v, n_valid) if share else 0.0
+            h = _half_width(v, n)
             lo, hi = v - h, v + h
         rows.append({"measure": name, "oof": o, "valid": v, "low": lo, "high": hi, "gap": bool(not lo <= o <= hi)})
     add("lift", oof["lift"], val["lift"], *ci["lift"])
     add("age_ratio", oof["age_band"]["repayer_ratio"], val["age_band"]["repayer_ratio"], *ci["age"])
     add("gender_ratio", oof["gender"]["repayer_ratio"], val["gender"]["repayer_ratio"], *ci["gender"])
     for k in ("declined", "reviewed", "default_auto_approved"):
-        add(k, oof[k], val[k])
+        add(k, oof[k], val[k], n=_share_n(val, k, n_valid))
+    return rows
+
+
+def differences(test: dict, test_ci: dict, n_test: int, val: dict, val_ci: dict, n_valid: int) -> list[dict]:
+    """Two-sample comparison of the test fold with validation: the difference and its 95% interval from BOTH folds'
+    noise (bootstrap half-widths for lift and ratios, binomial for shares). Offered beside D119's rule, which
+    compares a test value with validation's interval alone (manager's choice before the test is read)."""
+    rows = []
+
+    def add(name, t_, v_, ht, hv):
+        h = float(np.hypot(ht, hv))
+        rows.append({"measure": name, "test": t_, "valid": v_, "difference": t_ - v_, "low": t_ - v_ - h,
+                     "high": t_ - v_ + h, "significant": bool(abs(t_ - v_) > h)})
+    hw = lambda c: (c[1] - c[0]) / 2  # noqa: E731
+    add("lift", test["lift"], val["lift"], hw(test_ci["lift"]), hw(val_ci["lift"]))
+    add("age_ratio", test["age_band"]["repayer_ratio"], val["age_band"]["repayer_ratio"], hw(test_ci["age"]),
+        hw(val_ci["age"]))
+    add("gender_ratio", test["gender"]["repayer_ratio"], val["gender"]["repayer_ratio"], hw(test_ci["gender"]),
+        hw(val_ci["gender"]))
+    for k in ("declined", "reviewed", "default_auto_approved"):
+        add(k, test[k], val[k], _half_width(test[k], _share_n(test, k, n_test)),
+            _half_width(val[k], _share_n(val, k, n_valid)))
     return rows
 
 
@@ -138,24 +167,28 @@ def equal_decline(d: PolicyData, e: PolicyEconomics, rate: float, preds: dict, r
     return out
 
 
-def confirm(cfg: dict, e: PolicyEconomics, oof: dict, flagged_min_pd: float) -> dict:
-    pol = cfg["frozen_policy"]
-    e = e.with_(catch_model=pol["catch_model"], false_decline=pol["false_decline"])
-    rec = model_record(pol["model"])
-    d = load_fold("valid", pol["model"], seed=pol["seed"], record=rec)
-    X = load_stage("C")
-    gm = rc.GroupMap.from_config(yaml.safe_load(Path("configs/reason_codes.yaml").read_text()),
-                                 json.loads(Path("configs/feature_manifest.json").read_text()))
-    # D53 flags from the seed 42 model's SHAP values (Phase 6's validation cache, out of sample)
-    risky = d.ids[d.p >= flagged_min_pd]
-    C = shap_values(risky, rec, 42, X)
-    _, fl = rc.decline_reasons(rc.group_matrix(C, X.loc[risky], gm), gm, k=4)
-    d.flagged = pd.Series(fl, index=risky).reindex(d.ids, fill_value=False).to_numpy(dtype=bool)
+def group_map() -> rc.GroupMap:
+    return rc.GroupMap.from_config(yaml.safe_load(Path("configs/reason_codes.yaml").read_text()),
+                                   json.loads(Path("configs/feature_manifest.json").read_text()))
 
+
+def flags_from_shap(d: PolicyData, X: pd.DataFrame, gm: rc.GroupMap, shap, min_pd: float) -> np.ndarray:
+    """D116: the applicants whose largest SHAP group contribution is the hidden bureau group (PD >= min_pd only)."""
+    risky = d.ids[d.p >= min_pd]
+    _, fl = rc.decline_reasons(rc.group_matrix(shap(risky), X.loc[risky], gm), gm, k=4)
+    return pd.Series(fl, index=risky).reindex(d.ids, fill_value=False).to_numpy(dtype=bool)
+
+
+def measure(d: PolicyData, e: PolicyEconomics, pol: dict, cfg: dict, X: pd.DataFrame, gm: rc.GroupMap,
+            shap) -> tuple[dict, dict]:
+    """The frozen policy on one fold, measured: everything D119 judges, on validation (step 6) and on the test fold
+    (step 9) alike. `shap(ids)` returns the seed 42 model's per-feature SHAP values for those applicants. Returns the
+    result block and the decisions with their profit and approval arrays (for paired comparisons)."""
+    d.flagged = flags_from_shap(d, X, gm, shap, cfg["d53"]["shap_min_pd"])
     res = apply_frozen(d, e, pol)
     code = res["code"]
     s = ex.summarize(d, code, e)
-    split = ex.band_split(d, {**res, "approve": res["approve"]}, e)
+    split = ex.band_split(d, res, e)
     prof, appr = mt.contributions(code, d.y, d.amount, e, p=d.p)
     base = mt.contributions(np.full(len(d), APPROVE), d.y, d.amount, e)[0]
     g = ex.groups(d)
@@ -168,28 +201,38 @@ def confirm(cfg: dict, e: PolicyEconomics, oof: dict, flagged_min_pd: float) -> 
     for f in (0.05, 0.10):
         sf = ex.summarize(d, code, e.with_(false_decline=f))
         sens[str(f)] = {"lift": sf["lift"], "age_ratio": sf["age_band"]["repayer_ratio"], "declined": sf["declined"]}
-
     # D126: every file that can end in a decline: auto-declines and every reviewed file
     can_decline = d.ids[(code == DECLINE) | (code == REVIEW)]
-    C42 = shap_values(can_decline, rec, 42, X)
-    rg, top42 = reasons_gate(C42, X, gm)
+    rg, top42 = reasons_gate(shap(can_decline), X, gm)
     gates["reasons_d126"] = rg["pass"]
-    # top-reason stability across the five seeds, on the same files
-    tops = [top42]
-    for sd in SEEDS[1:]:
-        tops.append(reasons_gate(shap_values(can_decline, rec, sd, X), X, gm)[1])
-    rg["seed_agreement"] = rc.top_reason_agreement([np.asarray(t) for t in tops], np.ones(len(top42), bool))
+    block = {"rows": int(len(d)), "observed_default": float(d.y.mean()), "mean_pd": float(d.p.mean()),
+             "summary": s, "ci": ci, "gates": gates, "split": split,
+             "d53": {"forced": float(res["forced"].mean()), "share_of_declines_flagged":
+                     float((d.flagged & ~res["approve"]).sum() / max((~res["approve"]).sum(), 1))},
+             "false_decline_sensitivity": sens, "reasons": rg, "fingerprint": pol["fingerprint"]}
+    return block, {"code": code, "profit": prof, "approval": appr, "base": base, "can_decline": can_decline,
+                   "top42": top42, "res": res}
 
-    # D118
+
+def confirm(cfg: dict, e: PolicyEconomics, oof: dict, flagged_min_pd: float) -> dict:
+    """Step 6: `measure` on validation, plus top-reason stability across seeds, the gaps from out of fold and D118."""
+    pol = cfg["frozen_policy"]
+    e = e.with_(catch_model=pol["catch_model"], false_decline=pol["false_decline"])
+    rec = model_record(pol["model"])
+    d = load_fold("valid", pol["model"], seed=pol["seed"], record=rec)
+    X = load_stage("C")
+    gm = group_map()
+    block, dec = measure(d, e, pol, {**cfg, "d53": {**cfg["d53"], "shap_min_pd": flagged_min_pd}}, X, gm,
+                         lambda ids: shap_values(ids, rec, 42, X))
+    tops = [dec["top42"]]                       # top-reason stability across the five seeds, on the same files
+    for sd in SEEDS[1:]:
+        tops.append(reasons_gate(shap_values(dec["can_decline"], rec, sd, X), X, gm)[1])
+    block["reasons"]["seed_agreement"] = rc.top_reason_agreement([np.asarray(x) for x in tops],
+                                                                 np.ones(len(tops[0]), bool))
     preds = {"cat_C": d.p, **{b: np.asarray(model_record(b)["valid_pred"][pol["seed"]], dtype="float64")
                               for b in cfg["benchmarks"]}}
-    d118 = equal_decline(d, e, s["declined"], preds, reps, seed)
-
+    block["d118"] = equal_decline(d, e, block["summary"]["declined"], preds, cfg["bootstrap"]["reps"],
+                                  cfg["bootstrap"]["seed"])
     key = oof["policies"]["three_way_decline_10_d53"]
-    return {"rows": int(len(d)), "observed_default": float(d.y.mean()), "mean_pd": float(d.p.mean()),
-            "summary": s, "ci": ci, "gates": gates, "split": split,
-            "d53": {"forced": float(res["forced"].mean()), "share_of_declines_flagged":
-                    float((d.flagged & ~res["approve"]).sum() / max((~res["approve"]).sum(), 1))},
-            "false_decline_sensitivity": sens, "reasons": rg,
-            "gaps": gaps(key["summary"], s, ci, len(d)), "d118": d118,
-            "fingerprint": pol["fingerprint"]}
+    block["gaps"] = gaps(key["summary"], block["summary"], block["ci"], len(d))
+    return block

@@ -271,6 +271,7 @@ lists the decisions that stay the owner's. Record: ADR 0012; first results: `rep
 | D127 | **E5 benchmarks:** approving everyone; the stage C scorecard at its own break-even with the same band rule; LightGBM C with the frozen settings; paired intervals | Fixed before they are built | — | Accepted (manager, 6 Dec) |
 | D128 | **Owner decisions (D122):** decline cap 10%, binding; review capacity 5%; bureau-led declines to review; D13 signed; reviewer false declines 0 for planning. **The policy is frozen** in `configs/phase7.yaml` with a fingerprint: cutoff PD 18.017%, band threshold 10,936 expected gain per file, risk-scaled catch rate (D123), D53 review; out of fold +14.1% [+13.4%, +14.9%], 10.0% declined, age ratio 0.794. Result table written before validation: `docs/19_phase7_preregistered_results.md` | The owner's choices on the E4/E1/E3b evidence | Other caps; no band | Accepted (owner, 6 Dec) |
 | D129 | **Keep CatBoost C after D118 (owner); go to the test fold (manager).** D118 found XGBoost C better on age at an equal decline rate (+0.014 [+0.003, +0.026]) and slightly more profitable; the model is not switched (D105) and the finding is disclosed in the model card and the Phase 7 report; XGBoost C goes to Phase 10 as challenger. Validation passed every gate with no gap, so the frozen policy goes to the test fold once, after step 8 meets the conditions of `docs/20_phase7_go_no_go.md` (guard refuses uncommitted changes; same code as validation; E5 benchmarks as specified; rehearsal first) | The model was chosen by a rule fixed before the results; switching on validation evidence would choose on results and need a refreeze and a new validation run | Switch to XGBoost C now | Accepted (owner and manager, 6 Dec) |
+| D130 | **A test-fold gap is a significant two-sample difference** (95% interval of test minus validation, both folds' noise, excludes zero); amends D119's "outside validation's 95% interval", which stays reported beside it. Before the single look: an attempt record written before the test fold is read (F1); `reading()` uses D130 (F2) | The rehearsal (training data) showed D119's rule gives a false gap in about two runs of three; decided before the test is read | Keep D119 as written | Accepted (manager, 6 Dec) |
 
 ## Open items
 
@@ -325,3 +326,12 @@ lists the decisions that stay the owner's. Record: ADR 0012; first results: `rep
    [+0.003, +0.026]); reported to the owner, the model is not switched (D105). Next: step 7, go / no-go for the test fold.
 16. **Step 7 (6 Dec): go** (D129). CatBoost C kept after D118 (owner); test-fold code to be built to the conditions of
    `docs/20_phase7_go_no_go.md` (step 8), reviewed, then read once on the Mac (step 9).
+17. **Step 8 done (6 Dec):** `make policy-test` built to the conditions of `docs/20_phase7_go_no_go.md` and rehearsed on
+   training data (no test data read). Open for the manager's review (8b), before the test is read: D119's gap rule
+   ignores the test fold's own noise; a two-sample difference is reported beside it. Which reading counts is to be decided.
+18. **Step 8b (6 Dec): manager review** (`docs/21_manager_review_step8.md`): the conditions are met; the test-only code
+   paths reproduce on validation; D130 replaces D119's gap rule. Must fix before the single look: F1 (attempt record)
+   and F2 (`reading()` uses D130); should: F3, F4.
+19. **Step 8c (6 Dec): F1–F4 fixed** (`docs/21_manager_review_step8.md`): attempt record before the test fold is read,
+   `--after-crash` to rerun; D130 reading; rehearsal covers the real run's prediction calls; macOS required unless
+   `--allow-platform`. Next: step 9, the single look on the Mac (owner).

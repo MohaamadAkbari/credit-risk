@@ -218,8 +218,10 @@ def main(argv: list[str] | None = None) -> None:
                 _save(vpath, valid)
     from credit_risk.policy.report import write
     e = e.with_(catch_model=oof["catch_model"])
-    write({"economics": e.__dict__ | {"break_even": e.break_even}, "config": cfg, "oof": oof, "valid": valid},
-          a.reports)
+    strip = lambda x: None if x is None else {k: v for k, v in x.items() if k != "cache_key"}  # noqa: E731  (D125:
+    # the key hashes the code too, so it lives in the caches, not in the committed report)
+    write({"economics": e.__dict__ | {"break_even": e.break_even}, "config": cfg, "oof": strip(oof),
+           "valid": strip(valid)}, a.reports)
     print(f"report -> {a.reports}/decision_policy.md")
 
 

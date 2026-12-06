@@ -163,3 +163,36 @@ and slightly more profitable. Details and both cautions are in `docs/19_phase7_p
 
 Step 7 (go / no-go, manager with owner) has two items to weigh: the age gate on a knife edge, and the D118 finding,
 which D105 says is reported, not acted on, unless the owner records a new decision.
+
+## Update, 6 December: step 8, the test-fold code (E5), built and rehearsed
+
+`credit_risk.policy.final` (`make policy-test`) is built to the conditions of `docs/20_phase7_go_no_go.md`:
+
+| Condition | How it is met |
+| --- | --- |
+| 1. Only `final` reads the test fold, after the guard | `test_fold()` is the only reader, called after `guard()`. The guard checks the frozen policy's fingerprint, the economics, that `reports/test_result.json` does not exist, and that there are **no uncommitted changes**. All of this runs before any data is loaded. Tested; a live run here was correctly refused permission, because the single look is the owner's |
+| 2. The same code as validation | `confirm.measure()` was taken out of the validation run and is now used by both. The validation report reproduces after the refactor |
+| 3. CatBoost on the test fold | Predictions from the saved seed 42 model, computed at run time on the Mac. D53 flags and the reasons gate come from its exact SHAP values; false declines are reported at 5% and 10% |
+| 4. E5 benchmarks (D127) | Approving everyone; the stage C scorecard (refitted on the training fold, deterministic, about 7 s) at its own break-even with a 5% band by its own expected gain; LightGBM C with the frozen cutoff and band threshold and its own SHAP D53 flags. Each against the system, paired |
+| 5. The record | `reports/test_result.json` and `.md`: date, policy fingerprint, git commit, environment, every number, and the D119 reading |
+| 6. Rehearsal | `make policy-test ARGS=--rehearse`: 46,127 training applicants (the test fold's size, counted only) with out-of-fold predictions; output in `data/models/phase7/rehearsal/`. Runs end to end in about 10 s. Four new tests (the uncommitted-changes refusal, the D119 reading, the E5 benchmarks, two-sample differences); 203 in all |
+
+**Rehearsal result** (training data, so not evidence about the test fold): lift +13.9%, 10.0% declined, age ratio
+0.7992 (fallback). The scorecard trails the system by 3.2% [+2.4%, +4.1%]; LightGBM C is level (−0.4%
+[−0.9%, +0.1%]). This only shows that the path works.
+
+**For the manager's review (step 8b): D119's gap rule is too strict.** It flags a test value that falls outside
+validation's 95% interval, which ignores the test fold's own noise. With equal noise on both folds, each measure is
+flagged by chance about 17% of the time; over six measures, about two times in three there is at least one false
+"gap". The rehearsal showed one: default among auto-approved 4.82% against [4.84%, 5.28%]. A two-sample test puts that
+difference at −0.24 points [−0.55, +0.06], which is not significant.
+
+- I kept D119 as written and added the two-sample difference beside it in the output. Which reading counts is the
+  manager's call, and it must be made **before** the test is read. A gap only ever leads to "reported, with a search
+  for a cause; no setting changes", so the strict rule costs explanations, not decisions.
+- I also corrected one detail in the gap check: default among auto-approved is now measured over the auto-approved
+  applicants, not all applicants. Validation's interval for it widens from [4.86%, 5.26%] to [4.84%, 5.28%]. No
+  validation reading changes.
+
+**For the owner, at step 9 (after 8b):** commit, so the guard sees a clean tree; then `make policy-test` once on the
+Mac. It writes `reports/test_result.*`, which you commit as they are.

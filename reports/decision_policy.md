@@ -218,7 +218,7 @@ Age bands among repayers (approval): 25-34 87.6%, 35-44 92.8%, 45-54 94.7%, 55-6
 | gender ratio | 0.963 | 0.967 [0.961, 0.973] | – |
 | declined | 10.00% | 9.93% [9.66%, 10.20%] | – |
 | reviewed | 5.00% | 5.14% [4.94%, 5.34%] | – |
-| default auto approved | 5.04% | 5.06% [4.86%, 5.26%] | – |
+| default auto approved | 5.04% | 5.06% [4.84%, 5.28%] | – |
 
 **D118, the D105 check:** each model's two-way policy at CatBoost's validation decline rate (9.93%); age ratio among repayers and the difference from CatBoost, paired.
 

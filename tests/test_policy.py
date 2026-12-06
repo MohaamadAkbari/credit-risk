@@ -219,9 +219,11 @@ def test_policy_test_refuses_without_a_frozen_policy_and_a_second_time(tmp_path)
     body = {"model": "cat_C", "cutoff": 0.18}
     cfg = {"model": "cat_C", "frozen_policy": {**body, "fingerprint": fingerprint(body)}}
     (tmp_path / "r.json").write_text(json.dumps({"date": "2026-12-20", "policy_sha256": "abc"}))
+    clean = lambda: {"commit": "abc", "dirty": False}  # noqa: E731
+    mac = lambda: "Darwin"  # noqa: E731
     with pytest.raises(SystemExit, match="no second look"):
-        guard(cfg, tmp_path / "r.json")
-    assert guard(cfg, tmp_path / "none.json")["cutoff"] == 0.18
+        guard(cfg, tmp_path / "r.json", git=clean, attempt=tmp_path / "a.json", system=mac)
+    assert guard(cfg, tmp_path / "none.json", git=clean, attempt=tmp_path / "a.json", system=mac)["cutoff"] == 0.18
 
 
 # ------------------------------------------------------------------------------------- manager review, D123-D125
@@ -369,9 +371,110 @@ def test_cutoff_for_a_decline_rate_and_the_equal_decline_check():
 def test_a_gap_is_an_out_of_fold_value_outside_validations_interval():
     from credit_risk.policy.confirm import gaps
     base = {"lift": 0.14, "age_band": {"repayer_ratio": 0.79}, "gender": {"repayer_ratio": 0.96}, "declined": 0.10,
-            "reviewed": 0.05, "default_auto_approved": 0.05}
+            "reviewed": 0.05, "default_auto_approved": 0.05, "auto_approved": 0.85}
     val = {**base, "lift": 0.10, "age_band": {"repayer_ratio": 0.80}}
     ci = {"lift": [0.08, 0.12], "age": [0.78, 0.82], "gender": [0.95, 0.97]}
     g = {x["measure"]: x["gap"] for x in gaps(base, val, ci, 46_133)}
     assert g == {"lift": True, "age_ratio": False, "gender_ratio": False, "declined": False, "reviewed": False,
                  "default_auto_approved": False}
+
+
+# ------------------------------------------------------------------------------------- step 8: the test-fold code
+def _frozen_cfg():
+    from credit_risk.policy.final import fingerprint
+    body = {"model": "cat_C", "cutoff": 0.18, "economics": {"margin": 0.12, "lgd": 0.6}}
+    return {"model": "cat_C", "frozen_policy": {**body, "fingerprint": fingerprint(body)}}
+
+
+def test_policy_test_refuses_uncommitted_changes_but_a_rehearsal_does_not(tmp_path):
+    from credit_risk.policy.final import guard
+    dirty = lambda: {"commit": "abc", "dirty": True}  # noqa: E731
+    clean = lambda: {"commit": "abc", "dirty": False}  # noqa: E731
+    kw = {"attempt": tmp_path / "a.json", "system": lambda: "Darwin"}
+    with pytest.raises(SystemExit, match="uncommitted"):
+        guard(_frozen_cfg(), tmp_path / "r.json", git=dirty, **kw)
+    assert guard(_frozen_cfg(), tmp_path / "r.json", git=clean, **kw)["cutoff"] == 0.18
+    assert guard(_frozen_cfg(), tmp_path / "r.json", require_clean=False, git=dirty, attempt=None,
+                 allow_platform=True, system=lambda: "Linux")["cutoff"] == 0.18     # the rehearsal's settings
+
+
+def test_the_reading_follows_d119():
+    from credit_risk.policy.final import reading
+    gates = {"lift_d12": True, "default_d13": True, "thin_profit_d72": True, "thin_ratio_d72": True,
+             "gender_d73": True, "age_d73": "pass", "decline_cap_d14": True, "reasons_d126": True}
+    block = {"gates": dict(gates), "summary": {"lift": 0.14}, "ci": {"lift": [0.12, 0.16]}}
+    t = {"min_lift": 0.10}
+    assert reading(block, [{"measure": "lift", "significant": False}], t)[0].startswith("Every gate passes")
+    block["gates"]["age_d73"] = "fallback"
+    out = reading(block, [{"measure": "age_ratio", "significant": True}], t)
+    assert any("fallback" in x for x in out) and any("age_ratio differs significantly" in x for x in out)
+    assert not any(x.startswith("Every gate passes") for x in out)
+    block = {"gates": {**gates, "age_d73": "fail"}, "summary": {"lift": 0.09}, "ci": {"lift": [0.07, 0.11]}}
+    out = reading(block, [], t)
+    assert any("owner decides whether to ship" in x for x in out) and any("age_d73" in x for x in out)
+
+
+def test_e5_benchmarks_compare_each_policy_with_the_system():
+    from credit_risk.policy.confirm import apply_frozen
+    from credit_risk.policy.final import benchmarks
+    d = _data(n=20_000)
+    rs = E.with_(catch_model="risk_scaled")
+    pol = {"cutoff": 0.18, "band_gain_threshold": 5_000.0, "d53_rule": "review", "review_capacity": 0.05}
+    res = apply_frozen(d, rs, pol)
+    prof, appr = mt.contributions(res["code"], d.y, d.amount, rs, p=d.p)
+    base = mt.contributions(np.full(len(d), r.APPROVE), d.y, d.amount, rs)[0]
+    system = {"profit": prof, "approval": appr, "base": base}
+    rng = np.random.default_rng(3)
+    sc_p = np.clip(d.p * rng.lognormal(0, 0.4, len(d)), 1e-4, 0.99)     # a weaker ranking
+    out = benchmarks(d, rs, pol, {}, system, sc_p, d.p, d.flagged, reps=100, seed=42)
+    assert set(out) == {"scorecard_C", "gbm_C", "approve_all"}
+    assert out["gbm_C"]["system_over_benchmark"] == pytest.approx(0.0, abs=1e-12)   # same predictions, same policy
+    assert out["scorecard_C"]["system_over_benchmark"] > 0 and out["scorecard_C"]["reviewed"] == pytest.approx(0.05,
+                                                                                                                abs=1e-4)
+    lo, hi = out["scorecard_C"]["system_over_benchmark_ci"]
+    assert lo <= out["scorecard_C"]["system_over_benchmark"] <= hi
+    assert out["approve_all"]["system_over_benchmark"] == pytest.approx(prof.sum() / base.sum() - 1)
+
+
+def test_two_sample_differences_allow_for_both_folds_noise():
+    from credit_risk.policy.confirm import differences, gaps
+    s = {"lift": 0.14, "age_band": {"repayer_ratio": 0.80}, "gender": {"repayer_ratio": 0.967}, "declined": 0.10,
+         "reviewed": 0.051, "default_auto_approved": 0.0506, "auto_approved": 0.85}
+    t = {**s, "default_auto_approved": 0.0482}
+    ci = {"lift": [0.123, 0.157], "age": [0.78, 0.82], "gender": [0.961, 0.973]}
+    g = {x["measure"]: x["gap"] for x in gaps(t, s, ci, 46_133)}
+    d = {x["measure"]: x for x in differences(t, ci, 46_127, s, ci, 46_133)}
+    assert g["default_auto_approved"] is True              # outside validation's own interval ...
+    assert d["default_auto_approved"]["significant"] is False   # ... but within the noise of two folds
+    assert d["lift"]["difference"] == pytest.approx(0.0) and not d["lift"]["significant"]
+
+
+# ----------------------------------------------------------------------------------- step 8c: review fixes F1, F4
+def test_an_unfinished_attempt_blocks_a_silent_second_look(tmp_path):
+    """F1: the attempt is recorded before the test fold is read; a rerun without a result needs a stated reason."""
+    from credit_risk.policy.final import guard, record_attempt
+    att, res = tmp_path / "test_attempt.json", tmp_path / "test_result.json"
+    kw = {"git": lambda: {"commit": "abc1234", "dirty": False}, "attempt": att, "system": lambda: "Darwin"}
+    cfg = _frozen_cfg()
+    with pytest.raises(SystemExit, match="only for a rerun"):
+        guard(cfg, res, after_crash="nothing crashed", **kw)
+    pol = guard(cfg, res, **kw)
+    record_attempt(att, pol, {"commit": "abc1234"}, None)                # the run crashes after this
+    with pytest.raises(SystemExit, match="no silent second look"):
+        guard(cfg, res, **kw)
+    assert guard(cfg, res, after_crash="out of memory in the benchmarks", **kw)["cutoff"] == 0.18
+    attempts = record_attempt(att, pol, {"commit": "def5678"}, "out of memory in the benchmarks")
+    assert len(attempts) == 2 and attempts[1]["after_crash"].startswith("out of memory")
+    res.write_text("{}")
+    with pytest.raises(SystemExit, match="no second look"):                # a result ends it, whatever the reason
+        guard(cfg, res, after_crash="again", **kw)
+
+
+def test_the_single_look_runs_on_macos_unless_allowed(tmp_path):
+    """F4 (D104): the reference environment."""
+    from credit_risk.policy.final import guard
+    kw = {"git": lambda: {"commit": "abc", "dirty": False}, "attempt": tmp_path / "a.json"}
+    with pytest.raises(SystemExit, match="reference environment"):
+        guard(_frozen_cfg(), tmp_path / "r.json", system=lambda: "Linux", **kw)
+    assert guard(_frozen_cfg(), tmp_path / "r.json", system=lambda: "Linux", allow_platform=True, **kw)
+    assert guard(_frozen_cfg(), tmp_path / "r.json", system=lambda: "Darwin", **kw)

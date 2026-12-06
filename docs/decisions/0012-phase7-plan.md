@@ -258,3 +258,13 @@ Validation confirmed the frozen policy: every gate passes, with no gap from out 
 advance, and the finding is disclosed, not acted on. XGBoost C is a candidate for Phase 10's challenger.
 **Step 7: go** to the test fold, after step 8 meets the conditions in `docs/20_phase7_go_no_go.md`.
 
+## Amendment — manager review of step 8, 6 December 2026 (D130)
+
+**A test-fold gap is a significant two-sample difference.** A measure shows a gap from validation when the 95%
+interval of the difference, combining both folds' noise, excludes zero. This replaces D119's rule: "falls outside its
+validation 95% interval". The rehearsal on training data showed that rule raises a false gap in about two runs out of
+three. D119's rule is still reported beside the new one, and a gap still means "reported, with a search for a cause;
+no setting changes". Written before the test fold is read. Also required before the single look
+(`docs/21_manager_review_step8.md`): an attempt record written before the test fold is read, so that a crash cannot
+hide a second look (F1).
+

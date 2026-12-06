@@ -452,3 +452,95 @@ def validation_section(w, v: dict, o: dict) -> None:
         verdict = (f"every gate passes, with gaps in {', '.join(gaps_)}: each needs a written explanation before go; "
                    "no setting changes")
     w(f"\n**Reading by the pre-registered table:** {verdict}.\n")
+
+
+def write_test(b: dict, valid: dict, path: Path) -> None:
+    """reports/test_result.md: the single look (E5), beside validation."""
+    s, ci, g, v = b["summary"], b["ci"], b["gates"], valid["summary"]
+    L = []
+    w = L.append
+    title = "Test fold" if b["mode"] == "test" else "REHEARSAL (training-fold sample; not the test fold)"
+    how = ("Produced once by `make policy-test` (D92)" if b["mode"] == "test" else
+           "A dry run of `make policy-test ARGS=--rehearse`: out-of-fold predictions on training applicants posing as "
+           "the test fold; no test data was read")
+    w(f"# {title}: the frozen decision policy (E5)\n")
+    w(f"*{b['date']}; policy fingerprint `{b['policy_fingerprint'][:16]}`; commit `{b['git_commit'][:7]}`"
+      f"{' (uncommitted changes)' if b['git_dirty'] else ''}; {b['environment']['platform']}. {b['rows']:,} applicants, "
+      f"observed default {_p(b['observed_default'], 2)}, mean predicted {_p(b['mean_pd'], 2)}. {how}; "
+      "the table and what each outcome means were fixed beforehand "
+      "(`docs/19_phase7_preregistered_results.md`, D119, D124).*\n")
+    w("| Measure | Gate | Validation | This fold [95% CI] | Gate result |")
+    w("| --- | --- | --- | --- | --- |")
+    rows = [("Profit lift over approving everyone", "≥ +10%", _s(v["lift"]), f"{_s(s['lift'])} {_ci(*ci['lift'], f=_s)}",
+             g["lift_d12"]),
+            ("Lift per application", "reported", _s(v["lift_unit"]), _s(s["lift_unit"]), None),
+            ("Declined (auto + reviewer)", "≤ 10.5%", _p(v["declined"], 2), _p(s["declined"], 2), g["decline_cap_d14"]),
+            ("Sent to review; of which bureau-led", "reported", _p(v["reviewed"]),
+             f"{_p(s['reviewed'])}; {_p(b['d53']['forced'], 2)}", None),
+            ("Default among auto-approved", "≤ 6.5%", _p(v["default_auto_approved"]), _p(s["default_auto_approved"]),
+             g["default_d13"]),
+            ("Default among all approved", "reported", _p(v["default_approved"]), _p(s["default_approved"]), None),
+            ("Thin-file profit per 1,000 against approving everyone", "≥", f"{v['thin_profit_amount']:.1f} vs "
+             f"{v['thin_approve_all_amount']:.1f}", f"{s['thin_profit_amount']:.1f} vs {s['thin_approve_all_amount']:.1f}",
+             g["thin_profit_d72"]),
+            ("Thin-file approval ratio", "≥ 0.92", _r(v["thin_approval_ratio"]), _r(s["thin_approval_ratio"]),
+             g["thin_ratio_d72"]),
+            ("Gender ratio among repayers", "≥ 0.8", _r(v["gender"]["repayer_ratio"]),
+             f"{_r(s['gender']['repayer_ratio'])} {_ci(*ci['gender'])}", g["gender_d73"]),
+            ("**Age ratio among repayers**", "≥ 0.8; 0.75 fallback", _r(v["age_band"]["repayer_ratio"], 4),
+             f"**{_r(s['age_band']['repayer_ratio'], 4)}** {_ci(*ci['age'])}", g["age_d73"]),
+            ("Reasons: shown, named reason for every possible decline; hidden cited", "100%; 0",
+             f"{_p(valid['reasons']['share_with_reason'])}; {valid['reasons']['citing_hidden']}",
+             f"{_p(b['reasons']['share_with_reason'])}; {b['reasons']['citing_hidden']}", g["reasons_d126"])]
+    for name, gate, vv, tt, res in rows:
+        w(f"| {name} | {gate} | {vv} | {tt} | {'–' if res is None else _gate(res)} |")
+    fs = b["false_decline_sensitivity"]
+    w("\n**If reviewers wrongly decline good applicants (D115):** " + "; ".join(
+        f"{_p(float(f), 0)}: lift {_s(x['lift'])}, age ratio {_r(x['age_ratio'])}" for f, x in fs.items()) + ".\n")
+    sp = b["split"]
+    w(f"**The band:** {sp['value']:+.2f} per 1,000 (approve side {sp['approve_side']['value']:+.2f}, decline side "
+      f"{sp['decline_side']['value']:+.2f}).\n")
+    w("## E5: money against the alternatives (D127)\n")
+    w("| Policy | Lift over approving everyone | Declined | Reviewed | Default, auto-approved | Age ratio | "
+      "System over it [95% CI] |")
+    w("| --- | --- | --- | --- | --- | --- | --- |")
+    w(f"| **The system** (CatBoost C, frozen policy) | {_s(s['lift'])} | {_p(s['declined'])} | {_p(s['reviewed'])} | "
+      f"{_p(s['default_auto_approved'])} | {_r(s['age_band']['repayer_ratio'])} | – |")
+    labs = {"approve_all": "Approving everyone", "scorecard_C": "Stage C scorecard, own break-even, 5% band",
+            "gbm_C": "LightGBM C, frozen settings"}
+    for k in ("approve_all", "scorecard_C", "gbm_C"):
+        x = b["e5"][k]
+        if k == "approve_all":
+            w(f"| {labs[k]} | – | 0.0% | 0.0% | – | 1.000 | {_s(x['system_over_benchmark'])} |")
+        else:
+            w(f"| {labs[k]} | {_s(x['lift'])} | {_p(x['declined'])} | {_p(x['reviewed'])} | "
+              f"{_p(x['default_auto_approved'])} | {_r(x['age_ratio'])} | {_s(x['system_over_benchmark'])} "
+              f"{_ci(*x['system_over_benchmark_ci'], f=_s)} |")
+    w("\n## Against validation\n")
+    w("A gap is a significant two-sample difference, whose 95% interval allows for both folds' noise (D130). D119's "
+      "original rule (this fold's value outside validation's 95% interval) is shown beside it.\n")
+    w("| Measure | Validation [95%] | This fold | Outside validation's interval (D119 as written) | "
+      "Difference [95%, both folds] | **Gap (D130)** |")
+    w("| --- | --- | --- | --- | --- | --- |")
+    diffs = {x["measure"]: x for x in b.get("differences_from_validation", [])}
+    for x in b["gaps_from_validation"]:
+        f = _r if x["measure"].endswith("ratio") else (_s if x["measure"] == "lift" else (lambda z: _p(z, 2)))
+        dfx = diffs.get(x["measure"])
+        fd = (lambda z: f"{z:+.3f}") if x["measure"].endswith("ratio") else (lambda z: f"{100 * z:+.2f} pts")
+        dcell = "–" if dfx is None else f"{fd(dfx['difference'])} {_ci(dfx['low'], dfx['high'], f=fd)}"
+        sig = "–" if dfx is None else ("**yes**" if dfx["significant"] else "no")
+        w(f"| {x['measure'].replace('_', ' ')} | {f(x['valid'])} {_ci(x['low'], x['high'], f=f)} | {f(x['oof'])} | "
+          f"{'**gap**' if x['gap'] else '–'} | {dcell} | {sig} |")
+    w("\n## Reading by the pre-registered outcome table (D119, D130)\n")
+    for x in b["reading"]:
+        w(f"- {x}")
+    if b.get("attempts"):
+        w("\n**Attempts at the single look (F1):** " + "; ".join(
+            f"{a['time']} (commit {a['commit'][:7]}{', after a crash: ' + a['after_crash'] if a['after_crash'] else ''})"
+            for a in b["attempts"]) + ".")
+    if b.get("allow_platform_reason"):
+        w(f"\n**Run outside macOS (F4):** {b['allow_platform_reason']}.")
+    if b.get("predict_smoke"):
+        w("\n**Rehearsal check of the real run's prediction calls (F3):** " + "; ".join(
+            f"{k} {x['rows']:,} rows, all finite: {x['finite']}" for k, x in b["predict_smoke"].items()) + ".")
+    path.write_text("\n".join(L) + "\n")
