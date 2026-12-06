@@ -96,3 +96,6 @@ Two things for step 7:
   zero, but barely: [+0.001, +0.028]. Second, it compares two-way policies at one decline rate, not the whole system. A switch would mean a new
   decision, a refreeze on XGBoost's out-of-fold predictions and a new validation run, all before the test fold.
 
+**Step 7 (6 December, D129): go.** The owner keeps CatBoost C, as D105 says; the D118 finding is disclosed, not acted
+on. Conditions for the test-fold code: `docs/20_phase7_go_no_go.md`.
+

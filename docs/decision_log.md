@@ -270,6 +270,7 @@ lists the decisions that stay the owner's. Record: ADR 0012; first results: `rep
 | D126 | **Reasons gate built for validation and test:** SHAP values for every decline, reviewer declines included; at least one shown, named reason; no hidden group cited | D119 lists the gate; nothing measures it yet | — | Accepted (manager, 6 Dec) |
 | D127 | **E5 benchmarks:** approving everyone; the stage C scorecard at its own break-even with the same band rule; LightGBM C with the frozen settings; paired intervals | Fixed before they are built | — | Accepted (manager, 6 Dec) |
 | D128 | **Owner decisions (D122):** decline cap 10%, binding; review capacity 5%; bureau-led declines to review; D13 signed; reviewer false declines 0 for planning. **The policy is frozen** in `configs/phase7.yaml` with a fingerprint: cutoff PD 18.017%, band threshold 10,936 expected gain per file, risk-scaled catch rate (D123), D53 review; out of fold +14.1% [+13.4%, +14.9%], 10.0% declined, age ratio 0.794. Result table written before validation: `docs/19_phase7_preregistered_results.md` | The owner's choices on the E4/E1/E3b evidence | Other caps; no band | Accepted (owner, 6 Dec) |
+| D129 | **Keep CatBoost C after D118 (owner); go to the test fold (manager).** D118 found XGBoost C better on age at an equal decline rate (+0.014 [+0.003, +0.026]) and slightly more profitable; the model is not switched (D105) and the finding is disclosed in the model card and the Phase 7 report; XGBoost C goes to Phase 10 as challenger. Validation passed every gate with no gap, so the frozen policy goes to the test fold once, after step 8 meets the conditions of `docs/20_phase7_go_no_go.md` (guard refuses uncommitted changes; same code as validation; E5 benchmarks as specified; rehearsal first) | The model was chosen by a rule fixed before the results; switching on validation evidence would choose on results and need a refreeze and a new validation run | Switch to XGBoost C now | Accepted (owner and manager, 6 Dec) |
 
 ## Open items
 
@@ -322,3 +323,5 @@ lists the decisions that stay the owner's. Record: ADR 0012; first results: `rep
    declined, age ratio 0.8003 [0.780, 0.820], reasons 100%), with no gap from out of fold
    (`docs/19_phase7_preregistered_results.md`). **D118: XGBoost C is better on age at the same decline rate** (+0.014
    [+0.003, +0.026]); reported to the owner, the model is not switched (D105). Next: step 7, go / no-go for the test fold.
+16. **Step 7 (6 Dec): go** (D129). CatBoost C kept after D118 (owner); test-fold code to be built to the conditions of
+   `docs/20_phase7_go_no_go.md` (step 8), reviewed, then read once on the Mac (step 9).

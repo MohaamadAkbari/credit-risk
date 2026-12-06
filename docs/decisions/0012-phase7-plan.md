@@ -250,3 +250,11 @@ of 10,936 per file, a risk-scaled catch rate, and bureau-led declines reviewed f
 `configs/phase7.yaml`; `make policy` and `make policy-test` refuse an edited copy or changed economics. The result
 table for validation and test was written before either was read (`docs/19_phase7_preregistered_results.md`).
 
+## Owner decision and go, 6 December 2026 (D129)
+
+Validation confirmed the frozen policy: every gate passes, with no gap from out of fold
+(`docs/19_phase7_preregistered_results.md`). The D118 check found XGBoost C better on age at an equal decline rate
+(+0.014 [+0.003, +0.026]). **The owner keeps CatBoost C, as D105 says**: the model was chosen by a rule fixed in
+advance, and the finding is disclosed, not acted on. XGBoost C is a candidate for Phase 10's challenger.
+**Step 7: go** to the test fold, after step 8 meets the conditions in `docs/20_phase7_go_no_go.md`.
+
