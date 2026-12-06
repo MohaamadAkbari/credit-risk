@@ -1,0 +1,9 @@
+[
+ {
+  "time": "2026-12-06T18:31:17",
+  "commit": "b28d907c952f7032f653a9155e0ab2d50b20622b",
+  "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "after_crash": null
+ }
+]

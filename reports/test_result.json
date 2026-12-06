@@ -1,0 +1,312 @@
+{
+ "rows": 46127,
+ "observed_default": 0.08077698527977106,
+ "mean_pd": 0.07997703959446034,
+ "summary": {
+  "applicants": 46127,
+  "profit_amount": 76.08493069995575,
+  "profit_unit": 73.01436129016707,
+  "approve_all_amount": 66.28250297671879,
+  "lift": 0.14788861740299697,
+  "approve_all_unit": 61.84057059856484,
+  "lift_unit": 0.18068705678892205,
+  "auto_approved": 0.8519088603204197,
+  "reviewed": 0.05135820669022481,
+  "auto_declined": 0.09673293298935548,
+  "declined": 0.09913645815652206,
+  "declined_principal": 0.0828377138049563,
+  "default_auto_approved": 0.04952157980456026,
+  "default_approved": 0.053860650069355434,
+  "thin_profit_amount": 68.21543992647443,
+  "thin_approve_all_amount": 52.41971472354242,
+  "thin_approval_ratio": 0.9318754412440965,
+  "age_band": {
+   "approval": {
+    "25-34": 0.841291,
+    "35-44": 0.901936,
+    "45-54": 0.9286,
+    "55-64": 0.959248,
+    "65+": 0.99189,
+    "<25": 0.740871
+   },
+   "approval_among_repayers": {
+    "25-34": 0.880248,
+    "35-44": 0.928813,
+    "45-54": 0.948726,
+    "55-64": 0.970341,
+    "65+": 0.994286,
+    "<25": 0.789572
+   },
+   "ratio": 0.7469286147615799,
+   "repayer_ratio": 0.7941094629593956,
+   "lowest": "<25",
+   "highest": "65+"
+  },
+  "gender": {
+   "approval": {
+    "F": 0.917769,
+    "M": 0.868012
+   },
+   "approval_among_repayers": {
+    "F": 0.939105,
+    "M": 0.9034
+   },
+   "ratio": 0.9457852056495848,
+   "repayer_ratio": 0.9619796206964317,
+   "lowest": "M",
+   "highest": "F"
+  }
+ },
+ "ci": {
+  "lift": [
+   0.13191881071042938,
+   0.1653217432736931
+  ],
+  "age": [
+   0.7738257870722521,
+   0.8142380521966608
+  ],
+  "gender": [
+   0.9562540060453079,
+   0.9679172554259943
+  ]
+ },
+ "gates": {
+  "lift_d12": true,
+  "default_d13": true,
+  "thin_profit_d72": true,
+  "thin_ratio_d72": true,
+  "gender_d73": true,
+  "age_d73": "fallback",
+  "decline_cap_d14": true,
+  "reasons_d126": true
+ },
+ "split": {
+  "files": 0.05135820669022481,
+  "value": 1.1181436566291263,
+  "approve_side": {
+   "files": 0.042578099594597525,
+   "share_of_band": 0.8290417897847193,
+   "value": 1.2591207087075167,
+   "pd_range": [
+    0.08380893357994289,
+    0.1801336249443686
+   ],
+   "amount_vs_mean": 1.4881627760192973
+  },
+  "decline_side": {
+   "files": 0.00878010709562729,
+   "share_of_band": 0.1709582102152807,
+   "value": -0.14097705207838998,
+   "pd_range": [
+    0.18023682753464662,
+    0.8631411196592891
+   ],
+   "amount_vs_mean": 1.1734289565935057
+  }
+ },
+ "d53": {
+  "forced": 0.005333102087714354,
+  "share_of_declines_flagged": 0.05054448325457161
+ },
+ "false_decline_sensitivity": {
+  "0.05": {
+   "lift": 0.14228587706803064,
+   "age_ratio": 0.7911140844295551,
+   "declined": 0.10126753106392994
+  },
+  "0.1": {
+   "lift": 0.13668313673306476,
+   "age_ratio": 0.788118459953531,
+   "declined": 0.1033986039713376
+  }
+ },
+ "reasons": {
+  "files": 6831,
+  "share_with_reason": 1.0,
+  "mean_reasons": 4.0,
+  "citing_hidden": 0,
+  "share_flagged": 0.05709266578831796,
+  "top_reason_share": {
+   "external_scores": 0.6986,
+   "card_use": 0.0881,
+   "payment_history": 0.0826,
+   "repayment_burden": 0.0322,
+   "earlier_loans": 0.0231,
+   "earlier_loan_terms": 0.0196,
+   "employment": 0.0164,
+   "open_loans": 0.0145
+  },
+  "pass": true
+ },
+ "fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+ "e5": {
+  "scorecard_C": {
+   "lift": 0.1102996055074581,
+   "declined": 0.11384327038718955,
+   "reviewed": 0.049992412253127234,
+   "default_auto_approved": 0.051531997414350356,
+   "age_ratio": 0.6991360270235156,
+   "gender_ratio": 0.9503869701660275,
+   "system_over_benchmark": 0.03385483675674994,
+   "system_over_benchmark_ci": [
+    0.02620209349563412,
+    0.04263666728774489
+   ]
+  },
+  "gbm_C": {
+   "lift": 0.15190818920930638,
+   "declined": 0.10668515295876901,
+   "reviewed": 0.04979729876211329,
+   "default_auto_approved": 0.048241566697426436,
+   "age_ratio": 0.7922627253980568,
+   "gender_ratio": 0.9582477522335555,
+   "system_over_benchmark": -0.0034894897388209056,
+   "system_over_benchmark_ci": [
+    -0.008175039180634622,
+    0.00128923583312887
+   ]
+  },
+  "approve_all": {
+   "lift": 0.0,
+   "declined": 0.0,
+   "system_over_benchmark": 0.14788861740299697
+  }
+ },
+ "gaps_from_validation": [
+  {
+   "measure": "lift",
+   "oof": 0.14788861740299697,
+   "valid": 0.13963840495443236,
+   "low": 0.12277168878878475,
+   "high": 0.1567049608142829,
+   "gap": false
+  },
+  {
+   "measure": "age_ratio",
+   "oof": 0.7941094629593956,
+   "valid": 0.8002694970699034,
+   "low": 0.7797702512792514,
+   "high": 0.8202860077941985,
+   "gap": false
+  },
+  {
+   "measure": "gender_ratio",
+   "oof": 0.9619796206964317,
+   "valid": 0.9670576467636184,
+   "low": 0.9609899606896758,
+   "high": 0.9731883106047395,
+   "gap": false
+  },
+  {
+   "measure": "declined",
+   "oof": 0.09913645815652206,
+   "valid": 0.09931541512779529,
+   "low": 0.09658615507448648,
+   "high": 0.1020446751811041,
+   "gap": false
+  },
+  {
+   "measure": "reviewed",
+   "oof": 0.05135820669022481,
+   "valid": 0.05137320356360956,
+   "low": 0.0493587083443442,
+   "high": 0.05338769878287492,
+   "gap": false
+  },
+  {
+   "measure": "default_auto_approved",
+   "oof": 0.04952157980456026,
+   "valid": 0.05061326276146369,
+   "low": 0.048445934995639886,
+   "high": 0.052780590527287494,
+   "gap": false
+  }
+ ],
+ "differences_from_validation": [
+  {
+   "measure": "lift",
+   "test": 0.14788861740299697,
+   "valid": 0.13963840495443236,
+   "difference": 0.008250212448564609,
+   "low": -0.015557469369403297,
+   "high": 0.032057894266532515,
+   "significant": false
+  },
+  {
+   "measure": "age_ratio",
+   "test": 0.7941094629593956,
+   "valid": 0.8002694970699034,
+   "difference": -0.006160034110507806,
+   "low": -0.03477243395071683,
+   "high": 0.02245236572970122,
+   "significant": false
+  },
+  {
+   "measure": "gender_ratio",
+   "test": 0.9619796206964317,
+   "valid": 0.9670576467636184,
+   "difference": -0.005078026067186658,
+   "low": -0.013516496407929962,
+   "high": 0.003360444273556645,
+   "significant": false
+  },
+  {
+   "measure": "declined",
+   "test": 0.09913645815652206,
+   "valid": 0.09931541512779529,
+   "difference": -0.0001789569712732364,
+   "low": -0.004037291254968725,
+   "high": 0.003679377312422252,
+   "significant": false
+  },
+  {
+   "measure": "reviewed",
+   "test": 0.05135820669022481,
+   "valid": 0.05137320356360956,
+   "difference": -1.4996873384749698e-05,
+   "low": -0.002863819291968968,
+   "high": 0.002833825545199469,
+   "significant": false
+  },
+  {
+   "measure": "default_auto_approved",
+   "test": 0.04952157980456026,
+   "valid": 0.05061326276146369,
+   "difference": -0.001091682956903428,
+   "low": -0.004141079871659469,
+   "high": 0.001957713957852613,
+   "significant": false
+  }
+ ],
+ "reading": [
+  "Every gate passes (age by D98's 0.75 fallback) and the lift's interval excludes zero: the system does what validation said; Phase 8 starts",
+  "Age ratio 0.75-0.8: D98's fallback applies; the model card states the 0.75 gate and why"
+ ],
+ "mode": "test",
+ "date": "2026-12-06",
+ "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+ "git_commit": "b28d907c952f7032f653a9155e0ab2d50b20622b",
+ "git_dirty": false,
+ "environment": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.10.12",
+  "numpy": "2.2.6",
+  "pandas": "2.3.3",
+  "scikit-learn": "1.7.2",
+  "lightgbm": "4.7.0",
+  "xgboost": "3.2.0",
+  "catboost": "1.2.10"
+ },
+ "attempts": [
+  {
+   "time": "2026-12-06T18:31:17",
+   "commit": "b28d907c952f7032f653a9155e0ab2d50b20622b",
+   "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+   "platform": "macOS-27.2.1-arm64-arm-64bit",
+   "after_crash": null
+  }
+ ],
+ "allow_platform_reason": null
+}
