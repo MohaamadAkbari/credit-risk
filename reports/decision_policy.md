@@ -12,7 +12,7 @@
 | Two-way, cutoff for a 10% decline rate | 18.74% | 0.0% | +12.7% [+12.0%, +13.4%] | +16.0% | 10.0% | 5.6% | 0.95 | 0.801 [0.791, 0.810] | 0.962 | – |
 | Three-way: break-even cutoff + 5% review band | 16.67% | 5.0% | +15.0% [+14.2%, +15.8%] | +17.9% | 11.0% | 4.9% | 0.94 | 0.774 [0.764, 0.784] (0.75 fallback) | 0.960 | decline_cap_d14 |
 | Three-way + D53 rule: break-even cutoff, 5% band, bureau-led declines reviewed | 16.67% | 5.0% | +14.2% [+13.5%, +15.0%] | +16.9% | 10.6% | 4.9% | 0.94 | 0.776 [0.766, 0.785] (0.75 fallback) | 0.960 | decline_cap_d14 |
-| Three-way + D53 rule, cutoff for a 10% decline rate | 18.02% | 5.0% | +14.1% [+13.4%, +14.9%] | +16.8% | 10.0% | 5.0% | 0.94 | 0.794 [0.784, 0.803] (0.75 fallback) | 0.963 | – |
+| Three-way + D53 rule, cutoff for a 10% decline rate **← frozen (D128)** | 18.02% | 5.0% | +14.1% [+13.4%, +14.9%] | +16.8% | 10.0% | 5.0% | 0.94 | 0.794 [0.784, 0.803] (0.75 fallback) | 0.963 | – |
 
 Where the band's value comes from (D123), per 1,000 of principal over the same cutoff without a band:
 
@@ -185,5 +185,5 @@ Judged under the catch model in force. On 5 December, under the flat catch model
 
 ## 12. Validation confirmation
 
-Not run yet: the policy is frozen only after the owner decisions of D122 (`configs/phase7.yaml` `frozen_policy` is empty). The validation fold has not been read by any Phase 7 code.
+**The policy is frozen** (D128, fingerprint `a524b440a9fdd01f`): Three-way + D53 rule, cutoff for a 10% decline rate. The confirmation on validation is the next step; its result table was written beforehand (`docs/19_phase7_preregistered_results.md`). The validation fold has not been read by any Phase 7 code.
 

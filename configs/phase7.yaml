@@ -51,5 +51,16 @@ bootstrap:
   reps: 1000
   seed: 42
 
-# Filled after the owner decisions of D122; `make policy-test` refuses to run while this is null.
-frozen_policy: null
+# Set after the owner decisions of D122 (D128). Change nothing here: a new policy would need a new decision record.
+frozen_policy:                 # D128 (owner decisions, 6 Dec 2026), frozen BEFORE the validation fold is read (D111)
+  model: cat_C                  # D105
+  seed: 42
+  cutoff: 0.18017176754074166   # PD: out of fold, the system (band and D53 included) declines 10.0%
+  review_capacity: 0.05         # share of applications (tuning only; validation and test apply the threshold)
+  band_gain_threshold: 10936.22824201985   # minimum expected money gain per reviewed file (D113, D123)
+  catch_model: risk_scaled      # D123: E3b's rule (kept 78% of the band's value)
+  false_decline: 0.0            # owner: planning value 0 (D128)
+  d53_rule: review              # D116, owner (D128): bureau-led declines go to review first
+  decline_cap: 0.1              # D14, owner (D128): binding; judged as <= cap + 0.5 points on validation and test (D124)
+  economics: {margin: 0.12, lgd: 0.6, review_cost: 0.003, catch_rate: 0.3}   # the placeholders it was tuned under
+  fingerprint: a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323   # sha256 of the settings above; `make policy` and `make policy-test` refuse a mismatch

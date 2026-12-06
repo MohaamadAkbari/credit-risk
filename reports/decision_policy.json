@@ -104,10 +104,27 @@
    "reps": 1000,
    "seed": 42
   },
-  "frozen_policy": null
+  "frozen_policy": {
+   "model": "cat_C",
+   "seed": 42,
+   "cutoff": 0.18017176754074166,
+   "review_capacity": 0.05,
+   "band_gain_threshold": 10936.22824201985,
+   "catch_model": "risk_scaled",
+   "false_decline": 0.0,
+   "d53_rule": "review",
+   "decline_cap": 0.1,
+   "economics": {
+    "margin": 0.12,
+    "lgd": 0.6,
+    "review_cost": 0.003,
+    "catch_rate": 0.3
+   },
+   "fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323"
+  }
  },
  "oof": {
-  "cache_key": "37ab7d518cecbf8b3e9579c47554f394a4b45a462ad0f493b620d73442314d08",
+  "cache_key": "84227c4168a62966f6c7e65c2a1e9b9043a02fc44d9f8bf8cd1eeb4ac057f796",
   "E3b": {
    "rows": [
     {
@@ -4937,7 +4954,11 @@
   },
   "rows": 215251,
   "observed_default": 0.08071507217155785,
-  "mean_pd": 0.07980142719408873
+  "mean_pd": 0.07980142719408873,
+  "frozen": {
+   "policy": "three_way_decline_10_d53",
+   "fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323"
+  }
  },
  "valid": null
 }

@@ -44,10 +44,10 @@ have an architecture decision record in `docs/decisions/`. Other documents cite 
 | ID | Decision | Rationale | Status |
 | --- | --- | --- | --- |
 | D12 | **Primary target: expected profit at least +10% over approving everyone.** The comparison with the scorecard is reported with a confidence interval, not used as a gate | A preliminary run gains +9 to +11% over approving everyone but only +1.9% over a scorecard-like model (`reports/preliminary_check.md`). **19 Nov:** now measured amount-weighted (D54), where the same run gains +9.2%; the owner re-confirmed the target under this measure | Accepted (re-confirmed amount-weighted, 19 Nov) |
-| D13 | Default rate among auto-approved loans at most **6.5%** (portfolio 8.07%) | Profit must not be bought with hidden risk | Proposed |
-| D14 | **Decline cap of 10%:** whether it overrides the profit-optimal cutoff is decided after experiment E4 | Profit must not be bought by shrinking the business; preliminary cutoff declines 10–11% | Deferred to E4 |
+| D13 | Default rate among auto-approved loans at most **6.5%** (portfolio 8.07%) | Profit must not be bought with hidden risk | Accepted (owner, 6 Dec 2026; D128) |
+| D14 | **Decline cap of 10%:** whether it overrides the profit-optimal cutoff is decided after experiment E4 | Profit must not be bought by shrinking the business; preliminary cutoff declines 10–11% | Accepted (owner, 6 Dec 2026, after E4 and E6): **binding at 10%** (D128) |
 | D15 | **Fairness audit on gender and age band:** approval-rate ratio and approval ratio among people who repay, each at least 0.8. Age bands fixed in D56 | Base default rates differ (men 10.1%, women 7.0%), so two metrics; preliminary gender ratios 0.95 and 0.97. **3 Dec: amended by D73** — the gate is the ratio among people who repay; the plain approval ratio is reported only | Amended by D73 (see D40, D56) |
-| D16 | Scoring under **1 second** (p99); four reason codes per decline | The applicant is waiting; adverse decisions must be explained | Proposed |
+| D16 | Scoring under **1 second** (p99); four reason codes per decline | The applicant is waiting; adverse decisions must be explained | Proposed (latency: Phase 8) |
 
 ## E. ML formulation (Phase 1, ADR 0001)
 
@@ -269,13 +269,14 @@ lists the decisions that stay the owner's. Record: ADR 0012; first results: `rep
 | D125 | **Policy caches keyed by their inputs** (economics, `phase7.yaml`, reason groups, model fingerprint) | `make policy` reused stale results silently | — | Accepted (manager, 6 Dec) |
 | D126 | **Reasons gate built for validation and test:** SHAP values for every decline, reviewer declines included; at least one shown, named reason; no hidden group cited | D119 lists the gate; nothing measures it yet | — | Accepted (manager, 6 Dec) |
 | D127 | **E5 benchmarks:** approving everyone; the stage C scorecard at its own break-even with the same band rule; LightGBM C with the frozen settings; paired intervals | Fixed before they are built | — | Accepted (manager, 6 Dec) |
+| D128 | **Owner decisions (D122):** decline cap 10%, binding; review capacity 5%; bureau-led declines to review; D13 signed; reviewer false declines 0 for planning. **The policy is frozen** in `configs/phase7.yaml` with a fingerprint: cutoff PD 18.017%, band threshold 10,936 expected gain per file, risk-scaled catch rate (D123), D53 review; out of fold +14.1% [+13.4%, +14.9%], 10.0% declined, age ratio 0.794. Result table written before validation: `docs/19_phase7_preregistered_results.md` | The owner's choices on the E4/E1/E3b evidence | Other caps; no band | Accepted (owner, 6 Dec) |
 
 ## Open items
 
-1. Decline cap (D14): **E4 and E6 are done** (`reports/decision_policy.md`); the owner decides now (D122). On out-of-fold
+1. ~~Decline cap~~ **Decided (D128): 10%, binding.** Was: decline cap (D14): **E4 and E6 are done** (`reports/decision_policy.md`); the owner decides now (D122). On out-of-fold
    predictions a 10% cap (cutoff 18.7%) costs 0.3 points of lift and raises the age ratio from 0.755 to 0.801; the
    term-scaled margin declines 15.9%.
-2. Sign-off on D13 (bad rate at most 6.5%) and D16 (latency and reason codes). D15/D40 are settled for now by D73 and D74 (3 Dec).
+2. D13 signed (D128); D16 (latency and reason codes) still open, latency in Phase 8. D15/D40 are settled for now by D73 and D74 (3 Dec).
 3. **Owner may overturn** D49–D52 and D54–D57 (decided on the owner's instruction in the Phase 2 review). D53 was decided by the owner on 2 December.
 4. Real values for D06–D09 if any become available.
 5. Experiments E1–E4, E6, E7 run on out-of-fold predictions (ADR 0012); review capacity from E1 (owner, D122); E5 is
@@ -314,3 +315,6 @@ lists the decisions that stay the owner's. Record: ADR 0012; first results: `rep
 13. **Steps 1–2 done (6 Dec):** cache keys (D125), band split, E3b, gate conventions (D124), unit-weighted lifts. E3b made
    the risk-scaled band primary (D123). Recommended candidate: cutoff 18.0%, 5% band, D53 review, lift +14.1%
    [+13.4%, +14.9%], 10.0% declined, age ratio 0.794. Next: the owner's Mac run, commit and D122 decisions (steps 3–4).
+14. **Steps 3–5 done (6 Dec):** the owner's Mac run reproduced every report and the branch is pushed (`8903c0c`); the
+   owner's decisions are recorded (D128); the policy is frozen with a fingerprint, and the result table was written
+   before validation (`docs/19_phase7_preregistered_results.md`). Next: step 6, the validation confirmation.

@@ -154,7 +154,8 @@ def write(r: dict, out: Path) -> None:
         s, ci, g = v["summary"], v["ci"], v["gates"]
         failed = [n for n, x in g.items() if x is False or x == "fail"]
         age_note = " (0.75 fallback)" if g["age_d73"] == "fallback" else ""
-        w(f"| {LABELS.get(k, k)} | {_p(v['cutoff'], 2)} | {_p(s['reviewed'], 1)} | {_s(s['lift'])} "
+        star = " **← frozen (D128)**" if o.get("frozen", {}).get("policy") == k else ""
+        w(f"| {LABELS.get(k, k)}{star} | {_p(v['cutoff'], 2)} | {_p(s['reviewed'], 1)} | {_s(s['lift'])} "
           f"{_ci(*ci['lift'], f=_s)} | {_s(s['lift_unit'])} | {_p(s['declined'])} | {_p(s['default_auto_approved'])} | "
           f"{_r(s['thin_approval_ratio'], 2)} | {_r(s['age_band']['repayer_ratio'])} {_ci(*ci['age'])}{age_note} | "
           f"{_r(s['gender']['repayer_ratio'])} | {', '.join(failed) or '–'} |")
@@ -328,7 +329,12 @@ def write(r: dict, out: Path) -> None:
         w(f"| {a} | {b} | {'yes' if ok else '**no**'} |")
 
     w("\n## 12. Validation confirmation\n")
-    if r.get("valid") is None:
+    if r.get("valid") is None and o.get("frozen"):
+        w(f"**The policy is frozen** (D128, fingerprint `{o['frozen']['fingerprint'][:16]}`): "
+          f"{LABELS[o['frozen']['policy']]}. The confirmation on validation is the next step; its result table was "
+          "written beforehand (`docs/19_phase7_preregistered_results.md`). The validation fold has not been read by "
+          "any Phase 7 code.\n")
+    elif r.get("valid") is None:
         w("Not run yet: the policy is frozen only after the owner decisions of D122 (`configs/phase7.yaml` "
           "`frozen_policy` is empty). The validation fold has not been read by any Phase 7 code.\n")
     (out / "decision_policy.md").write_text("\n".join(L) + "\n")

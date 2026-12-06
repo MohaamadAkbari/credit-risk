@@ -189,7 +189,7 @@ def test_the_test_fold_cannot_be_loaded_by_the_policy_code():
 
 def test_phase7_config_matches_adr_0012():
     cfg = yaml.safe_load(open("configs/phase7.yaml"))
-    assert cfg["model"] == "cat_C" and cfg["frozen_policy"] is None and cfg["fallback_age_ratio"] == 0.75
+    assert cfg["model"] == "cat_C" and cfg["fallback_age_ratio"] == 0.75
     assert cfg["experiments"]["E3"]["honesty"]["result_if_break_even_at_most"] == 0.15
     assert cfg["reviewer"]["false_decline"] == 0.0 and cfg["d53"]["rule"] in ("review", "decline_with_shown_reasons")
 
@@ -213,13 +213,15 @@ def test_rounding_helpers_handle_infinity():
 
 
 def test_policy_test_refuses_without_a_frozen_policy_and_a_second_time(tmp_path):
-    from credit_risk.policy.final import guard
+    from credit_risk.policy.final import fingerprint, guard
     with pytest.raises(SystemExit, match="frozen_policy"):
         guard({"frozen_policy": None}, tmp_path / "r.json")
+    body = {"model": "cat_C", "cutoff": 0.18}
+    cfg = {"model": "cat_C", "frozen_policy": {**body, "fingerprint": fingerprint(body)}}
     (tmp_path / "r.json").write_text(json.dumps({"date": "2026-12-20", "policy_sha256": "abc"}))
     with pytest.raises(SystemExit, match="no second look"):
-        guard({"frozen_policy": {"cutoff": 0.18}}, tmp_path / "r.json")
-    assert guard({"frozen_policy": {"cutoff": 0.18}}, tmp_path / "none.json") == {"cutoff": 0.18}
+        guard(cfg, tmp_path / "r.json")
+    assert guard(cfg, tmp_path / "none.json")["cutoff"] == 0.18
 
 
 # ------------------------------------------------------------------------------------- manager review, D123-D125
@@ -311,3 +313,30 @@ def test_policies_without_reviews_need_no_pd_under_a_risk_scaled_catch_rate():
     rs = E.with_(catch_model="risk_scaled")
     profit, appr = mt.contributions(np.array([r.APPROVE, r.DECLINE]), np.array([0, 1]), np.full(2, 100.0), rs)
     assert profit.tolist() == pytest.approx([12.0, 0.0]) and appr.tolist() == [1.0, 0.0]
+
+
+def test_the_frozen_policy_matches_its_fingerprint_and_the_owner_decisions():
+    """D128: the committed frozen policy is intact and says what the owner decided."""
+    from credit_risk.policy.final import verify_frozen
+    cfg = yaml.safe_load(open("configs/phase7.yaml"))
+    econ = r.PolicyEconomics.load()
+    pol = verify_frozen(cfg, {"margin": econ.margin, "lgd": econ.lgd, "review_cost": econ.review_cost,
+                              "catch_rate": econ.catch_rate})
+    assert pol["decline_cap"] == 0.10 and pol["review_capacity"] == 0.05 and pol["d53_rule"] == "review"
+    assert pol["false_decline"] == 0.0 and pol["catch_model"] == "risk_scaled" and pol["model"] == "cat_C"
+    assert econ.break_even < pol["cutoff"] < 0.2
+
+
+def test_an_edited_frozen_policy_or_changed_economics_is_refused():
+    from credit_risk.policy.final import fingerprint, guard, verify_frozen
+    body = {"model": "cat_C", "cutoff": 0.18, "economics": {"margin": 0.12, "lgd": 0.6}}
+    pol = {**body, "fingerprint": fingerprint(body)}
+    cfg = {"model": "cat_C", "frozen_policy": pol}
+    assert verify_frozen(cfg, {"margin": 0.12, "lgd": 0.6}) == pol
+    with pytest.raises(SystemExit, match="economics changed"):
+        verify_frozen(cfg, {"margin": 0.15, "lgd": 0.6})
+    edited = {"model": "cat_C", "frozen_policy": {**pol, "cutoff": 0.17}}
+    with pytest.raises(SystemExit, match="fingerprint"):
+        verify_frozen(edited)
+    with pytest.raises(SystemExit, match="fingerprint"):
+        guard(edited)

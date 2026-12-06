@@ -193,9 +193,18 @@ def main(argv: list[str] | None = None) -> None:
     oof = run_oof(cfg, e, budget, cache=not a.no_cache)
     if oof is None:
         return
-    valid = None
-    if cfg.get("frozen_policy"):
-        raise SystemExit("the validation confirmation is written after the owner decisions of D122 (not yet built)")
+    from credit_risk.policy.final import verify_frozen
+    frozen = verify_frozen(cfg, {"margin": e.margin, "lgd": e.lgd, "review_cost": e.review_cost,
+                                 "catch_rate": e.catch_rate})
+    if frozen:
+        kp = oof["policies"].get("three_way_decline_10_d53", {})
+        same = abs(kp.get("cutoff", -1) - frozen["cutoff"]) < 1e-12 and \
+            abs(kp.get("band_threshold", -1) - frozen["band_gain_threshold"]) < 1e-6 * frozen["band_gain_threshold"]
+        if not same or oof["catch_model"] != frozen["catch_model"]:
+            raise SystemExit("the out-of-fold results no longer give the frozen policy's cutoff or band threshold: "
+                             "something upstream changed since D128; investigate before going on")
+        oof["frozen"] = {"policy": "three_way_decline_10_d53", "fingerprint": frozen["fingerprint"]}
+    valid = None                    # step 6 of the manager's plan builds the validation confirmation
     from credit_risk.policy.report import write
     e = e.with_(catch_model=oof["catch_model"])
     write({"economics": e.__dict__ | {"break_even": e.break_even}, "config": cfg, "oof": oof, "valid": valid},

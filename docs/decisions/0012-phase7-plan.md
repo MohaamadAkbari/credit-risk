@@ -232,3 +232,21 @@ Accepted with five amendments, written before any of them is run (`docs/18_manag
 - **D127 — E5 benchmarks:** approving everyone; the stage C scorecard at its own break-even with the same band rule;
   LightGBM C with the frozen settings.
 
+## Owner decisions, 6 December 2026 (D128)
+
+The owner decided the five items of D122 after reading `reports/decision_policy.md` and the manager review:
+
+| Decision | Owner's choice |
+| --- | --- |
+| Decline cap (D14) | **10%, binding** |
+| Review capacity (D11) | **5%** of applications |
+| Bureau-led declines (D53, D116) | **Send to review** |
+| D13: default among auto-approved ≤ 6.5% | **Signed** |
+| Reviewer false declines, planning value | **0** (operations to be asked for a real figure) |
+
+The frozen policy follows from these and from D123: cutoff PD 18.017%, a review band from an expected-gain threshold
+of 10,936 per file, a risk-scaled catch rate, and bureau-led declines reviewed first. Out of fold it gains +14.1%
+[+13.4%, +14.9%] and declines 10.0%, with an age ratio of 0.794. It is recorded with its fingerprint in
+`configs/phase7.yaml`; `make policy` and `make policy-test` refuse an edited copy or changed economics. The result
+table for validation and test was written before either was read (`docs/19_phase7_preregistered_results.md`).
+

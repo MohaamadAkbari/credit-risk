@@ -22,9 +22,29 @@ def fingerprint(policy: dict) -> str:
     return hashlib.sha256(json.dumps(policy, sort_keys=True).encode()).hexdigest()
 
 
+def verify_frozen(cfg: dict, economics: dict | None = None) -> dict | None:
+    """The frozen policy, after checking it was not edited (fingerprint) and that the placeholders it was tuned under
+    still hold (configs/economics.yaml). None if no policy is frozen yet. SystemExit on any mismatch: a changed
+    policy needs a new decision record, not an edit (D128)."""
+    pol = cfg.get("frozen_policy")
+    if not pol:
+        return None
+    body = {k: v for k, v in pol.items() if k != "fingerprint"}
+    if fingerprint(body) != pol.get("fingerprint"):
+        raise SystemExit("configs/phase7.yaml `frozen_policy` differs from its fingerprint: it was edited after it "
+                         "was frozen (D128). Restore it, or record a new decision and refreeze")
+    if economics is not None:
+        diff = {k: (v, economics[k]) for k, v in pol["economics"].items() if abs(v - economics[k]) > 1e-12}
+        if diff:
+            raise SystemExit(f"the economics changed since the policy was frozen {diff}: refreeze under a new decision")
+    if pol["model"] != cfg.get("model"):
+        raise SystemExit(f"frozen policy is for {pol['model']}, the config names {cfg.get('model')}")
+    return pol
+
+
 def guard(cfg: dict, result: Path = RESULT) -> dict:
     """The frozen policy, or SystemExit with the reason the test fold may not be read."""
-    pol = cfg.get("frozen_policy")
+    pol = verify_frozen(cfg)
     if not pol:
         raise SystemExit("the test fold is read once, on a frozen policy (D92, D111): configs/phase7.yaml "
                          "`frozen_policy` is empty; it is set after the owner decisions of D122")
