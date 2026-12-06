@@ -268,3 +268,11 @@ no setting changes". Written before the test fold is read. Also required before 
 (`docs/21_manager_review_step8.md`): an attempt record written before the test fold is read, so that a crash cannot
 hide a second look (F1).
 
+## Result and close-out, 6 December 2026 (D131)
+
+The test fold was read once, on the Mac, at commit `b28d907` (`reports/test_result.md`; one attempt). **Every gate
+passes, the age gate by D98's 0.75 fallback** (0.794 [0.774, 0.814]). Lift is +14.8% [+13.2%, +16.5%], and no measure
+differs significantly from validation (D130). By D119 the system does what validation said, and Phase 8 starts. Under
+D98 no exception is needed; the model card states the 0.75 gate and why. Phase 7 report: `docs/22_phase7_report.md`;
+closing review: `docs/23_phase7_closing_review.md`.
+
