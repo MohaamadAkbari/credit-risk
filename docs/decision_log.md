@@ -318,3 +318,7 @@ lists the decisions that stay the owner's. Record: ADR 0012; first results: `rep
 14. **Steps 3–5 done (6 Dec):** the owner's Mac run reproduced every report and the branch is pushed (`8903c0c`); the
    owner's decisions are recorded (D128); the policy is frozen with a fingerprint, and the result table was written
    before validation (`docs/19_phase7_preregistered_results.md`). Next: step 6, the validation confirmation.
+15. **Step 6 done (6 Dec): the frozen policy passes every gate on validation** (lift +14.0% [+12.3%, +15.7%], 9.93%
+   declined, age ratio 0.8003 [0.780, 0.820], reasons 100%), with no gap from out of fold
+   (`docs/19_phase7_preregistered_results.md`). **D118: XGBoost C is better on age at the same decline rate** (+0.014
+   [+0.003, +0.026]); reported to the owner, the model is not switched (D105). Next: step 7, go / no-go for the test fold.

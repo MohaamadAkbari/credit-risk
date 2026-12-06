@@ -144,3 +144,22 @@ Two things to note:
 The recommendations to the owner stand: a binding 10% cap, 5% capacity, review for D53, and sign D13. Steps 3 (Mac
 run and commit) and 4 (decisions) are the owner's. For step 3, delete `data/models/phase7/` first: it still holds the
 5 December caches, and the Mac should recompute the SHAP values itself (finding 5).
+
+## Update, 6 December: step 6, the validation confirmation
+
+`credit_risk.policy.confirm` applies the frozen policy (D128) to the validation fold. The cutoff and the band's gain
+threshold are used as numbers; nothing is tuned. It measures every gate, the reasons gate over all 6,835 files that
+can end in a decline (D126), the out-of-fold values beside validation, the false-decline sensitivity, and the D118
+check. It runs in `make policy` with a keyed cache, and `check-reports decision_policy` reproduces it. SHAP values
+come from Phase 6's Mac-computed validation cache; only the reviewed files below the break-even were added, for the
+other four seeds. 36 policy tests, 199 in all.
+
+**Result: every gate passes, and nothing shows a gap from out of fold.** Lift +14.0% [+12.3%, +15.7%], 9.93% declined,
+5.1% reviewed, default among auto-approved 5.1%, thin-file ratio 0.940, gender 0.967, **age ratio 0.8003
+[0.780, 0.820]: a pass by 0.0003**, and 100% of possible declines with a shown, named reason (none hidden). Four of the
+six pre-registered expectations held. The bureau-led share was 0.01 points below its range. **D118 found XGBoost C
+better on age at the same decline rate** (+0.014 [+0.003, +0.026]; [+0.001, +0.028] allowing for two comparisons),
+and slightly more profitable. Details and both cautions are in `docs/19_phase7_preregistered_results.md`.
+
+Step 7 (go / no-go, manager with owner) has two items to weigh: the age gate on a knife edge, and the D118 finding,
+which D105 says is reported, not acted on, unless the owner records a new decision.

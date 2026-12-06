@@ -340,3 +340,38 @@ def test_an_edited_frozen_policy_or_changed_economics_is_refused():
         verify_frozen(edited)
     with pytest.raises(SystemExit, match="fingerprint"):
         guard(edited)
+
+
+# ------------------------------------------------------------------------------------- step 6: the confirmation
+def test_the_frozen_settings_reproduce_the_tuned_policy_on_the_tuning_data():
+    """D111: a cutoff and a gain threshold carried as numbers give back the same decisions where they were tuned."""
+    from credit_risk.policy.confirm import apply_frozen
+    d = _data()
+    rs = E.with_(catch_model="risk_scaled")
+    t = ex._cap_cutoff(d, rs, 0.10, 0.05, d.flagged)
+    tuned = ex.three_way(d, rs, t, 0.05, forced=d.flagged)
+    pol = {"cutoff": t, "band_gain_threshold": tuned["threshold"], "d53_rule": "review"}
+    assert np.array_equal(apply_frozen(d, rs, pol)["code"], tuned["code"])
+
+
+def test_cutoff_for_a_decline_rate_and_the_equal_decline_check():
+    from credit_risk.policy.confirm import cutoff_for_decline, equal_decline
+    d = _data(n=20_000)
+    t = cutoff_for_decline(d.p, 0.10)
+    assert np.mean(d.p >= t) == pytest.approx(0.10, abs=1e-4)
+    noisy = np.clip(d.p + np.random.default_rng(1).normal(0, 0.01, len(d)), 1e-4, 1)
+    out = equal_decline(d, E, 0.10, {"cat_C": d.p, "gbm_C": noisy}, reps=100, seed=42)
+    assert out["gbm_C"]["declined"] == pytest.approx(0.10, abs=1e-3)
+    lo, hi = out["gbm_C"]["age_diff_ci"]
+    assert lo <= out["gbm_C"]["age_diff_vs_cat_C"] <= hi and out["gbm_C"]["verdict"] in ("better", "worse", "level")
+
+
+def test_a_gap_is_an_out_of_fold_value_outside_validations_interval():
+    from credit_risk.policy.confirm import gaps
+    base = {"lift": 0.14, "age_band": {"repayer_ratio": 0.79}, "gender": {"repayer_ratio": 0.96}, "declined": 0.10,
+            "reviewed": 0.05, "default_auto_approved": 0.05}
+    val = {**base, "lift": 0.10, "age_band": {"repayer_ratio": 0.80}}
+    ci = {"lift": [0.08, 0.12], "age": [0.78, 0.82], "gender": [0.95, 0.97]}
+    g = {x["measure"]: x["gap"] for x in gaps(base, val, ci, 46_133)}
+    assert g == {"lift": True, "age_ratio": False, "gender_ratio": False, "declined": False, "reviewed": False,
+                 "default_auto_approved": False}

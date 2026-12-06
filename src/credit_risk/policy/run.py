@@ -7,7 +7,8 @@ policy code; a change of any of them recomputes.
     flags      D53 flags from exact SHAP values of the seed 42 model (training applicants with PD >= d53.shap_min_pd)
     E3b        D123 first: its rule decides the catch model (flat or risk-scaled) that every other experiment uses
     oof        E1-E4, E6, E7, conformal zone, D53 cost, and the key policies with paired bootstrap intervals
-    valid      only with a frozen policy: the same measures on validation, gates (D119), and the D105 check (D118)
+    valid      only with a frozen policy (D128): the same measures on validation, gates (D119, D124), the reasons
+               gate (D126), out of fold beside validation, false-decline sensitivity, and the D105 check (D118)
 Outputs: reports/decision_policy.md, reports/decision_policy.json, reports/figures/decision_policy_cutoff.png
 """
 from __future__ import annotations
@@ -204,7 +205,17 @@ def main(argv: list[str] | None = None) -> None:
             raise SystemExit("the out-of-fold results no longer give the frozen policy's cutoff or band threshold: "
                              "something upstream changed since D128; investigate before going on")
         oof["frozen"] = {"policy": "three_way_decline_10_d53", "fingerprint": frozen["fingerprint"]}
-    valid = None                    # step 6 of the manager's plan builds the validation confirmation
+    valid = None
+    if frozen:                      # step 6: the frozen policy on validation (D111), cached by the same inputs (D125)
+        from credit_risk.policy.confirm import confirm
+        vpath = MODELS7 / "valid_results.json"
+        cached = _load(vpath) if not a.no_cache else None
+        if cached and cached.get("cache_key") == oof["cache_key"]:
+            valid = cached
+        else:
+            valid = {"cache_key": oof["cache_key"], **confirm(cfg, e, oof, cfg["d53"]["shap_min_pd"])}
+            if not a.no_cache:
+                _save(vpath, valid)
     from credit_risk.policy.report import write
     e = e.with_(catch_model=oof["catch_model"])
     write({"economics": e.__dict__ | {"break_even": e.break_even}, "config": cfg, "oof": oof, "valid": valid},

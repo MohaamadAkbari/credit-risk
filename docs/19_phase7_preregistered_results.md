@@ -27,21 +27,21 @@ Point estimates decide; 95% paired-bootstrap intervals are reported beside them 
 
 | Measure | Gate | Out of fold (known) | Validation (step 6) | Test (step 9) |
 | --- | --- | --- | --- | --- |
-| Profit lift over approving everyone, amount-weighted [95% CI] | ≥ +10% (D12) | +14.1% [+13.4%, +14.9%] | | |
-| Lift per application | Reported | +16.8% | | |
-| Declined: auto-declines plus reviewer declines | ≤ 10.5% (D14, D124) | 10.0% | | |
-| Sent to review: of which bureau-led (D53) | Reported | 5.0%; 0.6% | | |
-| Band value per 1,000: approve side, decline side | Reported | +0.83: +1.19, −0.36 | | |
-| Default among auto-approved loans | ≤ 6.5% (D13, signed) | 5.0% | | |
-| Default among all approved, reviewer approvals included | Reported | 5.5% | | |
-| Thin-file profit per 1,000, against approving everyone | ≥ approving everyone's (D72) | pass | | |
-| Thin-file approval ratio | ≥ 0.92 (D72) | 0.94 | | |
-| Gender ratio among repayers [95% CI] | ≥ 0.8 (D73) | 0.963 | | |
-| **Age ratio among repayers [95% CI]** | ≥ 0.8 pass; 0.75–0.8 fallback (D98); < 0.75 fail | **0.794 [0.784, 0.803]: fallback** | | |
-| Age ratio if reviewers wrongly decline 5% or 10% of good applicants (lift) | Reported (D115) | 0.791 (+13.6%); 0.788 (+13.0%) | | |
-| Declines with at least one shown, named reason; declines citing a hidden group | 100%; 0 (D126) | not measured | | |
-| Top reason identical across the five seeds | Reported | not measured | | |
-| D118: age ratio of LightGBM C and XGBoost C at the same decline rate, minus CatBoost's [95% CI] | Reported, never switches the model (D105) | not measured | | — |
+| Profit lift over approving everyone, amount-weighted [95% CI] | ≥ +10% (D12) | +14.1% [+13.4%, +14.9%] | +14.0% [+12.3%, +15.7%]: pass | |
+| Lift per application | Reported | +16.8% | +16.5% | |
+| Declined: auto-declines plus reviewer declines | ≤ 10.5% (D14, D124) | 10.0% | 9.93%: pass | |
+| Sent to review: of which bureau-led (D53) | Reported | 5.0%; 0.6% | 5.1%; 0.59% | |
+| Band value per 1,000: approve side, decline side | Reported | +0.83: +1.19, −0.36 | +1.52: +1.40, +0.11 | |
+| Default among auto-approved loans | ≤ 6.5% (D13, signed) | 5.0% | 5.1%: pass | |
+| Default among all approved, reviewer approvals included | Reported | 5.5% | 5.5% | |
+| Thin-file profit per 1,000, against approving everyone | ≥ approving everyone's (D72) | pass | 64.8 against 51.0: pass | |
+| Thin-file approval ratio | ≥ 0.92 (D72) | 0.94 | 0.940: pass | |
+| Gender ratio among repayers [95% CI] | ≥ 0.8 (D73) | 0.963 | 0.967 [0.961, 0.973]: pass | |
+| **Age ratio among repayers [95% CI]** | ≥ 0.8 pass; 0.75–0.8 fallback (D98); < 0.75 fail | **0.794 [0.784, 0.803]: fallback** | **0.8003 [0.780, 0.820]: pass** (by 0.0003) | |
+| Age ratio if reviewers wrongly decline 5% or 10% of good applicants (lift) | Reported (D115) | 0.791 (+13.6%); 0.788 (+13.0%) | 0.798 (+13.4%); 0.795 (+12.8%) | |
+| Declines with at least one shown, named reason; declines citing a hidden group | 100%; 0 (D126) | not measured | 100% of 6,835 files (4.00 reasons each); 0: pass | |
+| Top reason identical across the five seeds | Reported | not measured | 95.4% on average; all five agree on 91.0% | |
+| D118: age ratio of LightGBM C and XGBoost C at the same decline rate, minus CatBoost's [95% CI] | Reported, never switches the model (D105) | not measured | At a 9.93% decline rate: LightGBM +0.009 [−0.004, +0.020], level; **XGBoost +0.014 [+0.003, +0.026], better** (and more profitable, +0.1% to +1.4%) | — |
 | E5: lift over approve-everyone for the stage C scorecard (own break-even, same band rule) and for LightGBM C (frozen settings), and the system against each, paired | Reported (D127) | — | — | |
 
 ## Expected, before reading validation
@@ -72,3 +72,27 @@ numbers, which are already known, and on the known 0.13-point prediction shift (
 | A code or data problem is found | Not a result | Fixed, tests added, rerun; the policy settings stay as they are |
 
 The test-fold outcomes and what they mean are fixed in D119.
+
+## Validation result (step 6, 6 December; `reports/decision_policy.md` section 12)
+
+**Every gate passes, and no measure shows a gap from out of fold.** By the table above, the reading is **go** to
+the test fold. Step 7 (manager with owner) decides. Of the six expectations, four held and two did not:
+
+| Expected | Observed | Held |
+| --- | --- | --- |
+| 1. Declined 9.3–10.3% | 9.93% | yes |
+| 2. Age ratio 0.79–0.83, most likely a pass | 0.8003, a pass by 0.0003 | yes |
+| 3. Lift +12% to +16% | +14.0% | yes |
+| 4. Reviewed 4–6%, 0.6–0.8% bureau-led | 5.1%; 0.59% | no, by 0.01 points (immaterial) |
+| 5. Every other gate passes | All pass | yes |
+| 6. D118: no significant difference | LightGBM level; **XGBoost better** | **no** |
+
+Two things for step 7:
+- **The age gate passes on a knife edge.** 0.8003 [0.780, 0.820] could land either side of 0.8 on the test fold.
+  Both sides are pre-registered: at 0.75–0.8, D98's fallback applies. With 5% false declines by reviewers it is 0.798.
+- **D118 found XGBoost C better on age at the same decline rate:** +0.014 [+0.003, +0.026], and more profitable too
+  (+0.1% to +1.4%). LightGBM C is level. D105 says this is reported to the owner and does not switch the model. Two
+  cautions apply. First, it is one of two comparisons; with a 97.5% interval to allow for both, it still excludes
+  zero, but barely: [+0.001, +0.028]. Second, it compares two-way policies at one decline rate, not the whole system. A switch would mean a new
+  decision, a refreeze on XGBoost's out-of-fold predictions and a new validation run, all before the test fold.
+

@@ -248,11 +248,11 @@ def write(r: dict, out: Path) -> None:
         w(f"| {lab} | {_p(a['share_of_band'], 0)} | {_rng(a)} / {_rng(dd)} | {amt:.2f}× |")
     w("\n| Band | Valued with | False declines | Band value (approve side, decline side) | Lift | Declined | Age ratio |")
     w("| --- | --- | --- | --- | --- | --- | --- |")
-    for r in b["rows"]:
-        w(f"| {'flat' if r['band'] == 'flat_band' else 'risk-scaled'} | "
-          f"{'flat' if r['valued_with'] == 'flat' else 'risk-scaled'} catch | {_p(r['false_decline'], 0)} | "
-          f"{r['value']:+.2f} ({r['approve_side_value']:+.2f}, {r['decline_side_value']:+.2f}) | {_s(r['lift'])} | "
-          f"{_p(r['declined'])} | {_r(r['age_ratio'])} |")
+    for x3 in b["rows"]:
+        w(f"| {'flat' if x3['band'] == 'flat_band' else 'risk-scaled'} | "
+          f"{'flat' if x3['valued_with'] == 'flat' else 'risk-scaled'} catch | {_p(x3['false_decline'], 0)} | "
+          f"{x3['value']:+.2f} ({x3['approve_side_value']:+.2f}, {x3['decline_side_value']:+.2f}) | "
+          f"{_s(x3['lift'])} | {_p(x3['declined'])} | {_r(x3['age_ratio'])} |")
     verdict_text = ("**the risk-scaled band becomes the primary band**" if b["verdict"] == "risk_scaled" else
                     "**the band is reported as a bet** (D115); the owner decides whether to keep it")
     w(f"\n**D123's rule:** the re-chosen band, valued with the risk-scaled catch rate, is worth "
@@ -329,7 +329,9 @@ def write(r: dict, out: Path) -> None:
         w(f"| {a} | {b} | {'yes' if ok else '**no**'} |")
 
     w("\n## 12. Validation confirmation\n")
-    if r.get("valid") is None and o.get("frozen"):
+    if r.get("valid") is not None:
+        validation_section(w, r["valid"], o)
+    elif r.get("valid") is None and o.get("frozen"):
         w(f"**The policy is frozen** (D128, fingerprint `{o['frozen']['fingerprint'][:16]}`): "
           f"{LABELS[o['frozen']['policy']]}. The confirmation on validation is the next step; its result table was "
           "written beforehand (`docs/19_phase7_preregistered_results.md`). The validation fold has not been read by "
@@ -338,3 +340,115 @@ def write(r: dict, out: Path) -> None:
         w("Not run yet: the policy is frozen only after the owner decisions of D122 (`configs/phase7.yaml` "
           "`frozen_policy` is empty). The validation fold has not been read by any Phase 7 code.\n")
     (out / "decision_policy.md").write_text("\n".join(L) + "\n")
+
+
+def validation_expectations(v: dict) -> list[tuple[str, str, bool]]:
+    """docs/19_phase7_preregistered_results.md, 'Expected, before reading validation', judged automatically."""
+    s = v["summary"]
+    d118 = [x for k, x in v["d118"].items() if k != "cat_C"]
+    return [
+        ("Declined 9.3–10.3%", _p(s["declined"], 2), 0.093 <= s["declined"] <= 0.103),
+        ("Age ratio 0.79–0.83, most likely a pass at 0.8", _r(s["age_band"]["repayer_ratio"]),
+         0.79 <= s["age_band"]["repayer_ratio"] <= 0.83),
+        ("Lift +12% to +16%", _s(s["lift"]), 0.12 <= s["lift"] <= 0.16),
+        ("Reviewed 4–6%, about 0.6–0.8% bureau-led", f"{_p(s['reviewed'])}; {_p(v['d53']['forced'], 2)}",
+         0.04 <= s["reviewed"] <= 0.06 and 0.006 <= v["d53"]["forced"] <= 0.008),
+        ("Every other gate passes (default, thin file, gender, reasons)",
+         ", ".join(f"{k} {_gate(x)}" for k, x in v["gates"].items() if k not in ("lift_d12", "age_d73",
+                                                                                 "decline_cap_d14")),
+         all(x is True for k, x in v["gates"].items() if k not in ("lift_d12", "age_d73", "decline_cap_d14"))),
+        ("D118: no significant difference", ", ".join(x["verdict"] for x in d118),
+         all(x["verdict"] == "level" for x in d118)),
+    ]
+
+
+def validation_section(w, v: dict, o: dict) -> None:
+    s, ci, g = v["summary"], v["ci"], v["gates"]
+    w(f"The frozen policy (D128, fingerprint `{v['fingerprint'][:16]}`) on the validation fold: {v['rows']:,} "
+      f"applicants, observed default {_p(v['observed_default'], 2)}, mean predicted {_p(v['mean_pd'], 2)}. The cutoff "
+      "and the band's gain threshold are applied as numbers (D111); nothing was tuned here. Result table written "
+      "beforehand: `docs/19_phase7_preregistered_results.md`.\n")
+    w("| Measure | Gate | Out of fold | Validation [95% CI] | Gate result |")
+    w("| --- | --- | --- | --- | --- |")
+    k = o["policies"]["three_way_decline_10_d53"]["summary"]
+    rows = [
+        ("Profit lift over approving everyone", "≥ +10%", _s(k["lift"]), f"{_s(s['lift'])} {_ci(*ci['lift'], f=_s)}",
+         g["lift_d12"]),
+        ("Lift per application", "reported", _s(k["lift_unit"]), _s(s["lift_unit"]), None),
+        ("Declined (auto + reviewer)", "≤ 10.5%", _p(k["declined"], 2), _p(s["declined"], 2), g["decline_cap_d14"]),
+        ("Sent to review; of which bureau-led", "reported", _p(k["reviewed"]), f"{_p(s['reviewed'])}; "
+         f"{_p(v['d53']['forced'], 2)}", None),
+        ("Default among auto-approved", "≤ 6.5%", _p(k["default_auto_approved"]), _p(s["default_auto_approved"]),
+         g["default_d13"]),
+        ("Default among all approved", "reported", _p(k["default_approved"]), _p(s["default_approved"]), None),
+        ("Thin-file profit per 1,000 against approving everyone", "≥", f"{k['thin_profit_amount']:.1f} vs "
+         f"{k['thin_approve_all_amount']:.1f}", f"{s['thin_profit_amount']:.1f} vs {s['thin_approve_all_amount']:.1f}",
+         g["thin_profit_d72"]),
+        ("Thin-file approval ratio", "≥ 0.92", _r(k["thin_approval_ratio"], 3), _r(s["thin_approval_ratio"], 3),
+         g["thin_ratio_d72"]),
+        ("Gender ratio among repayers", "≥ 0.8", _r(k["gender"]["repayer_ratio"]),
+         f"{_r(s['gender']['repayer_ratio'])} {_ci(*ci['gender'])}", g["gender_d73"]),
+        ("**Age ratio among repayers**", "≥ 0.8; 0.75 fallback", _r(k["age_band"]["repayer_ratio"]),
+         f"**{_r(s['age_band']['repayer_ratio'])}** {_ci(*ci['age'])}", g["age_d73"]),
+        ("Reasons: every possible decline has a shown, named reason; none cites a hidden group", "100%; 0",
+         "not measured", f"{_p(v['reasons']['share_with_reason'], 1)}; {v['reasons']['citing_hidden']}",
+         g["reasons_d126"]),
+    ]
+    for name, gate, oo, vv, res in rows:
+        w(f"| {name} | {gate} | {oo} | {vv} | {'–' if res is None else _gate(res)} |")
+    a = s["age_band"]
+    w("\nAge bands among repayers (approval): " + ", ".join(
+        f"{b} {_p(x)}" for b, x in sorted(a["approval_among_repayers"].items())) +
+      f". Lowest {a['lowest']}, highest {a['highest']}.\n")
+    sp = v["split"]
+    w(f"**The band on validation:** value {sp['value']:+.2f} per 1,000 (approve side {sp['approve_side']['value']:+.2f} "
+      f"on {_p(sp['approve_side']['files'], 2)} of applicants, decline side {sp['decline_side']['value']:+.2f} on "
+      f"{_p(sp['decline_side']['files'], 2)}); out of fold {o['policies']['three_way_decline_10_d53']['split']['value']:+.2f}. "
+      f"Bureau-led declines are {_p(v['d53']['share_of_declines_flagged'])} of the applicants above the cutoff.\n")
+    fs = v["false_decline_sensitivity"]
+    w("**If reviewers wrongly decline good applicants (D115):** " + "; ".join(
+        f"{_p(float(f), 0)}: lift {_s(x['lift'])}, age ratio {_r(x['age_ratio'])}, declined {_p(x['declined'])}"
+        for f, x in fs.items()) + ".\n")
+    rg = v["reasons"]
+    w(f"**Reasons (D126):** {rg['files']:,} files can end in a decline (auto-declines and every reviewed file); "
+      f"{_p(rg['share_with_reason'], 1)} have at least one shown, named reason, {rg['mean_reasons']:.2f} on average; "
+      f"{rg['citing_hidden']} cite a hidden group. The top reason is the same under the other four seeds for "
+      f"{_p(rg['seed_agreement']['mean'], 1)} of them on average (all five agree: "
+      f"{_p(rg['seed_agreement']['all_seeds_agree'], 1)}). Top reasons: " + ", ".join(
+          f"{g_} {_p(x, 1)}" for g_, x in rg["top_reason_share"].items()) + ".\n")
+    w("**Out of fold beside validation** (a gap: the out-of-fold value lies outside validation's 95% interval, "
+      "bootstrap or binomial):\n")
+    w("| Measure | Out of fold | Validation [95%] | Gap |")
+    w("| --- | --- | --- | --- |")
+    for x in v["gaps"]:
+        f = _r if x["measure"].endswith("ratio") else (_s if x["measure"] == "lift" else (lambda z: _p(z, 2)))
+        w(f"| {x['measure'].replace('_', ' ')} | {f(x['oof'])} | {f(x['valid'])} {_ci(x['low'], x['high'], f=f)} | "
+          f"{'**gap**' if x['gap'] else '–'} |")
+    w("\n**D118, the D105 check:** each model's two-way policy at CatBoost's validation decline rate "
+      f"({_p(v['d118']['cat_C']['declined'], 2)}); age ratio among repayers and the difference from CatBoost, paired.\n")
+    w("| Model | Cutoff | Lift | Age ratio | Minus CatBoost [95% CI] | Profit against CatBoost [95% CI] | Verdict |")
+    w("| --- | --- | --- | --- | --- | --- | --- |")
+    for name, x in v["d118"].items():
+        lab = {"cat_C": "CatBoost C (chosen)", "gbm_C": "LightGBM C", "xgb_C": "XGBoost C"}.get(name, name)
+        if name == "cat_C":
+            w(f"| {lab} | {_p(x['cutoff'], 2)} | {_s(x['lift'])} | {_r(x['age_ratio'])} | – | – | – |")
+        else:
+            w(f"| {lab} | {_p(x['cutoff'], 2)} | {_s(x['lift'])} | {_r(x['age_ratio'])} | "
+              f"{x['age_diff_vs_cat_C']:+.3f} {_ci(*x['age_diff_ci'], f=lambda z: f'{z:+.3f}')} | "
+              f"{_ci(*x['profit_vs_cat_C_ci'], f=_s)} | {x['verdict']} |")
+    w("\n**Expected before reading validation** (docs/19), judged:\n")
+    w("| Expected | Observed | Held |")
+    w("| --- | --- | --- |")
+    for a_, b_, ok in validation_expectations(v):
+        w(f"| {a_} | {b_} | {'yes' if ok else '**no**'} |")
+    failed = [n for n, x in g.items() if x is False or x == "fail"]
+    gaps_ = [x["measure"] for x in v["gaps"] if x["gap"]]
+    if not failed and not gaps_:
+        verdict = ("every gate passes" + (" (age by D98's 0.75 fallback)" if g["age_d73"] == "fallback" else "") +
+                   " and no measure shows a gap: by the pre-registered table, **go** to the test fold (step 7 decides)")
+    elif failed:
+        verdict = f"gates failed: {', '.join(failed)}: by the pre-registered table, **no-go** until the owner decides"
+    else:
+        verdict = (f"every gate passes, with gaps in {', '.join(gaps_)}: each needs a written explanation before go; "
+                   "no setting changes")
+    w(f"\n**Reading by the pre-registered table:** {verdict}.\n")

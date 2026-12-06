@@ -185,5 +185,59 @@ Judged under the catch model in force. On 5 December, under the flat catch model
 
 ## 12. Validation confirmation
 
-**The policy is frozen** (D128, fingerprint `a524b440a9fdd01f`): Three-way + D53 rule, cutoff for a 10% decline rate. The confirmation on validation is the next step; its result table was written beforehand (`docs/19_phase7_preregistered_results.md`). The validation fold has not been read by any Phase 7 code.
+The frozen policy (D128, fingerprint `a524b440a9fdd01f`) on the validation fold: 46,133 applicants, observed default 8.07%, mean predicted 7.94%. The cutoff and the band's gain threshold are applied as numbers (D111); nothing was tuned here. Result table written beforehand: `docs/19_phase7_preregistered_results.md`.
+
+| Measure | Gate | Out of fold | Validation [95% CI] | Gate result |
+| --- | --- | --- | --- | --- |
+| Profit lift over approving everyone | ≥ +10% | +14.1% | +14.0% [+12.3%, +15.7%] | pass |
+| Lift per application | reported | +16.8% | +16.5% | – |
+| Declined (auto + reviewer) | ≤ 10.5% | 10.00% | 9.93% | pass |
+| Sent to review; of which bureau-led | reported | 5.0% | 5.1%; 0.59% | – |
+| Default among auto-approved | ≤ 6.5% | 5.0% | 5.1% | pass |
+| Default among all approved | reported | 5.5% | 5.5% | – |
+| Thin-file profit per 1,000 against approving everyone | ≥ | 66.5 vs 51.6 | 64.8 vs 51.0 | pass |
+| Thin-file approval ratio | ≥ 0.92 | 0.941 | 0.940 | pass |
+| Gender ratio among repayers | ≥ 0.8 | 0.963 | 0.967 [0.961, 0.973] | pass |
+| **Age ratio among repayers** | ≥ 0.8; 0.75 fallback | 0.794 | **0.800** [0.780, 0.820] | pass |
+| Reasons: every possible decline has a shown, named reason; none cites a hidden group | 100%; 0 | not measured | 100.0%; 0 | pass |
+
+Age bands among repayers (approval): 25-34 87.6%, 35-44 92.8%, 45-54 94.7%, 55-64 96.9%, 65+ 99.4%, <25 79.5%. Lowest <25, highest 65+.
+
+**The band on validation:** value +1.52 per 1,000 (approve side +1.40 on 4.21% of applicants, decline side +0.11 on 0.93%); out of fold +0.83. Bureau-led declines are 5.6% of the applicants above the cutoff.
+
+**If reviewers wrongly decline good applicants (D115):** 5%: lift +13.4%, age ratio 0.798, declined 10.1%; 10%: lift +12.8%, age ratio 0.795, declined 10.4%.
+
+**Reasons (D126):** 6,835 files can end in a decline (auto-declines and every reviewed file); 100.0% have at least one shown, named reason, 4.00 on average; 0 cite a hidden group. The top reason is the same under the other four seeds for 95.4% of them on average (all five agree: 91.0%). Top reasons: external_scores 71.2%, card_use 8.4%, payment_history 7.6%, repayment_burden 3.2%, earlier_loan_terms 2.2%, earlier_loans 2.1%, open_loans 1.5%, employment 1.5%.
+
+**Out of fold beside validation** (a gap: the out-of-fold value lies outside validation's 95% interval, bootstrap or binomial):
+
+| Measure | Out of fold | Validation [95%] | Gap |
+| --- | --- | --- | --- |
+| lift | +14.1% | +14.0% [+12.3%, +15.7%] | – |
+| age ratio | 0.794 | 0.800 [0.780, 0.820] | – |
+| gender ratio | 0.963 | 0.967 [0.961, 0.973] | – |
+| declined | 10.00% | 9.93% [9.66%, 10.20%] | – |
+| reviewed | 5.00% | 5.14% [4.94%, 5.34%] | – |
+| default auto approved | 5.04% | 5.06% [4.86%, 5.26%] | – |
+
+**D118, the D105 check:** each model's two-way policy at CatBoost's validation decline rate (9.93%); age ratio among repayers and the difference from CatBoost, paired.
+
+| Model | Cutoff | Lift | Age ratio | Minus CatBoost [95% CI] | Profit against CatBoost [95% CI] | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| CatBoost C (chosen) | 18.70% | +11.6% | 0.804 | – | – | – |
+| LightGBM C | 19.46% | +12.0% | 0.813 | +0.009 [-0.004, +0.020] | [−0.2%, +1.1%] | level |
+| XGBoost C | 19.31% | +12.4% | 0.818 | +0.014 [+0.003, +0.026] | [+0.1%, +1.4%] | better |
+
+**Expected before reading validation** (docs/19), judged:
+
+| Expected | Observed | Held |
+| --- | --- | --- |
+| Declined 9.3–10.3% | 9.93% | yes |
+| Age ratio 0.79–0.83, most likely a pass at 0.8 | 0.800 | yes |
+| Lift +12% to +16% | +14.0% | yes |
+| Reviewed 4–6%, about 0.6–0.8% bureau-led | 5.1%; 0.59% | **no** |
+| Every other gate passes (default, thin file, gender, reasons) | default_d13 pass, thin_profit_d72 pass, thin_ratio_d72 pass, gender_d73 pass, reasons_d126 pass | yes |
+| D118: no significant difference | level, better | **no** |
+
+**Reading by the pre-registered table:** every gate passes and no measure shows a gap: by the pre-registered table, **go** to the test fold (step 7 decides).
 
