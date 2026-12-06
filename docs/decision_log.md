@@ -242,13 +242,44 @@ new candidates was fitted. Record: ADR 0010; progress: `docs/12_phase6_progress.
 | D109 | **No more CatBoost tuning**; `rsm` from 0.05 if ever re-tuned | D99 fixed 40 trials; cannot change the choice | 20 more trials | Accepted (delegated) |
 | D110 | **Carried forward**: reason-group names and the D105 check (Phase 7); serving-platform prediction check and pinned retraining (Phase 8); calibration-by-group monitoring (Phase 9) | Open items of the review | — | Accepted (delegated) |
 
+## R. Phase 7 plan (5 December 2026)
+
+D123–D127 are the manager's amendments of 6 December (`docs/18_manager_review_phase7.md`). D111–D122 were decided by
+Claude as senior engineer on the owner's instruction to start Phase 7, following the manager's pre-Phase 7
+review (`docs/16_pre_phase7_review.md`), **before any policy was fitted**; the owner may overturn any of them. D122
+lists the decisions that stay the owner's. Record: ADR 0012; first results: `reports/decision_policy.md`,
+`docs/17_phase7_progress.md`.
+
+| ID | Decision | Why | Rejected | Status |
+| --- | --- | --- | --- | --- |
+| D111 | **Tune the policy on CatBoost C's out-of-fold training predictions** (215,251 applicants), confirm the frozen policy on validation with no change, score the test fold once through `make policy-test`, which refuses without a frozen policy and refuses a second run. Settings carry over as probabilities and money thresholds, not shares | Validation chose the model (D105); tuning on it too would leave nothing honest before the test; out of fold is five times larger | Tune on validation; cross-fit on validation | Accepted (engineer) |
+| D112 | **Policy inputs: predicted PD, loan amount, loan term (E6 only), bureau-record status.** No rule uses age or gender, directly or by targeting a group (D23 extended to the decision layer) | The age gate must be met by score-based levers only | A lower cutoff or wider band for young applicants | Accepted (engineer) |
+| D113 | **Value of a reviewed file** in expectation: reviewers catch e of defaulters, wrongly decline f of good applicants (f = 0 primary, 0.1 and 0.2 in E3), cost c × principal; the band holds the files with the largest expected money gain over their base decision, up to the capacity; reviewer declines count as declines and in every approval ratio | Exact, seed-free, and ranks files by what ADR 0003 says decides their worth | Simulated reviewers; ranking by distance from the break-even | Accepted (engineer) |
+| D114 | **E1–E7 defined exactly** (grids in `configs/phase7.yaml`); the conformal zone is Mondrian split conformal sized to the band's capacity and compared with the D113 band at equal capacity | Fixed before the first run so no grid or comparison is chosen on results | — | Accepted (engineer) |
+| D115 | **Honesty rule:** the band is a *result* if its break-even catch rate e* ≤ 15% (review cost 0.3%, f = 0), a *bet* if 15–30%, not used above; applied at review cost 1.0% and f = 0.1 too. Fairness gains from the band are reported at f = 0, 0.1, 0.2 | The band's value rests on two placeholders (D08, D09) | Report the band at the placeholders only | Accepted (engineer) |
+| D116 | **Declines led by the hidden bureau group go to review first** (D53), using capacity before other files; flags from the seed 42 model's exact SHAP values | Their main cause may never be cited; review is D53's own example | Approve them; decline with the shown reasons (owner may choose, D122) | Accepted (engineer); owner may switch |
+| D117 | **Every feature in a named reason group:** 94 features in 15 new groups (4 hidden: household, contact details, documents provided, identity-document date) and 4 history counts added to earlier loans; a test enforces it. Phase 4 and 6 reports regenerate with changed reason statistics only | D110: about 10% of declines led with an unnamed feature; two late-payment features could fill two of four slots | Cite feature names | Accepted (engineer) |
+| D118 | **The D105 check** on validation after freezing: LightGBM C and XGBoost C at the same decline rate, age ratio compared by paired bootstrap; reported, never switches the model | ADR 0011 | — | Accepted (engineer) |
+| D119 | **Gates of the finished system and the meaning of each test-fold outcome**, written before the test is read; a gap between folds is reported, never tuned away | One look (D92) | — | Accepted (engineer) |
+| D120 | **Outputs:** `make policy` → `reports/decision_policy.md/.json` (in `make check-reports`), `make policy-test`, updated model card and a Phase 7 report | Reproducibility (D84) | — | Accepted (engineer) |
+| D121 | **Expected results written before the first run** (cutoff near break-even; 10% cap near 19% for under 1% of profit; band pays to 15%; e* < 15%; band beats conformal; E6 declines ~16%). All seven held | Something fixed to judge the results against | — | Accepted; judged in `reports/decision_policy.md` §10 |
+| D122 | **Owner decisions:** decline cap (after E4/E6); review capacity (default 5%, D11); D53 handling (default review); D13 sign-off; an exception only below 0.75 on age after the test | They set business limits, not modelling choices | — | **Open (owner)** |
+| D123 | **E3b:** the band's gain split by approve side and decline side; a risk-dependent catch rate e(p) = 30% × min(1, p / break-even) and f = 5% tested; a band re-chosen under e(p) that keeps at least half its value becomes the primary band, otherwise the band is a bet (D115) | 86% of the 5% band's files and 89% of its value are approve-side reviews, which rely on reviewers catching defaults the model rates as low risk | Keep the flat catch rate | Accepted (manager, 6 Dec). **Result:** the risk-scaled band keeps 78% (+1.30 against +1.66 per 1,000), so it is the primary band |
+| D124 | **Gate conventions:** point estimates decide, intervals reported; the decline cap is judged on validation and test as ≤ cap + 0.5 points | An age ratio of 0.797 [0.787, 0.806] needs a rule fixed in advance; a cap set out of fold misses by a hair half the time | Judge on interval bounds | Accepted (manager, 6 Dec) |
+| D125 | **Policy caches keyed by their inputs** (economics, `phase7.yaml`, reason groups, model fingerprint) | `make policy` reused stale results silently | — | Accepted (manager, 6 Dec) |
+| D126 | **Reasons gate built for validation and test:** SHAP values for every decline, reviewer declines included; at least one shown, named reason; no hidden group cited | D119 lists the gate; nothing measures it yet | — | Accepted (manager, 6 Dec) |
+| D127 | **E5 benchmarks:** approving everyone; the stage C scorecard at its own break-even with the same band rule; LightGBM C with the frozen settings; paired intervals | Fixed before they are built | — | Accepted (manager, 6 Dec) |
+
 ## Open items
 
-1. Decline cap (D14), after experiments E4 and E6 (the term-scaled margin raises the preliminary cutoff's decline rate to about 16%).
+1. Decline cap (D14): **E4 and E6 are done** (`reports/decision_policy.md`); the owner decides now (D122). On out-of-fold
+   predictions a 10% cap (cutoff 18.7%) costs 0.3 points of lift and raises the age ratio from 0.755 to 0.801; the
+   term-scaled margin declines 15.9%.
 2. Sign-off on D13 (bad rate at most 6.5%) and D16 (latency and reason codes). D15/D40 are settled for now by D73 and D74 (3 Dec).
 3. **Owner may overturn** D49–D52 and D54–D57 (decided on the owner's instruction in the Phase 2 review). D53 was decided by the owner on 2 December.
 4. Real values for D06–D09 if any become available.
-5. Experiments E1–E7 once a calibrated model exists; review capacity from E1.
+5. Experiments E1–E4, E6, E7 run on out-of-fold predictions (ADR 0012); review capacity from E1 (owner, D122); E5 is
+   the test-fold read at the end of Phase 7.
 6. **Phase 4 is done, reviewed and its review resolved** (`reports/baselines.md`, `docs/08_manager_review_phase4.md`,
    ADR 0006): the stage C scorecard gains +8.3% [+6.8%, +9.8%] over approving everyone, so Phase 5 must add about 1.7
    points to reach +10% (D12, kept by D71). It passes D13 and both thin-file guardrails (D72) and fails the age gate
@@ -274,3 +305,12 @@ new candidates was fitted. Record: ADR 0010; progress: `docs/12_phase6_progress.
 10. **Phase 6 is closed (5 Dec)** pending the commit and merge: CatBoost C chosen by the D73 rule and frozen (D105);
    +12.5% [+10.7%, +14.4%] over approving everyone; fails only the age gate (0.773). Gender calibration gap reported
    (D106). `docs/14_phase6_report.md`, `docs/model_card.md`, `docs/15_phase6_closing_review.md`. Phase 7 next.
+11. **Phase 7 started (5 Dec):** ADR 0012 (D111–D122) fixed before any policy was fitted; housekeeping H3/H4 done; every
+   reason group named (D117); first results on out-of-fold predictions in `reports/decision_policy.md` and
+   `docs/17_phase7_progress.md`. Waiting for the owner decisions of D122.
+12. **Phase 7 reviewed (6 Dec):** accepted with amendments D123–D127 (`docs/18_manager_review_phase7.md`). Before freezing:
+   E3b (where reviewers add value), cache keys, and gate conventions. The plan to close the phase has 11 steps; next are
+   engineer fixes, then the owner's Mac run, commit and D122 decisions.
+13. **Steps 1–2 done (6 Dec):** cache keys (D125), band split, E3b, gate conventions (D124), unit-weighted lifts. E3b made
+   the risk-scaled band primary (D123). Recommended candidate: cutoff 18.0%, 5% band, D53 review, lift +14.1%
+   [+13.4%, +14.9%], 10.0% declined, age ratio 0.794. Next: the owner's Mac run, commit and D122 decisions (steps 3–4).

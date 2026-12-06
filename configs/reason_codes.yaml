@@ -54,9 +54,82 @@ groups:
     reason: "Payment problems in the applicant's social circle"
     features: [OBS_30_CNT_SOCIAL_CIRCLE, DEF_30_CNT_SOCIAL_CIRCLE, DEF_60_CNT_SOCIAL_CIRCLE]
   earlier_loans:
-    reason: "Number of earlier loans with us"
-    # PREV_APPROVED_COUNT and POS_LOAN_COUNT correlate 0.95 (Phase 3 review, finding 7)
-    features: [PREV_APPROVED_COUNT, POS_LOAN_COUNT]
+    reason: "Number and length of earlier loans with us"
+    # PREV_APPROVED_COUNT and POS_LOAN_COUNT correlate 0.95 (Phase 3 review, finding 7). The history-length counts
+    # joined in Phase 7 (D117).
+    features: [PREV_APPROVED_COUNT, POS_LOAN_COUNT, INST_COUNT, POS_MONTHS_COUNT, CC_MONTHS_COUNT, CC_CARD_COUNT]
+
+  # ---- Named in Phase 7 (ADR 0012, D117): every feature that was still its own group ----------------------------
+  product:
+    reason: "Type of credit applied for"
+    features: [NAME_CONTRACT_TYPE]
+  assets:
+    reason: "Car and property ownership"
+    features: [FLAG_OWN_CAR, FLAG_OWN_REALTY, OWN_CAR_AGE]
+  housing:
+    reason: "Housing situation"
+    # Housing type and the statistics of the building the applicant lives in (D45 kept the _AVG versions)
+    features: [NAME_HOUSING_TYPE, APARTMENTS_AVG, BASEMENTAREA_AVG, YEARS_BEGINEXPLUATATION_AVG, YEARS_BUILD_AVG,
+               COMMONAREA_AVG, ELEVATORS_AVG, ENTRANCES_AVG, FLOORSMAX_AVG, FLOORSMIN_AVG, LANDAREA_AVG,
+               LIVINGAPARTMENTS_AVG, LIVINGAREA_AVG, NONLIVINGAPARTMENTS_AVG, NONLIVINGAREA_AVG, FONDKAPREMONT_MODE,
+               HOUSETYPE_MODE, TOTALAREA_MODE, WALLSMATERIAL_MODE, EMERGENCYSTATE_MODE]
+  address_stability:
+    reason: "Time since registration details last changed"
+    features: [DAYS_REGISTRATION]
+  address_match:
+    reason: "Home, registered and work addresses in different places"
+    features: [REG_REGION_NOT_LIVE_REGION, REG_REGION_NOT_WORK_REGION, LIVE_REGION_NOT_WORK_REGION,
+               REG_CITY_NOT_LIVE_CITY, REG_CITY_NOT_WORK_CITY, LIVE_CITY_NOT_WORK_CITY]
+  earlier_refusals:
+    reason: "Earlier applications to us that were refused"
+    features: [PREV_REFUSED_COUNT, PREV_REFUSED_SHARE, PREV_LAST_REFUSAL_DAYS, PREV_REJECT_HC_COUNT,
+               PREV_REJECT_LIMIT_COUNT, PREV_REJECT_SCO_COUNT]
+  recent_applications:
+    reason: "Number and timing of earlier applications to us"
+    features: [PREV_COUNT, PREV_CANCELED_COUNT, PREV_DAYS_DECISION_MAX, PREV_APPLIED_30D_COUNT]
+  earlier_loan_terms:
+    reason: "Size and terms of earlier loans with us"
+    features: [PREV_APPROVED_CREDIT_MEAN, PREV_ASKED_VS_GRANTED_MEAN, PREV_TERM_MEAN, PREV_HIGH_YIELD_SHARE]
+  open_loans:
+    reason: "Loans with us still being repaid"
+    features: [PREV_RUNNING_COUNT, PREV_RUNNING_ANNUITY_SUM, POS_REMAINING_INSTALMENTS_SUM]
+  card_use:
+    reason: "Use of credit-card limits with us"
+    features: [CC_UTIL_MEAN, CC_UTIL_LATEST_MEAN, CC_DRAWINGS_MEAN, CC_BALANCE_LATEST_SUM, CC_LIMIT_LATEST_SUM]
+  payment_history:
+    reason: "Late, short or missed payments on earlier loans with us"
+    features: [INST_LATE_SHARE, INST_LATE_SHARE_1Y, INST_LATE_DAYS_MEAN, INST_LATE_DAYS_MAX, INST_UNPAID_COUNT,
+               INST_UNDERPAID_SHARE, INST_PAID_RATIO_MEAN, POS_DPD_MAX, POS_DPD_12M_MAX, POS_DPD_DEF_SHARE,
+               CC_DPD_MAX, CC_DPD_DEF_SHARE, CC_PAID_BELOW_MIN_SHARE]
+
+  # Hidden groups named in Phase 7 (D117): they count in the score but are never cited.
+  household:
+    reason: "Household"   # internal label only: never shown (show: false)
+    features: [CNT_CHILDREN, NAME_FAMILY_STATUS, CNT_FAM_MEMBERS, NAME_TYPE_SUITE]
+    show: false
+    policy: >-
+      Marital and family status are protected grounds in human-rights law; as the reason a person is refused credit
+      it would read as discrimination even where it is predictive. Stays a model input (D23 covers gender and age
+      only). ADR 0012, D117.
+  contact_details:
+    reason: "Contact details"   # internal label only
+    features: [FLAG_WORK_PHONE, FLAG_CONT_MOBILE, FLAG_PHONE, FLAG_EMAIL, DAYS_LAST_PHONE_CHANGE]
+    show: false
+    policy: Arbitrary to an applicant, like PHONE_CHANGE_DAY0 under `hidden`. ADR 0012, D117.
+  documents:
+    reason: "Documents provided"   # internal label only
+    features: [FLAG_DOCUMENT_3, FLAG_DOCUMENT_5, FLAG_DOCUMENT_6, FLAG_DOCUMENT_8, FLAG_DOCUMENT_9, FLAG_DOCUMENT_11,
+               FLAG_DOCUMENT_13, FLAG_DOCUMENT_14, FLAG_DOCUMENT_15, FLAG_DOCUMENT_16, FLAG_DOCUMENT_18,
+               FLAG_DOCUMENT_19, FLAG_DOCUMENT_20, FLAG_DOCUMENT_21]
+    show: false
+    policy: Arbitrary to an applicant, like DOCUMENT_COUNT under `hidden`. ADR 0012, D117.
+  id_document:
+    reason: "Identity document date"   # internal label only
+    features: [DAYS_ID_PUBLISH]
+    show: false
+    policy: >-
+      Arbitrary to an applicant, and an age proxy (D40, D96): identity documents are reissued at fixed ages.
+      ADR 0012, D117.
 
   education:
     reason: "Education"   # internal label only: never shown (show: false)
@@ -71,4 +144,4 @@ groups:
 # still counted in the score.
 hidden: [DOCUMENT_COUNT, PHONE_CHANGE_DAY0, CAR_AGE_CODED]
 
-# Features not listed above are their own group, named after the feature, until Phase 7 names them.
+# Since Phase 7 every feature of configs/feature_manifest.json is in a group (D117; tests/test_policy.py checks it).

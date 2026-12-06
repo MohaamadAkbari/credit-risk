@@ -1,0 +1,55 @@
+# Phase 7: the decision policy around the frozen model (ADR 0012, D111-D122). Read by `make policy` (credit_risk.policy).
+# Every setting is TUNED on CatBoost C's out-of-fold training predictions (D111), CONFIRMED on the validation fold once
+# the policy is frozen, and the test fold is read once by `make policy-test` (D92, D111). Economics (margin, LGD, review
+# cost, reviewer catch rate) come from configs/economics.yaml; gates from configs/baselines.yaml `targets` (+ D98 below).
+
+model: cat_C                    # D105: frozen; predictions from data/models/phase6/cat_C.pkl (seed 42 reported, D79)
+benchmarks: [gbm_C, xgb_C]      # D118: the equal-decline-rate check, after the policy is frozen
+
+reviewer:                       # D113
+  false_decline: 0.0            # share of good applicants a reviewer wrongly declines (ADR 0002 simplification)
+  catch_model: d123             # flat (D113) | risk_scaled (D123) | d123: E3b's pre-registered rule decides
+
+gates:                          # D124: point estimates decide; intervals are reported beside them
+  decline_cap_tolerance: 0.005  # validation and test: declined <= cap + 0.5 points (out of fold: the cap exactly)
+
+experiments:
+  E1:                           # review capacity, share of applications; band filled by expected money gain (D113)
+    capacity: [0.0, 0.15, 0.005]
+  E2:                           # economics grid; each cell gets its own break-even cutoff and a band of this size
+    margin: [0.08, 0.12, 0.18]
+    lgd: [0.50, 0.60, 0.75, 0.90]
+    review_cost: [0.001, 0.003, 0.010]
+    capacity: 0.05
+  E3:                           # reviewer accuracy; the band is chosen at the central catch rate, then re-valued
+    catch_rate: [0.0, 0.60, 0.05]
+    false_decline: [0.0, 0.1, 0.2]
+    review_cost: [0.003, 0.010]
+    capacity: 0.05
+    honesty:                    # D115
+      result_if_break_even_at_most: 0.15
+  E3b:                          # D123 (manager, 6 Dec): where in the band reviewers add value; risk-scaled catch rate
+    capacity: 0.05
+    false_decline: 0.05         # planning value reported beside f = 0
+    keep_at_least: 0.5          # the re-chosen risk-scaled band becomes primary if it keeps half the flat band's value
+  E4:                           # cutoff grid; the three-way policy and the conformal zone at E1's capacity
+    cutoff: [0.05, 0.35, 0.0025]
+    capacity: 0.05
+    marks: [0.10]               # decline rates to locate on the curve (D14's 10% cap)
+  E6: {}                        # term-scaled margin: per-loan break-even (ADR 0003); same grid as E4
+  E7:                           # thin-file applicants within delta above the cutoff go to review first
+    delta: [0.0, 0.025, 0.05, 0.10]
+    capacity: 0.05
+
+d53:                            # D116: declines led by the hidden bureau group go to review first
+  rule: review                  # review | decline_with_shown_reasons (owner, D122)
+  shap_min_pd: 0.10             # SHAP values are computed for training applicants at or above this PD (all possible declines)
+
+fallback_age_ratio: 0.75        # D98: the age gate if the finished system fails 0.8
+
+bootstrap:
+  reps: 1000
+  seed: 42
+
+# Filled after the owner decisions of D122; `make policy-test` refuses to run while this is null.
+frozen_policy: null

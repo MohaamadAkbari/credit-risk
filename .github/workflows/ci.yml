@@ -6,7 +6,9 @@ on:
   pull_request:
 
 jobs:
-  # Blocking: the environment the committed reports were produced in (D84, D89).
+  # Blocking: the locked versions on Linux. This checks that the code works (lint, unit tests); it does not
+  # check that the reports reproduce: since D104 they are produced on the owner's Mac (.venv-lock), and
+  # `make check-reports` runs there.
   test:
     runs-on: ubuntu-latest
     steps:

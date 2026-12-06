@@ -8,12 +8,16 @@ gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c
 307,511 applications with credit-bureau records and earlier loans, 58 million rows in eight tables.
 
 > **Status:** Phases 0–6 complete and reviewed (problem, formulation, data, pipeline, baselines, models, evaluation;
-> [Phase 6 closing review](docs/15_phase6_closing_review.md)). The model is **CatBoost on 158 features**, chosen by the
-> pre-registered fairness rule among eight level candidates: +12.5% profit over approving everyone, +3.9% over the
-> scorecard; it passes every gate but age (0.773 against 0.8). See the [model card](docs/model_card.md),
-> [Phase 6 report](docs/14_phase6_report.md), [evaluation](reports/evaluation.md) and ADR
-> [0009](docs/decisions/0009-phase6-plan.md)–[0011](docs/decisions/0011-phase6-results-and-close-out.md) (D90–D110).
-> Phase 7 sets the cutoff and review band and reads the test fold once.
+> [Phase 6 closing review](docs/15_phase6_closing_review.md), [pre-Phase 7 review](docs/16_pre_phase7_review.md)).
+> The model is **CatBoost on 158 features**, chosen by the pre-registered fairness rule among eight level candidates:
+> +12.5% profit over approving everyone, +3.9% over the scorecard; it passes every gate but age (0.773 against 0.8).
+> See the [model card](docs/model_card.md), [Phase 6 report](docs/14_phase6_report.md),
+> [evaluation](reports/evaluation.md) and ADR [0009](docs/decisions/0009-phase6-plan.md)–[0011](docs/decisions/0011-phase6-results-and-close-out.md) (D90–D110).
+>
+> **Phase 7 in progress** ([ADR 0012](docs/decisions/0012-phase7-plan.md), D111–D122; [progress](docs/17_phase7_progress.md)):
+> the decision policy is tuned on out-of-fold training predictions ([decision policy](reports/decision_policy.md));
+> the owner now chooses the decline cap, review capacity and D53 handling; then the validation confirmation and the
+> single look at the test fold.
 > Earlier Phase 5 documents:
 > [Phase 5 report](docs/09_phase5_report.md), [Phase 5 review](docs/10_manager_review_phase5.md),
 > [ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md) (D76–D84), [model screening](reports/screening.md)
@@ -67,6 +71,7 @@ flowchart LR
 
 From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/preliminary_check.md):
 
+- **Decision policy (Phase 7, out-of-fold training predictions; first results):** the profit-optimal cutoff is 17.0%, next to the 16.7% break-even, where the model declines 12.1%. Capping declines at 10% (cutoff 18.7%) costs 0.3 points of lift and lifts the age ratio among repayers from 0.755 to 0.801. A 5% review band adds about 2 points of lift under the placeholder reviewer assumptions, even when reviewers are assumed to catch fewer defaults in safer files (D123). It still pays if reviewers catch only 7.5% of defaults at the cutoff, but not if they also turn away a fifth of good applicants. A conformal "unsure" zone loses badly to a band chosen by expected value (+5.5% against +15.0%) ([decision policy](reports/decision_policy.md)).
 - **Models (Phase 5, validation fold):** twelve candidates from three families, every choice made by cross-validation
   inside the training fold. LightGBM on all 158 stage C features earns 73.7 per 1,000 of principal, **+12.9%** over
   approving everyone and **+4.2% [+3.1%, +5.4%]** over the scorecard. A logistic regression on the same features reaches
@@ -101,12 +106,16 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ```text
 ├── configs/
 │   ├── economics.yaml             margin, LGD, review cost, profit weighting, fairness bands, guardrails
-│   ├── reason_codes.yaml          one decline reason per group of related features (bureau group never shown, D53)
+│   ├── reason_codes.yaml          one named decline reason per group of features; hidden groups never cited (D53, D95, D117)
 │   ├── feature_definitions.yaml   meaning and computation of the 79 engineered features
 │   ├── feature_selection.yaml     thresholds of the scorecard feature-selection rule (ADR 0004)
 │   ├── baselines.yaml             scorecard, rule and evaluation settings of the Phase 4 baselines (ADR 0005)
 │   ├── phase5.yaml                Phase 5 candidates, tuning space, grids, seeds, hypotheses (ADR 0007)
+│   ├── phase6.yaml                Phase 6 candidates, boosting settings, calibration limits, frozen choice (ADR 0009–0011)
+│   ├── phase7.yaml                Phase 7 experiment grids, D53 rule, age fallback, frozen policy (ADR 0012)
 │   ├── gbm_params.json            LightGBM settings chosen by `make tune` (generated)
+│   ├── xgboost_params.json        XGBoost settings chosen by `make tune-boost` (generated)
+│   ├── catboost_params.json       CatBoost settings chosen by `make tune-boost` (generated)
 │   ├── screening.yaml             model screening on a sample: families, defaults, search spaces (ADR 0008)
 │   ├── selected_features.json     scorecard features per stage (generated)
 │   ├── feature_availability.csv   leakage verdict for all 218 columns (generated)
@@ -117,20 +126,21 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   └── feature_shapes.csv         risk shape and information value per feature, training fold (generated)
 ├── data/README.md                 data card; the data itself is not committed
 ├── docs/
-│   ├── 01_problem_brief.md
-│   ├── 02_ml_formulation.md
-│   ├── 04_manager_review_phase2.md
-│   ├── decision_log.md            D01–D75
-│   └── decisions/                 architecture decision records
+│   ├── 01_problem_brief.md, 02_ml_formulation.md
+│   ├── 04–17_*.md                 phase reports, manager reviews and progress notes, in order
+│   ├── model_card.md              the chosen model: data, performance, fairness, limitations
+│   ├── decision_log.md            D01–D122
+│   └── decisions/                 architecture decision records 0001–0012
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
-├── reports/                       EDA summary, leakage table, features, feature selection, baselines, figures
-├── scripts/                       report-reproduction check, lock writer; preliminary and Phase 2 review checks
+├── reports/                       EDA summary, leakage table, features, baselines, experiments, screening, evaluation, decision policy, figures
+├── scripts/                       report-reproduction check, lock writer and lock environment, platform check; preliminary and Phase 2 checks
 ├── src/credit_risk/               the package
 │   ├── data/                      interim conversion, data checks, cleaning rules, split, leakage table
 │   ├── features/                  per-table aggregations, stage builder, audit table, preprocessor, shapes, dictionary, selection
-│   ├── evaluate/                  profit of a decision policy, with paired bootstrap intervals
-│   └── models/                    baselines (rule, WoE scorecard); Phase 5: gbm, sk, tune, experiments; zoo, screen (screening)
-├── tests/                         139 unit tests (run without the data)
+│   ├── evaluate/                  profit with paired bootstrap intervals; Phase 6: calibration, reason codes, fairness audit, evaluation
+│   ├── models/                    baselines (rule, WoE scorecard); Phase 5: gbm, sk, tune, experiments; zoo, screen; Phase 6: boost, tune_boost, fit_boost, oof
+│   └── policy/                    Phase 7: three-way rules, review economics, conformal zone, metrics, E1–E7, test-fold guard
+├── tests/                         194 unit tests (run without the data)
 └── monitoring/                    (Phase 9)
 ```
 
@@ -154,7 +164,15 @@ make baselines     # approve everyone, external-score rule, WoE scorecards; scor
 make tune          # Phase 5: 40 Optuna trials, 5-fold CV inside the training fold (about 1 h on 2 cores; resumable)
 make experiments   # Phase 5: 12 candidates x 5 seeds, scored once on validation (reports/experiments.md; MLflow in data/models/)
 make screen        # Phase 5: nine families on a sample, curves and tuning of the best three (reports/screening.md)
-make check-reports # regenerate a report in a temporary folder and compare it with the committed one
+bash scripts/setup_lock_env.sh     # Phase 6 on: .venv-lock, the reference environment (Python 3.10.12, locked versions; D104)
+python scripts/check_platform.py   # Phase 6: does this machine reproduce the LightGBM / XGBoost fits? (reports/platform_check.md)
+make tune-boost    # Phase 6: tune XGBoost or CatBoost, 40 trials of 5-fold CV (ARGS="--lib catboost"; resumable)
+make fit-boost     # Phase 6: the four XGBoost / CatBoost candidates, five seeds each (resumable)
+make oof           # Phase 6: out-of-fold training predictions of the LightGBM candidates (calibration check, D93)
+make evaluate      # Phase 6: calibration, the D73 choice of eight candidates, reason codes, audit (reports/evaluation.md)
+make policy        # Phase 7: cutoff, review band, E1-E4, E6, E7, D53 rule on out-of-fold predictions (reports/decision_policy.md)
+make policy-test   # Phase 7: the ONE look at the test fold; refuses until the policy is frozen, and a second time (D92)
+make check-reports ARGS="baselines experiments evaluation decision_policy"   # regenerate and compare with the committed reports
 make test lint     # unit tests and static checks (no data needed)
 make lock          # rewrite requirements-lock.txt from the installed environment
 ```
@@ -171,8 +189,8 @@ make lock          # rewrite requirements-lock.txt from the installed environmen
 | 3 Pipeline | ✅ | [Features report](reports/features.md): cleaning, person-grouped locked split, 158 features, shapes, preprocessor |
 | 4 Baselines | ✅ reviewed | [Baselines](reports/baselines.md): stage C scorecard +8.3% [+6.8%, +9.8%] over approving everyone ([ADR 0005](docs/decisions/0005-baselines-and-scorecard.md)); [feature selection](reports/feature_selection.md); [Phase 4 report](docs/07_phase4_report.md); gates for later phases: [ADR 0006](docs/decisions/0006-targets-and-fairness-gates.md) |
 | 5 Models | ✅ complete | [Experiments](reports/experiments.md): LightGBM stage C +12.9% [+11.0%, +14.8%]; logistic regression and MLP on all features +10.8%; table ablation, reduced-proxy and monotone variants ([ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md), [Phase 5 report](docs/09_phase5_report.md), [review](docs/10_manager_review_phase5.md)) |
-| 6 Evaluation | planned ([ADR 0009](docs/decisions/0009-phase6-plan.md)) | Full-data XGBoost and CatBoost, then eight stage C candidates chosen by the fairness rule on validation; calibration check, SHAP reason codes by group, fairness audit, slices, error analysis, model card |
-| 7 Decision policy | | Profit curve, cutoff, review band, D53 rule; experiments E1–E7; the age gate on the whole system; **the test fold scored once** (D92) |
+| 6 Evaluation | ✅ complete | [Evaluation](reports/evaluation.md): eight stage C candidates level on profit; **CatBoost C** chosen by the fairness rule and frozen, +12.5% [+10.7%, +14.4%]; calibration, SHAP reason codes, fairness audit, slices, error analysis ([ADR 0009](docs/decisions/0009-phase6-plan.md)–[0011](docs/decisions/0011-phase6-results-and-close-out.md), [Phase 6 report](docs/14_phase6_report.md), [model card](docs/model_card.md)) |
+| 7 Decision policy | 🔄 in progress ([ADR 0012](docs/decisions/0012-phase7-plan.md)) | [Decision policy](reports/decision_policy.md): profit curve, cutoff, review band, D53 rule, E1–E4, E6, E7 on out-of-fold predictions; owner decisions; validation confirmation; **the test fold scored once** (D92) |
 | 8 Deployment | | FastAPI `/score`, Docker, one AWS deployment |
 | 9 Monitoring | | PSI drift, approval-rate and fairness alerts, runbook |
 | 10 Iteration | | Challenger model, reject-inference discussion, model-risk pack |

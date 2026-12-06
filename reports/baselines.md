@@ -101,21 +101,19 @@ Ratios below 0.8 are in bold. The gate is the ratio among people who repay (D73)
 
 ## Decline reasons (stage C scorecard)
 
-Points lost are measured against the median training applicant (D75), so a value held by most applicants is never cited. Of 5,722 declines, 100.0% have at least one reason that may be shown, 4.0 on average (up to 4, D16). For 0.3% the largest single loss of points is in the never-shown bureau group, and that group accounts for 7.6% of all points lost by declined applicants. Those declines need the Phase 7 rule of D53 (for example manual review).
+Points lost are measured against the median training applicant (D75), so a value held by most applicants is never cited. Of 5,722 declines, 100.0% have at least one reason that may be shown, 4.0 on average (up to 4, D16). For 0.1% the largest single loss of points is in the never-shown bureau group, and that group accounts for 7.6% of all points lost by declined applicants. Those declines need the Phase 7 rule of D53 (for example manual review).
 
 | Reason group | Share of declines citing it |
 | --- | --- |
-| external_scores | 94.7% |
-| employment | 68.9% |
-| financed_above_price | 55.1% |
-| INST_LATE_SHARE | 39.7% |
-| PREV_REFUSED_SHARE | 33.1% |
-| INST_LATE_SHARE_1Y | 32.3% |
-| repayment_burden | 26.4% |
-| CC_UTIL_LATEST_MEAN | 19.2% |
-| region | 16.4% |
-| loan_size | 10.9% |
-| PREV_LAST_REFUSAL_DAYS | 1.5% |
+| external_scores | 95.4% |
+| employment | 70.9% |
+| payment_history | 58.2% |
+| financed_above_price | 56.6% |
+| earlier_refusals | 37.0% |
+| repayment_burden | 29.3% |
+| card_use | 19.2% |
+| region | 17.2% |
+| loan_size | 13.3% |
 
 ## Stage C scorecard: points
 

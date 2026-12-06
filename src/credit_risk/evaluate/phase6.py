@@ -344,8 +344,12 @@ def run(rehearse: bool, ids: list[str] | None, time_budget: float | None, out_di
         a = np.asarray(r["approve"][i] if i in r["approve"] else base_pol[i][0], dtype=bool)
         fair[i] = {"gender": audit.group_ratios(a, v.y, au.GENDER), "age_band": audit.group_ratios(a, v.y, au.AGE_BAND),
                    "under_25_vs": audit.pairwise_ratios(a, v.y, au.AGE_BAND, "<25")}
-    proxy_cols = [g for g in ("external_scores", "employment", "DAYS_ID_PUBLISH", "DAYS_REGISTRATION") if g in G]
-    proxies = audit.proxy_by_group(G, au.AGE_BAND, proxy_cols)
+    proxy_src = G.copy()                      # D96 by reason group; the two date features straight from SHAP, since
+    for f in ("DAYS_ID_PUBLISH", "DAYS_REGISTRATION"):   # Phase 7 put each in a one-feature named group (D117)
+        if f not in proxy_src and f in sh[seeds[0]]:
+            proxy_src[f] = sh[seeds[0]][f].to_numpy(dtype="float64")
+    proxy_cols = [g for g in ("external_scores", "employment", "DAYS_ID_PUBLISH", "DAYS_REGISTRATION") if g in proxy_src]
+    proxies = audit.proxy_by_group(proxy_src, au.AGE_BAND, proxy_cols)
     org = sh[seeds[0]].get("ORGANIZATION_TYPE")
     xna = v.X.ORGANIZATION_TYPE.astype(str).eq("XNA").to_numpy()
     proxy_rec = {"mean_by_band": proxies.round(4).to_dict(orient="index"),
