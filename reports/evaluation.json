@@ -5602,47 +5602,34 @@
   "declines": 5591,
   "share_with_reason": 1.0,
   "mean_reasons": 4.0,
-  "share_flagged": 0.07440529422285816,
+  "share_flagged": 0.05616168842783044,
   "top_reason_share": {
-   "external_scores": 0.8136,
-   "repayment_burden": 0.0435,
-   "CC_UTIL_LATEST_MEAN": 0.0358,
-   "employment": 0.0215,
-   "POS_REMAINING_INSTALMENTS_SUM": 0.0165,
-   "PREV_TERM_MEAN": 0.0143,
-   "INST_LATE_SHARE_1Y": 0.0129,
-   "financed_above_price": 0.0109,
-   "CC_BALANCE_LATEST_SUM": 0.0079,
-   "INST_UNDERPAID_SHARE": 0.0055,
-   "PREV_APPROVED_CREDIT_MEAN": 0.0054,
-   "PREV_REFUSED_SHARE": 0.0027,
-   "DAYS_REGISTRATION": 0.0018,
-   "POS_DPD_12M_MAX": 0.0016,
-   "social_circle": 0.0016,
-   "DAYS_ID_PUBLISH": 0.0011,
-   "INST_LATE_DAYS_MAX": 0.0009,
-   "CC_CARD_COUNT": 0.0005,
-   "CC_MONTHS_COUNT": 0.0004,
-   "INST_UNPAID_COUNT": 0.0004,
-   "POS_MONTHS_COUNT": 0.0004,
-   "INST_LATE_SHARE": 0.0004,
-   "PREV_ASKED_VS_GRANTED_MEAN": 0.0002,
-   "region": 0.0002,
-   "CC_DRAWINGS_MEAN": 0.0002,
-   "OWN_CAR_AGE": 0.0002
+   "external_scores": 0.7471,
+   "card_use": 0.0826,
+   "payment_history": 0.0723,
+   "repayment_burden": 0.0247,
+   "earlier_loans": 0.0161,
+   "earlier_loan_terms": 0.015,
+   "open_loans": 0.0125,
+   "earlier_refusals": 0.0104,
+   "employment": 0.0093,
+   "financed_above_price": 0.0073,
+   "address_stability": 0.0014,
+   "social_circle": 0.0011,
+   "region": 0.0002
   },
   "would_be_cited": {
-   "education": 0.0008942944017170453
+   "education": 0.015381863709533178
   },
   "seed_agreement": {
    "vs_first_seed": [
+    0.9593990341620462,
+    0.9572527275979252,
     0.9585047397603291,
-    0.9599356108030763,
-    0.9604721874441066,
-    0.958862457521016
+    0.9590413164013594
    ],
-   "mean": 0.959443748882132,
-   "all_seeds_agree": 0.9195135038454659
+   "mean": 0.958549454480415,
+   "all_seeds_agree": 0.9177249150420318
   }
  },
  "errors": {
@@ -6065,8 +6052,8 @@
    {
     "id": 183324,
     "pred": 0.010023435459778124,
-    "dominant_group": "repayment_burden",
-    "contribution": -0.3196362806484103,
+    "dominant_group": "earlier_loans",
+    "contribution": -0.4845815034932457,
     "external_scores_available": "1 of 3",
     "external_score_level": "middle third",
     "bureau_record": "bureau record",
@@ -6261,8 +6248,8 @@
    {
     "id": 173837,
     "pred": 0.01200374568475056,
-    "dominant_group": "external_scores",
-    "contribution": -0.23645547591149807,
+    "dominant_group": "earlier_loan_terms",
+    "contribution": -0.25549012422561646,
     "external_scores_available": "2 of 3",
     "external_score_level": "middle third",
     "bureau_record": "bureau record",
@@ -6289,8 +6276,8 @@
    {
     "id": 256766,
     "pred": 0.012436790080237677,
-    "dominant_group": "education",
-    "contribution": -0.1757274568080902,
+    "dominant_group": "payment_history",
+    "contribution": -0.19531455845572054,
     "external_scores_available": "2 of 3",
     "external_score_level": "middle third",
     "bureau_record": "thin file",
@@ -6429,8 +6416,8 @@
    {
     "id": 417618,
     "pred": 0.0134433145591915,
-    "dominant_group": "POS_MONTHS_COUNT",
-    "contribution": -0.18769051134586334,
+    "dominant_group": "earlier_loans",
+    "contribution": -0.37119659630116075,
     "external_scores_available": "1 of 3",
     "external_score_level": "middle third",
     "bureau_record": "thin file",
@@ -6512,12 +6499,13 @@
    }
   ],
   "approved_defaulters_by_group": {
-   "external_scores": 40,
+   "external_scores": 39,
    "employment": 3,
-   "repayment_burden": 3,
    "credit_bureau_history": 2,
-   "education": 1,
-   "POS_MONTHS_COUNT": 1
+   "earlier_loans": 2,
+   "repayment_burden": 2,
+   "earlier_loan_terms": 1,
+   "payment_history": 1
   },
   "declined_repayers_context": {
    "external_scores_available": {
@@ -6728,8 +6716,8 @@
    {
     "id": 132493,
     "pred": 0.8327600689003052,
-    "dominant_group": "external_scores",
-    "contribution": 1.1740366406738758,
+    "dominant_group": "card_use",
+    "contribution": 1.350660227239132,
     "external_scores_available": "2 of 3",
     "external_score_level": "low (bottom third)",
     "bureau_record": "bureau record",
@@ -6798,8 +6786,8 @@
    {
     "id": 211240,
     "pred": 0.7370329318168491,
-    "dominant_group": "external_scores",
-    "contribution": 0.6306723961606622,
+    "dominant_group": "card_use",
+    "contribution": 0.8133247308433056,
     "external_scores_available": "2 of 3",
     "external_score_level": "low (bottom third)",
     "bureau_record": "thin file",
@@ -6840,8 +6828,8 @@
    {
     "id": 181548,
     "pred": 0.7174319819059689,
-    "dominant_group": "external_scores",
-    "contribution": 1.1564050242304802,
+    "dominant_group": "card_use",
+    "contribution": 1.4617862151935697,
     "external_scores_available": "3 of 3",
     "external_score_level": "low (bottom third)",
     "bureau_record": "bureau record",
@@ -6854,8 +6842,8 @@
    {
     "id": 271817,
     "pred": 0.7076117053804876,
-    "dominant_group": "external_scores",
-    "contribution": 0.6498492136597633,
+    "dominant_group": "payment_history",
+    "contribution": 1.875129705411382,
     "external_scores_available": "1 of 3",
     "external_score_level": "low (bottom third)",
     "bureau_record": "thin file",
@@ -6868,8 +6856,8 @@
    {
     "id": 407111,
     "pred": 0.7030271825814703,
-    "dominant_group": "external_scores",
-    "contribution": 0.8420935235917568,
+    "dominant_group": "payment_history",
+    "contribution": 1.1052407005918212,
     "external_scores_available": "2 of 3",
     "external_score_level": "low (bottom third)",
     "bureau_record": "thin file",
@@ -6910,8 +6898,8 @@
    {
     "id": 225469,
     "pred": 0.6917921580976221,
-    "dominant_group": "INST_LATE_SHARE_1Y",
-    "contribution": 0.6480560898780823,
+    "dominant_group": "payment_history",
+    "contribution": 1.802266943064751,
     "external_scores_available": "3 of 3",
     "external_score_level": "low (bottom third)",
     "bureau_record": "bureau record",
@@ -7008,8 +6996,8 @@
    {
     "id": 230816,
     "pred": 0.6633574489639497,
-    "dominant_group": "external_scores",
-    "contribution": 1.2849458204582334,
+    "dominant_group": "payment_history",
+    "contribution": 1.3123237005784176,
     "external_scores_available": "2 of 3",
     "external_score_level": "low (bottom third)",
     "bureau_record": "bureau record",
@@ -7092,8 +7080,8 @@
    {
     "id": 358610,
     "pred": 0.648689443319457,
-    "dominant_group": "external_scores",
-    "contribution": 0.7705219972413033,
+    "dominant_group": "earlier_refusals",
+    "contribution": 0.8264434927841648,
     "external_scores_available": "3 of 3",
     "external_score_level": "low (bottom third)",
     "bureau_record": "bureau record",
@@ -7385,9 +7373,11 @@
    }
   ],
   "declined_repayers_by_group": {
-   "external_scores": 42,
+   "external_scores": 35,
    "credit_bureau_history": 7,
-   "INST_LATE_SHARE_1Y": 1
+   "payment_history": 4,
+   "card_use": 3,
+   "earlier_refusals": 1
   }
  },
  "decline_rate_cap": 0.1
