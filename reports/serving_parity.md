@@ -16,6 +16,13 @@ Served: `cat_C-s42/policy-a524b440/bundle-aa8cfa983572`.
 
 **All pass: yes.**
 
+## Auto-approval by group on validation (a reference for batch scoring and Phase 9; not the D73 gate)
+
+| Group | Auto-approval rate | Lowest / highest |
+| --- | --- | --- |
+| gender | F 87.3%, M 81.1% | 0.930 |
+| age_band | 25-34 77.6%, 35-44 85.3%, 45-54 88.0%, 55-64 92.4%, 65+ 98.8%, <25 69.1% | 0.700 |
+
 ## Routes on validation
 
 | Route | Applicants |

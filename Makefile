@@ -4,7 +4,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch check-reports lock phase3 test lint
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -119,6 +119,9 @@ serve:  ## Phase 8: run the API locally (needs CREDIT_RISK_API_KEY; ARGS="--port
 
 serve-check:  ## Phase 8: 2,000 validation applicants through the API against the Phase 7 reference -> reports/api_check.md (D135; ARGS="--url http://host:port" for a running service)
 	$(PY) -m credit_risk.serve.api_check $(ARGS)
+
+score-batch:  ## Phase 8: score a folder of Kaggle-schema tables offline (default: application_test) -> reports/batch_<label>.md (D140)
+	$(PY) -m credit_risk.serve.batch $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

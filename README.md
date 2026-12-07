@@ -27,6 +27,8 @@ gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c
 > Phase 7's ([serving parity](reports/serving_parity.md)). Step 2 adds the FastAPI service (`/score`, `/review`), with
 > strict inputs and a decision log that keeps the model's inputs and the reviewers' outcomes; 2,000 validation
 > applicants sent through it get exactly the reference's PD, decision and reasons ([API check](reports/api_check_local.md)).
+> Step 3 scores folders offline on the same code path; Kaggle's 48,744 unlabelled applications score at about 9,000
+> per second, with a decision mix close to validation's ([batch report](reports/batch_application_test.md)).
 > Earlier Phase 5 documents:
 > [Phase 5 report](docs/09_phase5_report.md), [Phase 5 review](docs/10_manager_review_phase5.md),
 > [ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md) (D76–D84), [model screening](reports/screening.md)
@@ -144,7 +146,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── 01_problem_brief.md, 02_ml_formulation.md
 │   ├── 04–25_*.md                 phase reports, manager reviews, progress notes, the Phase 7 records and the Phase 8 records, in order
 │   ├── model_card.md              the chosen model: data, performance, fairness, limitations
-│   ├── decision_log.md            D01–D155
+│   ├── decision_log.md            D01–D156
 │   └── decisions/                 architecture decision records 0001–0013
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
 ├── reports/                       EDA summary, leakage table, features, baselines, experiments, screening, evaluation, decision policy, serving parity, figures
@@ -155,8 +157,8 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── evaluate/                  profit with paired bootstrap intervals; Phase 6: calibration, reason codes, fairness audit, evaluation
 │   ├── models/                    baselines (rule, WoE scorecard); Phase 5: gbm, sk, tune, experiments; zoo, screen; Phase 6: boost, tune_boost, fit_boost, oof
 │   ├── policy/                    Phase 7: three-way rules, review economics, conformal zone, metrics, E1–E7, test-fold guard
-│   └── serve/                     Phase 8: raw records -> features, release bundle, scorer, parity gate, API, decision log
-├── tests/                         240 unit tests (run without the data)
+│   └── serve/                     Phase 8: raw records -> features, release bundle, scorer, parity gate, API, decision log, batch
+├── tests/                         243 unit tests (run without the data)
 └── monitoring/                    (Phase 9)
 ```
 
@@ -193,6 +195,7 @@ make serve-parity  # Phase 8: release gate on training + validation (reports/ser
 make serve-latency # Phase 8: in-process latency, 1,000 applicants one at a time (reports/serving_latency.md)
 make serve         # Phase 8: the API (needs CREDIT_RISK_API_KEY; ARGS="--workers 2")
 make serve-check   # Phase 8: 2,000 validation applicants through the API against the reference (ARGS="--url ..." for a running service)
+make score-batch   # Phase 8: score a folder offline on the API's code path (default: Kaggle's application_test)
 make check-reports ARGS="baselines experiments evaluation decision_policy serving_parity"   # regenerate and compare with the committed reports
 make test lint     # unit tests and static checks (no data needed)
 make lock          # rewrite requirements-lock.txt from the installed environment
@@ -212,7 +215,7 @@ make lock          # rewrite requirements-lock.txt from the installed environmen
 | 5 Models | ✅ complete | [Experiments](reports/experiments.md): LightGBM stage C +12.9% [+11.0%, +14.8%]; logistic regression and MLP on all features +10.8%; table ablation, reduced-proxy and monotone variants ([ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md), [Phase 5 report](docs/09_phase5_report.md), [review](docs/10_manager_review_phase5.md)) |
 | 6 Evaluation | ✅ complete | [Evaluation](reports/evaluation.md): eight stage C candidates level on profit; **CatBoost C** chosen by the fairness rule and frozen, +12.5% [+10.7%, +14.4%]; calibration, SHAP reason codes, fairness audit, slices, error analysis ([ADR 0009](docs/decisions/0009-phase6-plan.md)–[0011](docs/decisions/0011-phase6-results-and-close-out.md), [Phase 6 report](docs/14_phase6_report.md), [model card](docs/model_card.md)) |
 | 7 Decision policy | ✅ complete | [Test result](reports/test_result.md): **+14.8% [+13.2%, +16.5%]** on the test fold, read once; every gate passes, age by the 0.75 fallback. [Decision policy](reports/decision_policy.md) (E1–E4, E6, E7, E3b, validation), [Phase 7 report](docs/22_phase7_report.md), [ADR 0012](docs/decisions/0012-phase7-plan.md) |
-| 8 Deployment | 🚧 step 2 of 8 | [Serving parity](reports/serving_parity.md): scoring core, release bundle, parity gate passed on 261,384 applicants; FastAPI service with decision log and review endpoint ([API check](reports/api_check_local.md), [latency](reports/serving_latency.md)); next the batch CLI, MLflow registry, Docker, one AWS deployment ([ADR 0013](docs/decisions/0013-phase8-plan.md), [progress](docs/24_phase8_progress.md)) |
+| 8 Deployment | 🚧 step 3 of 8 | [Serving parity](reports/serving_parity.md): scoring core, release bundle, parity gate passed on 261,384 applicants; FastAPI service with decision log and review endpoint ([API check](reports/api_check_local.md), [latency](reports/serving_latency.md)); batch scoring ([application_test](reports/batch_application_test.md)); next the MLflow registry, Docker, one AWS deployment ([ADR 0013](docs/decisions/0013-phase8-plan.md), [progress](docs/24_phase8_progress.md)) |
 | 9 Monitoring | | PSI drift, approval-rate and fairness alerts, runbook |
 | 10 Iteration | | Challenger model, reject-inference discussion, model-risk pack |
 

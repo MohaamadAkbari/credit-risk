@@ -151,22 +151,33 @@ def build_features(tables: dict[str, pd.DataFrame], ids=None) -> pd.DataFrame:
     return pd.concat([blocks[n] for n in STAGES["C"]], axis=1)
 
 
+def read_table(folder: Path, name: str, cols: list[str], key: str, ids: list[int]) -> pd.DataFrame:
+    """One table's rows whose `key` is in `ids`, from `name`.parquet, or else `name`.csv (read in chunks)."""
+    folder = Path(folder)
+    if (folder / f"{name}.parquet").exists():
+        import pyarrow.parquet as pq
+        return pq.read_table(folder / f"{name}.parquet", columns=cols, filters=[(key, "in", ids)]).to_pandas()
+    if (folder / f"{name}.csv").exists():
+        want = set(ids)
+        parts = [c[c[key].isin(want)] for c in pd.read_csv(folder / f"{name}.csv", usecols=cols, chunksize=1_000_000,
+                                                            low_memory=False)]
+        return pd.concat(parts, ignore_index=True)[cols] if parts else pd.DataFrame(columns=cols)
+    raise FileNotFoundError(f"neither {name}.parquet nor {name}.csv in {folder}")
+
+
 def read_interim(interim: Path, ids, schema: dict, application_table: str = APPLICATION) -> dict[str, pd.DataFrame]:
-    """The rows of the applicants `ids` in every source table of data/interim, normalised (batch scoring, parity).
-    `application_table="application_test"` reads Kaggle's unlabelled applications instead (D140)."""
-    import pyarrow.parquet as pq
+    """The rows of the applicants `ids` in every source table of a folder in the Kaggle schema, normalised: data/interim
+    (Parquet) or the raw Kaggle CSVs, which give the same values (interim only narrowed the types, as `normalise`
+    does). `application_table="application_test"` reads Kaggle's unlabelled applications instead (D140)."""
     ids = [int(i) for i in ids]
     out = {}
     for table, (key, cols) in TABLES.items():
         if table == "bureau_balance":
             continue
         src = application_table if table == APPLICATION else table
-        t = pq.read_table(Path(interim) / f"{src}.parquet", columns=cols, filters=[(key, "in", ids)])
-        out[table] = normalise(table, t.to_pandas(), schema)
+        out[table] = normalise(table, read_table(interim, src, cols, key, ids), schema)
     bkeys = [int(k) for k in out["bureau"]["SK_ID_BUREAU"].unique()]
-    cols = TABLES["bureau_balance"][1]
-    bb = pq.read_table(Path(interim) / "bureau_balance.parquet", columns=cols,
-                       filters=[("SK_ID_BUREAU", "in", bkeys)]).to_pandas() if bkeys else None
+    bb = read_table(interim, "bureau_balance", TABLES["bureau_balance"][1], "SK_ID_BUREAU", bkeys) if bkeys else None
     out["bureau_balance"] = normalise("bureau_balance", bb, schema)
     return out
 
@@ -200,3 +211,24 @@ def contract_counts(tables: dict[str, pd.DataFrame], schema: dict) -> pd.Series:
         return pd.Series(0, index=ids, dtype=int)
     allp = pd.concat(parts)
     return allp.groupby("SK_ID_CURR")["out_of_contract"].sum().reindex(ids, fill_value=0).astype(int)
+
+
+def out_of_contract_columns(tables: dict[str, pd.DataFrame], schema: dict) -> dict[str, int]:
+    """How many values of each column fall outside the recorded release ("table.column" -> count; non-zero only)."""
+    out = {}
+    for table, df in tables.items():
+        for c, spec in schema[table]["columns"].items():
+            if c in IDS or c not in df or not len(df):
+                continue
+            v = df[c]
+            if spec["type"] == "string":
+                n = int((v.notna() & ~v.astype(object).isin(spec["levels"])).sum())
+            else:
+                x = v.to_numpy(dtype="float64")
+                lo = -np.inf if spec.get("min") is None else spec["min"]
+                hi = np.inf if spec.get("max") is None else spec["max"]
+                with np.errstate(invalid="ignore"):
+                    n = int(((x < lo - 1e-6 * abs(lo)) | (x > hi + 1e-6 * abs(hi))).sum())
+            if n:
+                out[f"{table}.{c}"] = n
+    return out

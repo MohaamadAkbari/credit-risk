@@ -1,10 +1,90 @@
 # P01 Credit Default Risk — Phase 8 progress
 
 *6 December 2026. Engineer's running note for Phase 8 on `feature/phase8-deploy`. Plan: ADR 0013 (D132–D146) with the
-manager's amendments D147–D153 (`docs/25_manager_review_phase8.md`). Step 1 is committed (`613ea2e`); steps 1b and 2
-(below, newest first) are uncommitted. Numbers: `reports/serving_parity.md`, `reports/serving_latency.md`,
-`reports/api_check_local.md`. Everything uses training and validation applicants only; the test fold was not read
-(D92, D132).*
+manager's amendments D147–D153 (`docs/25_manager_review_phase8.md`). Committed: step 1 (`613ea2e`), steps 1b and 2
+(`8f94668`). Step 3 (below; newest first) is uncommitted. Numbers: `reports/serving_parity.md`,
+`reports/serving_latency.md`, `reports/api_check_local.md`, `reports/batch_application_test.md`. Everything uses
+training and validation applicants, or Kaggle's unlabelled `application_test`; the test fold was not read (D92, D132).*
+
+**Installing into `.venv-lock`:** it was made with uv and has no `pip` of its own, so a plain `pip install` goes to
+another Python. Always `uv pip install --python .venv-lock/bin/python …` (manager, 6 Dec). The commands below do.
+
+## Step 3 (6 December, night): batch scoring, and Kaggle's unlabelled applications
+
+**Done when (manager review): decision mix and flags reported; batch equals API on a sample. Met.**
+
+`make score-batch` (`credit_risk.serve.batch`) scores a folder of tables in the Kaggle schema, Parquet (as
+`data/interim`) or CSV (as the raw download), with the API's `Scorer`: the applicants' rows are read once, then scored
+in chunks. It writes one decision row per applicant to `data/models/phase8/batch/<label>_decisions.parquet` (PD,
+decision, route, notice reasons, risk factors, out-of-contract count, model version; gender, age band and thin file
+beside them for monitoring, read apart from the scored records, D137) and a report, `reports/batch_<label>.md`.
+
+**Kaggle's `application_test`** (48,744 applicants, no outcomes; `reports/batch_application_test.md`):
+
+| | `application_test` | Validation (served) |
+| --- | --- | --- |
+| Auto-approve | 87.83% | 85.18% |
+| Review | 3.81% | 5.14% |
+| Decline | 8.36% | 9.68% |
+| Mean PD | 7.34% | 7.94% |
+| Applicants with a value outside the recorded release | 7 (0.01%) | 0 |
+| Auto-approval, lowest age band over highest | 0.685 | 0.700 |
+| Auto-approval, lower gender over higher | 0.934 | 0.930 |
+
+| Check | Result |
+| --- | --- |
+| 200 applicants sent one at a time through the API against the batch (PD, decision, route, reasons) | **200 identical** |
+| D145 (6): decline share within 2 points of validation's | **Held** (−1.32 points) |
+| D145 (6): under 1% of applicants out of contract | **Held** (0.01%) |
+| Raw Kaggle CSVs against `data/interim`, first 2,000 applicants (run once on the VM) | PD, decisions and out-of-contract counts identical |
+| Throughput | 48,744 applicants in 8 s on the VM (about 9,000 per second scored in batches) |
+
+### What step 3 found
+
+1. **The unlabelled population looks a little safer to the model than validation**: mean PD 7.34% against 7.94%,
+   2.6 points more auto-approvals, 1.3 points fewer declines and reviews. The review band is a money threshold, so a
+   safer population sends fewer files to review (3.8% against 5.1%). It is what Phase 9's drift monitoring is for;
+   nothing here changes a setting (D132).
+2. **The age gap in auto-approval is about the same as validation's** (0.685 against 0.700, lowest band over
+   highest; under-25s 67.4% against 69.1%). This is the plain approval ratio, measurable without outcomes; the D73
+   gate (among repayers) cannot be measured on this population. Phase 9 needs both.
+3. **Almost nothing is out of contract**: 9 values in 7 applicants, all in the application form (three social-circle
+   counts outside training's range, the region rating of −1 that D60 found, and five single values). None in the
+   history tables.
+4. **No applicant exceeds the API's size limits** (D148), so the limits would not have refused any of these
+   applications.
+
+### Code added or changed
+
+| File | What |
+| --- | --- |
+| `src/credit_risk/serve/batch.py` | `make score-batch`: read once, score in chunks, decisions file, report, the API sample check |
+| `src/credit_risk/serve/records.py` | `read_table`: Parquet or CSV in the Kaggle schema; `out_of_contract_columns` |
+| `src/credit_risk/serve/parity.py` | Auto-approval by gender and age band on validation, the like-for-like reference for batches (deterministic; still in `check-reports`, which reproduces) |
+| `tests/test_batch.py` | 3 tests: batch equals the scorer and does not depend on chunk size; CSV input scores exactly like Parquet; out-of-contract counts per column |
+| `Makefile` | `score-batch` |
+
+Lint clean; **243 tests pass** (240 before).
+
+### Needed now
+
+**From you:** commit on the Mac. `check-reports` must say "reproduces" five times. `serving_parity` changed: it now has
+the auto-approval table.
+
+```bash
+source .venv-lock/bin/activate
+python -m pytest -q && python -m ruff check src scripts tests          # 243 tests
+make check-reports ARGS="baselines experiments evaluation decision_policy serving_parity"   # five times "reproduces"
+make score-batch               # optional: regenerates reports/batch_application_test.md on the Mac (about 10 s)
+git add -A
+git commit -m "Phase 8 step 3: batch scoring on the API's code path; application_test scored"
+git push
+```
+
+Still open (D146): how long to keep the decision log and the design load (defaults in `configs/serving.yaml`).
+
+**Next:** the manager's code review of the API, the decision log and the batch (✓ in the plan), then step 4 (MLflow
+registration, on the Mac).
 
 ## Steps 1b and 2 (6 December, evening): the fixes, and the API
 
@@ -103,7 +183,7 @@ not needed, and it sits on the path the parity gate protects, so I left it.
 
 Lint clean; **239 tests pass** (215 before), also with deprecation warnings turned into errors.
 
-### Needed now
+### Needed then (done: commit `8f94668`; see the uv note at the top)
 
 **From you:**
 1. Commit on the Mac (commands below). `write_lock.py --check` must be silent and `check-reports` must say
@@ -117,7 +197,8 @@ Lint clean; **239 tests pass** (215 before), also with deprecation warnings turn
 
 ```bash
 source .venv-lock/bin/activate
-pip install -r requirements-lock.txt && pip install -e ".[dev,models,serve]" --no-deps   # adds httpx2 and two others
+uv pip install --python .venv-lock/bin/python -r requirements-lock.txt   # adds httpx2 and two others
+uv pip install --python .venv-lock/bin/python -e ".[dev,models,serve]" --no-deps
 python scripts/write_lock.py --check                                   # silent = the hand-added pins match
 python -m pytest -q && python -m ruff check src scripts tests          # 240 tests (one added by the manager, docs/25 addendum)
 make check-reports ARGS="baselines experiments evaluation decision_policy serving_parity"   # five times "reproduces"
@@ -164,7 +245,7 @@ The Phase 7 closing review (`docs/23_phase7_closing_review.md`) left three items
 | 1 Scoring core: `credit_risk.serve` (records, bundle, scorer, parity); `make bundle`, `make serve-parity` | **Done; every gate passes** |
 | 1b Manager's fixes (D148–D150, findings 6, 8) | **Done** |
 | 2 API, decision log, review endpoint | **Done** (see the top of this note) |
-| 3 Batch CLI; score `application_test` | Next |
+| 3 Batch CLI; score `application_test` | **Done** (top of this note) |
 | 4 MLflow registration | — |
 | 5 Container (arm64, amd64), CI | — |
 | 6 AWS (owner runs it) | Needs D146 decisions |

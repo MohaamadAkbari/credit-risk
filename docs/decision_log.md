@@ -304,6 +304,7 @@ ADR 0013, written before the serving code was judged on any full population. D14
 | D153 | **AWS:** Fargate arm64 confirmed; amd64 image must pass the 2,000-applicant parity check first; teardown script written and tested before the first deployment; budget alarm | CI and most alternative hosts are amd64; an unbounded bill is the main operational risk | arm64 only | Accepted (manager, 6 Dec) |
 | D154 | **A `serve` extra (FastAPI, Uvicorn, httpx2) in `pyproject.toml` and in the lock's closure** (`scripts/write_lock.py`); the three new pins (`httpx2`, `httpcore2`, `truststore`) added by hand from the VM and confirmed on the Mac by `write_lock.py --check` | The locked Starlette (1.7) asks for `httpx2` for its test client; the service's dependencies belong in the lock | `httpx` (deprecated by Starlette) | Accepted (engineer, 6 Dec) |
 | D155 | **API contract details:** one object per applicant with the raw records keyed by Kaggle table name and `application` for the form; unknown fields refused (a typo would otherwise be dropped and scored as missing); child rows may omit `SK_ID_CURR`; a UUID decision id per applicant; a review is accepted once, only for a decision that went to review (409 otherwise) | Strictness of D148 applied to names as well as types; one outcome per reviewed file keeps the catch-rate data clean | Ignore unknown fields; allow repeated reviews | Accepted (engineer, 6 Dec); for the manager's code review |
+| D156 | **Batch scoring trusts typed files, not JSON:** Parquet or CSV in the Kaggle schema, normalised as in the API; key checks apply; the API's size limits are counted, not enforced; gender, age band and thin file are read apart from the scored records and written beside the decisions for monitoring only (D137); auto-approval by gender and age band on validation is added to `reports/serving_parity.md` as the like-for-like reference | One code path for scoring (D140) without refusing offline data the API would refuse for size; Phase 9 needs group approval rates on traffic without outcomes | Send batches through the JSON checks | Accepted (engineer, 6 Dec); for the manager's code review |
 
 ## Open items
 
@@ -384,3 +385,7 @@ ADR 0013, written before the serving code was judged on any full population. D14
    the model's inputs (D147), notice reasons and risk factors (D151) and the review endpoint. Through the API, 2,000
    validation applicants match the reference exactly (`reports/api_check_local.md`). D154, D155. Next: step 3, then
    the manager's code review.
+24. **Phase 8 step 3 done (6 Dec):** `make score-batch` on the API's code path (D140, D156); Kaggle's `application_test`
+   (48,744, no outcomes) scored: 87.8% auto-approved, 3.8% reviewed, 8.4% declined (validation 85.2 / 5.1 / 9.7), mean
+   PD 7.3% (7.9%); 0.01% out of contract; 200 applicants through the API equal the batch. D145 (6) held. Next: the
+   manager's code review of the API, the log and the batch; then step 4 (MLflow).

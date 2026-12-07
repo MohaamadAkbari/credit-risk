@@ -150,7 +150,18 @@ def compare_decisions(valid: pd.DataFrame, ref: dict, scorer: Scorer) -> tuple[d
     return dec, rsn
 
 
-def summarise(chunk_res: list[dict], ref: dict, scorer: Scorer) -> dict:
+def approval_by_group(decision: pd.Series, groups: pd.DataFrame) -> dict:
+    """Auto-approval rate by gender and age band, and the lowest group over the highest. A reference for batch scoring
+    without outcomes (credit_risk.serve.batch) and for Phase 9; not the D73 gate (that is among repayers)."""
+    j = pd.DataFrame({"approve": (decision == "approve").to_numpy()}, index=decision.index).join(groups)
+    res = {}
+    for g in ("gender", "age_band"):
+        r = j.dropna(subset=[g]).groupby(g)["approve"].mean()
+        res[g] = {"rates": {k: float(v) for k, v in r.items()}, "ratio": float(r.min() / r.max())}
+    return res
+
+
+def summarise(chunk_res: list[dict], ref: dict, scorer: Scorer, audit: pd.DataFrame | None = None) -> dict:
     valid = pd.concat([c["decisions"] for c in chunk_res if c["fold"] == "valid"]).set_index("SK_ID_CURR")
     mism: dict = {}
     for c in chunk_res:
@@ -162,9 +173,13 @@ def summarise(chunk_res: list[dict], ref: dict, scorer: Scorer) -> dict:
     dec, rsn = compare_decisions(valid, ref, scorer)
     rep = json.loads(Path("reports/decision_policy.json").read_text())["valid"]["summary"]
     dec["reported"] = {"approve": rep["auto_approved"], "review": rep["reviewed"]}
-    return {"bundle_id": scorer.bundle.bundle_id, "version": scorer.version, "policy": scorer.policy["fingerprint"],
-            "features": {**feat, "mismatching_values": int(sum(mism.values())), "mismatching_columns": mism},
-            "pd_tolerance": PD_TOL, "decisions": dec, "reasons": rsn}
+    out = {"bundle_id": scorer.bundle.bundle_id, "version": scorer.version, "policy": scorer.policy["fingerprint"],
+           "features": {**feat, "mismatching_values": int(sum(mism.values())), "mismatching_columns": mism},
+           "pd_tolerance": PD_TOL, "decisions": dec, "reasons": rsn}
+    if audit is not None:
+        grp = audit.loc[valid.index, ["GENDER", "AGE_BAND"]].rename(columns=str.lower)
+        out["auto_approval_by_group"] = approval_by_group(valid["decision"], grp)
+    return out
 
 
 def gates(s: dict) -> dict:
@@ -221,6 +236,14 @@ def write_report(s: dict, out: Path = REPORTS) -> None:
         "",
         f"**All pass: {'yes' if all(g.values()) else 'NO'}.**",
         "",
+        *([] if "auto_approval_by_group" not in s else [
+            "## Auto-approval by group on validation (a reference for batch scoring and Phase 9; not the D73 gate)",
+            "",
+            "| Group | Auto-approval rate | Lowest / highest |",
+            "| --- | --- | --- |",
+            *[f"| {grp} | " + ", ".join(f"{k} {v:.1%}" for k, v in s["auto_approval_by_group"][grp]["rates"].items())
+              + f" | {s['auto_approval_by_group'][grp]['ratio']:.3f} |" for grp in ("gender", "age_band")],
+            ""]),
         "## Routes on validation",
         "",
         "| Route | Applicants |",
@@ -275,7 +298,7 @@ def main(argv: list[str] | None = None) -> None:
         results.append(res)
         print(f"chunk {k + 1}/{len(plan)} ({fold}, {len(ids):,}): {len(res['mismatches'])} columns differ, "
               f"PD diff {res['pd_max_diff']:.1e} [{time.time() - t0:.0f}s]")
-    s = summarise(results, phase7_reference(X), scorer)
+    s = summarise(results, phase7_reference(X), scorer, load_stage("audit"))
     s["gates"] = gates(s)
     s["sample_per_fold"] = a.sample
     write_report(s, a.reports)
