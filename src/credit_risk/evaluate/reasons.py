@@ -28,7 +28,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from credit_risk.models.baselines import reason_maps
+from credit_risk.evaluate.reason_groups import reason_maps
 
 FLAG_GROUPS = ("credit_bureau_history",)
 

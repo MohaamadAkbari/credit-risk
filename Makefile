@@ -4,7 +4,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity check-reports lock phase3 test lint
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -101,6 +101,12 @@ policy:  ## Phase 7: E1-E4, E6, E7 and the D53 rule on out-of-fold predictions -
 
 policy-test:  ## Phase 7: E5, the ONE look at the test fold (refuses without a frozen policy, with uncommitted changes, or a second time; ARGS=--rehearse: dry run on training data)
 	$(PY) -m credit_risk.policy.final $(ARGS)
+
+bundle:  ## Phase 8: export the release bundle (native model, frozen policy, reasons, schema, hashes) -> data/models/phase8/bundle (ADR 0013, D133)
+	$(PY) -m credit_risk.serve.bundle $(ARGS)
+
+serve-parity:  ## Phase 8: release gate on training + validation (features, PD, decisions, reasons) and in-process latency -> reports/serving_parity.md (D135, D139; resumable, ARGS="--time-budget 150")
+	$(PY) -m credit_risk.serve.parity $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)
