@@ -1,0 +1,53 @@
+{
+ "label": "docker-arm64-w2",
+ "url": "http://127.0.0.1:8000",
+ "server": "Docker Desktop on the Mac, arm64, 2 workers",
+ "version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+ "levels": [
+  {
+   "clients": 1,
+   "calls": 1000,
+   "errors": 0,
+   "client_ms": {
+    "median": 79.08514596056193,
+    "p95": 92.1012440638151,
+    "p99": 96.32450415170752,
+    "max": 121.60720804240555
+   },
+   "server_ms": {
+    "median": 74.12231249963952,
+    "p95": 86.45580034981322,
+    "p99": 90.3602732505351,
+    "max": 115.64833299962629
+   },
+   "throughput_per_s": 12.337335730913656,
+   "budget_ms": 250.0,
+   "design_load": false
+  },
+  {
+   "clients": 10,
+   "calls": 1000,
+   "errors": 0,
+   "client_ms": {
+    "median": 329.26556252641603,
+    "p95": 879.4575395586435,
+    "p99": 970.096671123756,
+    "max": 1262.7452079905197
+   },
+   "server_ms": {
+    "median": 184.9584165001943,
+    "p95": 625.8907896002711,
+    "p99": 702.3795090794737,
+    "max": 870.8449999994627
+   },
+   "throughput_per_s": 22.279012996108747,
+   "budget_ms": 1000.0,
+   "design_load": true
+  }
+ ],
+ "client": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpus": 14
+ }
+}
