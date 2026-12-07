@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import hmac
 import json
+import logging
 import os
 import time
 import uuid
@@ -34,10 +35,19 @@ from credit_risk import __version__
 from credit_risk.serve import bundle as bd
 from credit_risk.serve.decision_log import DecisionLog, ReviewError, now_utc
 from credit_risk.serve.records import TABLES, contract_counts, normalise
-from credit_risk.serve.schema import APPLICATION_KEY, canonical_hash, check_request, rows_of, to_tables
+from credit_risk.serve.schema import (
+    APPLICATION_KEY,
+    canonical_hash,
+    check_request,
+    no_duplicate_keys,
+    rows_of,
+    to_tables,
+)
 from credit_risk.serve.scorer import Scorer
 
 SETTINGS = Path("configs/serving.yaml")
+LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
+log_ = logging.getLogger("credit_risk.serve")
 
 
 def _reject_constant(name: str):
@@ -62,7 +72,9 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
     schema_sha = canonical_hash(schema)
     max_apps, max_bytes = int(cfg["max_applicants_per_request"]), int(cfg["max_body_bytes"])
 
-    app = FastAPI(title="Credit risk decision service", version=__version__,
+    # D158: no public documentation endpoints; the schema is documented in the repository (docs/deployment.md)
+    app = FastAPI(title="Credit risk decision service", version=__version__, docs_url=None, redoc_url=None,
+                  openapi_url=None,
                   description="Phase 8 of P01 (ADR 0013): the frozen Phase 7 decision system, served unchanged.")
     app.state.scorer, app.state.log = scorer, log
 
@@ -85,13 +97,19 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
     async def score(request: Request) -> JSONResponse:
         t0 = time.perf_counter()
         size = request.headers.get("content-length")
-        if size is not None and int(size) > max_bytes:
-            raise HTTPException(status_code=413, detail=f"request larger than {max_bytes} bytes (D148)")
-        body = await request.body()
-        if len(body) > max_bytes:
-            raise HTTPException(status_code=413, detail=f"request larger than {max_bytes} bytes (D148)")
+        if size is not None:
+            if not size.strip().isdigit():
+                raise HTTPException(status_code=400, detail="malformed Content-Length (D158)")
+            if int(size) > max_bytes:
+                raise HTTPException(status_code=413, detail=f"request larger than {max_bytes} bytes (D148)")
+        chunks, n = [], 0
+        async for chunk in request.stream():               # D158: cut off while reading, with or without a length
+            n += len(chunk)
+            if n > max_bytes:
+                raise HTTPException(status_code=413, detail=f"request larger than {max_bytes} bytes (D148)")
+            chunks.append(chunk)
         try:
-            payload = json.loads(body, parse_constant=_reject_constant)
+            payload = json.loads(b"".join(chunks), parse_constant=_reject_constant, object_pairs_hook=no_duplicate_keys)
         except ValueError as err:
             raise HTTPException(status_code=422, detail=[{"loc": "body", "msg": f"not valid JSON: {err}"}]) from err
         errors = check_request(payload, schema, limits, cfg["audit"], max_apps)
@@ -121,17 +139,21 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
             groups = list(r["reason_groups"])
             texts = [scorer.text.get(g, g) for g in groups]
             audit = a.get("audit") or {}
+            reasonless = bool(r["no_shown_reason"])
+            if reasonless:                                      # D159: returned, logged and warned; never silent
+                log_.warning("no shown reason for a %s (decision %s, applicant %s)", r["decision"], did, sid)
             decisions.append({"decision_id": did, "applicant_id": sid, "pd": float(r["pd"]),
                               "decision": r["decision"], "route": r["route"],
                               "notice_reasons": texts if r["decision"] == "decline" else [],
                               "risk_factors": texts if r["decision"] == "review" else [],
-                              "out_of_contract": int(flags.loc[sid])})
+                              "no_shown_reason": reasonless, "out_of_contract": int(flags.loc[sid])})
             log_rows.append({"decision_id": did, "request_id": rid, "created_utc": created,
                              "model_version": scorer.version, "applicant_id": sid,
                              "request_sha256": canonical_hash(a), "pd": float(r["pd"]), "decision": r["decision"],
                              "route": r["route"], "reason_groups": groups, "amount": float(r["amount"]),
                              "gender": audit.get("gender"), "age_band": audit.get("age_band"),
-                             "out_of_contract": int(flags.loc[sid]), "features": feats[sid],
+                             "out_of_contract": int(flags.loc[sid]), "no_shown_reason": int(reasonless),
+                             "features": feats[sid],
                              "group_contributions": contrib[sid], "server_ms": server_ms})
         log.record(log_rows)
         return {"request_id": rid, "model_version": scorer.version, "server_ms": server_ms, "decisions": decisions}
@@ -156,10 +178,19 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
     return app
 
 
+def check_no_auth(host: str | None) -> None:
+    """D158: a service without a key may only listen on this machine."""
+    if host not in LOCAL_HOSTS:
+        raise SystemExit(f"--no-auth is allowed only on 127.0.0.1, not on {host!r} (D158)")
+
+
 def app_from_env() -> FastAPI:
-    """For `uvicorn --factory` with several workers: settings and auth from the environment."""
-    return create_app(Path(os.environ.get("CREDIT_RISK_SETTINGS", SETTINGS)),
-                      auth=os.environ.get("CREDIT_RISK_NO_AUTH") != "1")
+    """For `uvicorn --factory` with several workers: settings and auth from the environment. Without a key the service
+    starts only if it was told it listens on this machine (CREDIT_RISK_HOST, set by `main`)."""
+    no_auth = os.environ.get("CREDIT_RISK_NO_AUTH") == "1"
+    if no_auth:
+        check_no_auth(os.environ.get("CREDIT_RISK_HOST"))
+    return create_app(Path(os.environ.get("CREDIT_RISK_SETTINGS", SETTINGS)), auth=not no_auth)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -172,7 +203,9 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     import uvicorn
     os.environ["CREDIT_RISK_SETTINGS"] = str(a.settings)
+    os.environ["CREDIT_RISK_HOST"] = a.host
     if a.no_auth:
+        check_no_auth(a.host)
         os.environ["CREDIT_RISK_NO_AUTH"] = "1"
     app_from_env()                       # fail here, before forking workers, if the bundle or the key is wrong
     uvicorn.run("credit_risk.serve.api:app_from_env", factory=True, host=a.host, port=a.port, workers=a.workers)

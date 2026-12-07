@@ -267,3 +267,15 @@ accepted; an independent rebuild of the parity reference gave 46,133 of 46,133 i
 - **D153 — AWS:** Fargate on arm64 confirmed; the amd64 image must also pass the 2,000-applicant parity check before
   any deployment; the teardown script is written and tested before the first deployment, with a budget alarm.
 
+## Amendment — manager's code review, 7 December 2026
+
+Steps 1b–3 accepted; D154–D156 accepted (`docs/26_manager_review_phase8_api.md`). Three amendments before the
+container:
+
+- **D157 — Inputs must fit the trained types:** IDs 1–2,147,483,647, numbers within float32, a bureau credit once per
+  applicant, no repeated JSON key; otherwise refused.
+- **D158 — Hardening:** API documentation endpoints off; the body streamed and cut at the limit; `--no-auth` only on
+  127.0.0.1.
+- **D159 — No silent reasonless decision:** flagged (`no_shown_reason`), logged, counted and alerted on in Phase 9;
+  the decision itself unchanged (D132).
+

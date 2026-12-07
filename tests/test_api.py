@@ -63,6 +63,7 @@ def test_score_returns_decisions_and_logs_inputs_not_records(service):
     assert d["applicant_id"] == 1 and d["decision"] in ("approve", "review", "decline") and 0 < d["pd"] < 1
     assert (d["notice_reasons"] == []) == (d["decision"] != "decline")           # D151
     assert (d["risk_factors"] == []) == (d["decision"] != "review")
+    assert d["no_shown_reason"] is False                                         # D159
     row = app.state.log.get(d["decision_id"])
     assert row["request_sha256"] == sc.canonical_hash(obj)                       # D138: a hash, not the request
     assert len(row["features"]) == 158 and "BUR_COUNT" in row["features"]       # D147: the model's inputs
@@ -100,6 +101,12 @@ def test_audit_block_changes_nothing(service):
     (lambda o: o["audit"].update(gender="X"), "applicants[0].audit.gender"),
     (lambda o: o.update(extra=[]), "applicants[0].extra"),
     (lambda o: o.update(bureau=[{"SK_ID_BUREAU": i} for i in range(233)]), "applicants[0].bureau"),
+    # D157: values that would not survive the trained types
+    (lambda o: o["application"].update(SK_ID_CURR=2**32 + 1), "applicants[0].application.SK_ID_CURR"),
+    (lambda o: o["application"].update(SK_ID_CURR=0), "applicants[0].application.SK_ID_CURR"),
+    (lambda o: o["bureau"][0].update(SK_ID_BUREAU=2**31), "applicants[0].bureau[0].SK_ID_BUREAU"),
+    (lambda o: o["application"].update(AMT_INCOME_TOTAL=1e300), "applicants[0].application.AMT_INCOME_TOTAL"),
+    (lambda o: o["bureau"].append(dict(o["bureau"][0])), "applicants[0].bureau[1].SK_ID_BUREAU"),
 ])
 def test_wrong_types_and_broken_requests_are_refused(service, edit, loc):
     """D148: a wrong type is refused with the field named, never coerced and scored."""
@@ -138,7 +145,7 @@ def test_review_flow(service):
     from credit_risk.serve.decision_log import now_utc
     base = {"request_id": None, "created_utc": now_utc(), "model_version": "v", "applicant_id": 1, "request_sha256": "h",
             "pd": 0.19, "route": "band", "amount": 1e5, "gender": None, "age_band": None, "out_of_contract": 0,
-            "features": {}, "group_contributions": {}, "server_ms": 1.0}
+            "features": {}, "group_contributions": {}, "server_ms": 1.0, "no_shown_reason": 0}
     app.state.log.record([{**base, "decision_id": "rev", "decision": "review", "reason_groups": ["loan_size"]},
                           {**base, "decision_id": "app", "decision": "approve", "reason_groups": []}])
     assert client.post("/review/rev", json={"outcome": "maybe", "reviewer": "u1"}).status_code == 422
@@ -186,3 +193,65 @@ def test_size_limits_are_twice_the_training_maximum():
     assert set(doc["max_rows_per_applicant"]) == set(rec.TABLES)
     assert all(v == (1 if t == rec.APPLICATION else max(1, 2 * doc["training_fold"][t]["max"]))
                for t, v in doc["max_rows_per_applicant"].items())
+
+
+def test_hardening(service, tmp_path, monkeypatch):
+    """D158: no public documentation; a repeated JSON key, a malformed length and an oversized chunked body are
+    refused; a service without a key may only listen on this machine."""
+    client, app, settings = service
+    for url in ("/docs", "/redoc", "/openapi.json"):
+        assert client.get(url).status_code == 404
+    dup = json.dumps({"applicants": [applicant()]}).replace('"AMT_CREDIT": ', '"AMT_CREDIT": 1.0, "AMT_CREDIT": ', 1)
+    r = client.post("/score", content=dup, headers={"content-type": "application/json"})
+    assert r.status_code == 422 and "repeated key" in r.text                     # D157
+    from fastapi.testclient import TestClient
+
+    from credit_risk.serve.api import app_from_env, check_no_auth, create_app
+    small = TestClient(create_app({**settings, "max_body_bytes": 500}, api_key=KEY, expect_policy=None),
+                       headers={"X-API-Key": KEY})
+    body = json.dumps({"applicants": [applicant()]}).encode()
+    assert len(body) > 500
+    r = small.post("/score", content=iter([body[:300], body[300:]]), headers={"content-type": "application/json"})
+    assert r.status_code == 413 and "content-length" not in {k.lower() for k in r.request.headers}
+    with pytest.raises(SystemExit, match="only on 127.0.0.1"):
+        check_no_auth("0.0.0.0")
+    check_no_auth("127.0.0.1")
+    monkeypatch.setenv("CREDIT_RISK_NO_AUTH", "1")
+    monkeypatch.setenv("CREDIT_RISK_HOST", "0.0.0.0")
+    with pytest.raises(SystemExit, match="only on 127.0.0.1"):
+        app_from_env()
+
+
+def test_malformed_content_length_is_400(service):
+    """D158, at the ASGI level (an HTTP client would correct the header)."""
+    import asyncio
+    _, app, _ = service
+    sent = []
+
+    async def receive():
+        return {"type": "http.request", "body": b"{}", "more_body": False}
+
+    async def send(msg):
+        sent.append(msg)
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http",
+             "path": "/score", "raw_path": b"/score", "query_string": b"", "root_path": "",
+             "headers": [(b"content-type", b"application/json"), (b"content-length", b"abc"),
+                         (b"x-api-key", KEY.encode())], "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 80)}
+    asyncio.run(app(scope, receive, send))
+    assert sent[0]["status"] == 400
+
+
+def test_service_fails_closed_when_the_log_cannot_be_written(service, monkeypatch):
+    """F6: no decision leaves the service unlogged."""
+    import sqlite3
+
+    from fastapi.testclient import TestClient
+    _, app, _ = service
+
+    def broken(rows):
+        raise sqlite3.OperationalError("disk I/O error")
+    monkeypatch.setattr(app.state.log, "record", broken)
+    r = TestClient(app, headers={"X-API-Key": KEY}, raise_server_exceptions=False).post(
+        "/score", json={"applicants": [applicant()]})
+    assert r.status_code == 500 and "decisions" not in r.text
+    assert app.state.log.count()["decisions"] == 0

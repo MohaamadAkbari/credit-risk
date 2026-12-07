@@ -1,13 +1,91 @@
 # P01 Credit Default Risk — Phase 8 progress
 
 *6 December 2026. Engineer's running note for Phase 8 on `feature/phase8-deploy`. Plan: ADR 0013 (D132–D146) with the
-manager's amendments D147–D153 (`docs/25_manager_review_phase8.md`). Committed: step 1 (`613ea2e`), steps 1b and 2
-(`8f94668`). Step 3 (below; newest first) is uncommitted. Numbers: `reports/serving_parity.md`,
+manager's amendments D147–D153 (`docs/25_manager_review_phase8.md`) and D157–D159
+(`docs/26_manager_review_phase8_api.md`). Committed: step 1 (`613ea2e`), steps 1b and 2 (`8f94668`), step 3
+(`18dca2b`). Step 3b and the code for step 4 (below; newest first) are uncommitted. Numbers: `reports/serving_parity.md`,
 `reports/serving_latency.md`, `reports/api_check_local.md`, `reports/batch_application_test.md`. Everything uses
 training and validation applicants, or Kaggle's unlabelled `application_test`; the test fold was not read (D92, D132).*
 
 **Installing into `.venv-lock`:** it was made with uv and has no `pip` of its own, so a plain `pip install` goes to
 another Python. Always `uv pip install --python .venv-lock/bin/python …` (manager, 6 Dec). The commands below do.
+
+## Step 3b and step 4's code (7 December): the code review's fixes, and `make register`
+
+**Done when (`docs/26`): each fix tested; `serve-parity`, `serve-check` and `score-batch` rerun with nothing changed but
+the new fields; `check-reports` reproduces. Met.** `make register` is rehearsed and ready for you to run on the Mac.
+
+### The fixes
+
+| # | Fix | Test |
+| --- | --- | --- |
+| F1 (D157) | IDs must be integers from 1 to 2,147,483,647 and numbers must fit float32, in the API (422 with the field named) and in batch scoring (`records.normalise` refuses them); a bureau credit listed twice is refused (API and `records.check_keys`); a repeated JSON key is refused | 5 new refused requests in the D148 table; the duplicate-key request; `normalise` and `check_keys` on the batch path |
+| F2 (D158) | `/docs`, `/redoc`, `/openapi.json` off; the body read as a stream and cut at the limit, with or without `Content-Length`; a malformed length gives 400; `--no-auth` only on 127.0.0.1 (also when Uvicorn starts the workers) | 404 on the three; a chunked oversized body gets 413; 400 at the ASGI level; the no-auth guard |
+| F3 (D159) | `no_shown_reason` in the response, the decision log (new column, added to an older log on start-up) and the batch output, with a warning in the service log; counted, with a gate row, in the batch report and the API check | A synthetic decline whose risk sits in a hidden group: flagged, decision unchanged |
+| F6 | — | A failed log write gives 500, no decision, nothing logged |
+| F7 | The batch report names columns by the input file (`application_test.…`) | — |
+| F8 | Indexes on `decisions(applicant_id)` and `decisions(created_utc)` | — |
+
+**Reruns: nothing changed but the new fields.**
+- `reports/serving_parity.md` is byte for byte the same, and `make check-reports ARGS=serving_parity` reproduces.
+- `reports/batch_application_test.md` gained the D159 row (0 reasonless decisions) and the column names; every
+  number is the same.
+- `reports/api_check_local.md` gained the D159 row (0); 2,000 of 2,000 still identical. Server time is median 83 ms
+  and p99 126 ms (80 and 114 before): within run-to-run noise on the VM. The new range checks are not the cause:
+  converting JSON rows to typed tables got faster (15 to 11 ms) because they now run on NumPy arrays.
+
+### Step 4: `make register` (ready for the Mac)
+
+`credit_risk.serve.register`:
+- registers the verified bundle in the project's MLflow store (`data/models/mlflow.db`, as in Phases 5–6) as model
+  `credit-risk-system`, with alias `production`, artefacts under `data/models/mlartifacts/` (experiment
+  `p01-credit-risk-phase8`);
+- tags the version with the lineage and the result it is released on: bundle id, model version, policy fingerprint,
+  feature-manifest hash, source-model hash, git commit, and the D131 test result (lift 0.1479 [0.1319, 0.1653],
+  declined 0.0991, age ratio 0.7941 by the 0.75 fallback, all gates);
+- **refuses** a bundle exported from an uncommitted tree or from another commit than HEAD (D152), and a bundle id
+  that is already registered (running it twice never makes version 2);
+- `--check` downloads the `production` version, loads it with every check the service makes, compares all six files
+  with the local bundle byte for byte, and writes `reports/registry.md`.
+
+**Rehearsed on the VM** against a throw-away registry in the VM's own disk (`--allow-dirty`, because the bundle there
+was exported before your commit): refused as uncommitted without the flag; version 1 registered; the second run
+refused; `--check` passed with all six files identical. A test does the same on a synthetic bundle.
+
+Lint clean; **254 tests pass** (243 before).
+
+### Needed now
+
+**Order matters:** commit first, then export the bundle from the clean tree, then register.
+
+Copy each line on its own; nothing after a `#` is needed. Expected results are listed below the block.
+
+```bash
+source .venv-lock/bin/activate
+python -m pytest -q
+python -m ruff check src scripts tests
+make check-reports ARGS="baselines experiments evaluation decision_policy serving_parity"
+git add -A
+git commit -m "Phase 8 step 3b: code-review fixes (D157-D159); make register for step 4"
+make bundle
+make register
+make register ARGS=--check
+git add reports/registry.md reports/registry.json
+git commit -m "Phase 8 step 4: credit-risk-system version 1 registered (alias production)"
+git push
+```
+
+What each should show:
+1. `pytest`: 254 passed. `ruff`: all checks passed. `check-reports`: "reproduces" five times.
+2. `make bundle`: `bundle aa8cfa983572 verified`. The tree stays clean, because the bundle lives in `data/`.
+3. `make register`: `registered credit-risk-system version 1 (alias production), bundle aa8cfa983572`.
+4. `make register ARGS=--check`: `credit-risk-system@production = version 1: pass`.
+
+If `make bundle` prints another id, or `make register` refuses, stop and send me the output.
+
+Still open (D146): decision-log retention and the design load. **Before step 5:** Docker Desktop on the Mac.
+
+**Next:** step 5, the container (engineer writes, you build on the Mac).
 
 ## Step 3 (6 December, night): batch scoring, and Kaggle's unlabelled applications
 
@@ -66,7 +144,7 @@ beside them for monitoring, read apart from the scored records, D137) and a repo
 
 Lint clean; **243 tests pass** (240 before).
 
-### Needed now
+### Needed then (done: commit `18dca2b`)
 
 **From you:** commit on the Mac. `check-reports` must say "reproduces" five times. `serving_parity` changed: it now has
 the auto-approval table.

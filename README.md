@@ -144,9 +144,9 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ├── data/README.md                 data card; the data itself is not committed
 ├── docs/
 │   ├── 01_problem_brief.md, 02_ml_formulation.md
-│   ├── 04–25_*.md                 phase reports, manager reviews, progress notes, the Phase 7 records and the Phase 8 records, in order
+│   ├── 04–26_*.md                 phase reports, manager reviews, progress notes, the Phase 7 records and the Phase 8 records, in order
 │   ├── model_card.md              the chosen model: data, performance, fairness, limitations
-│   ├── decision_log.md            D01–D156
+│   ├── decision_log.md            D01–D159
 │   └── decisions/                 architecture decision records 0001–0013
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
 ├── reports/                       EDA summary, leakage table, features, baselines, experiments, screening, evaluation, decision policy, serving parity, figures
@@ -157,8 +157,8 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── evaluate/                  profit with paired bootstrap intervals; Phase 6: calibration, reason codes, fairness audit, evaluation
 │   ├── models/                    baselines (rule, WoE scorecard); Phase 5: gbm, sk, tune, experiments; zoo, screen; Phase 6: boost, tune_boost, fit_boost, oof
 │   ├── policy/                    Phase 7: three-way rules, review economics, conformal zone, metrics, E1–E7, test-fold guard
-│   └── serve/                     Phase 8: raw records -> features, release bundle, scorer, parity gate, API, decision log, batch
-├── tests/                         243 unit tests (run without the data)
+│   └── serve/                     Phase 8: raw records -> features, release bundle, scorer, parity gate, API, decision log, batch, registry
+├── tests/                         254 unit tests (run without the data)
 └── monitoring/                    (Phase 9)
 ```
 
@@ -196,6 +196,7 @@ make serve-latency # Phase 8: in-process latency, 1,000 applicants one at a time
 make serve         # Phase 8: the API (needs CREDIT_RISK_API_KEY; ARGS="--workers 2")
 make serve-check   # Phase 8: 2,000 validation applicants through the API against the reference (ARGS="--url ..." for a running service)
 make score-batch   # Phase 8: score a folder offline on the API's code path (default: Kaggle's application_test)
+make register      # Phase 8: register the release bundle in MLflow; ARGS=--check compares it byte for byte (reports/registry.md)
 make check-reports ARGS="baselines experiments evaluation decision_policy serving_parity"   # regenerate and compare with the committed reports
 make test lint     # unit tests and static checks (no data needed)
 make lock          # rewrite requirements-lock.txt from the installed environment

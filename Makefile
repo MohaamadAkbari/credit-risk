@@ -4,7 +4,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register check-reports lock phase3 test lint
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -122,6 +122,9 @@ serve-check:  ## Phase 8: 2,000 validation applicants through the API against th
 
 score-batch:  ## Phase 8: score a folder of Kaggle-schema tables offline (default: application_test) -> reports/batch_<label>.md (D140)
 	$(PY) -m credit_risk.serve.batch $(ARGS)
+
+register:  ## Phase 8: register the release bundle in MLflow (credit-risk-system, alias production); ARGS=--check verifies it byte for byte -> reports/registry.md (D141, D152; on the Mac)
+	$(PY) -m credit_risk.serve.register $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

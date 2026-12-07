@@ -33,6 +33,8 @@ from credit_risk.features import application, bureau, installments, monthly, pre
 from credit_risk.features.build import STAGES, _tidy
 
 IDS = ("SK_ID_CURR", "SK_ID_PREV", "SK_ID_BUREAU")
+ID_MAX = 2**31 - 1                                 # int32, as in training (D157)
+FLOAT32_MAX = float(np.finfo(np.float32).max)
 APPLICATION = "application_train"
 
 
@@ -79,9 +81,17 @@ def normalise(table: str, rows: pd.DataFrame | list[dict] | None, schema: dict) 
     for c, s in spec.items():
         v = df[c] if c in df.columns else pd.Series([None] * len(df), index=df.index, dtype=object)
         if c in IDS:
-            out[c] = pd.to_numeric(v, errors="raise").astype("int32")
+            x = pd.to_numeric(v, errors="raise").to_numpy(dtype="float64", na_value=np.nan)
+            with np.errstate(invalid="ignore"):
+                if len(x) and (~np.isfinite(x) | (x < 1) | (x > ID_MAX) | (x != np.floor(x))).any():
+                    raise ValueError(f"{table}.{c}: IDs must be integers from 1 to {ID_MAX} (D157)")
+            out[c] = x.astype("int32")
         elif s["type"] in ("int", "float"):
-            out[c] = pd.to_numeric(v, errors="raise").astype("float32")
+            x = pd.to_numeric(v, errors="raise").to_numpy(dtype="float64", na_value=np.nan)
+            with np.errstate(invalid="ignore"):
+                if len(x) and (np.abs(x) > FLOAT32_MAX).any():         # infinity included; missing is allowed
+                    raise ValueError(f"{table}.{c}: a number outside float32's range (D157)")
+            out[c] = x.astype("float32")
         else:
             out[c] = v.astype(object).where(v.notna(), None).astype("string").astype("category")
     return pd.DataFrame(out, index=pd.RangeIndex(len(df)))
@@ -119,6 +129,8 @@ def check_keys(tables: dict[str, pd.DataFrame]) -> None:
     app = tables[APPLICATION]
     if app["SK_ID_CURR"].duplicated().any():
         raise ValueError("an applicant appears more than once in the application rows")
+    if tables["bureau"]["SK_ID_BUREAU"].duplicated().any():
+        raise ValueError("bureau: a bureau credit is listed twice (D157)")
     for table, key in [("bureau", "SK_ID_BUREAU"),
                        ("installments_payments", "SK_ID_PREV"), *[(t, "SK_ID_PREV") for t in MONTHLY]]:
         df = tables[table]

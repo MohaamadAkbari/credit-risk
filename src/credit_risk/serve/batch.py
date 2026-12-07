@@ -114,7 +114,8 @@ def api_sample(out: pd.DataFrame, T: dict, ids, settings: Path, n: int = API_SAM
             d = client.post("/score", json={"applicants": [obj]}).json()["decisions"][0]
             b = out.loc[i]
             same.append(d["pd"] == b["pd"] and d["decision"] == b["decision"] and d["route"] == b["route"]
-                        and d["notice_reasons"] == list(b["notice_reasons"]) and d["risk_factors"] == list(b["risk_factors"]))
+                        and d["notice_reasons"] == list(b["notice_reasons"]) and d["risk_factors"] == list(b["risk_factors"])
+                        and d["no_shown_reason"] == bool(b["no_shown_reason"]))
     return {"sent": int(len(pick)), "identical": int(sum(same))}
 
 
@@ -125,7 +126,8 @@ def summarise(out: pd.DataFrame, extra: dict, timing: dict, api: dict, groups: d
     par = parity["decisions"]["shares"]
     mean_pd_valid = json.loads(Path("reports/decision_policy.json").read_text())["valid"]["mean_pd"]
     flagged = float((out.out_of_contract > 0).mean())
-    top = dict(sorted(extra["columns"].items(), key=lambda kv: -kv[1])[:10])
+    named = {k.replace(f"{APPLICATION}.", f"{application}.", 1): v for k, v in extra["columns"].items()}   # F7
+    top = dict(sorted(named.items(), key=lambda kv: -kv[1])[:10])
     s = {"label": label, "input": f"{folder}/{application}", "version": scorer.version, "applicants": int(len(out)),
          "shares": {k: float(shares.get(k, 0.0)) for k in ("approve", "review", "decline")}, "valid_shares": par,
          "routes": {k: int(v) for k, v in out.route.value_counts().sort_index().items()},
@@ -133,11 +135,13 @@ def summarise(out: pd.DataFrame, extra: dict, timing: dict, api: dict, groups: d
          "pd_quantiles": {q: float(out.pd.quantile(q)) for q in (0.1, 0.5, 0.9, 0.99)},
          "flagged_share": flagged, "flagged_applicants": int((out.out_of_contract > 0).sum()),
          "flagged_columns": top, "over_limits": extra["over_limits"], "api_sample": api, "groups": groups,
+         "no_shown_reason": int(out.no_shown_reason.sum()),
          "valid_groups": parity.get("auto_approval_by_group"),
          "timing": timing}
     s["expected"] = {"decline_within_2_points": abs(s["shares"]["decline"] - par["decline"]) <= EXPECT_DECLINE_POINTS,
                      "flagged_under_1pct": flagged < EXPECT_FLAGGED}
     s["gates"] = {"batch_equals_api": api["identical"] == api["sent"] > 0,
+                  "no_reasonless_decision": s["no_shown_reason"] == 0,
                   "every_applicant_scored": s["applicants"] == timing["applicants"]}
     return s
 
@@ -163,6 +167,8 @@ def write_report(s: dict, out: Path = REPORTS) -> None:
         f"| {s['api_sample']['sent']} applicants sent one at a time through the API equal the batch (PD, decision, "
         f"route, reasons) | {s['api_sample']['identical']} identical | "
         f"{'**pass**' if s['gates']['batch_equals_api'] else '**FAIL**'} |",
+        f"| Declines and reviews with no shown reason (D159) | {s['no_shown_reason']} | "
+        f"{'**pass**' if s['gates']['no_reasonless_decision'] else '**FLAGGED**: the owner decides (D159)'} |",
         "",
         "## Decisions against validation",
         "",
@@ -226,7 +232,7 @@ def main(argv: list[str] | None = None) -> None:
     api = api_sample(out, extra["tables"], ids, a.settings, a.api_sample) if a.api_sample else {"sent": 0, "identical": 0}
     s = summarise(out, extra, timing, api, approval_by_group(out.decision, mon), scorer, a.label, a.input, a.application)
     a.out.mkdir(parents=True, exist_ok=True)
-    cols = ["pd", "decision", "route", "notice_reasons", "risk_factors", "out_of_contract"]
+    cols = ["pd", "decision", "route", "notice_reasons", "risk_factors", "no_shown_reason", "out_of_contract"]
     res = out[cols].assign(notice_reasons=out.notice_reasons.map(json.dumps),
                            risk_factors=out.risk_factors.map(json.dumps), model_version=scorer.version)
     res.join(mon).to_parquet(a.out / f"{a.label}_decisions.parquet")

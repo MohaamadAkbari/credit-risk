@@ -20,7 +20,8 @@ Column names and their kinds come from the bundle's schema.json (the recorded da
                      counted (credit_risk.serve.records.out_of_contract)
                    - size limits per table and applicant (configs/serving_limits.json) and per request
                    - keys: SK_ID_CURR and AMT_CREDIT > 0 required; child rows belong to their applicant; every
-                     bureau_balance row belongs to one of the applicant's bureau credits
+                     bureau_balance row belongs to one of the applicant's bureau credits, each listed once
+                   - IDs from 1 to 2**31 - 1 and numbers within float32's range: the types training used (D157)
     to_tables      the checked applicants -> one row list per source table, ready for records.normalise
     from_tables    the other direction: normalised tables -> applicant objects (clients, checks, the batch CLI)
     canonical_hash SHA-256 of an applicant object in canonical JSON (the decision log keeps it, D138)
@@ -34,7 +35,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from credit_risk.serve.records import APPLICATION, IDS, TABLES
+from credit_risk.serve.records import APPLICATION, FLOAT32_MAX, ID_MAX, IDS, TABLES  # D157: int32 IDs, float32 numbers
 
 APPLICATION_KEY = "application"
 CHILD_TABLES = [t for t in TABLES if t != APPLICATION]
@@ -49,7 +50,11 @@ def _is_int(v) -> bool:
 
 
 def _is_number(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and abs(v) <= FLOAT32_MAX
+
+
+def _is_id(v) -> bool:
+    return _is_int(v) and 1 <= v <= ID_MAX
 
 
 def _check_row(row, table: str, spec: dict, where: str, errors: list) -> None:
@@ -65,13 +70,13 @@ def _check_row(row, table: str, spec: dict, where: str, errors: list) -> None:
             if col in IDS:
                 errors.append({"loc": loc, "msg": "an ID cannot be null"})
         elif col in IDS:
-            if not _is_int(v):
-                errors.append({"loc": loc, "msg": "must be an integer"})
+            if not _is_id(v):
+                errors.append({"loc": loc, "msg": f"must be an integer from 1 to {ID_MAX} (D157)"})
         elif spec[col]["type"] == "string":
             if not isinstance(v, str):
                 errors.append({"loc": loc, "msg": "must be text or null"})
         elif not _is_number(v):
-            errors.append({"loc": loc, "msg": "must be a finite number or null"})
+            errors.append({"loc": loc, "msg": "must be a finite number within float32's range, or null (D157)"})
 
 
 def check_applicant(obj, i: int, schema: dict, limits: dict, audit_cfg: dict) -> list[dict]:
@@ -84,8 +89,8 @@ def check_applicant(obj, i: int, schema: dict, limits: dict, audit_cfg: dict) ->
         return errors + [{"loc": f"{where}.{APPLICATION_KEY}", "msg": "required object"}]
     _check_row(app, APPLICATION, schema[APPLICATION]["columns"], f"{where}.{APPLICATION_KEY}", errors)
     applicant = app.get("SK_ID_CURR")
-    if not _is_int(applicant):
-        errors.append({"loc": f"{where}.{APPLICATION_KEY}.SK_ID_CURR", "msg": "required integer"})
+    if not _is_id(applicant):
+        errors.append({"loc": f"{where}.{APPLICATION_KEY}.SK_ID_CURR", "msg": f"required integer from 1 to {ID_MAX}"})
     amount = app.get("AMT_CREDIT")
     if not (_is_number(amount) and amount > 0):
         errors.append({"loc": f"{where}.{APPLICATION_KEY}.AMT_CREDIT", "msg": "required positive number (D134)"})
@@ -108,9 +113,11 @@ def check_applicant(obj, i: int, schema: dict, limits: dict, audit_cfg: dict) ->
             if "SK_ID_CURR" in spec and row.get("SK_ID_CURR", applicant) != applicant:
                 errors.append({"loc": f"{loc}[{j}].SK_ID_CURR", "msg": "differs from the application's SK_ID_CURR"})
             key = ROW_KEY.get(table)
-            if key and not _is_int(row.get(key)):
-                errors.append({"loc": f"{loc}[{j}].{key}", "msg": "required integer"})
+            if key and not _is_id(row.get(key)):
+                errors.append({"loc": f"{loc}[{j}].{key}", "msg": f"required integer from 1 to {ID_MAX}"})
             elif table == "bureau":
+                if row[key] in bureau_ids:
+                    errors.append({"loc": f"{loc}[{j}].{key}", "msg": "this bureau credit is listed twice (D157)"})
                 bureau_ids.add(row[key])
             elif table == "bureau_balance" and row[key] not in bureau_ids:
                 errors.append({"loc": f"{loc}[{j}].{key}", "msg": "not one of this applicant's bureau credits"})
@@ -201,6 +208,15 @@ def from_tables(tables: dict[str, pd.DataFrame], ids=None) -> list[dict]:
                 obj[t] = [] if df is None else rows_of(df)
         out.append(obj)
     return out
+
+
+def no_duplicate_keys(pairs: list) -> dict:
+    """`object_pairs_hook` for json.loads: a repeated key in any object is an error (D157), not "the last one wins"."""
+    keys = [k for k, _ in pairs]
+    if len(keys) != len(set(keys)):
+        dup = sorted({k for k in keys if keys.count(k) > 1})
+        raise ValueError(f"repeated key(s) {dup}")
+    return dict(pairs)
 
 
 def canonical_hash(obj) -> str:

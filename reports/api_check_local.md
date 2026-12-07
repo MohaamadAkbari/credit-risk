@@ -14,6 +14,7 @@ Target: in-process (FastAPI test client). Served: `cat_C-s42/policy-a524b440/bun
 | Reason texts against Phase 7's groups: notice reasons on declines, risk factors on reviews (D151) | 2,000 identical; fields consistent 2,000 | **pass** |
 | Another age band and gender changes nothing (D137) | 100 of 100 identical | **pass** |
 | Out-of-contract values (expected none: validation is in the recorded release) | 0 | **pass** |
+| Declines and reviews with no shown reason (D159) | 0 | **pass** |
 
 **All pass: yes.**
 
@@ -23,7 +24,7 @@ Decision shares in the sample: approve 85.05%, decline 9.40%, review 5.55%.
 
 | Measured at | Calls | Median | p95 | p99 | Max |
 | --- | --- | --- | --- | --- | --- |
-| server | 2,000 | 80.3 | 107.4 | 114.0 | 150.3 |
-| client | 2,000 | 85.0 | 112.2 | 119.9 | 166.0 |
+| server | 2,000 | 83.0 | 111.9 | 126.0 | 231.2 |
+| client | 2,000 | 88.2 | 117.5 | 131.1 | 241.4 |
 
 Server: from receiving the body to the answer, as the service reports it. Client: the whole call. Latency under the design load is measured in step 5 and judged on AWS in step 6 (D149, D16).

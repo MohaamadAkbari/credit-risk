@@ -11,7 +11,8 @@ Exactly Phase 7's frozen system (D128), with the same functions Phase 7 measured
                  every review (D16, D126); hidden groups are never returned
 
 Routes: `below_cutoff` (approved), `above_cutoff` (declined), `band` (reviewed for its expected gain) and
-`missing_bureau_history` (reviewed by D116's rule).
+`missing_bureau_history` (reviewed by D116's rule). `no_shown_reason` marks a decline or review with no shown reason
+(D159): never seen in testing, flagged rather than changed (D132).
 """
 from __future__ import annotations
 
@@ -101,6 +102,7 @@ class Scorer:
         return pd.DataFrame({
             "pd": p, "decision": [DECISION[c] for c in code], "code": code, "route": route,
             "reason_groups": cited, "reasons": [[self.text.get(g, g) for g in gs] for gs in cited],
+            "no_shown_reason": [c != APPROVE and not gs for gs, c in zip(cited, code, strict=True)],   # D159
             "flagged": flagged, "gain": gain, "amount": amount}, index=F.index)
 
     # -------------------------------------------------------------------------------------------------- end to end

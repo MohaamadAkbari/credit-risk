@@ -48,6 +48,8 @@ def _mini_interim(tmp_path: Path) -> Path:
             for k in ("SK_ID_PREV", "SK_ID_BUREAU"):
                 if k in df:
                     df[k] = (df.SK_ID_CURR * 10 + rng.integers(0, 3, len(df))).astype("int32")
+            if t == "bureau":                              # every bureau credit is listed once, as in the data (D157)
+                df["SK_ID_BUREAU"] = (df.SK_ID_CURR * 1000 + df.groupby("SK_ID_CURR").cumcount()).astype("int32")
             if "MONTHS_BALANCE" in df:
                 df = df.drop_duplicates(["SK_ID_PREV", "MONTHS_BALANCE"])
             df = df[df.SK_ID_CURR != 100_000 + N - 1]      # the last applicant has no history and no bureau record
@@ -255,3 +257,36 @@ def test_decisions_equal_phase7_apply_frozen():
     forced = out.route == "missing_bureau_history"
     assert forced.any() and (out.loc[forced, "decision"] == "review").all() and out.loc[forced, "flagged"].all()
     assert (out.loc[out.route == "above_cutoff", "pd"] >= b.policy["cutoff"]).all()
+
+
+def test_a_reasonless_decline_is_flagged_not_changed():
+    """D159: risk that comes only from hidden groups gives a decline with no shown reason: flagged, never silent, and
+    the decision is Phase 7's (D132)."""
+    from credit_risk.serve.scorer import Scorer
+    b = _FakeBundle()
+    s = Scorer(b)
+    hidden = [f for f in b.features if s.groups.of(f) == "household"]
+    F = pd.DataFrame(np.ones((2, len(b.features))), columns=b.features)
+    shap = pd.DataFrame(-0.1 * np.ones((2, len(b.features))), columns=b.features).assign(expected_value=-2.4)
+    shap.loc[:, hidden] = 2.0                                  # the risk is all in a hidden (never cited) group
+    out = s.decide(np.array([0.30, 0.02]), shap, F, np.array([1e5, 1e5]))
+    assert list(out.decision) == ["decline", "approve"]
+    assert out.reasons.iloc[0] == [] and list(out.no_shown_reason) == [True, False]
+
+
+def test_records_refuse_values_the_trained_types_cannot_hold():
+    """D157 on the batch path: IDs beyond int32 and numbers beyond float32 are refused, not wrapped or made infinite;
+    a bureau credit listed twice is refused by the key checks."""
+    schema = {"bureau": {"key": "SK_ID_CURR", "columns": {"SK_ID_CURR": {"type": "int"}, "SK_ID_BUREAU": {"type": "int"},
+                                                          "AMT_CREDIT_SUM": {"type": "float"}}}}
+    ok = [{"SK_ID_CURR": 1, "SK_ID_BUREAU": 5, "AMT_CREDIT_SUM": 1.0}]
+    assert rec.normalise("bureau", ok, schema).SK_ID_BUREAU.tolist() == [5]
+    with pytest.raises(ValueError, match="D157"):
+        rec.normalise("bureau", [{**ok[0], "SK_ID_BUREAU": 2**32 + 5}], schema)
+    with pytest.raises(ValueError, match="D157"):
+        rec.normalise("bureau", [{**ok[0], "AMT_CREDIT_SUM": 1e300}], schema)
+    tables = {t: pd.DataFrame(columns=["SK_ID_CURR", "SK_ID_BUREAU", "SK_ID_PREV", "MONTHS_BALANCE"]) for t in rec.TABLES}
+    tables[rec.APPLICATION] = pd.DataFrame({"SK_ID_CURR": [1]})
+    tables["bureau"] = pd.DataFrame({"SK_ID_CURR": [1, 1], "SK_ID_BUREAU": [5, 5]})
+    with pytest.raises(ValueError, match="listed twice"):
+        rec.check_keys(tables)

@@ -3,7 +3,8 @@
     decisions  one row per scored applicant: decision id, request id, time (UTC), model version, applicant id, the
                SHA-256 of the applicant's request object (never the request itself), PD, decision, route, the reason
                groups (shown groups only), loan amount, the audit block (gender, age band; D137), the out-of-contract
-               count, the 158 model inputs and the reason-group contributions (D147), and the server time
+               count, the 158 model inputs and the reason-group contributions (D147), the server time, and whether a
+               decline or review had no shown reason (D159); indexed by applicant and time for Phase 9
     reviews    at most one outcome per reviewed decision: approve or decline, a pseudonymous reviewer id, time
 
 Joined later with repayment outcomes, the reviews give the reviewer catch rate and false-decline rate that the review
@@ -23,14 +24,17 @@ CREATE TABLE IF NOT EXISTS decisions (
     decision_id TEXT PRIMARY KEY, request_id TEXT, created_utc TEXT NOT NULL, model_version TEXT NOT NULL,
     applicant_id INTEGER NOT NULL, request_sha256 TEXT NOT NULL, pd REAL NOT NULL, decision TEXT NOT NULL,
     route TEXT NOT NULL, reason_groups TEXT NOT NULL, amount REAL NOT NULL, gender TEXT, age_band TEXT,
-    out_of_contract INTEGER NOT NULL, features TEXT NOT NULL, group_contributions TEXT NOT NULL, server_ms REAL);
+    out_of_contract INTEGER NOT NULL, features TEXT NOT NULL, group_contributions TEXT NOT NULL, server_ms REAL,
+    no_shown_reason INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS ix_decisions_applicant ON decisions(applicant_id);
+CREATE INDEX IF NOT EXISTS ix_decisions_created ON decisions(created_utc);
 CREATE TABLE IF NOT EXISTS reviews (
     decision_id TEXT PRIMARY KEY REFERENCES decisions(decision_id), outcome TEXT NOT NULL
     CHECK (outcome IN ('approve', 'decline')), reviewer TEXT NOT NULL, created_utc TEXT NOT NULL);
 """
 COLUMNS = ["decision_id", "request_id", "created_utc", "model_version", "applicant_id", "request_sha256", "pd",
            "decision", "route", "reason_groups", "amount", "gender", "age_band", "out_of_contract", "features",
-           "group_contributions", "server_ms"]
+           "group_contributions", "server_ms", "no_shown_reason"]
 JSON_COLUMNS = ("reason_groups", "features", "group_contributions")
 
 
@@ -52,6 +56,9 @@ class DecisionLog:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
+            have = {r[1] for r in c.execute("PRAGMA table_info(decisions)")}
+            if have and "no_shown_reason" not in have:           # a log written before D159
+                c.execute("ALTER TABLE decisions ADD COLUMN no_shown_reason INTEGER NOT NULL DEFAULT 0")
             c.executescript(SCHEMA)
 
     @contextmanager

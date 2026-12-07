@@ -99,6 +99,7 @@ def compare(res: pd.DataFrame, audit: pd.DataFrame, ref_p: pd.Series, ref: dict,
             "reasons_identical": int(sum(g == w for g, w in zip(got_txt, want_txt, strict=True))),
             "reason_fields_consistent": int(sum(both_empty)),
             "out_of_contract": int(ok.out_of_contract.sum()),
+            "no_shown_reason": int(ok.no_shown_reason.sum()),
             "versions": sorted(set(ok.model_version)),
             "audit_sent": int(len(a)), "audit_identical": int(sum(same_audit)),
             "shares": {k: float(v) for k, v in ok.decision.value_counts(normalize=True).sort_index().items()},
@@ -134,6 +135,8 @@ def write_report(s: dict, label: str, out: Path = REPORTS) -> None:
         f"{ok(g['audit_changes_nothing'])} |",
         f"| Out-of-contract values (expected none: validation is in the recorded release) | {c['out_of_contract']} | "
         f"{ok(g['no_out_of_contract'])} |",
+        f"| Declines and reviews with no shown reason (D159) | {c['no_shown_reason']} | "
+        f"{ok(g['no_reasonless_decision'])} |",
         "",
         f"**All pass: {'yes' if all(g.values()) else 'NO'}.**",
         "",
@@ -212,7 +215,8 @@ def main(argv: list[str] | None = None) -> None:
              "decisions_identical": c["decisions_identical"] == c["answered"],
              "reasons_identical": c["reasons_identical"] == c["answered"] == c["reason_fields_consistent"],
              "audit_changes_nothing": c["audit_identical"] == c["audit_sent"] > 0,
-             "no_out_of_contract": c["out_of_contract"] == 0}
+             "no_out_of_contract": c["out_of_contract"] == 0,
+             "no_reasonless_decision": c["no_shown_reason"] == 0}
     s = {"label": a.label, "target": a.url or "in-process (FastAPI test client)", "sample_seed": SEED, "check": c,
          "gates": gates, "machine": {"platform": platform.platform(), "machine": platform.machine(),
                                      "python": sys.version.split()[0]}}
