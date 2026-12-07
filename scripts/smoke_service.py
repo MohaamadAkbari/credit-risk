@@ -49,9 +49,10 @@ def main(argv: list[str] | None = None) -> None:
         try:
             status, health = call(f"{base}/health")
             break
-        except OSError:
+        except OSError as e:
             if time.time() > end:
-                raise
+                raise SystemExit(f"nothing answers at {base} after {a.wait:.0f} s ({e}). Is the service running? "
+                                 "For the container: docker ps -a --filter name=crs, then docker logs crs") from None
             time.sleep(1)
     checks = []
     checks.append(("/health answers without a key", status == 200 and "model_version" in health))

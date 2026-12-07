@@ -34,6 +34,11 @@ load report is read on **server** p99, because the client time includes the tunn
 
 **Needed now:** `docs/28_aws_runbook.md`, Parts A to E, in order.
 
+**Fix, 7 Dec (owner's first container run):** the container exited with `PermissionError` on `api.py`. Files edited
+from the engineer's workspace were mode 600 on the Mac, and `COPY` keeps modes, so the non-root user could not read
+them. The Dockerfile now runs `chmod -R a+rX,go-w /app` before `USER` (any checkout works), with a test; the owner
+also resets the modes on the Mac. `scripts/smoke_service.py` now says what to check instead of a traceback.
+
 ## Step 5 (7 December): the container, written and rehearsed; the builds are yours
 
 Docker runs on your Mac, not on the VM, so step 5 is split. I wrote everything and rehearsed it on the VM without

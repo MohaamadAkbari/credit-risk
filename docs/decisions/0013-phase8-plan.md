@@ -292,4 +292,7 @@ container:
 - **D166 (owner and manager, 7 Dec) — AWS as cheaply as possible:** one EC2 `t4g.small` running the same image, no
   inbound port, a Systems Manager tunnel from the Mac, logs to CloudWatch (7 days), one two-hour session then teardown,
   a US$5 budget alarm. Amends D143, D164 and D165's HTTPS clause.
+- **D167 (manager, 7 Dec) — the AWS instance has 4 vCPUs:** `t4g.xlarge` with 4 workers, the setting that passed the
+  load budget on the Mac; 2 workers passed 10 clients by 30 ms there (p99 970 ms) and Graviton cores are slower.
+  About US$0.15 an hour; the session stays well under US$1. Amends D166's instance size only.
 

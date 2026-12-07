@@ -4,7 +4,7 @@
 # the environment at run time (CREDIT_RISK_API_KEY), and the decision log lives in the volume /data.
 # D163 (manager, 7 Dec): the patched 3.10 line, not 3.10.12 (last rebuilt August 2023); the 2,000-applicant check through
 # the container decides whether anything changed. After the first build, pin the digest the build used (step 5 runbook).
-FROM python:3.10-slim
+FROM python:3.10-slim@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -27,7 +27,9 @@ COPY configs/feature_availability.csv configs/serving_limits.json ./configs/
 COPY docker/serving.yaml ./configs/serving.yaml
 COPY build/bundle ./bundle
 
-RUN useradd --uid 10001 --create-home app && mkdir -p /data && chown app /data
+# COPY keeps the build machine's file modes; a file that is 600 there cannot be read by the non-root user (7 Dec:
+# PermissionError on api.py). Make the code, settings and bundle world-readable and read-only, whatever the checkout.
+RUN chmod -R a+rX,go-w /app && useradd --uid 10001 --create-home app && mkdir -p /data && chown app /data
 USER app
 VOLUME /data
 EXPOSE 8000

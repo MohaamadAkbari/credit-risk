@@ -65,3 +65,11 @@ def test_synthetic_bundle_passes_the_service_checks(tmp_path):
     from credit_risk.serve import bundle as bd
     b = bd.load(tmp_path / "bundle")                       # FROZEN_POLICY pinned, as in the image
     assert b.policy["fingerprint"] == bd.FROZEN_POLICY and len(b.features) == 3
+
+
+def test_files_are_readable_by_the_service_user_whatever_the_checkout_modes():
+    """7 Dec: files that were 600 on the Mac made the non-root container fail with PermissionError on api.py."""
+    lines = (ROOT / "Dockerfile").read_text().splitlines()
+    chmod = next(i for i, x in enumerate(lines) if x.startswith("RUN chmod -R a+rX"))
+    assert chmod > max(i for i, x in enumerate(lines) if x.startswith("COPY "))
+    assert chmod < next(i for i, x in enumerate(lines) if x.startswith("USER "))

@@ -2,7 +2,7 @@
 
 *7 December 2026. Engineer. One owner session, about two hours, from the Docker builds to an empty AWS account again.
 Plan: ADR 0013 with D153 (teardown), D164 (one task), D165 (JSON-line log to CloudWatch) and D166 (cheapest
-setup: one EC2 `t4g.small`, no inbound port, Systems Manager tunnel, private ECR, CloudWatch Logs 7 days, a US$5
+setup: one EC2 Graviton instance (`t4g.xlarge`, 4 workers, since D167), no inbound port, Systems Manager tunnel, private ECR, CloudWatch Logs 7 days, a US$5
 budget alarm, teardown the same day). Scripts: `deploy/aws/`. Nothing here reads the test fold (D92) or changes the
 model, policy or reason groups (D132).*
 
@@ -13,8 +13,8 @@ rules, D152).
 
 ## What it costs
 
-For a two-hour session in `ca-central-1`: the instance (about US$0.02 an hour), its public IPv4 address (US$0.005 an
-hour), an 8 GB disk, about 0.6 GB in ECR for a few hours and a few MB of CloudWatch Logs — a few cents in total
+For a two-hour session in `ca-central-1`: the `t4g.xlarge` (eight times the `t4g.small`'s US$0.018, so about US$0.15
+an hour; CPU-credit surcharge under load is cents at most), its public IPv4 address (US$0.005 an hour), an 8 GB disk, about 0.6 GB in ECR for a few hours and a few MB of CloudWatch Logs — well under US$1 in total
 (D166 has the prices and sources). The budget alarm emails you at 50% of US$5 spent and when the month's forecast
 passes US$5. Cost only continues if teardown is skipped: `down.sh` ends by checking that nothing is left.
 
@@ -135,7 +135,7 @@ minutes:
 ```
 python scripts/smoke_service.py http://127.0.0.1:8080 --wait 300
 make serve-check ARGS="--url http://127.0.0.1:8080 --label aws-graviton"
-make serve-load ARGS="--url http://127.0.0.1:8080 --label aws-graviton --server 'EC2 t4g.small Graviton, ca-central-1, 2 workers, through a Systems Manager tunnel'"
+make serve-load ARGS="--url http://127.0.0.1:8080 --label aws-graviton --server 'EC2 t4g.xlarge Graviton, ca-central-1, 4 workers, through a Systems Manager tunnel'"
 python scripts/review_demo.py http://127.0.0.1:8080 aws-graviton
 ```
 
@@ -192,7 +192,8 @@ Then ask the manager for the step 6 review.
 | File | What it does |
 |---|---|
 | `deploy/aws/config.sh` | Names, region, instance type, budget, retention; every resource tagged `Project=p01-credit-risk` |
-| `deploy/aws/up.sh` | Budget alarm → key to Parameter Store (SecureString) → private ECR repository and push → log group (7 days) → instance role (SSM core, ECR read, this log group, this parameter) → security group with no inbound rule (checked) → one `t4g.small`, Amazon Linux 2023 arm64, IMDSv2 only, running the image **by digest** bound to `127.0.0.1:8000`, logs through the `awslogs` driver. Refuses to run twice. |
+| `deploy/aws/config.sh` overrides | `INSTANCE_TYPE=t4g.small WORKERS=2 deploy/aws/up.sh` runs D166's original size |
+| `deploy/aws/up.sh` | Budget alarm → key to Parameter Store (SecureString) → private ECR repository and push → log group (7 days) → instance role (SSM core, ECR read, this log group, this parameter) → security group with no inbound rule (checked) → one Graviton instance (default `t4g.xlarge`), Amazon Linux 2023 arm64, IMDSv2 only, running the image **by digest** bound to `127.0.0.1:8000`, logs through the `awslogs` driver. Refuses to run twice. |
 | `deploy/aws/tunnel.sh` | Systems Manager port forwarding: Mac `8080` → instance `127.0.0.1:8000` |
 | `deploy/aws/down.sh` | Deletes everything `up.sh` makes, whatever state it was left in; `--dry-run` only lists; ends with a leftover check that exits 1 if anything remains |
 | `scripts/review_demo.py` | One review cycle against a running service, using a reviewed decision from that service's API check |

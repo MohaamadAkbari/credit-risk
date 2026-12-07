@@ -3,8 +3,8 @@
 REGION="${AWS_REGION:-ca-central-1}"
 TAG_VAL="p01-credit-risk"
 NAME="p01-credit-risk-demo"
-INSTANCE_TYPE="t4g.small"                       # Graviton (arm64), 2 vCPUs, 2 GiB: the architecture already checked
-WORKERS=2                                       # one per vCPU (D149)
+INSTANCE_TYPE="${INSTANCE_TYPE:-t4g.xlarge}"    # Graviton (arm64), 4 vCPUs (D167; D166 had t4g.small, 2 vCPUs)
+WORKERS="${WORKERS:-4}"                         # one per vCPU (D149): the setting that passed on the Mac
 REPO="credit-risk-service"                      # private ECR repository (D152)
 LOG_GROUP="/p01-credit-risk/service"            # CloudWatch Logs: the log of record (D165)
 LOG_DAYS=7

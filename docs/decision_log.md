@@ -315,6 +315,7 @@ ADR 0013, written before the serving code was judged on any full population. D14
 | D164 | **Exactly one Fargate task on AWS**, with workers inside it | `/review` reads the task's own SQLite; two tasks would not see each other's decisions | Several tasks with a shared store (Phase 9/10) | Accepted (manager, 7 Dec) |
 | D165 | **On AWS: CloudWatch Logs is the log of record and HTTPS only.** Every decision and review is written as a JSON line to standard output (same contents as D147; retention per D146); SQLite stays as the task's working copy; the load balancer listens on HTTPS only (TLS 1.2+) | Fargate's disk is ephemeral and SQLite is unsafe on a network file system; the API key must not cross the internet in clear text | EFS-backed SQLite; plain HTTP | Accepted (manager, 7 Dec) |
 | D166 | **AWS as cheaply as possible, for a few demo results** (owner's wish; amends D143, D164, D165): one EC2 `t4g.small` (Graviton) running the same image, no inbound port, reached through a Systems Manager tunnel from the Mac; JSON-line log to CloudWatch Logs (7 days); one session of about two hours, then teardown; a US$5 budget alarm. Results: smoke test, the 2,000-applicant check, latency at 1 and 10 clients, a review cycle, nothing left running | About $0.018/h for the instance plus $0.005/h for its public IPv4; the tunnel is free; no load balancer, domain or certificate | Fargate behind an HTTPS load balancer; Lambda (a different image, cold starts, one SQLite per instance); App Runner | Accepted (owner and manager, 7 Dec); region, cap and date default to `ca-central-1`, US$5, same day |
+| D167 | **The AWS instance has 4 vCPUs** (amends D166's size): `t4g.xlarge`, 4 workers — the setting that passed on the Mac (10 clients p99 727 ms). With 2 workers the Mac passed by 30 ms (970 ms), and a Graviton core is slower than the Mac's | About US$0.15/h instead of US$0.018/h: the two-hour session stays under US$1 | `t4g.small` and accept a likely fail at 10 clients; `c7g.xlarge` (faster, dearer, no burst credits needed for two hours) | Accepted (manager, 7 Dec); `INSTANCE_TYPE` / `WORKERS` override it |
 
 ## Open items
 
@@ -421,3 +422,6 @@ ADR 0013, written before the serving code was judged on any full population. D14
    and a leftover check) and `scripts/review_demo.py`; one runbook, `docs/28_aws_runbook.md`, from the step 5 builds
    through the go / no-go gate to teardown. Nothing deployed. Next: the owner runs Parts A–C; the manager answers go
    or no-go; then Parts D–E in one session.
+31. **Step 5 reviewed after the builds (7 Dec, manager):** arm64 and amd64 containers pass all 2,000-applicant gates
+   (PD within 1.7e-18; decisions and reasons identical); 4 workers pass the load budget (p99 108 ms and 727 ms).
+   D167: `t4g.xlarge`, 4 workers, on AWS. Go / no-go: `docs/29_manager_review_step5_results.md`.
