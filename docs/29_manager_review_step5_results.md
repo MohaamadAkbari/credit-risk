@@ -54,7 +54,7 @@ Canada. If the server p99 at 10 clients is over 1 s, record it as a finding; do 
 | 4 | image under 1 GB | **to note:** `docker image ls credit-risk-service` |
 | 5 | CI green, `image` job included | **to see** after the push below |
 | 6 | base image pinned by digest | **in the working tree, not committed** (`HEAD` still says `FROM python:3.10-slim`) |
-| 7 | JSON-line log; no inbound rule | **met** in tests; see one line with `docker logs crs` (below) |
+| 7 | JSON-line log; no inbound rule | **met**: tests, and on the Mac (13:59) the container wrote `{"type":"decision",…}` between Uvicorn's access lines; the image's env has `CREDIT_RISK_JSON_LOG=1` |
 | 8 | teardown written, dry run first; budget alarm | **met** in code; the dry run is Part D's first command |
 | 9 | region, cap, date | **owner:** `ca-central-1`, US$5 and today unless you say otherwise |
 
