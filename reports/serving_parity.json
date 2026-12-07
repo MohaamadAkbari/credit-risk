@@ -1,25 +1,7 @@
 {
- "bundle": {
-  "bundle_id": "aa8cfa983572",
-  "files": {
-   "model.cbm": "71a29a17fcb1570e30c7ea1d3ce59867199a82d5958d97aa5cf1b04addd33fed",
-   "policy.json": "3822a924065edf9fef98a21c49098d0fc8be3fe8ca68e6195e5ee3a9c94c2c02",
-   "reason_codes.yaml": "6a3c97b29530852e5c90c875f33e7f3eb77dbec2b8ac2825d379b263ddfc54e9",
-   "features.json": "d72e0a6f1d64d7bf6801d3dc29c3d04ffa3a830369075679ca13ccba3ed676ce",
-   "schema.json": "e858288f718cf911073bd64a3b72ba33158de0b697d89ef799d870b37d65d67d"
-  },
-  "source_model": "data/models/phase6/cat_C.pkl",
-  "source_model_sha256": "db409737d8a1b93e86c0d674225565ddfad2bf8efdc8bd12225aadeb3177cb24",
-  "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
-  "git_commit": "cf77980baf6f11d53ad74d0e9baed39f04826150",
-  "git_dirty": true
- },
+ "bundle_id": "aa8cfa983572",
  "version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
- "machine": {
-  "platform": "Linux-6.8.0-149-generic-aarch64-with-glibc2.35",
-  "machine": "aarch64",
-  "python": "3.10.12"
- },
+ "policy": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
  "features": {
   "valid": {
    "applicants": 46133,
@@ -43,18 +25,19 @@
   "flags_identical": 11279,
   "shares": {
    "approve": 0.851841415039126,
-   "decline": 0.09678538139726443,
-   "review": 0.05137320356360956
+   "review": 0.05137320356360956,
+   "decline": 0.09678538139726443
   },
+  "routes": {
+   "above_cutoff": 4465,
+   "band": 2097,
+   "below_cutoff": 39298,
+   "missing_bureau_history": 273
+  },
+  "economics_agree": true,
   "reported": {
    "approve": 0.851841415039126,
    "review": 0.05137320356360956
-  },
-  "routes": {
-   "below_cutoff": 39298,
-   "above_cutoff": 4465,
-   "band": 2097,
-   "missing_bureau_history": 273
   }
  },
  "reasons": {
@@ -63,45 +46,13 @@
   "citing_hidden": 0,
   "with_reason": 1.0
  },
- "latency": {
-  "n": 295,
-  "warmup": 5,
-  "ms": {
-   "features_ms": {
-    "median": 40.19524999966961,
-    "p95": 42.206183900088945,
-    "p99": 53.916965019961935,
-    "max": 57.523584000591654
-   },
-   "model_ms": {
-    "median": 13.876915999389894,
-    "p95": 14.491137499953766,
-    "p99": 16.46825250016266,
-    "max": 27.417457999945327
-   },
-   "policy_ms": {
-    "median": 0.5693329994755914,
-    "p95": 0.6428918999517919,
-    "p99": 0.8011730004363926,
-    "max": 0.9606670000721351
-   },
-   "total_ms": {
-    "median": 54.67545900046389,
-    "p95": 57.82398310011559,
-    "p99": 68.68625199957023,
-    "max": 72.85470900023938
-   }
-  },
-  "single_equals_batch": 1.0
- },
  "gates": {
   "features_identical": true,
   "pd_within_tolerance": true,
   "decisions_identical": true,
+  "economics_independent_and_equal": true,
   "shares_reproduce": true,
-  "reasons_identical": true,
-  "latency_p99_150ms": true,
-  "single_equals_batch": true
+  "reasons_identical": true
  },
  "sample_per_fold": 0
 }

@@ -48,8 +48,11 @@ def cat_frame(X: pd.DataFrame, cats: list[str]) -> pd.DataFrame:
 
 
 class Scorer:
-    def __init__(self, bundle: Bundle):
+    def __init__(self, bundle: Bundle, threads: int = -1):
+        """`threads`: CatBoost threads per call; -1 uses every core (batch), 1 is the API's worker model (D149).
+        Predictions do not depend on it."""
         self.bundle = bundle
+        self.threads = int(threads)
         pol = bundle.policy
         ec = pol["economics"]
         self.policy = pol
@@ -70,19 +73,21 @@ class Scorer:
 
     def pd_only(self, F: pd.DataFrame) -> np.ndarray:
         """PD for each row of the feature table, without SHAP values (batch checks)."""
-        return self.bundle.model.predict_proba(self._pool(F))[:, 1].astype("float64")
+        return self.bundle.model.predict_proba(self._pool(F), thread_count=self.threads)[:, 1].astype("float64")
 
     def predict(self, F: pd.DataFrame) -> tuple[np.ndarray, pd.DataFrame]:
         """PD and per-feature SHAP values (log-odds, plus `expected_value`) for each row of the feature table."""
         pool = self._pool(F)
-        p = self.bundle.model.predict_proba(pool)[:, 1].astype("float64")
-        sv = self.bundle.model.get_feature_importance(pool, type="ShapValues")
+        p = self.bundle.model.predict_proba(pool, thread_count=self.threads)[:, 1].astype("float64")
+        sv = self.bundle.model.get_feature_importance(pool, type="ShapValues", thread_count=self.threads)
         return p, pd.DataFrame(sv, index=F.index, columns=[*self.bundle.features, "expected_value"])
 
     # ----------------------------------------------------------------------------------------------------- policy
-    def decide(self, p: np.ndarray, shap: pd.DataFrame, F: pd.DataFrame, amount: np.ndarray) -> pd.DataFrame:
+    def decide(self, p: np.ndarray, shap: pd.DataFrame, F: pd.DataFrame, amount: np.ndarray,
+               G: pd.DataFrame | None = None) -> pd.DataFrame:
+        """Decisions from PD and SHAP values; `G` (applicants x reason groups) is computed when not given."""
         pol, e = self.policy, self.economics
-        G = rc.group_matrix(shap, F, self.groups)
+        G = rc.group_matrix(shap, F, self.groups) if G is None else G
         groups, flagged = rc.decline_reasons(G, self.groups, k=4)
         approve = base_approve(p, pol["cutoff"])
         gain = review_gain(p, approve, e.margin, e) * amount
@@ -102,6 +107,11 @@ class Scorer:
     def score(self, tables: dict[str, pd.DataFrame], timings: dict | None = None) -> pd.DataFrame:
         """Decisions for every applicant in the application rows of `tables` (normalised, credit_risk.serve.records).
         `timings` receives the milliseconds of each stage."""
+        return self.score_full(tables, timings)[0]
+
+    def score_full(self, tables: dict[str, pd.DataFrame],
+                   timings: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+        """As `score`, and also the feature table and the reason-group contributions (for the decision log, D147)."""
         t0 = time.perf_counter()
         F = build_features(tables)
         amount = F["AMT_CREDIT"].to_numpy(dtype="float64")
@@ -111,9 +121,10 @@ class Scorer:
         t1 = time.perf_counter()
         p, shap = self.predict(F)
         t2 = time.perf_counter()
-        out = self.decide(p, shap, F, amount)
+        G = rc.group_matrix(shap, F, self.groups)
+        out = self.decide(p, shap, F, amount, G)
         t3 = time.perf_counter()
         if timings is not None:
             timings.update(features_ms=1e3 * (t1 - t0), model_ms=1e3 * (t2 - t1), policy_ms=1e3 * (t3 - t2),
                            total_ms=1e3 * (t3 - t0))
-        return out
+        return out, F, G

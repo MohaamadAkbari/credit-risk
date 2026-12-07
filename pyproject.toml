@@ -34,6 +34,11 @@ models = [            # Phase 5 (ADR 0007): gradient boosting, tuning, experimen
     "xgboost>=2.0",       # model screening on a sample (ADR 0008)
     "catboost>=1.2",
 ]
+serve = [             # Phase 8 (ADR 0013): the scoring service and its test client
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx2>=2.14",       # the HTTP client starlette's TestClient asks for (also the API check's client)
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

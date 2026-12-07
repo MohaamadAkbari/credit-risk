@@ -302,6 +302,8 @@ ADR 0013, written before the serving code was judged on any full population. D14
 | D151 | **Notice reasons on declines, risk factors on reviews** (amends D136); a reviewer's decline returns the reasons logged at scoring, never recomputed | A reviewed applicant has not been refused | Applicant-facing reasons on reviews | Accepted (manager, 6 Dec) |
 | D152 | **Release discipline:** register and build from a clean commit with the same bundle id; image only in a private registry | The step 1 bundle was exported from an uncommitted tree; the model derives from Kaggle data | — | Accepted (manager, 6 Dec) |
 | D153 | **AWS:** Fargate arm64 confirmed; amd64 image must pass the 2,000-applicant parity check first; teardown script written and tested before the first deployment; budget alarm | CI and most alternative hosts are amd64; an unbounded bill is the main operational risk | arm64 only | Accepted (manager, 6 Dec) |
+| D154 | **A `serve` extra (FastAPI, Uvicorn, httpx2) in `pyproject.toml` and in the lock's closure** (`scripts/write_lock.py`); the three new pins (`httpx2`, `httpcore2`, `truststore`) added by hand from the VM and confirmed on the Mac by `write_lock.py --check` | The locked Starlette (1.7) asks for `httpx2` for its test client; the service's dependencies belong in the lock | `httpx` (deprecated by Starlette) | Accepted (engineer, 6 Dec) |
+| D155 | **API contract details:** one object per applicant with the raw records keyed by Kaggle table name and `application` for the form; unknown fields refused (a typo would otherwise be dropped and scored as missing); child rows may omit `SK_ID_CURR`; a UUID decision id per applicant; a review is accepted once, only for a decision that went to review (409 otherwise) | Strictness of D148 applied to names as well as types; one outcome per reviewed file keeps the catch-rate data clean | Ignore unknown fields; allow repeated reviews | Accepted (engineer, 6 Dec); for the manager's code review |
 
 ## Open items
 
@@ -377,3 +379,8 @@ ADR 0013, written before the serving code was judged on any full population. D14
    (`docs/25_manager_review_phase8.md`). Next: owner backs up `data/models/` and commits; engineer does step 1b
    (D150 reference, gate report in `check-reports`, size limits) and step 2 (API). Owner decisions before step 2 is
    merged: log retention and the design load (D146, D149).
+23. **Phase 8 steps 1b and 2 done (6 Dec):** independent parity reference (D150), gate report in `make check-reports`,
+   latency report on 1,000 calls (p99 71 ms), size limits (D148); the API with strict inputs, the decision log with
+   the model's inputs (D147), notice reasons and risk factors (D151) and the review endpoint. Through the API, 2,000
+   validation applicants match the reference exactly (`reports/api_check_local.md`). D154, D155. Next: step 3, then
+   the manager's code review.

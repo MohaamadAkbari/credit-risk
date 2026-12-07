@@ -180,3 +180,24 @@ git push -u origin feature/phase8-deploy
 ```
 
 Then start the engineer on **step 1b and step 2** with the prompt above.
+
+## Addendum — 6 December, evening: the test errors on the Mac after step 2
+
+**What happened.** On the Mac, 23 tests of `tests/test_api.py` stopped with "The starlette.testclient module requires
+the httpx2 package". `requirements-lock.txt` had been rewritten by `make lock` *before* the new `serve` extra
+(D154) was installed, so the three pins the engineer had added (`httpx2`, `httpcore2`, `truststore`) were dropped,
+and installing from the lock no longer brought them in.
+
+**Finding 9 (Medium): `make lock` silently drops a requirement that is not installed.** `scripts/write_lock.py`
+skipped any package it could not find, a rule meant for dependencies of other platforms. It applied to the project's
+own requirements too. A second slip: its header line still told readers to install `.[dev,models]`.
+
+**Fixed (manager, 6 Dec):**
+- `write_lock.py` now refuses to write when one of the project's own requirements is missing, and names it. A test
+  covers it (`tests/test_scripts.py`).
+- The header line says `.[dev,models,serve]`.
+- The three pins are restored in `requirements-lock.txt`.
+- Lint is clean and 240 tests pass on the VM.
+
+**Owner, on the Mac:** install from the lock *before* running `make lock` or the tests (`docs/24_phase8_progress.md`,
+"Needed now"), then `write_lock.py --check` must print nothing.

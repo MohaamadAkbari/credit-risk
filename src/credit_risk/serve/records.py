@@ -182,3 +182,21 @@ def select(tables: dict[str, pd.DataFrame], ids) -> dict[str, pd.DataFrame]:
     bb = tables["bureau_balance"]
     out["bureau_balance"] = bb[bb["SK_ID_BUREAU"].isin(set(out["bureau"]["SK_ID_BUREAU"]))].reset_index(drop=True)
     return out
+
+
+def contract_counts(tables: dict[str, pd.DataFrame], schema: dict) -> pd.Series:
+    """Per applicant (SK_ID_CURR), the number of values outside the recorded release over all source tables (D134);
+    bureau_balance rows count for the applicant of their bureau credit."""
+    parts = []
+    for table in TABLES:
+        df = tables[table]
+        if table == "bureau_balance":
+            owners = tables["bureau"][["SK_ID_BUREAU", "SK_ID_CURR"]].drop_duplicates("SK_ID_BUREAU")
+            df = df.merge(owners, on="SK_ID_BUREAU", how="inner")
+        if len(df):
+            parts.append(out_of_contract(table, df, schema))
+    ids = tables[APPLICATION]["SK_ID_CURR"]
+    if not parts:
+        return pd.Series(0, index=ids, dtype=int)
+    allp = pd.concat(parts)
+    return allp.groupby("SK_ID_CURR")["out_of_contract"].sum().reindex(ids, fill_value=0).astype(int)

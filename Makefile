@@ -4,13 +4,13 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check check-reports lock phase3 test lint
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
 install:  ## Install the package, dev tools and the Phase 5 model libraries (editable)
-	$(PY) -m pip install -e ".[dev,models]"
+	$(PY) -m pip install -e ".[dev,models,serve]"
 
 data:  ## Download and unzip the Kaggle data (accept the competition rules on kaggle.com first)
 	@if [ -f $(RAW)/application_train.csv ]; then echo "$(RAW) already present"; else \
@@ -105,8 +105,20 @@ policy-test:  ## Phase 7: E5, the ONE look at the test fold (refuses without a f
 bundle:  ## Phase 8: export the release bundle (native model, frozen policy, reasons, schema, hashes) -> data/models/phase8/bundle (ADR 0013, D133)
 	$(PY) -m credit_risk.serve.bundle $(ARGS)
 
-serve-parity:  ## Phase 8: release gate on training + validation (features, PD, decisions, reasons) and in-process latency -> reports/serving_parity.md (D135, D139; resumable, ARGS="--time-budget 150")
+serve-parity:  ## Phase 8: release gate on training + validation (features, PD, decisions, reasons) -> reports/serving_parity.md (D135, D150; resumable, ARGS="--time-budget 150")
 	$(PY) -m credit_risk.serve.parity $(ARGS)
+
+serve-latency:  ## Phase 8: in-process latency, 1,000 validation applicants one at a time -> reports/serving_latency.md (D139, D149)
+	$(PY) -m credit_risk.serve.latency $(ARGS)
+
+serve-limits:  ## Phase 8: request size limits from the training fold -> configs/serving_limits.json (D148)
+	$(PY) -m credit_risk.serve.limits $(ARGS)
+
+serve:  ## Phase 8: run the API locally (needs CREDIT_RISK_API_KEY; ARGS="--port 8000")
+	$(PY) -m credit_risk.serve.api $(ARGS)
+
+serve-check:  ## Phase 8: 2,000 validation applicants through the API against the Phase 7 reference -> reports/api_check.md (D135; ARGS="--url http://host:port" for a running service)
+	$(PY) -m credit_risk.serve.api_check $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

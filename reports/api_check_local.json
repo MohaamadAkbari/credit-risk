@@ -1,0 +1,52 @@
+{
+ "label": "local",
+ "target": "in-process (FastAPI test client)",
+ "sample_seed": 135,
+ "check": {
+  "sent": 2000,
+  "answered": 2000,
+  "errors": 0,
+  "pd_max_diff": 1.734723475976807e-18,
+  "decisions_identical": 2000,
+  "reasons_identical": 2000,
+  "reason_fields_consistent": 2000,
+  "out_of_contract": 0,
+  "versions": [
+   "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+  ],
+  "audit_sent": 100,
+  "audit_identical": 100,
+  "shares": {
+   "approve": 0.8505,
+   "decline": 0.094,
+   "review": 0.0555
+  },
+  "client_ms": {
+   "n": 2000,
+   "median": 84.97631249974802,
+   "p95": 112.21262644976377,
+   "p99": 119.87259357834773,
+   "max": 165.9648750010092
+  },
+  "server_ms": {
+   "n": 2000,
+   "median": 80.27195799968467,
+   "p95": 107.4162476008496,
+   "p99": 113.95303924997279,
+   "max": 150.31420800005435
+  }
+ },
+ "gates": {
+  "all_answered": true,
+  "pd_within_tolerance": true,
+  "decisions_identical": true,
+  "reasons_identical": true,
+  "audit_changes_nothing": true,
+  "no_out_of_contract": true
+ },
+ "machine": {
+  "platform": "Linux-6.8.0-149-generic-aarch64-with-glibc2.35",
+  "machine": "aarch64",
+  "python": "3.10.12"
+ }
+}
