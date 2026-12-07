@@ -146,7 +146,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── 01_problem_brief.md, 02_ml_formulation.md
 │   ├── 04–27_*.md                 phase reports, manager reviews, progress notes, the Phase 7 records and the Phase 8 records, in order
 │   ├── model_card.md              the chosen model: data, performance, fairness, limitations
-│   ├── decision_log.md            D01–D165
+│   ├── decision_log.md            D01–D166
 │   └── decisions/                 architecture decision records 0001–0013
 ├── Dockerfile, docker/           Phase 8: the service image and its settings (requirements-serve.txt: its packages)
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)

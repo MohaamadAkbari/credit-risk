@@ -107,3 +107,70 @@ git commit -m "Phase 8 step 5: image, serving requirements, load test, CI image 
 > docs/24_phase8_progress.md.
 
 **4. Then ask me** for the go / no-go: *"Be the manager. Go / no-go for AWS."*
+
+## Addendum — 7 December, later: the owner wants AWS as cheaply as possible, for a few demo results
+
+**The owner's decision:** AWS is used only to obtain a few demonstration results, at the lowest cost. That changes
+the step 6 design (D166); everything else stands.
+
+### D166 — One small Graviton instance, no public port, a few hours (amends D143, D164, D165)
+
+| | Before (D143, D165) | Now (D166) |
+| --- | --- | --- |
+| Compute | ECS Fargate task behind a load balancer | **One EC2 `t4g.small`** (Graviton, arm64: the architecture already checked), Amazon Linux, running **the same image** with Docker |
+| Access | HTTPS load balancer (needs a domain and a certificate; billed every hour) | **No inbound port at all.** The owner reaches the service through an AWS Systems Manager port-forwarding tunnel from the Mac (encrypted; nothing listens on the internet) |
+| Log of record | CloudWatch Logs | Unchanged: the JSON lines of D165 go to CloudWatch Logs through Docker's `awslogs` driver, with 7-day retention |
+| One task (D164) | One Fargate task | One instance: the review endpoint and its SQLite are on the same machine |
+| Life | Until a teardown date | **One session, about two hours:** create, measure, copy the reports home, tear down. A budget alarm in case the teardown is forgotten |
+
+**Why this is the cheapest that still answers the questions.**
+- **The instance:** about $0.018 an hour on demand in `ca-central-1` (third-party price list; the AWS bill is what
+  counts).
+- **Its public IPv4 address:** AWS charges $0.005 per hour. It is needed so the instance can reach ECR and Systems
+  Manager without a NAT gateway, which would cost more.
+- **The tunnel:** Session Manager is free for EC2 instances.
+- **Altogether:** disk, the image in ECR and a few megabytes of logs add cents. A two-hour session should cost well
+  under one US dollar.
+
+**What was ruled out:**
+- **Lambda:** almost free, but it needs an adapter in the image, so it would serve a different image from the one
+  tested. Each concurrent call can land on another instance with its own SQLite, which breaks `/review` (D164). And
+  cold starts would dominate a short demo.
+- **Fargate behind a load balancer:** billed every hour, and HTTPS needs a domain.
+- **App Runner:** HTTPS without a domain, but a different runtime to verify for a one-off demo.
+
+### The demonstration results (all from the Mac, through the tunnel)
+
+| # | Result | Tool | Why |
+| --- | --- | --- | --- |
+| 1 | Smoke test | `scripts/smoke_service.py` | The service started from the registered image |
+| 2 | 2,000-applicant check | `make serve-check --label aws-graviton` | D110: the serving platform reproduces the tested system |
+| 3 | Latency, 1 and 10 clients, 1,000 calls each | `make serve-load --label aws-graviton` | D16 under the design load (through the tunnel: a conservative measure) |
+| 4 | One review cycle, and its lines in CloudWatch Logs | `curl`; the console | D138, D165 |
+| 5 | Nothing left running | The teardown script's own check | D153 |
+
+### Go / no-go conditions, revised
+
+Conditions 1–6 stand. Condition 7 becomes "D165's JSON-line log built and tested; the instance's security group has
+no inbound rule". Condition 8 stands: the teardown script is written and dry-run first, and a budget alarm is set.
+Condition 9 becomes the owner's region, cost cap and session date.
+
+**Defaults, if the owner says nothing else:** `ca-central-1`; a US$5 monthly budget alarm; tear down the same day.
+
+### Instructions, revised
+
+1. **Prepare the Mac** (once):
+   - Install the AWS CLI v2 and the Session Manager plugin for it.
+   - Sign in, with permissions for EC2, ECR, IAM roles, Systems Manager, CloudWatch Logs and Budgets.
+   - Check the sign-in: `aws sts get-caller-identity`.
+2. **Build step 5.** Its code is committed (`c2bdcb5`); run blocks 2 to 5 of `docs/24_phase8_progress.md`, step 5,
+   and commit this addendum together with the reports.
+3. **Start the engineer** with:
+
+> As the MLE, pin the base image digest (D163) and do the step 6 preparation for D166 in
+> docs/27_manager_review_phase8_step5.md (addendum): the JSON-line decision log to stdout (D165), scripts that create
+> and tear down one t4g.small instance with no inbound port, reached through an SSM tunnel, the image in a private ECR
+> repository, logs in CloudWatch with 7-day retention, a budget alarm; teardown written and dry-run first. Do not
+> deploy. Stop when go / no-go conditions 6–8 can be checked, and update docs/24_phase8_progress.md.
+
+4. **Then ask me** for the go / no-go.

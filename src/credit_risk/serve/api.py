@@ -33,7 +33,7 @@ from fastapi.responses import JSONResponse
 
 from credit_risk import __version__
 from credit_risk.serve import bundle as bd
-from credit_risk.serve.decision_log import DecisionLog, ReviewError, now_utc
+from credit_risk.serve.decision_log import DecisionLog, ReviewError, emit, json_line, now_utc
 from credit_risk.serve.records import TABLES, contract_counts, normalise
 from credit_risk.serve.schema import (
     APPLICATION_KEY,
@@ -71,6 +71,7 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
     schema = bundle.schema
     schema_sha = canonical_hash(schema)
     max_apps, max_bytes = int(cfg["max_applicants_per_request"]), int(cfg["max_body_bytes"])
+    json_log = os.environ.get("CREDIT_RISK_JSON_LOG") == "1"        # D165: on in the image, off locally
 
     # D158: no public documentation endpoints; the schema is documented in the repository (docs/deployment.md)
     app = FastAPI(title="Credit risk decision service", version=__version__, docs_url=None, redoc_url=None,
@@ -159,6 +160,8 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
                              "features": feats[sid],
                              "group_contributions": contrib[sid], "server_ms": server_ms})
         log.record(log_rows)
+        if json_log:
+            emit([json_line("decision", r) for r in log_rows])
         return {"request_id": rid, "model_version": scorer.version, "server_ms": server_ms, "decisions": decisions}
 
     @app.post("/review/{decision_id}", dependencies=[Depends(require_key)])
@@ -173,6 +176,9 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
             raise HTTPException(status_code=422, detail=errors)
         try:
             d = log.review(decision_id, outcome, reviewer)
+            if json_log:
+                emit([json_line("review", {"decision_id": decision_id, **d["review"],
+                                           "model_version": d["model_version"]})])
         except ReviewError as err:
             raise HTTPException(status_code=err.status, detail=str(err)) from err
         return {"decision_id": decision_id, "final_decision": outcome, "model_version": d["model_version"],

@@ -314,6 +314,7 @@ ADR 0013, written before the serving code was judged on any full population. D14
 | D163 | **Base image `python:3.10-slim`, pinned by digest after the first build** | `python:3.10.12-slim` was last rebuilt in August 2023; the 3.10 line was rebuilt in October 2026 with both architectures; the container's 2,000-applicant check guards the change | Keep 3.10.12 (exact, unpatched) | Accepted (manager, 7 Dec) |
 | D164 | **Exactly one Fargate task on AWS**, with workers inside it | `/review` reads the task's own SQLite; two tasks would not see each other's decisions | Several tasks with a shared store (Phase 9/10) | Accepted (manager, 7 Dec) |
 | D165 | **On AWS: CloudWatch Logs is the log of record and HTTPS only.** Every decision and review is written as a JSON line to standard output (same contents as D147; retention per D146); SQLite stays as the task's working copy; the load balancer listens on HTTPS only (TLS 1.2+) | Fargate's disk is ephemeral and SQLite is unsafe on a network file system; the API key must not cross the internet in clear text | EFS-backed SQLite; plain HTTP | Accepted (manager, 7 Dec) |
+| D166 | **AWS as cheaply as possible, for a few demo results** (owner's wish; amends D143, D164, D165): one EC2 `t4g.small` (Graviton) running the same image, no inbound port, reached through a Systems Manager tunnel from the Mac; JSON-line log to CloudWatch Logs (7 days); one session of about two hours, then teardown; a US$5 budget alarm. Results: smoke test, the 2,000-applicant check, latency at 1 and 10 clients, a review cycle, nothing left running | About $0.018/h for the instance plus $0.005/h for its public IPv4; the tunnel is free; no load balancer, domain or certificate | Fargate behind an HTTPS load balancer; Lambda (a different image, cold starts, one SQLite per instance); App Runner | Accepted (owner and manager, 7 Dec); region, cap and date default to `ca-central-1`, US$5, same day |
 
 ## Open items
 
@@ -413,3 +414,10 @@ ADR 0013, written before the serving code was judged on any full population. D14
    `python:3.10-slim`, fixed), load-throughput fix, D164 (one task), D165 (CloudWatch log of record, HTTPS only); go /
    no-go conditions for AWS written (`docs/27_manager_review_phase8_step5.md`). Next: owner builds on the Mac; the
    engineer prepares step 6 without deploying.
+29. **Owner, 7 Dec: AWS as cheaply as possible, a few demo results.** D166: one Graviton instance, no inbound port, SSM
+   tunnel, a two-hour session (`docs/27_manager_review_phase8_step5.md`, addendum). Next: the owner commits and builds
+   step 5; the engineer prepares step 6 for D166 without deploying.
+30. **Step 6 prepared (7 Dec, engineer):** D165 built and tested; `deploy/aws/` (up, tunnel, down with `--dry-run`
+   and a leftover check) and `scripts/review_demo.py`; one runbook, `docs/28_aws_runbook.md`, from the step 5 builds
+   through the go / no-go gate to teardown. Nothing deployed. Next: the owner runs Parts A–C; the manager answers go
+   or no-go; then Parts D–E in one session.

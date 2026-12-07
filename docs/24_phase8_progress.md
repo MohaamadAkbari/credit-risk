@@ -3,13 +3,36 @@
 *6 December 2026. Engineer's running note for Phase 8 on `feature/phase8-deploy`. Plan: ADR 0013 (D132–D146) with the
 manager's amendments D147–D153 (`docs/25_manager_review_phase8.md`) and D157–D159
 (`docs/26_manager_review_phase8_api.md`). Committed: step 1 (`613ea2e`), steps 1b and 2 (`8f94668`), step 3
-(`18dca2b`), step 3b (`5b3ed79`), step 4 (`3df6912`: `credit-risk-system` version 1, `--check` passed). Step 5
-(below; newest first) is uncommitted. Numbers: `reports/serving_parity.md`,
+(`18dca2b`), step 3b (`5b3ed79`), step 4 (`3df6912`: `credit-risk-system` version 1, `--check` passed), step 5's
+code (`c2bdcb5`; the Mac builds are still to run). Step 6's preparation (below; newest first) is uncommitted. Numbers: `reports/serving_parity.md`,
 `reports/serving_latency.md`, `reports/api_check_local.md`, `reports/batch_application_test.md`. Everything uses
 training and validation applicants, or Kaggle's unlabelled `application_test`; the test fold was not read (D92, D132).*
 
 **Installing into `.venv-lock`:** it was made with uv and has no `pip` of its own, so a plain `pip install` goes to
 another Python. Always `uv pip install --python .venv-lock/bin/python …` (manager, 6 Dec). The commands below do.
+
+## Step 6 preparation (7 December): the AWS demonstration, ready for you to run
+
+**Done, not deployed.** D165 and D166 are built; nothing has touched AWS. The whole session — Docker builds, the
+go / no-go gate, AWS, teardown — is one runbook: **`docs/28_aws_runbook.md`**.
+
+| What | Result |
+|---|---|
+| D165 JSON-line log | `CREDIT_RISK_JSON_LOG=1` (set in the Dockerfile) writes one JSON line per decision and per review to stdout with a single `write` each; decision lines carry features (float32 shortest text) and group contributions, no raw records (D147). Real lines: median 2,174 bytes, max 2,358, under the 4,096-byte pipe limit, so lines from 2 workers never interleave. Test: `test_json_lines_for_cloudwatch` |
+| `deploy/aws/up.sh` | Budget alarm (US$5, email at 50% actual and 100% forecast) → key in Parameter Store → private ECR + push → log group 7 days → instance role with the least it needs → security group with no inbound rule, checked → one `t4g.small` (AL2023 arm64, IMDSv2 only), the image **by digest** on `127.0.0.1:8000`, `awslogs` driver. Refuses a non-arm64 image and a second run; writes `reports/aws_session.md` |
+| `deploy/aws/tunnel.sh` | Systems Manager port forwarding, Mac `8080` → instance `8000`; the only way in |
+| `deploy/aws/down.sh` | Deletes all of it in any state; `--dry-run` lists only; ends with a leftover check (exit 1 if anything is left) |
+| `scripts/review_demo.py` | One review cycle against a running service (standard library only) |
+| Tests | `tests/test_deploy.py` (6): scripts parse; no inbound rule; key never in the start-up script; image by digest; IMDSv2; every create in `up.sh` undone in `down.sh`. Full suite 267 passed, lint clean |
+
+**Not testable here:** the scripts against a real account. The first real run is Part D of the runbook, after the
+dry run; `up.sh` stops at the first error and `down.sh` cleans up whatever was made.
+
+**For the manager:** the go / no-go table (`docs/27`, conditions 1–9) is in Part C of the runbook with the evidence
+for each line. Two choices made without a D-number: the instance runs **2 workers** (one per vCPU, D149), and the
+load report is read on **server** p99, because the client time includes the tunnel.
+
+**Needed now:** `docs/28_aws_runbook.md`, Parts A to E, in order.
 
 ## Step 5 (7 December): the container, written and rehearsed; the builds are yours
 

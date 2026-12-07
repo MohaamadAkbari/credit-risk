@@ -107,3 +107,39 @@ class DecisionLog:
         with self._conn() as c:
             return {"decisions": c.execute("SELECT COUNT(*) FROM decisions").fetchone()[0],
                     "reviews": c.execute("SELECT COUNT(*) FROM reviews").fetchone()[0]}
+
+
+# ------------------------------------------------------------------------------------------------ JSON lines (D165)
+PIPE_ATOMIC = 4096        # a write to a pipe up to this size is never interleaved with another worker's
+
+
+def _short(v):
+    """A float32 feature value in its shortest exact text (0.1, not 0.10000000149011612); other values as they are."""
+    if isinstance(v, float):
+        import numpy as np
+        return float(str(np.float32(v)))
+    return v
+
+
+def json_line(kind: str, row: dict, features: list[str] | None = None) -> str:
+    """One decision or review as one JSON line, for standard output and so CloudWatch Logs on AWS (D165).
+
+    Same contents as the SQLite row (D147: model inputs, not raw records), made compact so a line stays under the
+    4,096 bytes a pipe writes atomically when several workers share it: feature values as a list in the order of the
+    158 stage C features (configs/feature_manifest.json; `records.build_features`), in their shortest exact float32
+    text; group contributions rounded to 6 decimals."""
+    if kind == "review":
+        out = {"type": "review", **row}
+    else:
+        out = {"type": "decision", **{k: v for k, v in row.items() if k not in ("features", "group_contributions")}}
+        names = features or list(row["features"])
+        out["features"] = [_short(row["features"].get(f)) for f in names]
+        out["group_contributions"] = {g: round(v, 6) for g, v in row["group_contributions"].items()}
+    return json.dumps(out, separators=(",", ":"))
+
+
+def emit(lines: list[str]) -> None:
+    """Write each line with one system call (whole lines, never split between workers)."""
+    import os
+    for line in lines:
+        os.write(1, (line + "\n").encode())

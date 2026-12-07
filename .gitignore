@@ -25,3 +25,6 @@ dist/
 
 # Jupyter / editor artefacts
 .virtual_documents/
+
+# Phase 8 AWS demonstration: ids of what deploy/aws/up.sh created
+deploy/aws/.state

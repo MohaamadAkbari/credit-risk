@@ -289,4 +289,7 @@ container:
 - **D165 — On AWS, CloudWatch Logs is the log of record** (one JSON line per decision and review, retention per D146),
   **and the load balancer is HTTPS only.**
 - Go / no-go conditions for AWS, written before the builds (nine rows).
+- **D166 (owner and manager, 7 Dec) — AWS as cheaply as possible:** one EC2 `t4g.small` running the same image, no
+  inbound port, a Systems Manager tunnel from the Mac, logs to CloudWatch (7 days), one two-hour session then teardown,
+  a US$5 budget alarm. Amends D143, D164 and D165's HTTPS clause.
 

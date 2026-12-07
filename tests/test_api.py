@@ -255,3 +255,41 @@ def test_service_fails_closed_when_the_log_cannot_be_written(service, monkeypatc
         "/score", json={"applicants": [applicant()]})
     assert r.status_code == 500 and "decisions" not in r.text
     assert app.state.log.count()["decisions"] == 0
+
+
+def test_json_lines_for_cloudwatch(tmp_path, monkeypatch, capfd):
+    """D165: with CREDIT_RISK_JSON_LOG=1 every decision and review is one JSON line on standard output, under the
+    4,096 bytes a pipe writes whole, carrying the model's inputs (not the records) exactly."""
+    import numpy as np
+    from fastapi.testclient import TestClient
+
+    from credit_risk.serve.api import create_app
+    from credit_risk.serve.decision_log import PIPE_ATOMIC
+    require("catboost")
+    out, _, _ = _tiny_bundle(tmp_path)
+    settings = {"bundle": str(out), "limits": str(CONFIGS / "serving_limits.json"),
+                "decision_log": str(tmp_path / "log.sqlite"), "api_key_env": "UNUSED", "max_applicants_per_request": 100,
+                "max_body_bytes": 10_000_000, "threads_per_worker": 1,
+                "audit": {"genders": ["F", "M"], "age_bands": ["<25", "25-34", "35-44", "45-54", "55-64", "65+"]}}
+    monkeypatch.setenv("CREDIT_RISK_JSON_LOG", "1")
+    app = create_app(settings, api_key=KEY, expect_policy=None)
+    c = TestClient(app, headers={"X-API-Key": KEY})
+    capfd.readouterr()
+    d = c.post("/score", json={"applicants": [applicant(1), applicant(2)]}).json()["decisions"][0]
+    lines = [ln for ln in capfd.readouterr().out.splitlines() if ln.startswith("{")]
+    assert len(lines) == 2 and all(len(ln.encode()) + 1 < PIPE_ATOMIC for ln in lines)
+    rec = json.loads(lines[0])
+    row = app.state.log.get(d["decision_id"])
+    assert rec["type"] == "decision" and rec["decision_id"] == d["decision_id"] and len(rec["features"]) == 158
+    want = [row["features"][f] for f in row["features"]]
+    assert all((a is None and b is None) or a == b or np.float32(a) == np.float32(b) for a, b in zip(rec["features"], want,
+                                                                                                    strict=True))
+    assert "application" not in rec and rec["gender"] == "F"
+    from credit_risk.serve.decision_log import now_utc
+    base = {"request_id": None, "created_utc": now_utc(), "model_version": "v", "applicant_id": 9, "request_sha256": "h",
+            "pd": 0.19, "route": "band", "amount": 1e5, "gender": None, "age_band": None, "out_of_contract": 0,
+            "features": {}, "group_contributions": {}, "server_ms": 1.0, "no_shown_reason": 0}
+    app.state.log.record([{**base, "decision_id": "rv", "decision": "review", "reason_groups": ["loan_size"]}])
+    c.post("/review/rv", json={"outcome": "decline", "reviewer": "u1"})
+    rv = [json.loads(ln) for ln in capfd.readouterr().out.splitlines() if ln.startswith("{")]
+    assert rv[-1]["type"] == "review" and rv[-1]["outcome"] == "decline" and rv[-1]["decision_id"] == "rv"
