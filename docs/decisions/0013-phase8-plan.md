@@ -295,4 +295,10 @@ container:
 - **D167 (manager, 7 Dec) — the AWS instance has 4 vCPUs:** `t4g.xlarge` with 4 workers, the setting that passed the
   load budget on the Mac; 2 workers passed 10 clients by 30 ms there (p99 970 ms) and Graviton cores are slower.
   About US$0.15 an hour; the session stays well under US$1. Amends D166's instance size only.
+- **D168 (engineer, 7 Dec) — pandas below 3:** CI's newest-versions job (Python 3.13, pandas 3.1.2) failed the
+  one-applicant feature test: three float32 features differ by one ulp from the full build, because pandas 3 sums and
+  averages float32 groups along different paths depending on the row layout (and returns float64 means on one).
+  Serving parity (D135) needs layout-independent results, so `pyproject.toml` allows `pandas>=2.2,<3`; a direct
+  test fails on any pandas that breaks this. The lock, image and parity gate (pandas 2.3.3) are unaffected. Moving to
+  pandas 3 later means making these aggregations layout-independent and rerunning the parity gate.
 

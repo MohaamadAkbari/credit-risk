@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 authors = [{ name = "Mohammad Akbari" }]
 dependencies = [
     "numpy>=1.26",
-    "pandas>=2.2",
+    "pandas>=2.2,<3",     # pandas 3 changes float32 groupby sums and means by row layout: breaks serving parity (D168)
     "pyarrow>=15",
     "scikit-learn>=1.5",
     "matplotlib>=3.8",

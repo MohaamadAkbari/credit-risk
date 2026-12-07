@@ -301,3 +301,16 @@ def test_bundle_refuses_feature_columns_that_changed_since_export(tmp_path, monk
     monkeypatch.setitem(rec.TABLES, rec.APPLICATION, (key, cols[:-1]))
     with pytest.raises(ValueError, match="differ from the bundle"):
         bd.load(out, expect=None)
+
+
+def test_pandas_float32_groupby_does_not_depend_on_row_layout():
+    """D168: serving builds one applicant's features; training built all of them together. They match bit for bit only
+    if a float32 groupby sum or mean gives the same answer whatever other rows are present and however they are
+    ordered. pandas 2.x does; pandas 3.1 does not (1 float32 ulp, and float64 means on one path), hence pandas<3."""
+    rng = np.random.default_rng(0)
+    one = pd.DataFrame({"k": [1] * 7, "v": (rng.random(7) * 3).astype("float32")})
+    two = pd.concat([one, pd.DataFrame({"k": [2] * 5, "v": rng.random(5).astype("float32")})])
+    for df in (two, two.sample(frac=1, random_state=1)):
+        for how in ("sum", "mean"):
+            a, b = getattr(one.groupby("k").v, how)(), getattr(df.groupby("k").v, how)()
+            assert a.dtype == b.dtype == np.float32 and a.loc[1] == b.loc[1], (how, pd.__version__)

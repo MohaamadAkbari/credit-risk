@@ -39,6 +39,14 @@ from the engineer's workspace were mode 600 on the Mac, and `COPY` keeps modes, 
 them. The Dockerfile now runs `chmod -R a+rX,go-w /app` before `USER` (any checkout works), with a test; the owner
 also resets the modes on the Mac. `scripts/smoke_service.py` now says what to check instead of a traceback.
 
+**Fix, 7 Dec (CI, newest-versions job):** `test_features_from_records_equal_the_full_build` failed on Python 3.13
+with pandas 3.1.2: `BUR_PROLONG_SUM`, `CC_UTIL_MEAN` and `CC_UTIL_LATEST_MEAN` for one applicant differ from the
+full build by one float32 ulp. Reproduced here: pandas 3.1 sums and averages float32 groups along different paths
+depending on row layout (same values, shuffled rows → different float32; one path returns float64 means); pandas
+2.3.3 does not. D168: `pandas>=2.2,<3` in `pyproject.toml`, and `test_pandas_float32_groupby_does_not_depend_on_row_layout`
+fails on any pandas that does this (checked: fails on 3.1.2, passes on 2.3.3 under Python 3.10 and 3.13). The lock,
+image and parity reports are unchanged.
+
 ## Step 5 (7 December): the container, written and rehearsed; the builds are yours
 
 Docker runs on your Mac, not on the VM, so step 5 is split. I wrote everything and rehearsed it on the VM without
