@@ -1,10 +1,12 @@
 PY      ?= python
+IMAGE   ?= credit-risk-service
+BUNDLE_ID = $(PY) -c "import json; print(json.load(open('build/bundle/manifest.json'))['bundle_id'])"
 RAW     := data/home-credit-default-risk
 INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 check-reports lock phase3 test lint
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -125,6 +127,18 @@ score-batch:  ## Phase 8: score a folder of Kaggle-schema tables offline (defaul
 
 register:  ## Phase 8: register the release bundle in MLflow (credit-risk-system, alias production); ARGS=--check verifies it byte for byte -> reports/registry.md (D141, D152; on the Mac)
 	$(PY) -m credit_risk.serve.register $(ARGS)
+
+serve-load:  ## Phase 8: latency under concurrent load against a running service -> reports/load_<label>.md (D149; ARGS="--url ... --label ... --server ...")
+	$(PY) -m credit_risk.serve.load $(ARGS)
+
+image-bundle:  ## Phase 8: the registry's production version into build/bundle, verified (D141; on the Mac)
+	$(PY) -m credit_risk.serve.register --download build/bundle
+
+image: image-bundle  ## Phase 8: build the service image for this machine's architecture, tagged with the bundle id (D142)
+	id=$$($(BUNDLE_ID)); docker build -t $(IMAGE):$$id -t $(IMAGE):latest .
+
+image-amd64: image-bundle  ## Phase 8: the same image for linux/amd64, tagged <bundle id>-amd64 (D153; needs docker buildx)
+	id=$$($(BUNDLE_ID)); docker buildx build --platform linux/amd64 --load -t $(IMAGE):$$id-amd64 .
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

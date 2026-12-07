@@ -279,3 +279,14 @@ container:
 - **D159 — No silent reasonless decision:** flagged (`no_shown_reason`), logged, counted and alerted on in Phase 9;
   the decision itself unchanged (D132).
 
+## Amendment — manager's review of step 5, 7 December 2026
+
+`docs/27_manager_review_phase8_step5.md`; step 4 and the step 5 code accepted (D160–D162).
+
+- **D163 — Base image `python:3.10-slim`**, pinned by digest after the first build; the container's 2,000-applicant check
+  guards the change.
+- **D164 — Exactly one Fargate task** (the review endpoint reads the task's own SQLite).
+- **D165 — On AWS, CloudWatch Logs is the log of record** (one JSON line per decision and review, retention per D146),
+  **and the load balancer is HTTPS only.**
+- Go / no-go conditions for AWS, written before the builds (nine rows).
+

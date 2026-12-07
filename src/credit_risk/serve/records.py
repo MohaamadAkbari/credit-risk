@@ -38,13 +38,14 @@ FLOAT32_MAX = float(np.finfo(np.float32).max)
 APPLICATION = "application_train"
 
 
-def _application_columns() -> list[str]:
-    cols = application.sources()[APPLICATION] + application.bureau_sources()[APPLICATION]
-    return list(dict.fromkeys(cols))
-
+# The application-form columns of the stage A and stage B blocks, read ONCE from configs/feature_availability.csv (the
+# leakage table) when this module is imported, never per request. `bundle.load` checks that they equal the columns of
+# the bundle's schema.json, so a changed leakage table cannot change the served features silently.
+APP_A = application.sources()[APPLICATION]
+APP_B = application.bureau_sources()[APPLICATION]
 
 TABLES: dict[str, tuple[str, list[str]]] = {
-    APPLICATION: ("SK_ID_CURR", _application_columns()),
+    APPLICATION: ("SK_ID_CURR", list(dict.fromkeys(APP_A + APP_B))),
     "bureau": ("SK_ID_CURR", bureau.SOURCES["bureau"]),
     "bureau_balance": ("SK_ID_BUREAU", bureau.SOURCES["bureau_balance"]),
     "previous_application": ("SK_ID_CURR", previous.SOURCES["previous_application"]),
@@ -150,8 +151,8 @@ def build_features(tables: dict[str, pd.DataFrame], ids=None) -> pd.DataFrame:
     bu = tables["bureau"]
     keys = bureau.clean_bureau(bu)[["SK_ID_CURR", "SK_ID_BUREAU"]]
     raw = {
-        "application": application.features(app[application.sources()[APPLICATION]]),
-        "application_bureau": application.bureau_features(app[application.bureau_sources()[APPLICATION]]),
+        "application": application.features(app[APP_A]),
+        "application_bureau": application.bureau_features(app[APP_B]),
         "bureau": bureau.bureau_features(bu).join(bureau.balance_features(tables["bureau_balance"], keys), how="left"),
         "previous": previous.features(tables["previous_application"]),
         "installments": installments.features(tables["installments_payments"]),

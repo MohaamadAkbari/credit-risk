@@ -290,3 +290,14 @@ def test_records_refuse_values_the_trained_types_cannot_hold():
     tables["bureau"] = pd.DataFrame({"SK_ID_CURR": [1, 1], "SK_ID_BUREAU": [5, 5]})
     with pytest.raises(ValueError, match="listed twice"):
         rec.check_keys(tables)
+
+
+def test_bundle_refuses_feature_columns_that_changed_since_export(tmp_path, monkeypatch):
+    """The application columns come from the leakage table, read once at import; a bundle whose schema was exported
+    with other columns is refused, so a changed table cannot change the served features silently."""
+    out, _, _ = _tiny_bundle(tmp_path)
+    bd.load(out, expect=None)
+    key, cols = rec.TABLES[rec.APPLICATION]
+    monkeypatch.setitem(rec.TABLES, rec.APPLICATION, (key, cols[:-1]))
+    with pytest.raises(ValueError, match="differ from the bundle"):
+        bd.load(out, expect=None)

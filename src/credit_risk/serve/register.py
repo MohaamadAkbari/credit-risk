@@ -8,6 +8,8 @@
     make register ARGS=--check       download the version behind `production`, verify it as the service would (every
                                      hash, the bundle id, the pinned policy: D132) and compare every file with the local
                                      bundle, byte for byte -> reports/registry.md / .json
+    make image-bundle                `--download build/bundle`: the verified `production` version, plus registry.json
+                                     (model, version, run), for the image (D141; step 5)
 
 The registry is the project's MLflow store (`sqlite:///data/models/mlflow.db`, as in Phases 5 and 6), with this
 phase's artefacts under data/models/mlartifacts/ so the models backup covers them. SQLite cannot write there from
@@ -129,6 +131,28 @@ def check(bundle_dir: Path = bd.BUNDLE_DIR, tracking: str = TRACKING, reports: P
     return s
 
 
+def download(dest: Path, tracking: str = TRACKING, expect: str | None = bd.FROZEN_POLICY) -> dict:
+    """The `production` version into `dest`, verified as the service will verify it, with registry.json beside the
+    bundle files (not hashed: it names the registry entry the image was built from)."""
+    import shutil
+
+    import mlflow.artifacts
+    c = _client(tracking)
+    mv = c.get_model_version_by_alias(MODEL, ALIAS)
+    dest = Path(dest)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(mlflow.artifacts.download_artifacts(artifact_uri=mv.source, dst_path=tmp, tracking_uri=tracking))
+        got = bd.load(path, expect=expect)
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in FILES:
+            shutil.copyfile(path / f, dest / f)
+    info = {"model": MODEL, "version": int(mv.version), "alias": ALIAS, "run_id": mv.run_id,
+            "bundle_id": got.bundle_id}
+    (dest / "registry.json").write_text(json.dumps(info, indent=1) + "\n")
+    bd.load(dest, expect=expect)
+    return info
+
+
 def write_report(s: dict, out: Path = REPORTS) -> None:
     t = s["tags"]
     lines = [
@@ -162,12 +186,17 @@ def write_report(s: dict, out: Path = REPORTS) -> None:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="verify the production version against the local bundle")
+    ap.add_argument("--download", type=Path, default=None, help="copy the verified production version here (image)")
     ap.add_argument("--bundle", default=bd.BUNDLE_DIR, type=Path)
     ap.add_argument("--tracking", default=TRACKING)
     ap.add_argument("--artifacts", default=ARTIFACTS, type=Path)
     ap.add_argument("--reports", default=REPORTS, type=Path)
     ap.add_argument("--allow-dirty", action="store_true", help="rehearsal only: skip the clean-commit rule (D152)")
     a = ap.parse_args(argv)
+    if a.download:
+        info = download(a.download, a.tracking)
+        print(f"{MODEL}@{ALIAS} = version {info['version']} (bundle {info['bundle_id']}) -> {a.download}")
+        return
     if a.check:
         s = check(a.bundle, a.tracking, a.reports)
         print(f"{s['model']}@{s['alias']} = version {s['version']}: {'pass' if s['pass'] else 'FAIL'} "

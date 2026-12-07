@@ -28,7 +28,7 @@ from pathlib import Path
 
 import yaml
 
-from credit_risk.serve.records import schema_from_contract
+from credit_risk.serve.records import TABLES, schema_from_contract
 
 BUNDLE_DIR = Path("data/models/phase8/bundle")
 MODEL_FILE = Path("data/models/phase6/cat_C.pkl")
@@ -154,6 +154,11 @@ def load(path: Path = BUNDLE_DIR, expect: str | None = FROZEN_POLICY) -> Bundle:
     check_policy(pol, expect)
     if pol["fingerprint"] != man["policy_fingerprint"]:
         raise ValueError("policy.json is not the policy recorded in manifest.json")
+    schema = json.loads((path / "schema.json").read_text())
+    for table, (_, cols) in TABLES.items():
+        if list(schema[table]["columns"]) != list(cols):
+            raise ValueError(f"the columns read from {table} differ from the bundle's schema.json: the leakage table "
+                             "(configs/feature_availability.csv) or the feature code changed since the export (D132)")
     feats = json.loads((path / "features.json").read_text())
     model = CatBoostClassifier()
     model.load_model(str(path / "model.cbm"))
@@ -161,7 +166,7 @@ def load(path: Path = BUNDLE_DIR, expect: str | None = FROZEN_POLICY) -> Bundle:
         raise ValueError("model.cbm's features differ from features.json")
     return Bundle(path, model, pol, feats["features"], feats["categorical"], feats["blocks"],
                   yaml.safe_load((path / "reason_codes.yaml").read_text()),
-                  json.loads((path / "schema.json").read_text()), man)
+                  schema, man)
 
 
 def main(argv: list[str] | None = None) -> None:

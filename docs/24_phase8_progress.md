@@ -3,12 +3,149 @@
 *6 December 2026. Engineer's running note for Phase 8 on `feature/phase8-deploy`. Plan: ADR 0013 (D132–D146) with the
 manager's amendments D147–D153 (`docs/25_manager_review_phase8.md`) and D157–D159
 (`docs/26_manager_review_phase8_api.md`). Committed: step 1 (`613ea2e`), steps 1b and 2 (`8f94668`), step 3
-(`18dca2b`). Step 3b and the code for step 4 (below; newest first) are uncommitted. Numbers: `reports/serving_parity.md`,
+(`18dca2b`), step 3b (`5b3ed79`), step 4 (`3df6912`: `credit-risk-system` version 1, `--check` passed). Step 5
+(below; newest first) is uncommitted. Numbers: `reports/serving_parity.md`,
 `reports/serving_latency.md`, `reports/api_check_local.md`, `reports/batch_application_test.md`. Everything uses
 training and validation applicants, or Kaggle's unlabelled `application_test`; the test fold was not read (D92, D132).*
 
 **Installing into `.venv-lock`:** it was made with uv and has no `pip` of its own, so a plain `pip install` goes to
 another Python. Always `uv pip install --python .venv-lock/bin/python …` (manager, 6 Dec). The commands below do.
+
+## Step 5 (7 December): the container, written and rehearsed; the builds are yours
+
+Docker runs on your Mac, not on the VM, so step 5 is split. I wrote everything and rehearsed it on the VM without
+Docker: the image's exact Python environment, its file layout and its start command. You build and measure on the
+Mac with the commands below. **Step 5's "done when" (both architectures pass the 2,000-applicant check; latency
+budgets met under load; image under 1 GB) is judged on your runs.**
+
+### What the image is
+
+| Piece | What |
+| --- | --- |
+| `Dockerfile` | `python:3.10.12-slim` (the reference Python, D104; arm64 and amd64 variants exist), serving requirements only, the code, the registered bundle, a non-root user, `/data` volume for the decision log, a health check; workers from `CREDIT_RISK_WORKERS` (D149); the API key only from the environment at run time |
+| `requirements-serve.txt` | The complete serving closure, 24 pins, each equal to the lock; installed with `--no-deps`, so CatBoost's plotting libraries (graphviz, matplotlib, plotly) stay out. No scikit-learn, pyarrow or training libraries |
+| `docker/serving.yaml` | `configs/serving.yaml` with the container's paths (a test keeps the two equal otherwise) |
+| `.dockerignore` | Everything excluded but what the Dockerfile copies: no data, no environments, no reports |
+| `make image-bundle` | `make register ARGS="--download build/bundle"`: the registry's `production` version, verified, plus `registry.json` (model, version, run), so `/version` names the registry entry the image holds (D141) |
+| `make image`, `make image-amd64` | Build for the Mac's architecture, and for linux/amd64 with buildx; tagged with the bundle id |
+| `make serve-load` | `credit_risk.serve.load`: N concurrent clients, at least 1,000 counted calls per level after 20 warm-up, client and server p99, errors, throughput → `reports/load_<label>.md` (D149) |
+| `scripts/smoke_service.py` | Standard library only: health, key refused and accepted, documentation off, a minimal applicant scored, a wrong type refused |
+| `scripts/synthetic_bundle.py` and a CI job `image` | GitHub builds the image around a synthetic bundle (the real policy, reasons and schema; a tiny model on random data) and smoke-tests it. The real model never goes to GitHub (D152) |
+
+### Rehearsed on the VM (Linux aarch64, 4 CPUs), without Docker
+
+| Rehearsal | Result |
+| --- | --- |
+| The image's Python environment (a fresh venv from `requirements-serve.txt`, `--no-deps`) | 582 MB installed (CatBoost 269, SciPy 109, pandas 67, NumPy 60); imports none of scikit-learn, pyarrow, matplotlib, plotly, graphviz, MLflow |
+| 2,000-applicant API check through real HTTP against that environment (Uvicorn, 4 workers) | **All pass**: PD within 1.7e-18 of the Mac's, decisions, reasons and the audit check identical; server median 82 ms, p99 105 ms |
+| The image's file layout and start command, from a staging folder | Smoke test passes with the real bundle (and `/version` shows registry version 1) and with the synthetic bundle |
+| Load, 4 workers, client on the same VM (400 calls per level: a rehearsal, not a D149 result) | 1 client p99 154 ms; 4 clients p99 150 ms at 27 calls/s; 10 clients p99 347 ms at 34 calls/s |
+
+### What step 5 found
+
+1. **A hidden dependency outside the bundle, now pinned.** The serving code read `configs/feature_availability.csv`
+   (the leakage table) to know which application columns the features use: once at import and **twice per request**
+   (about 3.6 ms each time). It is now read once, and `bundle.load` refuses to start if those columns differ from the
+   bundle's `schema.json`. So a changed leakage table cannot change the served features silently. The image carries
+   the file. A test covers it; the parity report still reproduces.
+2. **The worker model works.** With CatBoost on one thread, four workers on four CPUs take four clients at the same
+   p99 as one, and ten clients queue to a p99 of about a third of a second, well inside the 1 s budget.
+3. **The base image is old.** `python:3.10.12-slim` matches the reference Python exactly, but Docker Hub last updated
+   it in August 2023, so its Debian packages miss three years of security fixes. Before AWS (step 6) I suggest the
+   manager decide between keeping it (exact match) and `python:3.10-slim` (patched; the 2,000-applicant check would
+   show whether anything changes). I have not changed it. *Manager, 7 Dec: decided, `python:3.10-slim` (D163,
+   `docs/27_manager_review_phase8_step5.md`).*
+
+### Expected results for your runs (written before them)
+
+| Check | Expected |
+| --- | --- |
+| arm64 container, 2,000-applicant check | All pass; PD within 1e-15 (as on the VM: 1.7e-18) |
+| amd64 container, emulated on the Mac | All pass; PD within 1e-12 (D145 (2)); slow under emulation |
+| Load, 1 client | p99 130–180 ms (budget 250) |
+| Load, 10 clients (the design load) | p99 under 500 ms with 4 workers (budget 1,000); throughput rising with workers up to the CPUs Docker gives |
+| Image size | About 0.75 GB (D145 (5): under 1 GB) |
+
+Lint clean; **260 tests pass** (254 before).
+
+### Needed now
+
+Paste the blocks as they are; there are no comments inside them. What to look for is written under each block.
+
+**1. Commit step 5:**
+
+```bash
+source .venv-lock/bin/activate
+python -m pytest -q
+python -m ruff check src scripts tests
+make check-reports ARGS="baselines experiments evaluation decision_policy serving_parity"
+git add -A
+git commit -m "Phase 8 step 5: image, serving requirements, load test, CI image job"
+git push
+```
+
+Expect 260 passed, "All checks passed!", and "reproduces" five times. After the push, the CI job `image` should go
+green on GitHub (Actions tab).
+
+**2. Build and check the image on the Mac (arm64):**
+
+```bash
+docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes of memory'
+make image
+docker image ls credit-risk-service
+export CREDIT_RISK_API_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(24))")
+docker image inspect --format '{{index .RepoDigests 0}}' python:3.10-slim
+docker run --rm credit-risk-service:aa8cfa983572 python --version
+docker run -d --name crs -p 8000:8000 -e CREDIT_RISK_API_KEY -e CREDIT_RISK_WORKERS=4 -v crs-data:/data credit-risk-service:aa8cfa983572
+python scripts/smoke_service.py http://127.0.0.1:8000 --wait 60
+make serve-check ARGS="--url http://127.0.0.1:8000 --label docker-arm64"
+```
+
+(Manager, 7 Dec: the base image is now `python:3.10-slim`, D163. The two new lines print the base image's digest and
+the Python version inside the image; send both to the engineer, who pins the digest in the Dockerfile.)
+
+What to look for:
+- `make image` prints `version 1 (bundle aa8cfa983572)` before it builds.
+- The image size is in `docker image ls`; note the CPU count from `docker info`.
+- `-e CREDIT_RISK_API_KEY` without a value passes your shell's key into the container, so it never appears in a
+  command.
+- The smoke test lists 8 passes. `serve-check` takes about 4 minutes and writes `reports/api_check_docker-arm64.md`.
+
+**3. Latency under load with 1, 2 and 4 workers (about 10 minutes):**
+
+```bash
+for W in 1 2 4; do docker rm -f crs; docker run -d --name crs -p 8000:8000 -e CREDIT_RISK_API_KEY -e CREDIT_RISK_WORKERS=$W -v crs-data:/data credit-risk-service:aa8cfa983572; python scripts/smoke_service.py http://127.0.0.1:8000 --wait 60 && make serve-load ARGS="--url http://127.0.0.1:8000 --label docker-arm64-w$W --server 'Docker Desktop on the Mac, arm64, $W workers'"; done
+```
+
+This writes `reports/load_docker-arm64-w1.md`, `-w2.md` and `-w4.md`. The load client runs on the same Mac, so it
+competes with the container for CPU; the reports say so.
+
+**4. The amd64 image (emulated; slow):**
+
+```bash
+make image-amd64
+docker run -d --name crs-amd64 --platform linux/amd64 -p 8001:8000 -e CREDIT_RISK_API_KEY -e CREDIT_RISK_WORKERS=2 credit-risk-service:aa8cfa983572-amd64
+python scripts/smoke_service.py http://127.0.0.1:8001 --wait 180
+make serve-check ARGS="--url http://127.0.0.1:8001 --label docker-amd64"
+```
+
+Under emulation this may take 15–30 minutes. If it stops, run the last line again: it resumes where it stopped. Only
+the check counts here, not the times. If the amd64 container exits at start-up (the emulator may lack an instruction
+CatBoost needs), send me `docker logs crs-amd64`: the amd64 check would then move to CI or to AWS.
+
+**5. Commit the results:**
+
+```bash
+docker rm -f crs crs-amd64
+git add reports/api_check_docker-*.* reports/load_docker-*.*
+git commit -m "Phase 8 step 5: container checks on the Mac (arm64, amd64) and latency under load"
+git push
+```
+
+Then send me the `docker image ls` line and the CPU count, and ask the manager for the go / no-go for AWS (✓).
+
+Still open (D146): decision-log retention, the design load. **For step 6:** the AWS CLI signed in, a region (I
+suggest `ca-central-1`), a monthly cost cap, a teardown date, and whether to reuse your Project A templates.
 
 ## Step 3b and step 4's code (7 December): the code review's fixes, and `make register`
 
@@ -54,7 +191,7 @@ refused; `--check` passed with all six files identical. A test does the same on 
 
 Lint clean; **254 tests pass** (243 before).
 
-### Needed now
+### Needed then (done: commits `5b3ed79`, `3df6912`)
 
 **Order matters:** commit first, then export the bundle from the clean tree, then register.
 

@@ -308,6 +308,12 @@ ADR 0013, written before the serving code was judged on any full population. D14
 | D157 | **Inputs must fit the trained types:** IDs integers 1–2,147,483,647; numbers within float32; a bureau credit once per applicant; no repeated JSON key; otherwise HTTP 422 (API) or refusal (batch) | An ID of 2³² + n wrapped silently to n: a crash, or one credit's monthly rows given to another (wrong features, no error) | Wrap as training did | Accepted (manager, 7 Dec) |
 | D158 | **Hardening:** `/docs`, `/redoc`, `/openapi.json` off; body read as a stream and cut at the limit (400 on a malformed length); `--no-auth` only on 127.0.0.1 | The documentation was public; a chunked body was buffered whole before the size check; an open service could listen anywhere | — | Accepted (manager, 7 Dec) |
 | D159 | **No silent reasonless decision:** a decline or review with no shown reason carries `no_shown_reason: true` in the response, log and batch output, with a warning; counted in reports; Phase 9 alerts. The decision is not changed (D132); a fallback needs an owner decision | D16/D126 were measured on validation and test only; 0 of 94,877 applicants so far | Route such files to review now (a policy change) | Accepted (manager, 7 Dec) |
+| D160 | **Serving requirements:** `requirements-serve.txt`, the complete closure (24 pins equal to the lock), installed with `--no-deps`: CatBoost's plotting dependencies, scikit-learn, pyarrow and the training libraries stay out of the image | 582 MB of packages instead of the full lock; the serving code never imports them (tests) | The full lock in the image | Accepted (engineer, 7 Dec); for the go / no-go |
+| D161 | **The application columns are read once and pinned to the bundle:** `records` reads the leakage table at import only; `bundle.load` refuses a bundle whose `schema.json` columns differ | The leakage table was read twice per request (about 3.6 ms) and could have changed the served features without changing the bundle | Add the column lists to the bundle (a new bundle id and a re-registration) | Accepted (engineer, 7 Dec); for the go / no-go |
+| D162 | **The image:** `python:3.10.12-slim`, non-root, the registered `production` bundle downloaded and verified at build time (`make image-bundle`, with `registry.json` shown by `/version`), the API key only at run time, the decision log in the volume `/data`; CI builds and smoke-tests it around a synthetic bundle. The base image's age (August 2023) is an open question for the manager | The image is the registered bundle and nothing else; GitHub never sees the model | Bake the key; build from a local bundle | Accepted (engineer, 7 Dec); base image: manager (go / no-go) |
+| D163 | **Base image `python:3.10-slim`, pinned by digest after the first build** | `python:3.10.12-slim` was last rebuilt in August 2023; the 3.10 line was rebuilt in October 2026 with both architectures; the container's 2,000-applicant check guards the change | Keep 3.10.12 (exact, unpatched) | Accepted (manager, 7 Dec) |
+| D164 | **Exactly one Fargate task on AWS**, with workers inside it | `/review` reads the task's own SQLite; two tasks would not see each other's decisions | Several tasks with a shared store (Phase 9/10) | Accepted (manager, 7 Dec) |
+| D165 | **On AWS: CloudWatch Logs is the log of record and HTTPS only.** Every decision and review is written as a JSON line to standard output (same contents as D147; retention per D146); SQLite stays as the task's working copy; the load balancer listens on HTTPS only (TLS 1.2+) | Fargate's disk is ephemeral and SQLite is unsafe on a network file system; the API key must not cross the internet in clear text | EFS-backed SQLite; plain HTTP | Accepted (manager, 7 Dec) |
 
 ## Open items
 
@@ -398,3 +404,12 @@ ADR 0013, written before the serving code was judged on any full population. D14
 26. **Phase 8 step 3b done (7 Dec):** D157–D159 and fixes F6–F8, each tested; the parity report unchanged and
    reproducing; batch and API-check reports gained only the D159 row (0 reasonless decisions). `make register` written
    and rehearsed (step 4); the owner registers on the Mac from a clean commit.
+27. **Phase 8 step 4 done (7 Dec):** `credit-risk-system` version 1 registered on the Mac from `5b3ed79`
+   (`reports/registry.md`, check passed). **Step 5 written and rehearsed (7 Dec):** Dockerfile, serving requirements
+   (D160), application columns pinned to the bundle (D161), image built from the registry (D162), load test, CI job.
+   The image's environment passed the 2,000-applicant check over HTTP on the VM. Next: the owner builds and measures on
+   the Mac (arm64, amd64); then the manager's go / no-go for AWS.
+28. **Step 5 reviewed before the builds (7 Dec):** step 4 and the step 5 code accepted; D163 (base image
+   `python:3.10-slim`, fixed), load-throughput fix, D164 (one task), D165 (CloudWatch log of record, HTTPS only); go /
+   no-go conditions for AWS written (`docs/27_manager_review_phase8_step5.md`). Next: owner builds on the Mac; the
+   engineer prepares step 6 without deploying.

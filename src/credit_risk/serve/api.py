@@ -86,9 +86,12 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
     def health() -> dict:
         return {"status": "ok", "model_version": scorer.version}
 
+    reg = bundle.path / "registry.json"                     # D141: the registry entry the image was built from
+    registry = json.loads(reg.read_text()) if reg.exists() else None
+
     @app.get("/version", dependencies=[Depends(require_key)])
     def version() -> dict:
-        return {"model_version": scorer.version, "bundle_id": bundle.bundle_id,
+        return {"model_version": scorer.version, "bundle_id": bundle.bundle_id, "registry": registry,
                 "policy_fingerprint": scorer.policy["fingerprint"], "schema_sha256": schema_sha,
                 "service_version": __version__, "max_applicants_per_request": max_apps,
                 "max_rows_per_applicant": limits}
@@ -197,7 +200,8 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Run the scoring service (ADR 0013, step 2).")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", default=8000, type=int)
-    ap.add_argument("--workers", default=1, type=int, help="worker processes (D149)")
+    ap.add_argument("--workers", default=int(os.environ.get("CREDIT_RISK_WORKERS", 1)), type=int,
+                    help="worker processes (D149; default: CREDIT_RISK_WORKERS or 1)")
     ap.add_argument("--settings", default=SETTINGS, type=Path)
     ap.add_argument("--no-auth", action="store_true", help="no API key: local tests only")
     a = ap.parse_args(argv)
