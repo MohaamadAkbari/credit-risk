@@ -203,24 +203,24 @@ Chosen model: CatBoost, stage C.
 Exact TreeSHAP values of the chosen model, summed by reason group (`configs/reason_codes.yaml`); the bureau group is summed as one unit and never cited. Over the 5,591 declined applicants:
 
 - at least one reason that can be shown: 100.0%; reasons per decline: 4.00 on average (up to 4, D16);
-- flagged for Phase 7's D53 rule (largest contribution is the hidden bureau group): 7.4%;
-- education would have been among the four reasons for 0.1% of declines if it could be shown (D95: it is not);
-- the top reason is the same under the other four seeds for 95.9% of declines on average (all five agree: 92.0%).
+- flagged for Phase 7's D53 rule (largest contribution is the hidden bureau group): 5.6%;
+- education would have been among the four reasons for 1.5% of declines if it could be shown (D95: it is not);
+- the top reason is the same under the other four seeds for 95.9% of declines on average (all five agree: 91.8%).
 
 | Top reason | Share of declines |
 | --- | --- |
-| external_scores | 81.4% |
-| repayment_burden | 4.3% |
-| CC_UTIL_LATEST_MEAN | 3.6% |
-| employment | 2.1% |
-| POS_REMAINING_INSTALMENTS_SUM | 1.7% |
-| PREV_TERM_MEAN | 1.4% |
-| INST_LATE_SHARE_1Y | 1.3% |
-| financed_above_price | 1.1% |
-| CC_BALANCE_LATEST_SUM | 0.8% |
-| INST_UNDERPAID_SHARE | 0.5% |
-| PREV_APPROVED_CREDIT_MEAN | 0.5% |
-| PREV_REFUSED_SHARE | 0.3% |
+| external_scores | 74.7% |
+| card_use | 8.3% |
+| payment_history | 7.2% |
+| repayment_burden | 2.5% |
+| earlier_loans | 1.6% |
+| earlier_loan_terms | 1.5% |
+| open_loans | 1.2% |
+| earlier_refusals | 1.0% |
+| employment | 0.9% |
+| financed_above_price | 0.7% |
+| address_stability | 0.1% |
+| social_circle | 0.1% |
 
 ## 8. Error analysis (D97)
 
@@ -228,13 +228,15 @@ The 50 approved applicants who defaulted with the lowest predicted risk (what ma
 
 | Dominant group | Approved defaulters | Declined repayers |
 | --- | --- | --- |
-| external_scores | 40 | 42 |
+| external_scores | 39 | 35 |
 | credit_bureau_history | 2 | 7 |
+| payment_history | 1 | 4 |
+| card_use | 0 | 3 |
 | employment | 3 | 0 |
-| repayment_burden | 3 | 0 |
-| INST_LATE_SHARE_1Y | 0 | 1 |
-| POS_MONTHS_COUNT | 1 | 0 |
-| education | 1 | 0 |
+| earlier_loans | 2 | 0 |
+| repayment_burden | 2 | 0 |
+| earlier_loan_terms | 1 | 0 |
+| earlier_refusals | 0 | 1 |
 
 Context of the cases (D107): count among the 50, and in brackets the share among ALL approved defaulters / ALL declined repayers, so over-representation shows.
 
