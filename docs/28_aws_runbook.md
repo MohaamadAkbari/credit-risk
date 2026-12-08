@@ -144,6 +144,9 @@ deploy/aws/tunnel.sh
 ```
 
 It prints `Waiting for connections...`. The service is now `http://127.0.0.1:8080` on your Mac and nowhere else.
+If the session drops, the script reopens it within seconds and says so; keep this terminal's output for the review.
+Run the demo commands below **one at a time**, and Part E only after the last one has finished: pasted together,
+a failure runs straight into the teardown.
 
 **Terminal 1** — the demo results. The first container start pulls the image, so the smoke test waits up to 5
 minutes:

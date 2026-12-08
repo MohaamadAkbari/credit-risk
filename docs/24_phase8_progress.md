@@ -11,6 +11,38 @@ training and validation applicants, or Kaggle's unlabelled `application_test`; t
 **Installing into `.venv-lock`:** it was made with uv and has no `pip` of its own, so a plain `pip install` goes to
 another Python. Always `uv pip install --python .venv-lock/bin/python …` (manager, 6 Dec). The commands below do.
 
+## Step 6, first AWS session (8 December, 16:36–16:45 UTC): partial, torn down cleanly
+
+**What ran.** `up.sh` created everything (t4g.xlarge, 4 workers, image by digest
+`sha256:9516e7a9…`, `reports/aws_session.md`); one IAM retry while the instance profile propagated, as designed.
+Through the tunnel the smoke test passed 8 of 8. The API check answered **257 of 2,000** before the connection
+dropped ("server disconnected"), after which port 8080 refused: the tunnel itself had ended. The load test and the
+review demo then found nothing to connect to. `down.sh` removed everything; its check found nothing left.
+
+**What the 257 answers show** (cached in `data/models/phase8/api_check/aws-graviton_*.jsonl`, so the next run
+continues from 258):
+
+| | AWS t4g.xlarge (Graviton2) | Mac container (arm64) |
+|---|---|---|
+| Answers equal to the Mac container's (decision, reasons, PD) | 257 of 257; PD difference 0.0 | — |
+| Server time, median / p99 / max | 306 / 440 / 466 ms | 74 / 98 / 163 ms |
+| Client time, median / max (incl. the tunnel) | 400 / 613 ms | 81 / 197 ms |
+
+The answers are identical on AWS. The time is not: a request takes about four times as long on a Graviton2 core
+as on the Mac's, so the one-client budget (p99 ≤ 250 ms) would fail on the server alone. Per D167 this is recorded,
+not fixed in the session; it goes to the manager with the full numbers.
+
+**Fixes for the second session (uncommitted):**
+- `deploy/aws/tunnel.sh` reopens the tunnel whenever it ends (2 s), until Ctrl-C.
+- `make serve-check` against a URL retries a dropped connection 5 times, 3 s apart; after that it stops with
+  "run the same command again" instead of a traceback (the answers so far are kept). Test:
+  `test_api_check_retries_a_dropped_connection_then_stops_clearly`. A retried call can at worst log one decision
+  twice on the server.
+- Why the tunnel ended is not known: terminal 2's output was not kept. The runbook now asks for it.
+- `scripts/review_demo.py` tries the newest reviewed decisions first and skips any the running service does not
+  know (404): after a resumed check, the oldest answers belong to the torn-down first server. Checked against a
+  fake service.
+
 ## Step 6 preparation (7 December): the AWS demonstration, ready for you to run
 
 **Done, not deployed.** D165 and D166 are built; nothing has touched AWS. The whole session — Docker builds, the

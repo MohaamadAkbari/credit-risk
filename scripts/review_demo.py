@@ -21,17 +21,24 @@ def main(url: str, label: str) -> None:
     if not files:
         sys.exit(f"no API check answers for '{label}': run make serve-check with --label {label} first")
     rows = [json.loads(line) for line in open(files[-1])]
-    pick = next((r for r in rows if r.get("decision") == "review" and r.get("kind") == "main"), None)
-    if pick is None:
+    # Newest first: a check resumed across sessions holds decisions of earlier, torn-down servers, which the running
+    # service does not know (404); skip those.
+    reviews = [r for r in reversed(rows) if r.get("decision") == "review" and r.get("kind") == "main"]
+    if not reviews:
         sys.exit("no reviewed decision in that check")
-    req = urllib.request.Request(f"{url.rstrip('/')}/review/{pick['decision_id']}", method="POST",
-                                 data=json.dumps({"outcome": "decline", "reviewer": "owner-demo"}).encode(),
-                                 headers={"content-type": "application/json", "X-API-Key": key})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            body = json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        sys.exit(f"HTTP {e.code}: {e.read().decode()}")
+    for pick in reviews[:50]:
+        req = urllib.request.Request(f"{url.rstrip('/')}/review/{pick['decision_id']}", method="POST",
+                                     data=json.dumps({"outcome": "decline", "reviewer": "owner-demo"}).encode(),
+                                     headers={"content-type": "application/json", "X-API-Key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                body = json.loads(r.read())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                sys.exit(f"HTTP {e.code}: {e.read().decode()}")
+    else:
+        sys.exit("none of the newest reviewed decisions is known to this service: run make serve-check against it first")
     print(f"decision {pick['decision_id']} (applicant {pick['applicant_id']}, PD {pick['pd']:.3f}, route {pick['route']})")
     print(f"risk factors at scoring: {pick['risk_factors']}")
     print(f"reviewer declined; notice reasons: {body['notice_reasons']}")

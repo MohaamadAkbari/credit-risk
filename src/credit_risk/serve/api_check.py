@@ -61,15 +61,41 @@ def make_client(url: str | None, settings: Path, log: Path | None):
     return TestClient(create_app(settings, auth=False, log_path=log))
 
 
+RETRIES = 5                     # a running service only: transport failures (e.g. a tunnel reopening), 3 s apart
+
+
 def call(client, obj: dict) -> dict:
-    t0 = time.perf_counter()
-    r = client.post("/score", json={"request_id": "api-check", "applicants": [obj]})
+    for attempt in range(RETRIES + 1):
+        t0 = time.perf_counter()
+        try:
+            r = client.post("/score", json={"request_id": "api-check", "applicants": [obj]})
+            break
+        except OSError as e:                         # httpx2's transport errors are not OSError: see _transport_error
+            err = e
+        except Exception as e:  # noqa: BLE001
+            if not _transport_error(e):
+                raise
+            err = e
+        if attempt == RETRIES:
+            raise SystemExit(f"no answer after {RETRIES + 1} tries ({type(err).__name__}: {err}). Is the tunnel open? "
+                             "The answers so far are kept: run the same command again to continue.") from None
+        time.sleep(3)
     ms = 1e3 * (time.perf_counter() - t0)
     if r.status_code != 200:
         return {"status": r.status_code, "error": r.text[:500], "client_ms": ms}
     body = r.json()
     return {"status": 200, **body["decisions"][0], "server_ms": body["server_ms"], "client_ms": ms,
             "model_version": body["model_version"]}
+
+
+def _transport_error(e: Exception) -> bool:
+    """httpx2's connection-level errors (refused, reset, disconnected); a retried call can at worst log one decision
+    twice on the server, never change an answer."""
+    try:
+        import httpx2
+    except ImportError:
+        return False
+    return isinstance(e, httpx2.TransportError)
 
 
 def quantiles(v) -> dict:

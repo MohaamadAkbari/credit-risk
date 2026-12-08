@@ -293,3 +293,28 @@ def test_json_lines_for_cloudwatch(tmp_path, monkeypatch, capfd):
     c.post("/review/rv", json={"outcome": "decline", "reviewer": "u1"})
     rv = [json.loads(ln) for ln in capfd.readouterr().out.splitlines() if ln.startswith("{")]
     assert rv[-1]["type"] == "review" and rv[-1]["outcome"] == "decline" and rv[-1]["decision_id"] == "rv"
+
+
+def test_api_check_retries_a_dropped_connection_then_stops_clearly(monkeypatch):
+    """8 Dec, AWS: the tunnel dropped mid-check and the run ended in a traceback. A transport failure is retried
+    (3 s apart); after the last try the check stops with a message, and the answers so far stay in its cache."""
+    import httpx2
+
+    from credit_risk.serve import api_check as ac
+
+    monkeypatch.setattr(ac.time, "sleep", lambda s: None)
+
+    class Flaky:
+        def __init__(self, fails):
+            self.fails = fails
+
+        def post(self, *a, **k):
+            if self.fails:
+                self.fails -= 1
+                raise httpx2.RemoteProtocolError("Server disconnected without sending a response.")
+            return httpx2.Response(200, json={"decisions": [{"decision": "approve"}], "server_ms": 1.0,
+                                              "model_version": "v"})
+
+    assert ac.call(Flaky(2), {})["decision"] == "approve"
+    with pytest.raises(SystemExit, match="run the same command again"):
+        ac.call(Flaky(ac.RETRIES + 1), {})
