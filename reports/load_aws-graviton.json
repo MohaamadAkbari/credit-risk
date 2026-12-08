@@ -1,0 +1,53 @@
+{
+ "label": "aws-graviton",
+ "url": "http://127.0.0.1:8080",
+ "server": "EC2 t4g.xlarge Graviton, ca-central-1, 4 workers, through a Systems Manager tunnel",
+ "version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+ "levels": [
+  {
+   "clients": 1,
+   "calls": 1000,
+   "errors": 0,
+   "client_ms": {
+    "median": 402.1236874978058,
+    "p95": 530.8281735226046,
+    "p99": 619.8834228143096,
+    "max": 833.1927909748629
+   },
+   "server_ms": {
+    "median": 310.0808169999709,
+    "p95": 432.79079865008043,
+    "p99": 485.6047744898546,
+    "max": 540.7119540000167
+   },
+   "throughput_per_s": 2.3871118166753806,
+   "budget_ms": 250.0,
+   "design_load": false
+  },
+  {
+   "clients": 10,
+   "calls": 1000,
+   "errors": 0,
+   "client_ms": {
+    "median": 898.9358119433746,
+    "p95": 1458.657110389322,
+    "p99": 1581.056472689379,
+    "max": 1802.4981670314446
+   },
+   "server_ms": {
+    "median": 765.7685954999351,
+    "p95": 1241.6213603499612,
+    "p99": 1408.9815140400788,
+    "max": 1563.1539700000303
+   },
+   "throughput_per_s": 10.895708323277717,
+   "budget_ms": 1000.0,
+   "design_load": true
+  }
+ ],
+ "client": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpus": 14
+ }
+}

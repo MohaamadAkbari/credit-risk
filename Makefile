@@ -1,16 +1,18 @@
 PY      ?= python
+IMAGE   ?= credit-risk-service
+BUNDLE_ID = $(PY) -c "import json; print(json.load(open('build/bundle/manifest.json'))['bundle_id'])"
 RAW     := data/home-credit-default-risk
 INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 
 install:  ## Install the package, dev tools and the Phase 5 model libraries (editable)
-	$(PY) -m pip install -e ".[dev,models]"
+	$(PY) -m pip install -e ".[dev,models,serve]"
 
 data:  ## Download and unzip the Kaggle data (accept the competition rules on kaggle.com first)
 	@if [ -f $(RAW)/application_train.csv ]; then echo "$(RAW) already present"; else \
@@ -102,6 +104,50 @@ policy:  ## Phase 7: E1-E4, E6, E7 and the D53 rule on out-of-fold predictions -
 policy-test:  ## Phase 7: E5, the ONE look at the test fold (refuses without a frozen policy, with uncommitted changes, or a second time; ARGS=--rehearse: dry run on training data)
 	$(PY) -m credit_risk.policy.final $(ARGS)
 
+bundle:  ## Phase 8: export the release bundle (native model, frozen policy, reasons, schema, hashes) -> data/models/phase8/bundle (ADR 0013, D133)
+	$(PY) -m credit_risk.serve.bundle $(ARGS)
+
+serve-parity:  ## Phase 8: release gate on training + validation (features, PD, decisions, reasons) -> reports/serving_parity.md (D135, D150; resumable, ARGS="--time-budget 150")
+	$(PY) -m credit_risk.serve.parity $(ARGS)
+
+serve-latency:  ## Phase 8: in-process latency, 1,000 validation applicants one at a time -> reports/serving_latency.md (D139, D149)
+	$(PY) -m credit_risk.serve.latency $(ARGS)
+
+serve-limits:  ## Phase 8: request size limits from the training fold -> configs/serving_limits.json (D148)
+	$(PY) -m credit_risk.serve.limits $(ARGS)
+
+serve:  ## Phase 8: run the API locally (needs CREDIT_RISK_API_KEY; ARGS="--port 8000")
+	$(PY) -m credit_risk.serve.api $(ARGS)
+
+serve-check:  ## Phase 8: 2,000 validation applicants through the API against the Phase 7 reference -> reports/api_check.md (D135; ARGS="--url http://host:port" for a running service)
+	$(PY) -m credit_risk.serve.api_check $(ARGS)
+
+score-batch:  ## Phase 8: score a folder of Kaggle-schema tables offline (default: application_test) -> reports/batch_<label>.md (D140)
+	$(PY) -m credit_risk.serve.batch $(ARGS)
+
+register:  ## Phase 8: register the release bundle in MLflow (credit-risk-system, alias production); ARGS=--check verifies it byte for byte -> reports/registry.md (D141, D152; on the Mac)
+	$(PY) -m credit_risk.serve.register $(ARGS)
+
+serve-load:  ## Phase 8: latency under concurrent load against a running service -> reports/load_<label>.md (D149; ARGS="--url ... --label ... --server ...")
+	$(PY) -m credit_risk.serve.load $(ARGS)
+
+officer-env:  ## Phase 8 step 7: the loan-officer page's own environment, .venv-officer (the lock plus Streamlit, D144)
+	uv venv .venv-officer --python 3.10
+	uv pip install --python .venv-officer/bin/python -r requirements-lock.txt -r requirements-officer.txt
+	uv pip install --python .venv-officer/bin/python -e . --no-deps
+
+officer:  ## Phase 8 step 7: the loan-officer page against a running service (CREDIT_RISK_URL, default :8000; key from CREDIT_RISK_API_KEY)
+	PYTHONPATH=src .venv-officer/bin/python -m streamlit run app/officer.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+
+image-bundle:  ## Phase 8: the registry's production version into build/bundle, verified (D141; on the Mac)
+	$(PY) -m credit_risk.serve.register --download build/bundle
+
+image: image-bundle  ## Phase 8: build the service image for this machine's architecture, tagged with the bundle id (D142)
+	id=$$($(BUNDLE_ID)); docker build -t $(IMAGE):$$id -t $(IMAGE):latest .
+
+image-amd64: image-bundle  ## Phase 8: the same image for linux/amd64, tagged <bundle id>-amd64 (D153; needs docker buildx)
+	id=$$($(BUNDLE_ID)); docker buildx build --platform linux/amd64 --load -t $(IMAGE):$$id-amd64 .
+
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)
 
@@ -115,4 +161,4 @@ test:  ## Unit tests (no data needed)
 	$(PY) -m pytest
 
 lint:  ## Static checks
-	$(PY) -m ruff check src scripts tests
+	$(PY) -m ruff check src scripts tests app

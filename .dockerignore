@@ -1,0 +1,10 @@
+# Only what the image needs (Dockerfile): no data, no models but the registered bundle, no environments, no reports.
+*
+!requirements-serve.txt
+!src/credit_risk
+!configs/feature_availability.csv
+!configs/serving_limits.json
+!docker/serving.yaml
+!build/bundle
+**/__pycache__
+**/*.pyc

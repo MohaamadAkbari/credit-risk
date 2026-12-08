@@ -18,7 +18,19 @@ gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c
 > D111–D131): the frozen decision system, scored **once on the untouched test fold**, gains **+14.8% [+13.2%, +16.5%]**
 > in profit over approving everyone and **+3.4%** over the scorecard. It declines 9.9%, reviews 5.1% and passes every
 > gate, the age gate at the owner's 0.75 fallback (0.794) ([test result](reports/test_result.md),
-> [decision policy](reports/decision_policy.md), [model card](docs/model_card.md)). Phase 8 (deployment) is next.
+> [decision policy](reports/decision_policy.md), [model card](docs/model_card.md)).
+>
+> **Phase 8 complete** ([Phase 8 report](docs/31_phase8_report.md), [deployment](docs/deployment.md),
+> [ADR 0013](docs/decisions/0013-phase8-plan.md), D132–D171): the frozen system is served unchanged behind a FastAPI
+> service on the applicant's raw records. Features rebuilt by the training code equal the training features for all
+> 261,384 training and validation applicants (0 of 41.3 million values differ), and every validation PD, decision and
+> reason equals Phase 7's ([serving parity](reports/serving_parity.md)). Registered in MLflow and packaged in a
+> container built from the registry, it gave the same answers on 2,000 applicants in-process, in arm64 and amd64
+> containers and on AWS ([API check on AWS](reports/api_check_aws-graviton.md)), logs every decision with its inputs,
+> and records reviewers' outcomes, also from a loan-officer page. **On the AWS instance tried it was too slow under 10
+> concurrent clients** (p99 1.58 s against 1 s; [load on AWS](reports/load_aws-graviton.md), D170). The AWS deployment
+> had no inbound port and was torn down the same day.
+>
 > Earlier Phase 5 documents:
 > [Phase 5 report](docs/09_phase5_report.md), [Phase 5 review](docs/10_manager_review_phase5.md),
 > [ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md) (D76–D84), [model screening](reports/screening.md)
@@ -118,6 +130,8 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── phase5.yaml                Phase 5 candidates, tuning space, grids, seeds, hypotheses (ADR 0007)
 │   ├── phase6.yaml                Phase 6 candidates, boosting settings, calibration limits, frozen choice (ADR 0009–0011)
 │   ├── phase7.yaml                Phase 7 experiment grids, D53 rule, age fallback, frozen policy (ADR 0012)
+│   ├── serving.yaml               Phase 8 service settings: bundle, decision log, key variable, limits, workers (ADR 0013)
+│   ├── serving_limits.json        request size limits per table, from the training fold (generated, D148)
 │   ├── gbm_params.json            LightGBM settings chosen by `make tune` (generated)
 │   ├── xgboost_params.json        XGBoost settings chosen by `make tune-boost` (generated)
 │   ├── catboost_params.json       CatBoost settings chosen by `make tune-boost` (generated)
@@ -132,20 +146,25 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ├── data/README.md                 data card; the data itself is not committed
 ├── docs/
 │   ├── 01_problem_brief.md, 02_ml_formulation.md
-│   ├── 04–23_*.md                 phase reports, manager reviews, progress notes and the Phase 7 records, in order
+│   ├── 04–32_*.md                 phase reports, manager reviews, progress notes, the Phase 7 and Phase 8 records, in order
+│   ├── deployment.md              Phase 8: how the service is built, run, deployed to AWS and taken down
 │   ├── model_card.md              the chosen model: data, performance, fairness, limitations
-│   ├── decision_log.md            D01–D131
-│   └── decisions/                 architecture decision records 0001–0012
+│   ├── decision_log.md            D01–D171
+│   └── decisions/                 architecture decision records 0001–0013
+├── Dockerfile, docker/           Phase 8: the service image and its settings (requirements-serve.txt: its packages)
+├── deploy/aws/                    Phase 8: the one-session AWS demo (up, tunnel, down) and the operator's IAM policy
+├── app/                           Phase 8: the loan-officer page (Streamlit; requirements-officer.txt, not in the image)
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
-├── reports/                       EDA summary, leakage table, features, baselines, experiments, screening, evaluation, decision policy, figures
+├── reports/                       EDA summary, leakage table, features, baselines, experiments, screening, evaluation, decision policy, serving parity, figures
 ├── scripts/                       report-reproduction check, lock writer and lock environment, platform check; preliminary and Phase 2 checks
 ├── src/credit_risk/               the package
 │   ├── data/                      interim conversion, data checks, cleaning rules, split, leakage table
 │   ├── features/                  per-table aggregations, stage builder, audit table, preprocessor, shapes, dictionary, selection
 │   ├── evaluate/                  profit with paired bootstrap intervals; Phase 6: calibration, reason codes, fairness audit, evaluation
 │   ├── models/                    baselines (rule, WoE scorecard); Phase 5: gbm, sk, tune, experiments; zoo, screen; Phase 6: boost, tune_boost, fit_boost, oof
-│   └── policy/                    Phase 7: three-way rules, review economics, conformal zone, metrics, E1–E7, test-fold guard
-├── tests/                         205 unit tests (run without the data)
+│   ├── policy/                    Phase 7: three-way rules, review economics, conformal zone, metrics, E1–E7, test-fold guard
+│   └── serve/                     Phase 8: raw records -> features, release bundle, scorer, parity gate, API, decision log, batch, registry
+├── tests/                         260 unit tests (run without the data)
 └── monitoring/                    (Phase 9)
 ```
 
@@ -155,8 +174,8 @@ Requires Python 3.10+ and a Kaggle account that has accepted the
 [competition rules](https://www.kaggle.com/c/home-credit-default-risk/rules).
 
 ```bash
-make install       # pip install -e ".[dev,models]"
-# exact versions behind the reported numbers: pip install -r requirements-lock.txt && pip install -e ".[dev,models]" --no-deps
+make install       # pip install -e ".[dev,models,serve]"
+# exact versions behind the reported numbers: pip install -r requirements-lock.txt && pip install -e ".[dev,models,serve]" --no-deps
 make data          # download and unzip into data/home-credit-default-risk/ (needs Kaggle API credentials)
 make interim       # raw CSV -> Parquet in data/interim/ (about 1 minute)
 make validate      # check the data against rules and the recorded release (split and features run it first)
@@ -177,7 +196,16 @@ make oof           # Phase 6: out-of-fold training predictions of the LightGBM c
 make evaluate      # Phase 6: calibration, the D73 choice of eight candidates, reason codes, audit (reports/evaluation.md)
 make policy        # Phase 7: cutoff, review band, E1-E4, E6, E7, D53 rule on out-of-fold predictions (reports/decision_policy.md)
 make policy-test   # Phase 7: the ONE look at the test fold; refuses while reports/test_result.json exists (D92; done 6 Dec)
-make check-reports ARGS="baselines experiments evaluation decision_policy"   # regenerate and compare with the committed reports
+make bundle        # Phase 8: the release bundle (native model, frozen policy, reasons, input schema, hashes) in data/models/phase8/bundle
+make serve-parity  # Phase 8: release gate on training + validation (reports/serving_parity.md; also in check-reports)
+make serve-latency # Phase 8: in-process latency, 1,000 applicants one at a time (reports/serving_latency.md)
+make serve         # Phase 8: the API (needs CREDIT_RISK_API_KEY; ARGS="--workers 2")
+make serve-check   # Phase 8: 2,000 validation applicants through the API against the reference (ARGS="--url ..." for a running service)
+make score-batch   # Phase 8: score a folder offline on the API's code path (default: Kaggle's application_test)
+make register      # Phase 8: register the release bundle in MLflow; ARGS=--check compares it byte for byte (reports/registry.md)
+make image         # Phase 8: the service image from the registry's production version (needs Docker); make image-amd64 for linux/amd64
+make serve-load    # Phase 8: latency under concurrent load against a running service (ARGS="--url ... --label ... --server ...")
+make check-reports ARGS="baselines experiments evaluation decision_policy serving_parity"   # regenerate and compare with the committed reports
 make test lint     # unit tests and static checks (no data needed)
 make lock          # rewrite requirements-lock.txt from the installed environment
 ```
@@ -196,7 +224,7 @@ make lock          # rewrite requirements-lock.txt from the installed environmen
 | 5 Models | ✅ complete | [Experiments](reports/experiments.md): LightGBM stage C +12.9% [+11.0%, +14.8%]; logistic regression and MLP on all features +10.8%; table ablation, reduced-proxy and monotone variants ([ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md), [Phase 5 report](docs/09_phase5_report.md), [review](docs/10_manager_review_phase5.md)) |
 | 6 Evaluation | ✅ complete | [Evaluation](reports/evaluation.md): eight stage C candidates level on profit; **CatBoost C** chosen by the fairness rule and frozen, +12.5% [+10.7%, +14.4%]; calibration, SHAP reason codes, fairness audit, slices, error analysis ([ADR 0009](docs/decisions/0009-phase6-plan.md)–[0011](docs/decisions/0011-phase6-results-and-close-out.md), [Phase 6 report](docs/14_phase6_report.md), [model card](docs/model_card.md)) |
 | 7 Decision policy | ✅ complete | [Test result](reports/test_result.md): **+14.8% [+13.2%, +16.5%]** on the test fold, read once; every gate passes, age by the 0.75 fallback. [Decision policy](reports/decision_policy.md) (E1–E4, E6, E7, E3b, validation), [Phase 7 report](docs/22_phase7_report.md), [ADR 0012](docs/decisions/0012-phase7-plan.md) |
-| 8 Deployment | | FastAPI `/score`, Docker, one AWS deployment |
+| 8 Deployment | 🚧 step 5 of 8 | [Serving parity](reports/serving_parity.md): scoring core, release bundle, parity gate passed on 261,384 applicants; FastAPI service with decision log and review endpoint ([API check](reports/api_check_local.md), [latency](reports/serving_latency.md)); batch scoring ([application_test](reports/batch_application_test.md)); MLflow registry ([version 1](reports/registry.md)); Docker image; next one AWS deployment ([ADR 0013](docs/decisions/0013-phase8-plan.md), [progress](docs/24_phase8_progress.md)) |
 | 9 Monitoring | | PSI drift, approval-rate and fairness alerts, runbook |
 | 10 Iteration | | Challenger model, reject-inference discussion, model-risk pack |
 

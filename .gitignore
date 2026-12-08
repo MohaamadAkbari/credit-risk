@@ -12,6 +12,7 @@ mlruns/
 *.joblib
 .venv/
 .venv-lock/
+.venv-officer/
 __pycache__/
 *.egg-info/
 .pytest_cache/
@@ -25,3 +26,6 @@ dist/
 
 # Jupyter / editor artefacts
 .virtual_documents/
+
+# Phase 8 AWS demonstration: ids of what deploy/aws/up.sh created
+deploy/aws/.state

@@ -1,0 +1,54 @@
+{
+ "label": "docker-arm64",
+ "target": "http://127.0.0.1:8000",
+ "sample_seed": 135,
+ "check": {
+  "sent": 2000,
+  "answered": 2000,
+  "errors": 0,
+  "pd_max_diff": 1.734723475976807e-18,
+  "decisions_identical": 2000,
+  "reasons_identical": 2000,
+  "reason_fields_consistent": 2000,
+  "out_of_contract": 0,
+  "no_shown_reason": 0,
+  "versions": [
+   "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+  ],
+  "audit_sent": 100,
+  "audit_identical": 100,
+  "shares": {
+   "approve": 0.8505,
+   "decline": 0.094,
+   "review": 0.0555
+  },
+  "client_ms": {
+   "n": 2000,
+   "median": 80.90543752769008,
+   "p95": 94.61984551744536,
+   "p99": 105.04210510989651,
+   "max": 196.8963749241084
+  },
+  "server_ms": {
+   "n": 2000,
+   "median": 73.72968700019555,
+   "p95": 86.95275595027852,
+   "p99": 97.98937758992906,
+   "max": 163.00716699879558
+  }
+ },
+ "gates": {
+  "all_answered": true,
+  "pd_within_tolerance": true,
+  "decisions_identical": true,
+  "reasons_identical": true,
+  "audit_changes_nothing": true,
+  "no_out_of_contract": true,
+  "no_reasonless_decision": true
+ },
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.10.12"
+ }
+}

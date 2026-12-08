@@ -33,6 +33,7 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 
 from credit_risk.data.split import load_split
 from credit_risk.evaluate.profit import Economics, contributions, paired_bootstrap_lift, profit_per_1000, term_margin
+from credit_risk.evaluate.reason_groups import reason_maps  # noqa: F401  (re-exported; moved in Phase 8)
 from credit_risk.features.build import load_stage
 from credit_risk.models.rules import ScoreRule
 from credit_risk.models.scorecard import NeutralRule, Scorecard
@@ -53,21 +54,6 @@ class Fold:
 
 
 # ---------------------------------------------------------------------------------------------------------- config
-def reason_maps(cfg: dict, manifest: dict) -> tuple[dict, dict, dict]:
-    """feature -> reason group, group -> shown?, feature -> group for its missing / no-record values."""
-    groups, shown, missing_to = {}, {"hidden": False}, {}
-    for name, g in cfg["groups"].items():
-        members = list(g.get("features", []))
-        for b in g.get("blocks", []):
-            members += manifest["blocks"][b]["features"]
-        groups.update({f: name for f in members if f not in g.get("except", [])})
-        shown[name] = g.get("show", True)
-        for target, feats in g.get("missing_to", {}).items():
-            missing_to.update({f: target for f in feats})
-    groups.update({f: "hidden" for f in cfg.get("hidden", [])})
-    return groups, shown, missing_to
-
-
 def neutral_rule(sel_cfg: dict, manifest: dict) -> NeutralRule:
     """The D67 rule: which features score the neutral NO_RECORD bin for applicants without a bureau record."""
     blocks = manifest["blocks"]

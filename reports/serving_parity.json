@@ -1,0 +1,78 @@
+{
+ "bundle_id": "aa8cfa983572",
+ "version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+ "policy": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+ "features": {
+  "valid": {
+   "applicants": 46133,
+   "cells": 7289014,
+   "pd_max_diff": 1.1102230246251565e-16
+  },
+  "train": {
+   "applicants": 215251,
+   "cells": 34009658,
+   "pd_max_diff": 0.0
+  },
+  "mismatching_values": 0,
+  "mismatching_columns": {}
+ },
+ "pd_tolerance": 1e-12,
+ "decisions": {
+  "applicants": 46133,
+  "identical": 46133,
+  "flag_domain": "PD >= 0.10",
+  "flag_applicants": 11279,
+  "flags_identical": 11279,
+  "shares": {
+   "approve": 0.851841415039126,
+   "review": 0.05137320356360956,
+   "decline": 0.09678538139726443
+  },
+  "routes": {
+   "above_cutoff": 4465,
+   "band": 2097,
+   "below_cutoff": 39298,
+   "missing_bureau_history": 273
+  },
+  "economics_agree": true,
+  "reported": {
+   "approve": 0.851841415039126,
+   "review": 0.05137320356360956
+  }
+ },
+ "reasons": {
+  "files": 6835,
+  "identical": 6835,
+  "citing_hidden": 0,
+  "with_reason": 1.0
+ },
+ "auto_approval_by_group": {
+  "gender": {
+   "rates": {
+    "F": 0.8728260869565218,
+    "M": 0.8114499461104419
+   },
+   "ratio": 0.9296811337753506
+  },
+  "age_band": {
+   "rates": {
+    "25-34": 0.7764563783331785,
+    "35-44": 0.8528767979987493,
+    "45-54": 0.8796640900849317,
+    "55-64": 0.9235507644923551,
+    "65+": 0.9877085162423178,
+    "<25": 0.6912787586944891
+   },
+   "ratio": 0.6998813388026872
+  }
+ },
+ "gates": {
+  "features_identical": true,
+  "pd_within_tolerance": true,
+  "decisions_identical": true,
+  "economics_independent_and_equal": true,
+  "shares_reproduce": true,
+  "reasons_identical": true
+ },
+ "sample_per_fold": 0
+}

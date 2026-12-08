@@ -1,0 +1,29 @@
+# The scoring service's runtime environment (ADR 0013, D142): the complete closure, every pin equal to
+# requirements-lock.txt (tests/test_container.py checks it). Install with --no-deps: CatBoost's plotting dependencies
+# (graphviz, matplotlib, plotly) are never imported when scoring and stay out of the image. No scikit-learn, pyarrow
+# or training libraries: the serving code does not import them (tests/test_serve.py).
+# pip install --no-deps -r requirements-serve.txt
+annotated-doc==0.0.6
+annotated-types==0.8.0
+anyio==4.16.0
+catboost==1.2.10
+click==8.5.1
+exceptiongroup==1.3.2
+fastapi==0.162.5
+h11==0.16.0
+idna==3.20
+numpy==2.2.6
+opentelemetry-api==1.45.3
+pandas==2.3.3
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-dateutil==3.0.0
+pytz==2026.6
+PyYAML==6.0.4
+scipy==1.15.3
+six==1.17.0
+starlette==1.7.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+uvicorn==0.54.0

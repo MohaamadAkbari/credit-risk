@@ -1,0 +1,61 @@
+{
+ "model": "credit-risk-system",
+ "alias": "production",
+ "version": 1,
+ "run_id": "a8aeb95a27f7462fa110687db5565017",
+ "source": "file:///Users/mohammad/Documents/Claude/Projects/ML_projects/credit-risk/data/models/mlartifacts/a8aeb95a27f7462fa110687db5565017/artifacts/bundle",
+ "tags": {
+  "bundle_id": "aa8cfa983572",
+  "model_version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+  "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+  "feature_manifest_sha256": "de5f9e0f0c4ee3e70ee1e7f72ce9172115693e0a47605ec6f08c1d22ef17badc",
+  "source_model_sha256": "db409737d8a1b93e86c0d674225565ddfad2bf8efdc8bd12225aadeb3177cb24",
+  "git_commit": "5b3ed791a8af3fd97c80d59ca343b1e9fcbf1aa7",
+  "test_lift": "0.1479",
+  "test_lift_ci": "[0.1319, 0.1653]",
+  "test_declined": "0.0991",
+  "test_age_ratio": "0.7941",
+  "test_age_gate": "0.75 fallback (D98)",
+  "test_all_gates": "True",
+  "test_commit": "b28d907c952f7032f653a9155e0ab2d50b20622b",
+  "decisions": "D131 (test), D141 (registry), D152 (release)"
+ },
+ "registry_bundle_id": "aa8cfa983572",
+ "local_bundle_id": "aa8cfa983572",
+ "files": {
+  "model.cbm": {
+   "registry": "71a29a17fcb1570e30c7ea1d3ce59867199a82d5958d97aa5cf1b04addd33fed",
+   "local": "71a29a17fcb1570e30c7ea1d3ce59867199a82d5958d97aa5cf1b04addd33fed",
+   "identical": true
+  },
+  "policy.json": {
+   "registry": "3822a924065edf9fef98a21c49098d0fc8be3fe8ca68e6195e5ee3a9c94c2c02",
+   "local": "3822a924065edf9fef98a21c49098d0fc8be3fe8ca68e6195e5ee3a9c94c2c02",
+   "identical": true
+  },
+  "reason_codes.yaml": {
+   "registry": "6a3c97b29530852e5c90c875f33e7f3eb77dbec2b8ac2825d379b263ddfc54e9",
+   "local": "6a3c97b29530852e5c90c875f33e7f3eb77dbec2b8ac2825d379b263ddfc54e9",
+   "identical": true
+  },
+  "features.json": {
+   "registry": "d72e0a6f1d64d7bf6801d3dc29c3d04ffa3a830369075679ca13ccba3ed676ce",
+   "local": "d72e0a6f1d64d7bf6801d3dc29c3d04ffa3a830369075679ca13ccba3ed676ce",
+   "identical": true
+  },
+  "schema.json": {
+   "registry": "e858288f718cf911073bd64a3b72ba33158de0b697d89ef799d870b37d65d67d",
+   "local": "e858288f718cf911073bd64a3b72ba33158de0b697d89ef799d870b37d65d67d",
+   "identical": true
+  },
+  "manifest.json": {
+   "registry": "6c7f27dfde6044b258f9d8c9b5f7c0a2568fe68520f7c54a095804f5f9ce3b1d",
+   "local": "6c7f27dfde6044b258f9d8c9b5f7c0a2568fe68520f7c54a095804f5f9ce3b1d",
+   "identical": true
+  }
+ },
+ "versions": [
+  1
+ ],
+ "pass": true
+}
