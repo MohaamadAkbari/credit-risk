@@ -308,3 +308,12 @@ container:
   not used from the CLI; the access key is deleted when Phase 8 closes. A test checks that every AWS call in the
   scripts and runbook is allowed; `down.sh --dry-run` now fails on any refused read.
 
+## Amendment — manager's review of step 6, 8 December 2026
+
+Recorded in `docs/30_manager_review_step6.md`.
+
+- **D170 — D16 is not met on AWS; recorded, not tuned in Phase 8.** One `t4g.xlarge` with 4 workers: under the
+  design load p99 1,581 ms (client) and 1,409 ms (server) against 1 s; correctness gates all pass. The four-times
+  server-time gap to the Mac is not isolated. D16 stays open; the levers go to a later phase.
+- Step 7 (D144) stays in: a Streamlit page outside the service image, run against the local container, the key from
+  the environment only.
