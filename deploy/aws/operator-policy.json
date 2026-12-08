@@ -1,0 +1,148 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "OnlyCaCentral1ForRegionalServices",
+      "Effect": "Deny",
+      "NotAction": ["iam:*", "budgets:*", "sts:*"],
+      "Resource": "*",
+      "Condition": {"StringNotEquals": {"aws:RequestedRegion": "ca-central-1"}}
+    },
+    {
+      "Sid": "OnlySmallGravitonInstances",
+      "Effect": "Deny",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Condition": {"StringNotEquals": {"ec2:InstanceType": ["t4g.small", "t4g.xlarge"]}}
+    },
+    {
+      "Sid": "Budget",
+      "Effect": "Allow",
+      "Action": ["budgets:ViewBudget", "budgets:ModifyBudget"],
+      "Resource": "arn:aws:budgets::*:budget/p01-credit-risk-demo"
+    },
+    {
+      "Sid": "ApiKeyParameter",
+      "Effect": "Allow",
+      "Action": ["ssm:PutParameter", "ssm:GetParameter", "ssm:DeleteParameter", "ssm:AddTagsToResource"],
+      "Resource": "arn:aws:ssm:*:*:parameter/p01-credit-risk/*"
+    },
+    {
+      "Sid": "PublicAmiParameter",
+      "Effect": "Allow",
+      "Action": "ssm:GetParameter",
+      "Resource": "arn:aws:ssm:*::parameter/aws/service/ami-amazon-linux-latest/*"
+    },
+    {
+      "Sid": "SecureStringWithTheDefaultKey",
+      "Effect": "Allow",
+      "Action": ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey"],
+      "Resource": "*",
+      "Condition": {"StringLike": {"kms:ViaService": "ssm.*.amazonaws.com"}}
+    },
+    {
+      "Sid": "TunnelToTheDemoInstanceOnly",
+      "Effect": "Allow",
+      "Action": "ssm:StartSession",
+      "Resource": "arn:aws:ec2:*:*:instance/*",
+      "Condition": {"StringEquals": {"ssm:resourceTag/Project": "p01-credit-risk"}}
+    },
+    {
+      "Sid": "TunnelDocument",
+      "Effect": "Allow",
+      "Action": "ssm:StartSession",
+      "Resource": "arn:aws:ssm:*::document/AWS-StartPortForwardingSession"
+    },
+    {
+      "Sid": "OwnSessions",
+      "Effect": "Allow",
+      "Action": ["ssm:TerminateSession", "ssm:ResumeSession"],
+      "Resource": "arn:aws:ssm:*:*:session/${aws:username}-*"
+    },
+    {
+      "Sid": "SessionManagerStatus",
+      "Effect": "Allow",
+      "Action": "ssm:DescribeInstanceInformation",
+      "Resource": "*"
+    },
+    {
+      "Sid": "EcrLogin",
+      "Effect": "Allow",
+      "Action": "ecr:GetAuthorizationToken",
+      "Resource": "*"
+    },
+    {
+      "Sid": "EcrRepository",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:CreateRepository", "ecr:DeleteRepository", "ecr:DescribeRepositories", "ecr:DescribeImages",
+        "ecr:TagResource", "ecr:BatchDeleteImage", "ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload",
+        "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:BatchGetImage",
+        "ecr:GetDownloadUrlForLayer"
+      ],
+      "Resource": "arn:aws:ecr:*:*:repository/credit-risk-service"
+    },
+    {
+      "Sid": "LogGroupList",
+      "Effect": "Allow",
+      "Action": "logs:DescribeLogGroups",
+      "Resource": "*"
+    },
+    {
+      "Sid": "LogGroup",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:PutRetentionPolicy", "logs:TagResource",
+        "logs:TagLogGroup", "logs:DescribeLogStreams", "logs:FilterLogEvents", "logs:GetLogEvents"
+      ],
+      "Resource": ["arn:aws:logs:*:*:log-group:/p01-credit-risk/*", "arn:aws:logs:*:*:log-group:/p01-credit-risk/*:*"]
+    },
+    {
+      "Sid": "InstanceRoleAndProfile",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole", "iam:DeleteRole", "iam:GetRole", "iam:TagRole", "iam:PutRolePolicy", "iam:DeleteRolePolicy",
+        "iam:CreateInstanceProfile", "iam:DeleteInstanceProfile", "iam:GetInstanceProfile", "iam:TagInstanceProfile",
+        "iam:AddRoleToInstanceProfile", "iam:RemoveRoleFromInstanceProfile"
+      ],
+      "Resource": ["arn:aws:iam::*:role/p01-credit-risk-ec2", "arn:aws:iam::*:instance-profile/p01-credit-risk-ec2"]
+    },
+    {
+      "Sid": "OnlyTheTwoManagedPoliciesOnThatRole",
+      "Effect": "Allow",
+      "Action": ["iam:AttachRolePolicy", "iam:DetachRolePolicy"],
+      "Resource": "arn:aws:iam::*:role/p01-credit-risk-ec2",
+      "Condition": {"ArnEquals": {"iam:PolicyARN": [
+        "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+        "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+      ]}}
+    },
+    {
+      "Sid": "PassThatRoleToEc2Only",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::*:role/p01-credit-risk-ec2",
+      "Condition": {"StringEquals": {"iam:PassedToService": "ec2.amazonaws.com"}}
+    },
+    {
+      "Sid": "Ec2ReadAndCreate",
+      "Effect": "Allow",
+      "Action": ["ec2:Describe*", "ec2:RunInstances", "ec2:CreateSecurityGroup"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "TagsOnlyWhileCreating",
+      "Effect": "Allow",
+      "Action": "ec2:CreateTags",
+      "Resource": "*",
+      "Condition": {"StringEquals": {"ec2:CreateAction": ["RunInstances", "CreateSecurityGroup"]}}
+    },
+    {
+      "Sid": "DeleteOnlyWhatTheDemoTagged",
+      "Effect": "Allow",
+      "Action": ["ec2:TerminateInstances", "ec2:DeleteSecurityGroup"],
+      "Resource": "*",
+      "Condition": {"StringEquals": {"aws:ResourceTag/Project": "p01-credit-risk"}}
+    }
+  ]
+}

@@ -47,6 +47,12 @@ depending on row layout (same values, shuffled rows → different float32; one p
 fails on any pandas that does this (checked: fails on 3.1.2, passes on 2.3.3 under Python 3.10 and 3.13). The lock,
 image and parity reports are unchanged.
 
+**Added, 8 Dec (D169):** `deploy/aws/operator-policy.json`, the least-privilege policy for the IAM user that runs
+the scripts (runbook Part A, steps 2–3). `tests/test_deploy.py` maps every `aws …` call in the scripts and runbook
+to an IAM action and checks the policy allows it (41 calls), plus the guards (region, instance types, no
+wildcard actions, under IAM's 6,144-character limit). `down.sh --dry-run` used to swallow errors, so it could pass
+on missing rights; it now names any refused read and exits 1 (checked with a fake `aws`).
+
 ## Step 5 (7 December): the container, written and rehearsed; the builds are yours
 
 Docker runs on your Mac, not on the VM, so step 5 is split. I wrote everything and rehearsed it on the VM without

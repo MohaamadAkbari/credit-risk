@@ -8,7 +8,15 @@ source deploy/aws/config.sh
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text) || exit 1
 do_() { if [ "$DRY" = 1 ]; then echo "  would: $*"; else echo "  + $*"; "$@" >/dev/null 2>&1 || echo "    (did not succeed)"; fi; }
-q() { "$@" 2>/dev/null || true; }
+DENIED=$(mktemp)
+q() {   # a read; an AccessDenied is reported (to stderr) and remembered, so a dry run cannot pass on missing rights
+  local err; err=$(mktemp)
+  "$@" 2>"$err" || true
+  if grep -qiE "AccessDenied|UnauthorizedOperation|not authorized" "$err"; then
+    echo "  NO PERMISSION for: ${*:2:2} ($(grep -oE 'perform: [a-z0-9-]+:[A-Za-z]+' "$err" | head -1 | cut -c10-))" >&2; echo x >> "$DENIED"
+  fi
+  rm -f "$err"
+}
 
 instances() { q aws ec2 describe-instances --filters "Name=tag:Project,Values=$TAG_VAL" \
   "Name=instance-state-name,Values=pending,running,stopping,stopped,shutting-down" \
@@ -41,7 +49,9 @@ if has "$(repo)"; then echo "ECR repository: $REPO"; do_ aws ecr delete-reposito
 if has "$(loggroup)"; then echo "log group: $LOG_GROUP"; do_ aws logs delete-log-group --log-group-name "$LOG_GROUP"; fi
 if has "$(param)"; then echo "parameter: $PARAM"; do_ aws ssm delete-parameter --name "$PARAM"; fi
 if has "$(budget)"; then echo "budget: $BUDGET"; do_ aws budgets delete-budget --account-id "$ACCOUNT" --budget-name "$BUDGET"; fi
-[ "$DRY" = 1 ] && exit 0
+if [ -s "$DENIED" ]; then rm -f "$DENIED"; echo "Some reads were refused: fix the operator policy before going on." >&2; exit 1; fi
+rm -f "$DENIED"
+[ "$DRY" = 1 ] && { echo "Dry run done: every read was allowed."; exit 0; }
 rm -f "$STATE"
 
 echo "Check:"

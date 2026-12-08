@@ -42,3 +42,53 @@ def test_down_deletes_everything_up_creates():
     assert {c for c in created if c.startswith(("create-", "put-", "attach-", "add-", "run-"))} <= set(pairs)
     assert all(d in down for d in pairs.values())
     assert "--dry-run" in down and "nothing left" in down
+
+
+def _allowed_actions() -> set[str]:
+    import json
+    policy = json.loads((AWS / "operator-policy.json").read_text())
+    out = set()
+    for s in policy["Statement"]:
+        if s["Effect"] == "Allow":
+            out |= {s["Action"]} if isinstance(s["Action"], str) else set(s["Action"])
+    return out
+
+
+def test_operator_policy_allows_every_call_the_scripts_and_runbook_make():
+    """The operator's least-privilege policy (deploy/aws/operator-policy.json): every `aws <service> <command>` in
+    up.sh, down.sh, tunnel.sh and the runbook maps to an allowed action, so a session cannot stop halfway on a
+    missing permission that a test could have caught."""
+    special = {("ecr", "get-login-password"): "ecr:GetAuthorizationToken", ("ssm", "start-session"): "ssm:StartSession",
+               ("logs", "tail"): "logs:FilterLogEvents", ("budgets", "create-budget"): "budgets:ModifyBudget",
+               ("budgets", "delete-budget"): "budgets:ModifyBudget", ("budgets", "describe-budget"): "budgets:ViewBudget"}
+    text = "".join((AWS / f).read_text() for f in ("up.sh", "down.sh", "tunnel.sh"))
+    text += (AWS.parents[1] / "docs" / "28_aws_runbook.md").read_text()
+    allowed = _allowed_actions()
+    calls = set(re.findall(r"\baws (ec2|ecr|ssm|logs|iam|budgets|sts) (wait )?([a-z-]+)", text))
+    assert len(calls) > 30
+    missing = []
+    for svc, wait, cmd in calls:
+        if svc == "sts":
+            continue                                  # GetCallerIdentity needs no permission
+        if wait:
+            action = "ec2:DescribeInstances"
+        else:
+            action = special.get((svc, cmd)) or f"{svc}:" + "".join(w.capitalize() for w in cmd.split("-"))
+        if action not in allowed and not (action.startswith("ec2:Describe") and "ec2:Describe*" in allowed):
+            missing.append(f"aws {svc} {cmd} -> {action}")
+    assert not missing, missing
+    push = {"ecr:InitiateLayerUpload", "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage",
+            "ecr:BatchCheckLayerAvailability"}                                      # what `docker push` calls
+    assert push <= allowed
+    tags = {"iam:TagRole", "iam:TagInstanceProfile", "ecr:TagResource", "ssm:AddTagsToResource", "logs:TagResource"}
+    assert tags <= allowed                                                          # create calls with --tags
+
+
+def test_operator_policy_guards():
+    import json
+    policy = json.loads((AWS / "operator-policy.json").read_text())
+    denies = [s for s in policy["Statement"] if s["Effect"] == "Deny"]
+    assert any(s["Condition"]["StringNotEquals"].get("aws:RequestedRegion") == "ca-central-1" for s in denies)
+    assert any("ec2:InstanceType" in s["Condition"]["StringNotEquals"] for s in denies)
+    assert "*" not in _allowed_actions() and not any(a.endswith(":*") for a in _allowed_actions())
+    assert len(json.dumps(policy, separators=(",", ":"))) < 6144                   # IAM managed-policy size limit

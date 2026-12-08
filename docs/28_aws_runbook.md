@@ -29,20 +29,35 @@ aws --version
 session-manager-plugin --version
 ```
 
-2. Credentials: use an IAM Identity Center user or an IAM user with administrator rights, **not the root user**. For an
-   IAM user, create an access key in the console (IAM → Users → you → Security credentials) and enter it here; it is
-   stored in `~/.aws/credentials`, never in the repository.
+2. **As the root user, once** (console, signed in with the account's email):
+   - Turn on MFA for the root user (top right → Security credentials → Assign MFA device).
+   - Account (top right → Account) → *IAM user and role access to Billing information* → Edit → Activate. Without
+     it, no IAM user can create the budget alarm.
+   - Sign out of root. Everything after this uses the operator user.
+
+3. **The operator user, with only what the demo needs** (`deploy/aws/operator-policy.json`, D169). Still as root
+   (or any administrator), in the console:
+   - IAM → Policies → Create policy → JSON → paste the whole file → Next → name `p01-credit-risk-operator` → Create.
+   - IAM → Users → Create user → name `p01-operator`, **no** console access → Attach policies directly → tick
+     `p01-credit-risk-operator` → Create.
+   - Users → `p01-operator` → Security credentials → Create access key → *Command Line Interface (CLI)* → Create.
+     Copy both values straight into the next command; do not save them in a file or paste them in chat.
 
 ```
-aws configure
+aws configure --profile p01
+export AWS_PROFILE=p01
 aws sts get-caller-identity
+deploy/aws/down.sh --dry-run
 ```
 
-   `get-caller-identity` must show an `arn` ending in `:user/<name>` or an assumed role, not `:root`.
+   `aws configure` asks for the two key values, region `ca-central-1` and output `json`. `get-caller-identity` must
+   end in `:user/p01-operator`. The dry run must print the region and account and list nothing: that proves the user
+   can read everything it will later create and delete.
 
-3. Budgets: an IAM user can create a budget only if the root user has turned on *IAM user and role access to Billing
-   information* (Account settings, signed in as root). If `up.sh` stops at step 1/8 with `AccessDenied`, turn that on,
-   run `deploy/aws/down.sh`, and start Part D again.
+   The policy allows only: one budget, one parameter, one ECR repository, one log-group prefix, one role and
+   instance profile (with only the two managed policies, passed only to EC2), and EC2 instances of type `t4g.small`
+   or `t4g.xlarge` in `ca-central-1`; instances and security groups can be deleted only if tagged
+   `Project=p01-credit-risk`. Another region means editing the policy's first statement.
 
 4. Pick the session: region (default `ca-central-1`), the email for the budget alarm, and a two-hour slot you can
    finish in one sitting.
@@ -105,6 +120,7 @@ if it lists something, a previous session was not torn down: run `deploy/aws/dow
 
 ```
 source .venv-lock/bin/activate
+export AWS_PROFILE=p01
 export AWS_REGION=ca-central-1
 export BUDGET_EMAIL=you@example.com
 export CREDIT_RISK_API_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(24))")
@@ -185,7 +201,8 @@ git commit -m "Phase 8 step 6: AWS demonstration on Graviton (API check, load, r
 git push
 ```
 
-Then ask the manager for the step 6 review.
+Then ask the manager for the step 6 review. When Phase 8 is closed, delete the operator's access key (IAM → Users →
+`p01-operator` → Security credentials → Actions → Delete); make a new one if AWS is needed again.
 
 ## The scripts
 

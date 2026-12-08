@@ -301,4 +301,10 @@ container:
   Serving parity (D135) needs layout-independent results, so `pyproject.toml` allows `pandas>=2.2,<3`; a direct
   test fails on any pandas that breaks this. The lock, image and parity gate (pandas 2.3.3) are unaffected. Moving to
   pandas 3 later means making these aggregations layout-independent and rerunning the parity gate.
+- **D169 (owner and engineer, 8 Dec) — a least-privilege operator for AWS:** the scripts run as IAM user
+  `p01-operator` with one customer-managed policy, `deploy/aws/operator-policy.json`: only the demo's named
+  resources, only `ca-central-1`, only `t4g.small`/`t4g.xlarge`, deletes only of resources tagged
+  `Project=p01-credit-risk`, the role passable only to EC2 with only its two managed policies. Root keeps MFA and is
+  not used from the CLI; the access key is deleted when Phase 8 closes. A test checks that every AWS call in the
+  scripts and runbook is allowed; `down.sh --dry-run` now fails on any refused read.
 
