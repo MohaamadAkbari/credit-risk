@@ -1,9 +1,9 @@
 # Model card — P01 credit default risk: CatBoost (stage C) and its decision policy
 
-*Version: Phase 7, 6 December 2026. This card covers the finished decision system: the model, the cost-based cutoff,
+*Version: Phase 8, 8 December 2026 (decision system unchanged since Phase 7, 6 December). This card covers the finished decision system: the model, the cost-based cutoff,
 the manual-review band, the rule for declines that rest on missing bureau history, and the reason codes. It was scored
 once on the untouched test fold (D92). Sources: `reports/test_result.md`, `reports/decision_policy.md`,
-`reports/evaluation.md`, `docs/22_phase7_report.md`, ADR 0009–0012.*
+`reports/evaluation.md`, `docs/22_phase7_report.md`, ADR 0009–0012. Serving: `docs/deployment.md`, `docs/31_phase8_report.md`, ADR 0013.*
 
 ## At a glance (test fold, 46,127 applicants, scored once)
 
@@ -109,6 +109,22 @@ because it was chosen by a rule fixed in advance (D105). XGBoost C is Phase 10's
 - About 5% of the applicants above the cutoff (5.1% on test, 5.6% on validation) have missing bureau history as the
   main cause; they go to manual review (D53, D116).
 
+## Serving (Phase 8)
+
+The system above is served unchanged as `cat_C-s42/policy-a524b440/bundle-aa8cfa983572` (MLflow model
+`credit-risk-system`, version 1, alias `production`). How it is built and run: [`docs/deployment.md`](deployment.md).
+
+| | |
+| --- | --- |
+| Input | An applicant's raw records in the Kaggle schema (8 tables), as JSON; strict validation (types, IDs, sizes); values outside training's range scored and flagged |
+| Features | Rebuilt by the training code: equal to the training features for all 261,384 training and validation applicants (0 of 41.3 million values differ) |
+| Output | PD, decision (approve, review, decline), the route, notice reasons on a decline, risk factors for the reviewer on a review; a reviewer's decline returns the reasons logged at scoring |
+| Same answers everywhere | 2,000 validation applicants through the API: in-process, arm64 and amd64 containers, AWS — all equal to Phase 7 |
+| Age and gender | Accepted only in an `audit` block, logged for monitoring, never used; the answer does not change when they do |
+| Decision log | Inputs to the model, reason contributions, PD, decision, timing, audit fields and reviewers' outcomes; no raw records |
+| Latency (D16: p99 under 1 s) | Met in the Mac container (10 clients: 727 ms). **Not met on AWS `t4g.xlarge`** (10 clients: 1,581 ms; one request about 4× slower than on the Mac; D170) |
+| Unlabelled Kaggle applications (48,744) | Decline 8.4%, review 3.8% (validation 9.7%, 5.1%); 0.01% with a value outside training's range |
+
 ## Limitations and risks
 
 - **The review band rests on assumptions.** Its value (about +1 per 1,000 of principal on test) depends on reviewers
@@ -126,6 +142,11 @@ because it was chosen by a rule fixed in advance (D105). XGBoost C is Phase 10's
   pensioners, state servants, ages 55–64) who default later. Its confident false declines are mostly young wage earners
   with low external scores (`docs/14_phase6_report.md`).
 - **Only granted loans have outcomes** (reject inference), and the label is early payment difficulty, not write-off.
+- **Serving speed depends on the machine:** on the AWS instance tried, D16 failed under 10 concurrent clients (D170).
+  Building features from raw records is three quarters of each request.
+- **Exact feature parity depends on pandas 2.x** (D168): pandas 3.1 changes float32 group sums by row layout.
+- **Fairness in production is not yet measured:** the D73 gate needs repayment outcomes; the decision log keeps the
+  audit fields for Phase 9.
 
 ## Reproducibility
 
@@ -136,6 +157,9 @@ make policy                                                             # decisi
 make check-reports ARGS="baselines experiments evaluation decision_policy"
 # make policy-test was run once (D92): it refuses to run again while reports/test_result.json exists
 ```
+
+Serving (Phase 8): `make bundle`, `make serve-parity` (the release gate, in `make check-reports`), `make register`,
+`make image`, `make serve-check`; AWS: `deploy/aws/` and `docs/28_aws_runbook.md`.
 
 MLflow: experiment `p01-credit-risk-phase6`, run `cat_C (chosen, D105)`. Test result: `reports/test_result.json`
 (commit `b28d907`, policy fingerprint, environment, one attempt).

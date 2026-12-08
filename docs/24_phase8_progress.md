@@ -11,6 +11,13 @@ training and validation applicants, or Kaggle's unlabelled `application_test`; t
 **Installing into `.venv-lock`:** it was made with uv and has no `pip` of its own, so a plain `pip install` goes to
 another Python. Always `uv pip install --python .venv-lock/bin/python …` (manager, 6 Dec). The commands below do.
 
+## Step 8 (8 December): the write-up
+
+`docs/deployment.md` (how the service is built, run, deployed and taken down; the security choices; operations and
+limits), `docs/31_phase8_report.md` (the phase, its findings, the D145 scorecard, what changed and what did not go
+well), the model card's serving section and three new limitations, and the README status. The manager's closing
+review is `docs/32_phase8_closing_review.md` (D171); its owner actions A–D are what remains.
+
 ## Step 7 (8 December): the loan-officer page
 
 **Done here; the owner's check on the Mac is the "done when".** Scope as `docs/30` set it: one Streamlit page

@@ -20,15 +20,17 @@ gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c
 > gate, the age gate at the owner's 0.75 fallback (0.794) ([test result](reports/test_result.md),
 > [decision policy](reports/decision_policy.md), [model card](docs/model_card.md)).
 >
-> **Phase 8 started** ([ADR 0013](docs/decisions/0013-phase8-plan.md), D132–D153;
-> [progress](docs/24_phase8_progress.md), [manager review](docs/25_manager_review_phase8.md)): serve the frozen system exactly as it was tested. Step 1 is done: features
-> rebuilt from raw records match the training features for all 261,384 training and validation applicants (0 of 41.3
-> million values differ), PDs match the reference machine to 1e-16, and every validation decision and reason equals
-> Phase 7's ([serving parity](reports/serving_parity.md)). Step 2 adds the FastAPI service (`/score`, `/review`), with
-> strict inputs and a decision log that keeps the model's inputs and the reviewers' outcomes; 2,000 validation
-> applicants sent through it get exactly the reference's PD, decision and reasons ([API check](reports/api_check_local.md)).
-> Step 3 scores folders offline on the same code path; Kaggle's 48,744 unlabelled applications score at about 9,000
-> per second, with a decision mix close to validation's ([batch report](reports/batch_application_test.md)).
+> **Phase 8 complete** ([Phase 8 report](docs/31_phase8_report.md), [deployment](docs/deployment.md),
+> [ADR 0013](docs/decisions/0013-phase8-plan.md), D132–D171): the frozen system is served unchanged behind a FastAPI
+> service on the applicant's raw records. Features rebuilt by the training code equal the training features for all
+> 261,384 training and validation applicants (0 of 41.3 million values differ), and every validation PD, decision and
+> reason equals Phase 7's ([serving parity](reports/serving_parity.md)). Registered in MLflow and packaged in a
+> container built from the registry, it gave the same answers on 2,000 applicants in-process, in arm64 and amd64
+> containers and on AWS ([API check on AWS](reports/api_check_aws-graviton.md)), logs every decision with its inputs,
+> and records reviewers' outcomes, also from a loan-officer page. **On the AWS instance tried it was too slow under 10
+> concurrent clients** (p99 1.58 s against 1 s; [load on AWS](reports/load_aws-graviton.md), D170). The AWS deployment
+> had no inbound port and was torn down the same day.
+>
 > Earlier Phase 5 documents:
 > [Phase 5 report](docs/09_phase5_report.md), [Phase 5 review](docs/10_manager_review_phase5.md),
 > [ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md) (D76–D84), [model screening](reports/screening.md)
@@ -144,11 +146,14 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ├── data/README.md                 data card; the data itself is not committed
 ├── docs/
 │   ├── 01_problem_brief.md, 02_ml_formulation.md
-│   ├── 04–27_*.md                 phase reports, manager reviews, progress notes, the Phase 7 records and the Phase 8 records, in order
+│   ├── 04–32_*.md                 phase reports, manager reviews, progress notes, the Phase 7 and Phase 8 records, in order
+│   ├── deployment.md              Phase 8: how the service is built, run, deployed to AWS and taken down
 │   ├── model_card.md              the chosen model: data, performance, fairness, limitations
-│   ├── decision_log.md            D01–D166
+│   ├── decision_log.md            D01–D171
 │   └── decisions/                 architecture decision records 0001–0013
 ├── Dockerfile, docker/           Phase 8: the service image and its settings (requirements-serve.txt: its packages)
+├── deploy/aws/                    Phase 8: the one-session AWS demo (up, tunnel, down) and the operator's IAM policy
+├── app/                           Phase 8: the loan-officer page (Streamlit; requirements-officer.txt, not in the image)
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
 ├── reports/                       EDA summary, leakage table, features, baselines, experiments, screening, evaluation, decision policy, serving parity, figures
 ├── scripts/                       report-reproduction check, lock writer and lock environment, platform check; preliminary and Phase 2 checks

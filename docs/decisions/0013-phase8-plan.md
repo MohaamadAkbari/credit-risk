@@ -317,3 +317,11 @@ Recorded in `docs/30_manager_review_step6.md`.
   server-time gap to the Mac is not isolated. D16 stays open; the levers go to a later phase.
 - Step 7 (D144) stays in: a Streamlit page outside the service image, run against the local container, the key from
   the environment only.
+
+## Amendment — manager's closing review, 8 December 2026
+
+Recorded in `docs/32_phase8_closing_review.md`.
+
+- **D171 — Phase 8 is closed; D16 stays open.** Steps 1–8 done; the write-up is `docs/31_phase8_report.md` and
+  `docs/deployment.md`. The merge to `main` waits for the owner's step 7 check, the image size on record, the AWS
+  close-out and green `test` and `image` checks.
