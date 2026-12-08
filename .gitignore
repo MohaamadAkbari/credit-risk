@@ -12,6 +12,7 @@ mlruns/
 *.joblib
 .venv/
 .venv-lock/
+.venv-officer/
 __pycache__/
 *.egg-info/
 .pytest_cache/

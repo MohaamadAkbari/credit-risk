@@ -23,7 +23,7 @@ jobs:
           python -m pip install -r requirements-lock.txt
           python -m pip install -e . --no-deps
       - name: Lint
-        run: python -m ruff check src scripts tests
+        run: python -m ruff check src scripts tests app
       - name: Unit tests (no Kaggle data needed; model-library tests must run, not skip)
         env:
           REQUIRE_MODEL_LIBS: "1"

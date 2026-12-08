@@ -4,12 +4,63 @@
 manager's amendments D147–D153 (`docs/25_manager_review_phase8.md`) and D157–D159
 (`docs/26_manager_review_phase8_api.md`). Committed: step 1 (`613ea2e`), steps 1b and 2 (`8f94668`), step 3
 (`18dca2b`), step 3b (`5b3ed79`), step 4 (`3df6912`: `credit-risk-system` version 1, `--check` passed), step 5's
-code (`c2bdcb5`; the Mac builds are still to run). Step 6's preparation (below; newest first) is uncommitted. Numbers: `reports/serving_parity.md`,
+code (`c2bdcb5`; the Mac builds are still to run). Steps 6 and 7 below, newest first. Numbers: `reports/serving_parity.md`,
 `reports/serving_latency.md`, `reports/api_check_local.md`, `reports/batch_application_test.md`. Everything uses
 training and validation applicants, or Kaggle's unlabelled `application_test`; the test fold was not read (D92, D132).*
 
 **Installing into `.venv-lock`:** it was made with uv and has no `pip` of its own, so a plain `pip install` goes to
 another Python. Always `uv pip install --python .venv-lock/bin/python …` (manager, 6 Dec). The commands below do.
+
+## Step 7 (8 December): the loan-officer page
+
+**Done here; the owner's check on the Mac is the "done when".** Scope as `docs/30` set it: one Streamlit page
+outside the service image, talking to a running service through the public API only, the key from the environment.
+
+| What | Where |
+|---|---|
+| The page (draws only) | `app/officer.py`: service status and model version; an applicant from the validation sample (examples per decision from the last local API check) or a JSON file; optional monitoring fields, marked as never used (D137); Score → decision, PD, how the policy reached it, reasons under the right heading (D151), D159 and out-of-contract warnings, decision id; for a review, a form (outcome, pseudonymous reviewer id) → `/review/{id}` → the notice reasons |
+| Its logic | `app/officer_core.py`: `Service` (status, score, review; every failure a plain message: no service, wrong key, 404, 409, 422), `view`, `parse_upload`, `examples`, `applicant_from_records` (only ids in the validation sample: data/interim also holds the test fold, D92) |
+| Environment | `requirements-officer.txt`: Streamlit 1.65.0 and its needs, resolved within the lock, so shared packages keep the lock's versions; `make officer-env` builds `.venv-officer`; `make officer` runs the page on 127.0.0.1 only; the `officer` extra in `pyproject.toml`. Nothing added to the image or the lock |
+| Tests | `tests/test_officer.py` (9): the logic against the in-process service (score, audit block logged, review, 404/409/422, wrong and missing key, unreachable service); the validation-sample guard; the page imports only Streamlit and the logic and never handles the key; the page itself driven by Streamlit's test harness (skipped where Streamlit is absent, as in CI); and docs/30 finding 2: `deploy/aws/*.sh` are `100755` in git |
+| Lint | `app/` added to `make lint` and CI |
+
+**Checked here against the real service and bundle** (Streamlit's test harness, the real data): approved 100164
+(PD 3.4%, below the cut-off), declined 101184 (PD 20.9%, four notice reasons), review 102590 (PD 11.7%, four risk
+factors); the review recorded as `decline` by `officer-demo`, the notice reasons shown, and the outcome in the
+decision log with the monitoring fields (F, 35-44). That run found a real bug, fixed and now tested: the review
+form and the stored result shared a session key, so recording an outcome raised an error after the review had been
+saved.
+
+Full suite: 281 collected, all pass here (with Streamlit installed); lint clean.
+
+**Needed now (owner, on the Mac).** One terminal; the container from step 5:
+
+```
+source .venv-lock/bin/activate
+export CREDIT_RISK_API_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(24))")
+docker rm -f crs
+docker run -d --name crs \
+  -p 8000:8000 \
+  -e CREDIT_RISK_API_KEY \
+  -e CREDIT_RISK_WORKERS=2 \
+  -v crs-data:/data \
+  credit-risk-service:aa8cfa983572
+python scripts/smoke_service.py http://127.0.0.1:8000 --wait 60
+make officer-env
+.venv-officer/bin/python -m pytest -q tests/test_officer.py
+make officer
+```
+
+The browser opens `http://localhost:8501`. Score one approved, one declined and one review applicant (the page
+lists examples); for the review, record an outcome with a reviewer id such as `officer-demo`. Take one screenshot
+of the review after recording it and save it as `docs/img/phase8_officer_page.png`. Then Ctrl-C and
+`docker rm -f crs`.
+
+```
+git add app tests/test_officer.py requirements-officer.txt pyproject.toml Makefile .gitignore .github docs
+git commit -m "Phase 8 step 7: loan-officer page (D144) outside the image; deploy scripts' executable bit tested"
+git push
+```
 
 ## Step 6, first AWS session (8 December, 16:36–16:45 UTC): partial, torn down cleanly
 

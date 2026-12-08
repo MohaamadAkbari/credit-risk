@@ -39,6 +39,9 @@ serve = [             # Phase 8 (ADR 0013): the scoring service and its test cli
     "uvicorn>=0.29",
     "httpx2>=2.14",       # the HTTP client starlette's TestClient asks for (also the API check's client)
 ]
+officer = [           # Phase 8 step 7 (D144): the loan-officer page; pinned in requirements-officer.txt, not in the image
+    "streamlit>=1.50,<2",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -6,7 +6,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -131,6 +131,14 @@ register:  ## Phase 8: register the release bundle in MLflow (credit-risk-system
 serve-load:  ## Phase 8: latency under concurrent load against a running service -> reports/load_<label>.md (D149; ARGS="--url ... --label ... --server ...")
 	$(PY) -m credit_risk.serve.load $(ARGS)
 
+officer-env:  ## Phase 8 step 7: the loan-officer page's own environment, .venv-officer (the lock plus Streamlit, D144)
+	uv venv .venv-officer --python 3.10
+	uv pip install --python .venv-officer/bin/python -r requirements-lock.txt -r requirements-officer.txt
+	uv pip install --python .venv-officer/bin/python -e . --no-deps
+
+officer:  ## Phase 8 step 7: the loan-officer page against a running service (CREDIT_RISK_URL, default :8000; key from CREDIT_RISK_API_KEY)
+	PYTHONPATH=src .venv-officer/bin/python -m streamlit run app/officer.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+
 image-bundle:  ## Phase 8: the registry's production version into build/bundle, verified (D141; on the Mac)
 	$(PY) -m credit_risk.serve.register --download build/bundle
 
@@ -153,4 +161,4 @@ test:  ## Unit tests (no data needed)
 	$(PY) -m pytest
 
 lint:  ## Static checks
-	$(PY) -m ruff check src scripts tests
+	$(PY) -m ruff check src scripts tests app
