@@ -17,7 +17,7 @@ import urllib.request
 
 def main(url: str, label: str) -> None:
     key = os.environ.get("CREDIT_RISK_API_KEY") or sys.exit("set CREDIT_RISK_API_KEY")
-    files = sorted(glob.glob(f"data/models/phase8/api_check/{label}_*.jsonl"))
+    files = sorted(glob.glob(f"data/models/phase8/api_check/{label}_*.jsonl"), key=os.path.getmtime)  # newest last
     if not files:
         sys.exit(f"no API check answers for '{label}': run make serve-check with --label {label} first")
     rows = [json.loads(line) for line in open(files[-1])]
