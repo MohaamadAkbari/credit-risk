@@ -144,3 +144,92 @@ What it shows, and only as a smoke test:
 Manager's review of step 3, then step 4: two-level null distributions on half A (D191, with *c* re-estimated per
 replicate, D201), thresholds to the budget (D184), nulls for all 158 features (D203), the D193 sample-size figure for
 D187 #7, and `configs/monitoring.yaml` frozen.
+
+## Step 4 — null distributions and alert thresholds (9 December 2026)
+
+ADR 0014 step 4 (D184, D191, D192, D193, D201, D203). Half A only: the thresholds code refuses an applicant from half B
+or outside the halves (the test fold). No scenario ran; nothing that decides changed (serve-parity untouched, the
+monitor package stays out of the image, D197). Manager decisions D205 and D206 recorded as accepted.
+
+### What was built
+
+| Module | What it does |
+| --- | --- |
+| `monitor/monitors.py` | Rewritten around `aggregate` (per-week sums) and `stat_matrix` (weeks × statistics); `weekly()` is now a melt of it. Identical to step 3 on the sanity log (5,424 rows, largest difference 0) |
+| `monitor/performance.py` | M7 as arrays (`m7_arrays`, `oe_stats`); M8's interval with *c* drawn per replicate (D201). Matches step 3 within 6e-12 |
+| `monitor/nulls.py` | Half A coded once; a null series is a bincount over row indices, with no log written. Equal to the log path (test). 0.07 s per series |
+| `monitor/thresholds.py` | `make monitor-thresholds`: resumable null generation in chunks of 500 (`data/models/phase9/nulls`, git-ignored), levels, validation, the D193 table, `configs/monitoring.yaml`, the report |
+| `monitor/alerts.py` | Loads the frozen config and refuses it if its fingerprint or the reference it names changed; alert, warning and fixed-rule rows; episodes (D192) |
+| `monitor/run.py` | `make monitor` now loads the config (refusing a mismatch) and writes `alerts.parquet` and `episodes.parquet` |
+| `scripts/check_reports.py` | New entry `monitoring_thresholds`: the report is rebuilt from the stored nulls in seconds and compared |
+
+### The null (D191)
+
+A null series draws a pool of 23,069 from half A with replacement (half B's size), then 26 weeks of 2,000 from the pool.
+10,000 series set the levels, 5,000 with other seeds only check them, 2,000 one-level series show what D191 changed. The
+two-level spread is wider, most for the slow statistics: 13-week estimated age ratio SD 0.0171 against 0.0116 (×1.48),
+4-week decline share ×1.17, PSI of PD ×1.09. Without D191 the fairness and decline levels would have been too tight.
+
+### The family and its levels (D184, D203, D207–D210)
+
+The weekly family has 187 statistics: missing-rate change of all 158 inputs (both directions), PSI of the 20 alerted
+inputs, PSI of PD, mean-PD change, the three weekly decision-share changes, top-reason PSI, the 4-week review share and
+the 13-week estimated fairness ratios (lower). Max-rank common level: **0.998821 to alert (6% of null weeks), 0.994214 to
+warn (25%)**. The other 138 PSI are reported at the warning level outside the budget (D203). Monthly: 336 M7 levels over
+20 evaluations at 7% per evaluation (D209). Fixed rules as the brief listed, with the out-of-contract share moved to them
+(D207). Config fingerprint `7053dd9a9d6131dbd5263e7487b88e17a92495d4b4ad57a9f1917ec8ded3b10f`. The 13-week fairness levels: alert
+below 0.7573 for age (reference 0.811) and below 0.9473 for gender (0.962); the age level sits just above D98's fixed
+0.75 floor, so on age the drift alert and the floor nearly coincide.
+
+### Validation on 5,000 fresh null series
+
+| Check | Result | Target |
+| --- | --- | --- |
+| Weeks with any alert, weeks 13–26 / 4–12 / 1–3 | 5.94% / 5.66% / 5.55% | about 6% |
+| Weeks with any warning | 24.0% | about 25% |
+| False-alert episodes per 13 weeks, weekly monitors | 0.66 | — |
+| False alerts per 13 weeks, all monitors (weekly + M7) | 0.89 | at most 1 (D175) |
+| M7 evaluations with an alert, mean / worst | 6.93% / **7.58%** | about 7% |
+| Fixed rules on the null | decline 4-week 0.25%, age ratio 0.01%, others 0 | near 0 |
+
+Both targets are met. One miss is reported, not re-tuned: at the worst of the 20 M7 evaluations 7.58% of null series
+alert against a 7% budget. The level is common across evaluations, so evaluations where few defaults are visible rank
+differently; the system-wide figure (0.89) still meets D175.
+
+### D193 figure (written into D187 #7 before any scenario)
+
+95% half-width of ê at *e* = 0.3 with D123's scaling and *c* re-drawn per replicate: 0.30 at 200 band files, 0.19 at
+600, **0.150 at 1,200**, 0.13 at 2,000, then flat (the uncertainty of *c* from half A's band is the floor). About 13
+simulated weeks of reviews at 93 band files a week, then the outcome horizon. The withdrawn flat-rate figure was 550.
+
+### Findings
+
+1. **Ties bug, found and fixed in this step.** Ranks first counted ties as below, so a statistic that never moves in the
+   null (an input never missing in half A) ranked 1 in every week and pinned the level at 1.0: validation showed 0.04%
+   of weeks with an alert. Ranks now count values strictly below (D210); a test covers it.
+2. **Lower-direction levels were switched off, found and fixed in this step.** Levels are stored on one scale where
+   larger is more extreme, so the fairness ratios' levels are negative; a floor of 0 meant for missing rates was applied
+   to every statistic and clipped them to 0, so M6 could never alert (validation read 5.72% of weeks instead of 5.94%).
+   The floor now applies to missing-rate changes only; a test fits a lower statistic and checks it alerts. Found while
+   reading the report's levels table, which now prints lower levels in the ratio's own units ("below 0.7573").
+3. **The family is correlated, as D184 expects.** In the smoke run of `make monitor` on the half-A log (in-sample, 11
+   pseudo-weeks), week 10 raised 16 alerts in one go: the missing rates of the PREV_, INST_ and POS_ inputs and three
+   PSI, all one cause (applicants with no earlier history). It counts as one episode; one in 11 weeks is in line with a
+   6% weekly budget.
+4. **Missing-rate floor (D208).** It binds for 92 of the 158 inputs.
+
+### Runtime and environment
+
+Null generation 21 minutes in chunks under the 180 s shell limit (`--time-budget`); the report rebuilds from the stored
+nulls in about 15 seconds, so it is in `make check-reports`. VM: `~/venv9`, `PYTHONPATH=src`.
+
+### Checks
+
+`make lint` green; `make test`: 255 pass, 9 skipped, the lock-file test deselected (needs `uv` on the VM, as before); 10 new tests in
+`tests/test_monitor_thresholds.py` (lower levels not floored, max-rank identical against independent, directions, episodes, fast count equals
+the log path, fast M7, config refusal, half-A guard, the frozen config's fingerprint);
+`make check-reports ARGS="monitoring_reference monitoring_thresholds"`: both reproduce.
+
+### Next
+
+The manager's review of step 4 (D207–D210 proposed; the M7 worst-evaluation miss; the age drift level next to the 0.75 floor). Step 5 is not started.

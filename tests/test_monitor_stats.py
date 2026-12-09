@@ -163,9 +163,10 @@ def test_catch_estimator_recovers_the_reviewers_rates():
         assert r["e_hat"] == pytest.approx(e_true, abs=0.015) and r["f_hat"] == pytest.approx(f_true, abs=0.01)
     files = pd.DataFrame({"pd": p[:3000], "s": s[:3000], "visible": 1.0, "default_seen": (y & ~caught)[:3000],
                           "declined": (caught | wrong)[:3000]})
-    lo, hi = perf.catch_interval(files, np.full(200, 1.0), seed=1)
-    lo2, hi2 = perf.catch_interval(files, rng.normal(1.0, 0.08, 200), seed=1)
-    assert lo < 0.6 < hi and (hi2 - lo2) > (hi - lo)                           # c's noise widens the interval (D201)
+    a = perf.catch_interval(files, np.full(200, 1.0), seed=1)
+    b = perf.catch_interval(files, rng.normal(1.0, 0.08, 200), seed=1)
+    assert a["e_lower"] < 0.6 < a["e_upper"] and a["f_lower"] < 0.1 < a["f_upper"]
+    assert (b["e_upper"] - b["e_lower"]) > (a["e_upper"] - a["e_lower"])      # c's noise widens the interval (D201)
 
 
 # --------------------------------------------------------------------------------------------------- M7 and M9

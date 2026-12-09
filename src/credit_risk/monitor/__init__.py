@@ -11,5 +11,8 @@ Nothing here is imported by `credit_risk.serve`, and nothing here changes what d
     outcomes   simulated outcomes of granted files on the schedule; never sent to the service
     monitors   M1-M6 from per-week sums; rolling windows pool them (D181, D182)
     performance M7-M9: observed over expected, the reviewer estimator (D183, D193, D201), realised profit
-    run        `make monitor`: the statistics of a log (no thresholds: step 4)
+    nulls      fast counts for null series: half-A rows to weekly sums without a log (D191), equal to `monitors`
+    alerts     the frozen config (refused if its fingerprint differs), alert and warning rows, episodes (D184, D192)
+    thresholds `make monitor-thresholds`: two-level nulls on half A, levels to the budget, validation, the D193 figure
+    run        `make monitor`: the statistics of a log and, with the frozen config, its alerts and episodes
 """

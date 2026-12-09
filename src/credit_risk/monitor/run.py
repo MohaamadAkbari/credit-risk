@@ -7,7 +7,8 @@ alerts (step 4), no scenarios (step 6).
     outcomes  --outcomes split: each applicant's TARGET from the split, its arrival simulated on --schedule (D178);
               validation applicants only, a test-fold applicant stops the run (D176). Without it, M7-M9 are skipped
 
-Outputs: data/models/phase9/<name>/statistics.parquet (M1-M6) and performance.parquet (M7-M9), and a summary on
+Outputs: data/models/phase9/<name>/statistics.parquet (M1-M6) and performance.parquet (M7-M9); with the frozen
+configs/monitoring.yaml (refused if its fingerprint does not match), alerts.parquet and episodes.parquet; a summary on
 standard error.
 
 Usage: python -m credit_risk.monitor.run --log data/models/phase9/reference/decisions.sqlite --name smoke
@@ -23,6 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from credit_risk.monitor import alerts as al
 from credit_risk.monitor import log as mlog
 from credit_risk.monitor import monitors as mon
 from credit_risk.monitor import outcomes as oc
@@ -89,12 +91,23 @@ def main(argv: list[str] | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
     stats = mon.weekly(L, profile, week)
     stats.to_parquet(out / "statistics.parquet", index=False)
+    cfg = al.load_config() if al.CONFIG.exists() else None          # refuses a config that does not match (D184)
     ptab = None
     if a.outcomes == "split":
         o = oc.simulate(L.decisions, week, split_targets(L.decisions), L.reviews, a.schedule, a.seed, a.name)
         c = {k: v["c"] for k, v in profile.get("review_calibration", {}).items()}
-        ptab = perf.performance(L, week, o, policy, assumed=a.assumed, c=c)
+        draws = cfg["m8"]["c_draws"] if cfg else None
+        ptab = perf.performance(L, week, o, policy, assumed=a.assumed, c=c, c_draws=draws)
         ptab.to_parquet(out / "performance.parquet", index=False)
+    if cfg is not None:
+        alerts = al.evaluate(stats, cfg)
+        if ptab is not None:
+            alerts = pd.concat([alerts, al.evaluate_monthly(ptab, cfg)], ignore_index=True)
+        alerts.to_parquet(out / "alerts.parquet", index=False)
+        ep = al.episode_table(alerts[alerts.monitor != "M7"], range(int(week.min()), int(week.max()) + 1))
+        ep.to_parquet(out / "episodes.parquet", index=False)
+        n = alerts.groupby(["level", "kind"]).size().to_dict()
+        print(f"alerts: {n}; system episodes (weekly monitors): {int((ep.monitor == 'any').sum())}", file=sys.stderr)
     with pd.option_context("display.width", 200, "display.max_columns", 20, "display.float_format", "{:.4f}".format):
         print(summary(stats, ptab).to_string(), file=sys.stderr)
         if ptab is not None:

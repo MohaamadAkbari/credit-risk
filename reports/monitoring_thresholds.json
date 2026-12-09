@@ -1,0 +1,82 @@
+{
+ "fingerprint": "7053dd9a9d6131dbd5263e7487b88e17a92495d4b4ad57a9f1917ec8ded3b10f",
+ "validation": {
+  "series": 5000,
+  "alert_week_share": {
+   "weeks_13_26": 0.0594,
+   "weeks_4_12": 0.05655555556,
+   "weeks_1_3": 0.05553333333
+  },
+  "warn_week_share_13_26": 0.2402285714,
+  "episodes_per_13_weeks": 0.6634,
+  "series_with_no_episode": 0.2212,
+  "fixed_rule_week_share": {
+   "M1 out_of_contract_share": 0.0,
+   "M5 share decline": 0.00247826087,
+   "M6 estimated_ratio age_band": 5.714285714e-05,
+   "M6 estimated_ratio gender": 0.0
+  },
+  "reported_warn_share": {
+   "mean": 0.005453830228,
+   "max": 0.006742857143
+  },
+  "m7_alert_share_per_evaluation": {
+   "mean": 0.06927,
+   "max": 0.0758
+  },
+  "false_alerts_per_13_weeks_all_monitors": 0.8885275
+ },
+ "spreads": [
+  {
+   "statistic": "13-week estimated age ratio",
+   "one_level_sd": 0.01160250801,
+   "two_level_sd": 0.01713280336,
+   "one_level_p99": 0.8370821732,
+   "two_level_p99": 0.8487750202,
+   "ratio_sd": 1.476646545
+  },
+  {
+   "statistic": "4-week decline share",
+   "one_level_sd": 0.003232816985,
+   "two_level_sd": 0.003777443304,
+   "one_level_p99": 0.1017500013,
+   "two_level_p99": 0.1031249985,
+   "ratio_sd": 1.168468033
+  },
+  {
+   "statistic": "PSI of PD",
+   "one_level_sd": 0.002112349946,
+   "two_level_sd": 0.002311396231,
+   "one_level_p99": 0.01081668203,
+   "two_level_p99": 0.01185345947,
+   "ratio_sd": 1.094229787
+  }
+ ],
+ "weekly_level_alert": 0.9988214286,
+ "weekly_level_warn": 0.9942142857,
+ "d193": {
+  "half_width_by_files": {
+   "100": 0.4213327026,
+   "200": 0.303361208,
+   "300": 0.2557532034,
+   "400": 0.2351924985,
+   "500": 0.2149682186,
+   "600": 0.1941103677,
+   "800": 0.1772665531,
+   "1000": 0.1624495811,
+   "1200": 0.1495354805,
+   "1500": 0.1484111271,
+   "2000": 0.1322639393,
+   "2500": 0.13359763,
+   "3000": 0.1238762291
+  },
+  "target_half_width": 0.15,
+  "files_needed": 1200,
+  "band_files_per_week": 92.69857787,
+  "weeks_of_reviews": 12.94518241,
+  "c_point": {
+   "band": 1.187854953,
+   "missing_bureau_history": 0.8417576655
+  }
+ }
+}

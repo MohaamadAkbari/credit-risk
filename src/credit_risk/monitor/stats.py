@@ -31,6 +31,16 @@ def poisson_bounds(observed: float, conf: float = 0.95) -> tuple[float, float]:
     return lo, hi
 
 
+def poisson_bounds_array(observed, conf: float = 0.95) -> tuple[np.ndarray, np.ndarray]:
+    """`poisson_bounds` for an array of counts at once."""
+    from scipy.stats import chi2
+    a = (1 - conf) / 2
+    o = np.asarray(observed, dtype="float64")
+    with np.errstate(invalid="ignore"):
+        lo = np.where(o > 0, chi2.ppf(a, 2 * np.maximum(o, 1e-300)) / 2, 0.0)
+    return lo, chi2.ppf(1 - a, 2 * (o + 1)) / 2
+
+
 def auc(score, y) -> float:
     s = pd.Series(np.asarray(score, dtype="float64"))
     y = np.asarray(y, dtype="int64")
