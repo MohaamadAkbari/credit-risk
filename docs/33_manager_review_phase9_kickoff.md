@@ -151,7 +151,7 @@ outcomes, and the report should show how long it goes unnoticed.
 | Step | Who | What | Done when |
 |---|---|---|---|
 | 0 | Owner, engineer | Housekeeping: A and B of `docs/32`; record C; delete the merged remote branches; decide D146 retention and O1–O4 below | Screenshot in `docs/img/`, D145 row 5 filled, D146 closed in the log |
-| 1 | Engineer | **ADR 0014** (D175 onward): monitors, reference, threshold method, label-arrival schedule, scenarios, expected-results table, owner decisions. Nothing fitted or thresholded before it | Manager review of the plan accepted |
+| 1 | Engineer | **ADR 0014** (D176 onward): monitors, reference, threshold method, label-arrival schedule, scenarios, expected-results table, owner decisions. Nothing fitted or thresholded before it | Manager review of the plan accepted |
 | 2 | Engineer | `src/credit_risk/monitor/`: the log reader (SQLite and JSON lines), the reference profile from the validation fold sent through the batch path into a real log; `make monitor-reference` | Both log forms give identical profiles (test) |
 | 3 | Engineer | M1–M9 and their unit tests (PSI on known values, empty and edge bins, missing values; the C3 estimator) | `make test` green |
 | 4 | Engineer | Stable bootstraps at the chosen batch size; thresholds to the false-alert budget; `configs/monitoring.yaml` frozen with a fingerprint | False-alert report; manager review |
@@ -224,3 +224,7 @@ branches, D146 retention and O1–O4.
 `main` as pull requests #7 and #8 after all. Checked: `main`'s file tree is identical before and after (tree
 `7c0f5c1` at `693bd25`, `579b277` and `77a1b47`), so the merges changed history only, and `feature/phase9-monitoring`
 needs no update. Left for step 0: the monthly budget, deleting the six merged branches, D146 retention and O1–O4.
+
+**Step 0 closed (9 Dec):** the monthly AWS budget is created; the owner keeps the merged feature branches on GitHub
+for reference (they are all merged, so this is safe); O1–O4 take the defaults (D175), which closes D146. The
+screenshot moves to step 9. Next: ADR 0014, from D176.

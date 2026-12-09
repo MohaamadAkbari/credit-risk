@@ -110,4 +110,4 @@ it after every change. What changed was how the system is served and checked:
 | Reviewer outcomes: the review band's value rests on assumed catch rates (Phase 7); the log now records real outcomes | Phase 9 |
 | pandas 3: make the aggregations layout-independent, then the parity gate | when pandas 2 is retired |
 | The image size of the Mac build (D145 #5) | done (owner, 9 Dec): 984 MB on disk, held |
-| Delete the AWS operator's access key; keep a standing account budget | owner, 9 Dec: no instance running, bill US$0.11, key deleted; budget being created |
+| Delete the AWS operator's access key; keep a standing account budget | owner, 9 Dec: no instance running, bill US$0.11, key deleted; monthly budget created |
