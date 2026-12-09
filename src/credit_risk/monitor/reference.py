@@ -16,6 +16,10 @@ Outputs:
     configs/monitoring_reference.json                                the profile (committed; step 4 fingerprints it)
     reports/monitoring_reference.md / .json                          checks and summary (in `make check-reports`)
 
+If scoring is interrupted between a decision's SQLite write and its JSON line, the two forms differ and resuming
+does not repair them; the profile's forms gate then fails. Delete both files in data/models/phase9/reference/ and run
+again (about 3 minutes).
+
 Half A's outcomes are joined offline from the split, as the simulated outcomes of Phase 9 are: the service never sees
 them. The test fold is not read (D176).
 

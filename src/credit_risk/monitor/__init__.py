@@ -6,4 +6,10 @@ Nothing here is imported by `credit_risk.serve`, and nothing here changes what d
     log        one reader for the decision log, SQLite or JSON lines, with identical results (D179)
     profile    the reference profile: PSI bins, reference proportions and rates, importances (D180)
     reference  `make monitor-reference`: half A through the API into a log, then the profile and its report
+    stats      PSI, the exact Poisson interval, AUC
+    schedule   when outcomes become visible (D178), and its inverse
+    outcomes   simulated outcomes of granted files on the schedule; never sent to the service
+    monitors   M1-M6 from per-week sums; rolling windows pool them (D181, D182)
+    performance M7-M9: observed over expected, the reviewer estimator (D183, D193, D201), realised profit
+    run        `make monitor`: the statistics of a log (no thresholds: step 4)
 """

@@ -154,6 +154,9 @@ monitor-halves:  ## Phase 9: validation halves A and B over persons -> data/mode
 monitor-reference:  ## Phase 9: half A through the API into a log, then the reference profile -> configs/monitoring_reference.json, reports/monitoring_reference.md (D179, D180; resumable, ARGS="--time-budget 150")
 	$(PY) -m credit_risk.monitor.reference $(ARGS)
 
+monitor:  ## Phase 9: M1-M9 statistics of a decision log, no thresholds -> data/models/phase9/<name>/ (ADR 0014 step 3; ARGS="--log ... --name ... [--pseudo-weeks 11] [--outcomes split]")
+	$(PY) -m credit_risk.monitor.run $(ARGS)
+
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)
 
