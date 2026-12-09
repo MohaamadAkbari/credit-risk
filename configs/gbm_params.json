@@ -1,0 +1,30 @@
+{
+ "tuned_on": "gbm_C",
+ "objective": "mean 5-fold CV binary log-loss, training fold only (D77)",
+ "trials": 40,
+ "seed": 42,
+ "best_trial": 22,
+ "cv_logloss": 0.23696326494578018,
+ "cv_auc": 0.7876041355226084,
+ "cv_lift": 0.12772084127115857,
+ "rounds": 1776,
+ "fold_logloss": [
+  0.23692687498118306,
+  0.2364399264788945,
+  0.23692278729292857,
+  0.23812776754935078,
+  0.23639896842654476
+ ],
+ "params": {
+  "num_leaves": 9,
+  "min_child_samples": 864,
+  "feature_fraction": 0.2588732330517377,
+  "bagging_fraction": 0.690764322534147,
+  "lambda_l1": 0.07613835121767513,
+  "lambda_l2": 60.019319596272325,
+  "min_split_gain": 0.48084869682261,
+  "cat_smooth": 18.320852960428407
+ },
+ "logloss_vs_lift_spearman": -0.5313320825515948,
+ "logloss_vs_auc_spearman": -0.9833020637898688
+}

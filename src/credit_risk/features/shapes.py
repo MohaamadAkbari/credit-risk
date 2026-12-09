@@ -24,10 +24,29 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from credit_risk.data.split import load_split
+from credit_risk.features.build import load_stage
 from credit_risk.paths import FEATURE_MANIFEST, PROCESSED
 
 MIN_IV = 0.02
 MONOTONE_RHO = 0.9
+FINE_BINS = 10
+MIN_LEVEL_SHARE = 0.01   # category levels rarer than this are grouped as OTHER, here and in feature selection
+
+
+def fine_bins(x: pd.Series, n_bins: int = FINE_BINS, min_level_share: float = MIN_LEVEL_SHARE) -> pd.Series:
+    """One bin label per row: quantile bins for numbers (the values themselves if few), levels for categories with
+    rare levels grouped as OTHER, and MISSING for missing values. Shared by feature shapes and feature selection, so
+    both report the same information value."""
+    miss = x.isna()
+    if not pd.api.types.is_numeric_dtype(x):
+        v = x.astype("object")
+        share = v.value_counts(normalize=True)
+        v = v.where(~v.isin(share[share < min_level_share].index) | miss, "OTHER")
+        return v.where(~miss, "MISSING").astype(str)
+    present = x[~miss]
+    b = present if present.nunique() <= n_bins else pd.qcut(present, n_bins, duplicates="drop")
+    return b.astype("object").reindex(x.index).where(~miss, "MISSING").astype(str)
 
 
 def woe_iv(bins: pd.Series, y: pd.Series) -> tuple[pd.DataFrame, float]:
@@ -69,18 +88,13 @@ def analyse(x: pd.Series, y: pd.Series) -> dict:
            "rate_if_missing": round(float(y[miss].mean()), 4) if miss.any() else np.nan,
            "rate_if_present": round(float(y[~miss].mean()), 4)}
     if not pd.api.types.is_numeric_dtype(x):
-        _, iv = woe_iv(x.astype("object").fillna("MISSING"), y)
+        _, iv = woe_iv(fine_bins(x), y)
         return {**row, "iv": round(iv, 4), "shape": "categorical", "rho": np.nan, "monotone": 0, "bin_rates": ""}
     present = x[~miss]
-    if present.nunique() <= 10:
-        b = present
-    else:
-        b = pd.qcut(present, 10, duplicates="drop")
+    b = present if present.nunique() <= FINE_BINS else pd.qcut(present, FINE_BINS, duplicates="drop")
     t, _ = woe_iv(b, y[~miss])
     rates = t["rate"].to_numpy()
-    all_bins = b.astype("object").reindex(x.index)
-    all_bins = all_bins.where(~miss, "MISSING").astype(str)
-    _, iv = woe_iv(all_bins, y)
+    _, iv = woe_iv(fine_bins(x), y)
     shape, rho = shape_of(rates, iv)
     return {**row, "iv": round(iv, 4), "shape": shape, "rho": round(rho, 3) if pd.notna(rho) else np.nan,
             "monotone": {"up": 1, "down": -1}.get(shape, 0),
@@ -88,10 +102,10 @@ def analyse(x: pd.Series, y: pd.Series) -> dict:
 
 
 def build(processed: Path, manifest: Path) -> pd.DataFrame:
-    split = pd.read_parquet(processed / "split.parquet").set_index("SK_ID_CURR")
+    split = load_split(processed)                                       # refuses a split that is not the locked one
     train = split.index[split.fold == "train"]
     y = split.loc[train, "TARGET"].astype(int)
-    X = pd.read_parquet(processed / "features_C.parquet").loc[train]
+    X = load_stage("C", processed, manifest).loc[train]                 # refuses features not in the manifest
     block_of = {f: b for b, v in json.loads(manifest.read_text())["blocks"].items() for f in v["features"]}
     rows = [{"feature": c, "block": block_of.get(c, ""), **analyse(X[c], y)} for c in X.columns]
     return pd.DataFrame(rows).sort_values("iv", ascending=False).reset_index(drop=True)

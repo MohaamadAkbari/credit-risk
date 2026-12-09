@@ -1,0 +1,95 @@
+# Model screening on a sample (ADR 0008, D85-D88). Read by `make screen`. Everything comes from the TRAINING fold:
+# fitting rows (CV folds 0-2), an early-stopping fold (CV fold 3) and a hold-out (CV fold 4) that is never used for a
+# choice. The validation and test folds are not read.
+
+seed: 42
+threads: 4
+sample:
+  fit_per_fold: 7500          # from each of CV folds 0, 1, 2 (fitting rows) and 3 (early-stopping fold)
+  fit_folds: [0, 1, 2]
+  es_fold: 3
+  holdout: 15000              # from CV fold 4
+  holdout_fold: 4
+
+boosting:                     # shared by LightGBM, XGBoost, CatBoost
+  learning_rate: 0.05
+  max_rounds: 3000
+  patience: 100
+
+families:                     # D86: default settings
+  logreg_sgd:
+    label: Logistic regression (SGD)
+    defaults: {alpha: 0.0001}
+  linear_svm:
+    label: Linear SVM
+    defaults: {alpha: 0.0001}
+  rbf_svm:
+    label: RBF SVM (Nyström)
+    defaults: {alpha: 0.0001, gamma_scale: 1.0, n_components: 1000}
+  random_forest:
+    label: Random forest
+    defaults: {min_samples_leaf: 20, max_features: sqrt}
+  mlp:
+    label: MLP
+    defaults: {hidden_layer_sizes: [64], alpha: 0.01, learning_rate_init: 0.001, batch_size: 512}
+  lightgbm:
+    label: LightGBM
+    defaults: {}
+  xgboost:
+    label: XGBoost
+    defaults: {max_depth: 6}
+  catboost:
+    label: CatBoost
+    defaults: {depth: 6}
+
+epochs:                       # the SGD models and the MLP
+  sgd: {max_epochs: 60, patience: 5}
+  mlp: {max_epochs: 100, patience: 10}
+forest: {max_trees: 500, step: 25}
+
+tuning:                       # D87
+  top: 3                      # families with the lowest early-stopping log-loss at their defaults
+  trials: 20
+  startup_trials: 6
+  search:                     # [low, high] or [low, high, log]; a list of values is a choice
+    lightgbm:
+      num_leaves: [4, 128, log]
+      min_child_samples: [5, 1000, log]
+      feature_fraction: [0.1, 1.0]
+      bagging_fraction: [0.5, 1.0]
+      bagging_freq: [1]
+      lambda_l2: [0.001, 100.0, log]
+      min_split_gain: [0.0, 1.0]
+    xgboost:
+      max_depth: [2, 10]
+      min_child_weight: [1.0, 100.0, log]
+      subsample: [0.5, 1.0]
+      colsample_bytree: [0.1, 1.0]
+      reg_lambda: [0.001, 100.0, log]
+      reg_alpha: [0.001, 10.0, log]
+      gamma: [0.0, 5.0]
+    catboost:
+      depth: [3, 10]
+      l2_leaf_reg: [1.0, 100.0, log]
+      random_strength: [0.0, 10.0]
+      bagging_temperature: [0.0, 5.0]
+      rsm: [0.1, 1.0]
+    mlp:
+      hidden_layer_sizes: [[32], [64], [128], [128, 64]]
+      alpha: [0.00001, 0.1, log]
+      learning_rate_init: [0.0001, 0.01, log]
+      batch_size: [256, 512, 1024]
+    random_forest:
+      min_samples_leaf: [1, 200, log]
+      max_features: [0.05, 0.5]
+    logreg_sgd:
+      alpha: [0.000001, 0.01, log]
+    linear_svm:
+      alpha: [0.000001, 0.01, log]
+    rbf_svm:
+      alpha: [0.000001, 0.01, log]
+      gamma_scale: [0.1, 10.0, log]
+
+evaluation:
+  bootstrap_reps: 1000
+  reference: lightgbm         # profit differences are also given against the default LightGBM

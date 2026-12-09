@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from credit_risk.data.split import PERSON_KEY, SHARES, fingerprint, make_split, manifest
+from credit_risk.data.split import PERSON_KEY, SHARES, cv_folds, fingerprint, make_split, manifest
 
 
 def _labels(n=20_000, rate=0.08, seed=0):
@@ -42,3 +42,16 @@ def test_same_person_stays_in_one_fold():
     s = make_split(both).set_index("SK_ID_CURR").fold
     assert (s.loc[lab.loc[twins, "SK_ID_CURR"]].to_numpy() == s.loc[copies.SK_ID_CURR].to_numpy()).all()
     assert len(s) == len(both)
+
+
+def test_cv_folds_keep_persons_together_and_are_stratified():
+    lab = _labels(n=10_000)
+    lab = lab.assign(CODE_GENDER="F", DAYS_BIRTH=-np.arange(len(lab)) // 2,      # every two rows are one person
+                     DAYS_ID_PUBLISH=0, DAYS_REGISTRATION=0)
+    f = cv_folds(lab, n_splits=5)
+    assert len(f) == len(lab) and set(f) == set(range(5))
+    person = lab.set_index("SK_ID_CURR").DAYS_BIRTH
+    assert (f.groupby(person.reindex(f.index)).nunique() == 1).all()             # a person sits in one CV fold
+    rates = lab.set_index("SK_ID_CURR").TARGET.groupby(f).mean()
+    assert rates.max() - rates.min() < 0.01
+    assert f.equals(cv_folds(lab.sample(frac=1, random_state=3), n_splits=5))   # order-free, fixed seed

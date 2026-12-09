@@ -58,6 +58,7 @@ def test_build_all_on_mini_tables(tmp_path):
     assert set(a.columns) < set(b.columns) < set(c.columns)
     assert not set(c.columns) & {"TARGET", "CODE_GENDER", "DAYS_BIRTH", "GENDER", "AGE", "AGE_BAND"}
     assert c.filter(like="_COUNT").isna().sum().sum() == 0          # no rows in a table = zero, not missing
+    assert (b.BUR_NO_RECORD == (b.BUR_COUNT == 0)).all() and "BUR_NO_RECORD" not in a
     assert set(pd.read_parquet(out / "audit.parquet").columns) == {"GENDER", "AGE", "AGE_BAND", "THIN_FILE", "CONTRACT_TYPE"}
     assert m["stages"]["C"]["features"] == c.shape[1]
     assert set(m["files"]) == {"features_A", "features_B", "features_C", "audit"}
@@ -87,3 +88,10 @@ def test_check_and_load_stage_refuse_a_changed_table(tmp_path):
     assert len(check(tmp_path, manifest)) == 1
     with pytest.raises(ValueError, match="differs"):
         load_stage("A", tmp_path, manifest)
+
+
+def test_fingerprint_same_for_object_and_string_text_columns():
+    # pandas 3 reads text as its "str" dtype, pandas 2 as object: the same table must keep its fingerprint
+    a = pd.DataFrame({"GENDER": pd.Series(["F", "M", None], dtype=object), "AGE": [30.0, 41.0, 25.0]})
+    assert fingerprint(a) == fingerprint(a.assign(GENDER=a.GENDER.astype("string")))
+    assert fingerprint(a) != fingerprint(a.assign(GENDER=["F", "F", None]))

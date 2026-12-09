@@ -1,0 +1,359 @@
+feature,status,detail,stage,n_bins,neutral_share,top_share,iv,iv_half_1,iv_half_2,pattern_rho,block,review
+EXT_SOURCE_12_MEAN,selected,,A,11,0.0,0.0015,0.3739,0.3872,0.3618,0.9727,application,False
+CREDIT_TERM,selected,,A,11,0.0,0.0945,0.1445,0.14,0.1499,0.9727,application,False
+DAYS_EMPLOYED,selected,,A,11,0.0,0.1805,0.1143,0.1116,0.1177,0.9909,application,False
+AMT_GOODS_PRICE,selected,,A,11,0.0,0.0849,0.0916,0.0877,0.0975,0.6545,application,False
+CREDIT_GOODS,selected,,A,9,0.0,0.3524,0.0816,0.078,0.0859,0.6167,application,False
+OCCUPATION_TYPE,selected,,A,14,0.0,0.3142,0.0767,0.088,0.0675,0.8637,application,False
+NAME_INCOME_TYPE,selected,,A,5,0.0,0.5157,0.0609,0.069,0.054,0.8,application,False
+ORGANIZATION_TYPE,selected,,A,18,0.0,0.2208,0.0587,0.0612,0.0582,0.9216,application,False
+NAME_EDUCATION_TYPE,selected,,A,5,0.0,0.7105,0.049,0.0508,0.0478,0.9,application,False
+REGION_RATING_CLIENT_W_CITY,selected,,A,3,0.0,0.7466,0.0484,0.0485,0.0486,1.0,application,False
+DAYS_LAST_PHONE_CHANGE,selected,,A,11,0.0,0.1221,0.0481,0.0464,0.0504,0.9818,application,False
+DAYS_ID_PUBLISH,selected,,A,10,0.0,0.0006,0.0388,0.0409,0.0372,0.9879,application,False
+FLOORSMAX_AVG,selected,,A,7,0.0,0.4968,0.0366,0.0403,0.0333,0.9643,application,False
+REGION_POPULATION_RELATIVE,selected,,A,10,0.0,0.0533,0.0324,0.0337,0.0315,0.9636,application,False
+REG_CITY_NOT_WORK_CITY,selected,,A,2,0.0,0.7701,0.0317,0.0384,0.0259,1.0,application,False
+FLAG_DOCUMENT_3,selected,,A,2,0.0,0.7108,0.0295,0.0323,0.027,1.0,application,False
+DAYS_REGISTRATION,selected,,A,10,0.0,0.0004,0.0287,0.0323,0.028,0.8909,application,False
+OWN_CAR_AGE,selected,,A,11,0.0,0.6707,0.0231,0.0248,0.0223,0.9727,application,False
+DOCUMENT_COUNT,selected,,A,4,0.0,0.8785,0.0224,0.0239,0.021,1.0,application,False
+NAME_FAMILY_STATUS,selected,,A,6,0.0,0.6387,0.0206,0.02,0.0216,0.9429,application,False
+EXT_SOURCE_12_MIN,redundant,rank r = 0.95 with EXT_SOURCE_12_MEAN,A,11,0.0,0.0022,0.3241,0.3343,0.3147,0.9455,application,False
+EXT_SOURCE_2,redundant,rank r = 0.88 with EXT_SOURCE_12_MEAN,A,11,0.0,0.0024,0.3015,0.3149,0.2912,1.0,application,False
+EXT_SOURCE_1,redundant,rank r = 0.82 with EXT_SOURCE_12_MEAN,A,11,0.0,0.5646,0.1534,0.1541,0.1538,1.0,application,False
+REGION_RATING_CLIENT,redundant,WoE r = 0.95 with REGION_RATING_CLIENT_W_CITY,A,3,0.0,0.7382,0.0457,0.047,0.0447,1.0,application,False
+AMT_CREDIT,redundant,rank r = 0.98 with AMT_GOODS_PRICE,A,10,0.0,0.0318,0.0456,0.0413,0.0518,0.9879,application,False
+TOTALAREA_MODE,redundant,WoE r = 0.90 with FLOORSMAX_AVG,A,11,0.0,0.4817,0.0352,0.0381,0.0337,0.9273,application,False
+EMPLOYED_NA,redundant,WoE r = 0.77 with ORGANIZATION_TYPE,A,2,0.0,0.8195,0.0333,0.0344,0.0321,1.0,application,False
+LIVINGAREA_AVG,redundant,WoE r = 0.89 with FLOORSMAX_AVG,A,11,0.0,0.5012,0.0329,0.035,0.0315,0.9727,application,False
+ELEVATORS_AVG,redundant,WoE r = 0.90 with FLOORSMAX_AVG,A,6,0.0,0.532,0.0319,0.0361,0.0287,0.9429,application,False
+APARTMENTS_AVG,redundant,WoE r = 0.90 with FLOORSMAX_AVG,A,11,0.0,0.5068,0.0307,0.0335,0.0286,0.9273,application,False
+YEARS_BEGINEXPLUATATION_AVG,redundant,WoE r = 0.83 with FLOORSMAX_AVG,A,11,0.0,0.487,0.0288,0.0317,0.0269,0.8727,application,False
+AMT_ANNUITY,redundant,rank r = 0.83 with AMT_GOODS_PRICE,A,11,0.0,0.0205,0.0287,0.0285,0.0291,0.9818,application,False
+ENTRANCES_AVG,redundant,WoE r = 0.77 with FLOORSMAX_AVG,A,9,0.0,0.5027,0.0279,0.0306,0.0256,0.95,application,False
+WALLSMATERIAL_MODE,redundant,WoE r = 0.81 with FLOORSMAX_AVG,A,8,0.0,0.5074,0.027,0.0283,0.0266,0.8333,application,False
+EMERGENCYSTATE_MODE,redundant,WoE r = 0.76 with FLOORSMAX_AVG,A,3,0.0,0.5195,0.0236,0.024,0.0235,0.5,application,False
+NONLIVINGAREA_AVG,redundant,WoE r = 0.75 with FLOORSMAX_AVG,A,7,0.0,0.5513,0.0221,0.0244,0.0202,0.8929,application,False
+HOUSETYPE_MODE,redundant,WoE r = 0.76 with FLOORSMAX_AVG,A,3,0.0,0.5008,0.0219,0.0215,0.0222,1.0,application,False
+BASEMENTAREA_AVG,redundant,WoE r = 0.74 with FLOORSMAX_AVG,A,10,0.0,0.5846,0.0212,0.0222,0.0212,0.8545,application,False
+REG_CITY_NOT_LIVE_CITY,unstable,,A,2,0.0,0.9222,0.0245,0.0302,0.0195,1.0,application,False
+FLOORSMIN_AVG,weak,,A,8,0.0,0.6779,0.0179,0.0181,0.0183,0.9286,application,False
+YEARS_BUILD_AVG,weak,,A,11,0.0,0.664,0.0169,0.0168,0.0186,0.5818,application,False
+LANDAREA_AVG,weak,,A,10,0.0,0.5926,0.0163,0.0175,0.0152,0.9273,application,False
+NAME_CONTRACT_TYPE,weak,,A,2,0.0,0.9054,0.0156,0.0173,0.0139,1.0,application,False
+LIVINGAPARTMENTS_AVG,weak,,A,11,0.0,0.6823,0.0156,0.0157,0.0165,0.7636,application,False
+NAME_HOUSING_TYPE,weak,,A,5,0.0,0.8869,0.0155,0.0172,0.0142,1.0,application,False
+DEF_30_CNT_SOCIAL_CIRCLE,weak,,A,9,0.0,0.8827,0.0138,0.0147,0.0142,0.5238,application,False
+COMMONAREA_AVG,weak,,A,11,0.0,0.6982,0.0136,0.0141,0.014,0.5273,application,False
+DEF_60_CNT_SOCIAL_CIRCLE,weak,,A,9,0.0,0.9132,0.0134,0.012,0.0151,0.9643,application,False
+FONDKAPREMONT_MODE,weak,,A,5,0.0,0.6828,0.0128,0.0113,0.0142,1.0,application,False
+FLAG_DOCUMENT_6,weak,,A,2,0.0,0.9115,0.0125,0.0124,0.0125,1.0,application,False
+LIVE_CITY_NOT_WORK_CITY,weak,,A,2,0.0,0.8208,0.0122,0.0142,0.0105,1.0,application,False
+NONLIVINGAPARTMENTS_AVG,weak,,A,6,0.0,0.6934,0.0112,0.0128,0.011,0.7143,application,False
+CREDIT_INCOME,weak,,A,10,0.0,0.0172,0.0105,0.0094,0.0126,0.8909,application,False
+AMT_INCOME_TOTAL,weak,,A,10,0.0,0.117,0.0104,0.0105,0.0118,0.5394,application,False
+FLAG_WORK_PHONE,weak,,A,2,0.0,0.8009,0.0095,0.0099,0.0091,1.0,application,False
+FLAG_PHONE,weak,,A,2,0.0,0.7184,0.0076,0.0088,0.0065,1.0,application,False
+FLAG_OWN_CAR,weak,,A,2,0.0,0.6598,0.0069,0.0082,0.0057,1.0,application,False
+PHONE_CHANGE_DAY0,weak,,A,2,0.0,0.8779,0.0061,0.0044,0.008,1.0,application,False
+ANNUITY_INCOME,weak,,A,11,0.0,0.0096,0.0056,0.0064,0.0054,0.9636,application,False
+INCOME_PER_PERSON,weak,,A,11,0.0,0.0793,0.0036,0.0043,0.0041,0.7273,application,False
+CNT_FAM_MEMBERS,weak,,A,4,0.0,0.5146,0.0033,0.0043,0.0028,0.8,application,False
+OBS_30_CNT_SOCIAL_CIRCLE,weak,,A,6,0.0,0.5334,0.003,0.0029,0.0032,0.6571,application,False
+NAME_TYPE_SUITE,weak,,A,6,0.0,0.8085,0.002,0.0013,0.0033,0.3714,application,False
+CNT_CHILDREN,weak,,A,3,0.0,0.7006,0.0015,0.0009,0.0024,1.0,application,False
+FLAG_DOCUMENT_8,weak,,A,2,0.0,0.9194,0.0011,0.0015,0.0007,1.0,application,False
+REG_REGION_NOT_WORK_REGION,weak,,A,2,0.0,0.949,0.0005,0.0006,0.0005,1.0,application,False
+FLAG_OWN_REALTY,weak,,A,2,0.0,0.6933,0.0002,0.001,0.0,-1.0,application,False
+REG_REGION_NOT_LIVE_REGION,weak,,A,2,0.0,0.9848,0.0002,0.0007,0.0,1.0,application,False
+LIVE_REGION_NOT_WORK_REGION,weak,,A,2,0.0,0.9592,0.0001,0.0001,0.0003,1.0,application,False
+FLAG_EMAIL,weak,,A,2,0.0,0.9433,0.0,0.0,0.0,1.0,application,False
+FLAG_DOCUMENT_5,weak,,A,2,0.0,0.9849,0.0,0.0,0.0001,-1.0,application,False
+CAR_AGE_CODED,weak,,A,2,0.0,0.9892,0.0,0.0001,0.0,1.0,application,False
+FLAG_DOCUMENT_16,near_constant,,A,2,0.0,0.99,0.0027,0.003,0.0023,1.0,application,False
+FLAG_DOCUMENT_13,near_constant,,A,2,0.0,0.9965,0.0024,0.0038,0.0014,1.0,application,False
+FLAG_DOCUMENT_14,near_constant,,A,2,0.0,0.9969,0.0018,0.0022,0.0012,1.0,application,False
+FLAG_DOCUMENT_18,near_constant,,A,2,0.0,0.9919,0.0009,0.0008,0.0009,1.0,application,False
+FLAG_DOCUMENT_9,near_constant,,A,2,0.0,0.9961,0.0008,0.0005,0.0012,1.0,application,False
+FLAG_DOCUMENT_15,near_constant,,A,2,0.0,0.9988,0.0007,0.0004,0.001,1.0,application,False
+FLAG_DOCUMENT_11,near_constant,,A,2,0.0,0.9961,0.0005,0.0003,0.0006,1.0,application,False
+FLAG_DOCUMENT_21,near_constant,,A,2,0.0,0.9997,0.0002,0.0002,0.0002,1.0,application,False
+FLAG_CONT_MOBILE,near_constant,,A,2,0.0,0.9982,0.0,0.0001,0.0,-1.0,application,False
+FLAG_DOCUMENT_19,near_constant,,A,2,0.0,0.9994,0.0,0.0,0.0,-1.0,application,False
+FLAG_DOCUMENT_20,near_constant,,A,2,0.0,0.9995,0.0,0.0003,0.0001,-1.0,application,False
+EXT_SOURCE_MEAN,selected,,B,11,0.0003,0.0006,0.5987,0.5904,0.6068,0.9727,application_bureau,True
+EXT_SOURCE_3,selected,,B,11,0.1385,0.198,0.3829,0.371,0.398,1.0,application_bureau,False
+CREDIT_TERM,selected,,B,11,0.0,0.0945,0.1445,0.14,0.1499,0.9727,application,False
+DAYS_EMPLOYED,selected,,B,11,0.0,0.1805,0.1143,0.1116,0.1177,0.9909,application,False
+AMT_GOODS_PRICE,selected,,B,11,0.0,0.0849,0.0916,0.0877,0.0975,0.6545,application,False
+BUR_ACTIVE_DEBT_RATIO,selected,,B,10,0.1428,0.3034,0.0878,0.0844,0.093,0.9879,bureau,False
+CREDIT_GOODS,selected,,B,9,0.0,0.3524,0.0816,0.078,0.0859,0.6167,application,False
+BUR_DAYS_CREDIT_MAX,selected,,B,10,0.1428,0.1428,0.0792,0.0745,0.0868,0.9394,bureau,False
+OCCUPATION_TYPE,selected,,B,14,0.0,0.3142,0.0767,0.088,0.0675,0.8637,application,False
+BUR_DAYS_CREDIT_MIN,selected,,B,10,0.1428,0.1428,0.0737,0.0837,0.0654,0.9515,bureau,False
+NAME_INCOME_TYPE,selected,,B,5,0.0,0.5157,0.0609,0.069,0.054,0.8,application,False
+ORGANIZATION_TYPE,selected,,B,18,0.0,0.2208,0.0587,0.0612,0.0582,0.9216,application,False
+NAME_EDUCATION_TYPE,selected,,B,5,0.0,0.7105,0.049,0.0508,0.0478,0.9,application,False
+REGION_RATING_CLIENT_W_CITY,selected,,B,3,0.0,0.7466,0.0484,0.0485,0.0486,1.0,application,False
+BUR_ACTIVE_END_MAX,selected,,B,11,0.1428,0.3226,0.0482,0.0447,0.0533,0.9455,bureau,False
+DAYS_LAST_PHONE_CHANGE,selected,,B,11,0.0,0.1221,0.0481,0.0464,0.0504,0.9818,application,False
+BUR_ACTIVE_COUNT,selected,,B,5,0.1428,0.2935,0.0451,0.0347,0.0575,1.0,bureau,False
+DAYS_ID_PUBLISH,selected,,B,10,0.0,0.0006,0.0388,0.0409,0.0372,0.9879,application,False
+FLOORSMAX_AVG,selected,,B,7,0.0,0.4968,0.0366,0.0403,0.0333,0.9643,application,False
+BUR_NO_RECORD,selected,always included (D67),B,2,0.0,0.8572,0.012,0.0096,0.0145,1.0,bureau,False
+REGION_POPULATION_RELATIVE,over_cap,,B,10,0.0,0.0533,0.0324,0.0337,0.0315,0.9636,application,False
+REG_CITY_NOT_WORK_CITY,over_cap,,B,2,0.0,0.7701,0.0317,0.0384,0.0259,1.0,application,False
+FLAG_DOCUMENT_3,over_cap,,B,2,0.0,0.7108,0.0295,0.0323,0.027,1.0,application,False
+BUR_OPENED_90D_COUNT,over_cap,,B,2,0.1428,0.8745,0.0292,0.0219,0.0371,1.0,bureau,False
+DAYS_REGISTRATION,over_cap,,B,10,0.0,0.0004,0.0287,0.0323,0.028,0.8909,application,False
+BUR_MAX_OVERDUE_MAX,over_cap,,B,5,0.1428,0.4019,0.0233,0.0215,0.0257,0.7,bureau,False
+OWN_CAR_AGE,over_cap,,B,11,0.0,0.6707,0.0231,0.0248,0.0223,0.9727,application,False
+DOCUMENT_COUNT,over_cap,,B,4,0.0,0.8785,0.0224,0.0239,0.021,1.0,application,False
+NAME_FAMILY_STATUS,over_cap,,B,6,0.0,0.6387,0.0206,0.02,0.0216,0.9429,application,False
+EXT_SOURCE_MIN,redundant,rank r = 0.90 with EXT_SOURCE_MEAN,B,11,0.0003,0.0029,0.4526,0.4551,0.4515,0.9727,application_bureau,False
+EXT_SOURCE_12_MEAN,redundant,rank r = 0.83 with EXT_SOURCE_MEAN,B,11,0.0,0.0015,0.3739,0.3872,0.3618,0.9727,application,False
+EXT_SOURCE_12_MIN,redundant,rank r = 0.79 with EXT_SOURCE_MEAN,B,11,0.0,0.0022,0.3241,0.3343,0.3147,0.9455,application,False
+EXT_SOURCE_2,redundant,rank r = 0.72 with EXT_SOURCE_MEAN,B,11,0.0,0.0024,0.3015,0.3149,0.2912,1.0,application,False
+EXT_SOURCE_1,redundant,rank r = 0.74 with EXT_SOURCE_MEAN,B,11,0.0,0.5646,0.1534,0.1541,0.1538,1.0,application,False
+REGION_RATING_CLIENT,redundant,WoE r = 0.95 with REGION_RATING_CLIENT_W_CITY,B,3,0.0,0.7382,0.0457,0.047,0.0447,1.0,application,False
+AMT_CREDIT,redundant,rank r = 0.98 with AMT_GOODS_PRICE,B,10,0.0,0.0318,0.0456,0.0413,0.0518,0.9879,application,False
+TOTALAREA_MODE,redundant,WoE r = 0.90 with FLOORSMAX_AVG,B,11,0.0,0.4817,0.0352,0.0381,0.0337,0.9273,application,False
+EMPLOYED_NA,redundant,WoE r = 0.77 with ORGANIZATION_TYPE,B,2,0.0,0.8195,0.0333,0.0344,0.0321,1.0,application,False
+LIVINGAREA_AVG,redundant,WoE r = 0.89 with FLOORSMAX_AVG,B,11,0.0,0.5012,0.0329,0.035,0.0315,0.9727,application,False
+ELEVATORS_AVG,redundant,WoE r = 0.90 with FLOORSMAX_AVG,B,6,0.0,0.532,0.0319,0.0361,0.0287,0.9429,application,False
+BUR_ACTIVE_DEBT_SUM,redundant,rank r = 0.76 with BUR_ACTIVE_COUNT,B,6,0.1428,0.4015,0.0313,0.0241,0.0397,0.9429,bureau,False
+APARTMENTS_AVG,redundant,WoE r = 0.90 with FLOORSMAX_AVG,B,11,0.0,0.5068,0.0307,0.0335,0.0286,0.9273,application,False
+YEARS_BEGINEXPLUATATION_AVG,redundant,WoE r = 0.83 with FLOORSMAX_AVG,B,11,0.0,0.487,0.0288,0.0317,0.0269,0.8727,application,False
+AMT_ANNUITY,redundant,rank r = 0.83 with AMT_GOODS_PRICE,B,11,0.0,0.0205,0.0287,0.0285,0.0291,0.9818,application,False
+ENTRANCES_AVG,redundant,WoE r = 0.77 with FLOORSMAX_AVG,B,9,0.0,0.5027,0.0279,0.0306,0.0256,0.95,application,False
+WALLSMATERIAL_MODE,redundant,WoE r = 0.81 with FLOORSMAX_AVG,B,8,0.0,0.5074,0.027,0.0283,0.0266,0.8333,application,False
+EMERGENCYSTATE_MODE,redundant,WoE r = 0.76 with FLOORSMAX_AVG,B,3,0.0,0.5195,0.0236,0.024,0.0235,0.5,application,False
+NONLIVINGAREA_AVG,redundant,WoE r = 0.75 with FLOORSMAX_AVG,B,7,0.0,0.5513,0.0221,0.0244,0.0202,0.8929,application,False
+HOUSETYPE_MODE,redundant,WoE r = 0.76 with FLOORSMAX_AVG,B,3,0.0,0.5008,0.0219,0.0215,0.0222,1.0,application,False
+BASEMENTAREA_AVG,redundant,WoE r = 0.74 with FLOORSMAX_AVG,B,10,0.0,0.5846,0.0212,0.0222,0.0212,0.8545,application,False
+REG_CITY_NOT_LIVE_CITY,unstable,,B,2,0.0,0.9222,0.0245,0.0302,0.0195,1.0,application,False
+BB_LATE_SHARE_MEAN,unstable,,B,5,0.1428,0.7043,0.0205,0.0192,0.0231,1.0,bureau,False
+BUR_OVERDUE_NOW_COUNT,weak,,B,8,0.1428,0.989,0.0185,0.0224,0.0168,0.75,bureau,False
+FLOORSMIN_AVG,weak,,B,8,0.0,0.6779,0.0179,0.0181,0.0183,0.9286,application,False
+BB_WORST_DPD_12M_MAX,weak,,B,7,0.1428,0.7146,0.0172,0.0167,0.0187,0.5714,bureau,False
+YEARS_BUILD_AVG,weak,,B,11,0.0,0.664,0.0169,0.0168,0.0186,0.5818,application,False
+LANDAREA_AVG,weak,,B,10,0.0,0.5926,0.0163,0.0175,0.0152,0.9273,application,False
+NAME_CONTRACT_TYPE,weak,,B,2,0.0,0.9054,0.0156,0.0173,0.0139,1.0,application,False
+LIVINGAPARTMENTS_AVG,weak,,B,11,0.0,0.6823,0.0156,0.0157,0.0165,0.7636,application,False
+NAME_HOUSING_TYPE,weak,,B,5,0.0,0.8869,0.0155,0.0172,0.0142,1.0,application,False
+BB_WORST_DPD_MAX,weak,,B,7,0.1428,0.7043,0.0142,0.0126,0.017,0.6071,bureau,False
+DEF_30_CNT_SOCIAL_CIRCLE,weak,,B,9,0.0,0.8827,0.0138,0.0147,0.0142,0.5238,application,False
+COMMONAREA_AVG,weak,,B,11,0.0,0.6982,0.0136,0.0141,0.014,0.5273,application,False
+BUR_CARD_COUNT,weak,,B,4,0.1428,0.4401,0.0136,0.0091,0.0191,1.0,bureau,False
+DEF_60_CNT_SOCIAL_CIRCLE,weak,,B,9,0.0,0.9132,0.0134,0.012,0.0151,0.9643,application,False
+FONDKAPREMONT_MODE,weak,,B,5,0.0,0.6828,0.0128,0.0113,0.0142,1.0,application,False
+FLAG_DOCUMENT_6,weak,,B,2,0.0,0.9115,0.0125,0.0124,0.0125,1.0,application,False
+LIVE_CITY_NOT_WORK_CITY,weak,,B,2,0.0,0.8208,0.0122,0.0142,0.0105,1.0,application,False
+NONLIVINGAPARTMENTS_AVG,weak,,B,6,0.0,0.6934,0.0112,0.0128,0.011,0.7143,application,False
+EXT_SOURCE_COUNT,weak,,B,4,0.0,0.5236,0.0108,0.0117,0.0103,-0.2,application_bureau,False
+BB_MONTHS_COUNT,weak,,B,4,0.1428,0.699,0.0107,0.0146,0.0089,0.8,bureau,False
+CREDIT_INCOME,weak,,B,10,0.0,0.0172,0.0105,0.0094,0.0126,0.8909,application,False
+AMT_INCOME_TOTAL,weak,,B,10,0.0,0.117,0.0104,0.0105,0.0118,0.5394,application,False
+BUR_ACTIVE_CREDIT_SUM,weak,,B,7,0.1428,0.3034,0.0103,0.0083,0.0139,0.6429,bureau,False
+FLAG_WORK_PHONE,weak,,B,2,0.0,0.8009,0.0095,0.0099,0.0091,1.0,application,False
+FLAG_PHONE,weak,,B,2,0.0,0.7184,0.0076,0.0088,0.0065,1.0,application,False
+FLAG_OWN_CAR,weak,,B,2,0.0,0.6598,0.0069,0.0082,0.0057,1.0,application,False
+PHONE_CHANGE_DAY0,weak,,B,2,0.0,0.8779,0.0061,0.0044,0.008,1.0,application,False
+ANNUITY_INCOME,weak,,B,11,0.0,0.0096,0.0056,0.0064,0.0054,0.9636,application,False
+BUR_ACTIVE_ANNUITY_SUM,weak,,B,2,0.1428,0.8535,0.0051,0.003,0.0077,1.0,bureau,False
+AMT_REQ_CREDIT_BUREAU_YEAR,weak,,B,5,0.1348,0.2333,0.005,0.0057,0.0049,0.3,application_bureau,False
+BUR_COUNT,weak,,B,9,0.1428,0.1428,0.0048,0.0066,0.0053,0.5167,bureau,False
+INCOME_PER_PERSON,weak,,B,11,0.0,0.0793,0.0036,0.0043,0.0041,0.7273,application,False
+CNT_FAM_MEMBERS,weak,,B,4,0.0,0.5146,0.0033,0.0043,0.0028,0.8,application,False
+BUR_BAD_OR_SOLD_COUNT,weak,,B,7,0.1428,0.9828,0.0032,0.0054,0.0019,0.8117,bureau,False
+OBS_30_CNT_SOCIAL_CIRCLE,weak,,B,6,0.0,0.5334,0.003,0.0029,0.0032,0.6571,application,False
+AMT_REQ_CREDIT_BUREAU_MON,weak,,B,2,0.1348,0.7226,0.0025,0.004,0.0013,1.0,application_bureau,False
+NAME_TYPE_SUITE,weak,,B,6,0.0,0.8085,0.002,0.0013,0.0033,0.3714,application,False
+CNT_CHILDREN,weak,,B,3,0.0,0.7006,0.0015,0.0009,0.0024,1.0,application,False
+BUR_PROLONG_SUM,weak,,B,9,0.1428,0.972,0.0014,0.0013,0.0017,0.6071,bureau,False
+FLAG_DOCUMENT_8,weak,,B,2,0.0,0.9194,0.0011,0.0015,0.0007,1.0,application,False
+AMT_REQ_CREDIT_BUREAU_QRT,weak,,B,2,0.1348,0.7001,0.0009,0.0005,0.0014,1.0,application_bureau,False
+REG_REGION_NOT_WORK_REGION,weak,,B,2,0.0,0.949,0.0005,0.0006,0.0005,1.0,application,False
+AMT_REQ_CREDIT_BUREAU_WEEK,weak,,B,9,0.1348,0.8373,0.0003,0.0011,0.0005,-0.4505,application_bureau,False
+FLAG_OWN_REALTY,weak,,B,2,0.0,0.6933,0.0002,0.001,0.0,-1.0,application,False
+REG_REGION_NOT_LIVE_REGION,weak,,B,2,0.0,0.9848,0.0002,0.0007,0.0,1.0,application,False
+AMT_REQ_CREDIT_BUREAU_DAY,weak,,B,9,0.1348,0.8604,0.0002,0.0006,0.0003,-0.036,application_bureau,False
+LIVE_REGION_NOT_WORK_REGION,weak,,B,2,0.0,0.9592,0.0001,0.0001,0.0003,1.0,application,False
+AMT_REQ_CREDIT_BUREAU_HOUR,weak,,B,5,0.1348,0.8599,0.0001,0.0002,0.0002,0.4,application_bureau,False
+FLAG_EMAIL,weak,,B,2,0.0,0.9433,0.0,0.0,0.0,1.0,application,False
+FLAG_DOCUMENT_5,weak,,B,2,0.0,0.9849,0.0,0.0,0.0001,-1.0,application,False
+CAR_AGE_CODED,weak,,B,2,0.0,0.9892,0.0,0.0001,0.0,1.0,application,False
+BUR_DAY_OVERDUE_MAX,weak,,B,1,0.1428,0.8462,0.0,0.0,0.0,,bureau,False
+BUR_AMT_OVERDUE_SUM,weak,,B,1,0.1428,0.9893,0.0,0.0,0.0,,bureau,False
+BUR_MICROLOAN_COUNT,weak,,B,1,0.1428,0.9885,0.0,0.0,0.0,,bureau,False
+BUR_OPENED_7D_COUNT,near_constant,,B,5,0.1428,0.9979,0.0062,0.0068,0.006,1.0,bureau,False
+FLAG_DOCUMENT_16,near_constant,,B,2,0.0,0.99,0.0027,0.003,0.0023,1.0,application,False
+FLAG_DOCUMENT_13,near_constant,,B,2,0.0,0.9965,0.0024,0.0038,0.0014,1.0,application,False
+FLAG_DOCUMENT_14,near_constant,,B,2,0.0,0.9969,0.0018,0.0022,0.0012,1.0,application,False
+FLAG_DOCUMENT_18,near_constant,,B,2,0.0,0.9919,0.0009,0.0008,0.0009,1.0,application,False
+FLAG_DOCUMENT_9,near_constant,,B,2,0.0,0.9961,0.0008,0.0005,0.0012,1.0,application,False
+FLAG_DOCUMENT_15,near_constant,,B,2,0.0,0.9988,0.0007,0.0004,0.001,1.0,application,False
+FLAG_DOCUMENT_11,near_constant,,B,2,0.0,0.9961,0.0005,0.0003,0.0006,1.0,application,False
+FLAG_DOCUMENT_21,near_constant,,B,2,0.0,0.9997,0.0002,0.0002,0.0002,1.0,application,False
+FLAG_CONT_MOBILE,near_constant,,B,2,0.0,0.9982,0.0,0.0001,0.0,-1.0,application,False
+FLAG_DOCUMENT_19,near_constant,,B,2,0.0,0.9994,0.0,0.0,0.0,-1.0,application,False
+FLAG_DOCUMENT_20,near_constant,,B,2,0.0,0.9995,0.0,0.0003,0.0001,-1.0,application,False
+EXT_SOURCE_MEAN,selected,,C,11,0.0003,0.0006,0.5987,0.5904,0.6068,0.9727,application_bureau,True
+EXT_SOURCE_3,selected,,C,11,0.1385,0.198,0.3829,0.371,0.398,1.0,application_bureau,False
+CREDIT_TERM,selected,,C,11,0.0,0.0945,0.1445,0.14,0.1499,0.9727,application,False
+DAYS_EMPLOYED,selected,,C,11,0.0,0.1805,0.1143,0.1116,0.1177,0.9909,application,False
+AMT_GOODS_PRICE,selected,,C,11,0.0,0.0849,0.0916,0.0877,0.0975,0.6545,application,False
+BUR_ACTIVE_DEBT_RATIO,selected,,C,10,0.1428,0.3034,0.0878,0.0844,0.093,0.9879,bureau,False
+CREDIT_GOODS,selected,,C,9,0.0,0.3524,0.0816,0.078,0.0859,0.6167,application,False
+CC_UTIL_LATEST_MEAN,selected,,C,6,0.0,0.7852,0.0807,0.0864,0.076,0.9429,credit_card,False
+BUR_DAYS_CREDIT_MAX,selected,,C,10,0.1428,0.1428,0.0792,0.0745,0.0868,0.9394,bureau,False
+OCCUPATION_TYPE,selected,,C,14,0.0,0.3142,0.0767,0.088,0.0675,0.8637,application,False
+BUR_DAYS_CREDIT_MIN,selected,,C,10,0.1428,0.1428,0.0737,0.0837,0.0654,0.9515,bureau,False
+PREV_REFUSED_SHARE,selected,,C,5,0.0,0.6211,0.0664,0.0695,0.0643,1.0,previous,False
+NAME_INCOME_TYPE,selected,,C,5,0.0,0.5157,0.0609,0.069,0.054,0.8,application,False
+PREV_LAST_REFUSAL_DAYS,selected,,C,11,0.0,0.6744,0.0601,0.0633,0.0588,0.9,previous,False
+INST_LATE_SHARE,selected,,C,7,0.0,0.4441,0.0598,0.0521,0.0684,1.0,installments,False
+ORGANIZATION_TYPE,selected,,C,18,0.0,0.2208,0.0587,0.0612,0.0582,0.9216,application,False
+INST_LATE_SHARE_1Y,selected,,C,4,0.0,0.5043,0.0516,0.0508,0.0535,1.0,installments,False
+NAME_EDUCATION_TYPE,selected,,C,5,0.0,0.7105,0.049,0.0508,0.0478,0.9,application,False
+REGION_RATING_CLIENT_W_CITY,selected,,C,3,0.0,0.7466,0.0484,0.0485,0.0486,1.0,application,False
+BUR_NO_RECORD,selected,always included (D67),C,2,0.0,0.8572,0.012,0.0096,0.0145,1.0,bureau,False
+BUR_ACTIVE_END_MAX,over_cap,,C,11,0.1428,0.3226,0.0482,0.0447,0.0533,0.9455,bureau,False
+DAYS_LAST_PHONE_CHANGE,over_cap,,C,11,0.0,0.1221,0.0481,0.0464,0.0504,0.9818,application,False
+BUR_ACTIVE_COUNT,over_cap,,C,5,0.1428,0.2935,0.0451,0.0347,0.0575,1.0,bureau,False
+DAYS_ID_PUBLISH,over_cap,,C,10,0.0,0.0006,0.0388,0.0409,0.0372,0.9879,application,False
+FLOORSMAX_AVG,over_cap,,C,7,0.0,0.4968,0.0366,0.0403,0.0333,0.9643,application,False
+PREV_ASKED_VS_GRANTED_MEAN,over_cap,,C,11,0.0,0.0671,0.0365,0.0395,0.0343,0.9636,previous,False
+TOTALAREA_MODE,over_cap,,C,11,0.0,0.4817,0.0352,0.0381,0.0337,0.9273,application,False
+LIVINGAREA_AVG,over_cap,,C,11,0.0,0.5012,0.0329,0.035,0.0315,0.9727,application,False
+REGION_POPULATION_RELATIVE,over_cap,,C,10,0.0,0.0533,0.0324,0.0337,0.0315,0.9636,application,False
+ELEVATORS_AVG,over_cap,,C,6,0.0,0.532,0.0319,0.0361,0.0287,0.9429,application,False
+REG_CITY_NOT_WORK_CITY,over_cap,,C,2,0.0,0.7701,0.0317,0.0384,0.0259,1.0,application,False
+BUR_ACTIVE_DEBT_SUM,over_cap,,C,6,0.1428,0.4015,0.0313,0.0241,0.0397,0.9429,bureau,False
+APARTMENTS_AVG,over_cap,,C,11,0.0,0.5068,0.0307,0.0335,0.0286,0.9273,application,False
+FLAG_DOCUMENT_3,over_cap,,C,2,0.0,0.7108,0.0295,0.0323,0.027,1.0,application,False
+BUR_OPENED_90D_COUNT,over_cap,,C,2,0.1428,0.8745,0.0292,0.0219,0.0371,1.0,bureau,False
+YEARS_BEGINEXPLUATATION_AVG,over_cap,,C,11,0.0,0.487,0.0288,0.0317,0.0269,0.8727,application,False
+DAYS_REGISTRATION,over_cap,,C,10,0.0,0.0004,0.0287,0.0323,0.028,0.8909,application,False
+POS_MONTHS_COUNT,over_cap,,C,10,0.0,0.0587,0.0283,0.0287,0.0291,0.9273,pos,False
+ENTRANCES_AVG,over_cap,,C,9,0.0,0.5027,0.0279,0.0306,0.0256,0.95,application,False
+WALLSMATERIAL_MODE,over_cap,,C,8,0.0,0.5074,0.027,0.0283,0.0266,0.8333,application,False
+POS_DPD_DEF_SHARE,over_cap,,C,3,0.0,0.8113,0.0243,0.0228,0.026,1.0,pos,False
+PREV_HIGH_YIELD_SHARE,over_cap,,C,7,0.0,0.4135,0.0238,0.0232,0.0254,0.9643,previous,False
+EMERGENCYSTATE_MODE,over_cap,,C,3,0.0,0.5195,0.0236,0.024,0.0235,0.5,application,False
+BUR_MAX_OVERDUE_MAX,over_cap,,C,5,0.1428,0.4019,0.0233,0.0215,0.0257,0.7,bureau,False
+OWN_CAR_AGE,over_cap,,C,11,0.0,0.6707,0.0231,0.0248,0.0223,0.9727,application,False
+DOCUMENT_COUNT,over_cap,,C,4,0.0,0.8785,0.0224,0.0239,0.021,1.0,application,False
+NONLIVINGAREA_AVG,over_cap,,C,7,0.0,0.5513,0.0221,0.0244,0.0202,0.8929,application,False
+HOUSETYPE_MODE,over_cap,,C,3,0.0,0.5008,0.0219,0.0215,0.0222,1.0,application,False
+PREV_APPROVED_CREDIT_MEAN,over_cap,,C,11,0.0,0.0566,0.0218,0.0219,0.023,0.9364,previous,False
+BASEMENTAREA_AVG,over_cap,,C,10,0.0,0.5846,0.0212,0.0222,0.0212,0.8545,application,False
+NAME_FAMILY_STATUS,over_cap,,C,6,0.0,0.6387,0.0206,0.02,0.0216,0.9429,application,False
+EXT_SOURCE_MIN,redundant,rank r = 0.90 with EXT_SOURCE_MEAN,C,11,0.0003,0.0029,0.4526,0.4551,0.4515,0.9727,application_bureau,False
+EXT_SOURCE_12_MEAN,redundant,rank r = 0.83 with EXT_SOURCE_MEAN,C,11,0.0,0.0015,0.3739,0.3872,0.3618,0.9727,application,False
+EXT_SOURCE_12_MIN,redundant,rank r = 0.79 with EXT_SOURCE_MEAN,C,11,0.0,0.0022,0.3241,0.3343,0.3147,0.9455,application,False
+EXT_SOURCE_2,redundant,rank r = 0.72 with EXT_SOURCE_MEAN,C,11,0.0,0.0024,0.3015,0.3149,0.2912,1.0,application,False
+EXT_SOURCE_1,redundant,rank r = 0.74 with EXT_SOURCE_MEAN,C,11,0.0,0.5646,0.1534,0.1541,0.1538,1.0,application,False
+CC_UTIL_MEAN,redundant,rank r = 0.78 with CC_UTIL_LATEST_MEAN,C,9,0.0,0.72,0.0644,0.0728,0.0571,1.0,credit_card,False
+INST_LATE_DAYS_MEAN,redundant,rank r = 0.96 with INST_LATE_SHARE,C,7,0.0,0.4441,0.0497,0.0448,0.0551,1.0,installments,False
+CC_DRAWINGS_MEAN,redundant,rank r = 0.73 with CC_UTIL_LATEST_MEAN,C,8,0.0,0.7172,0.0474,0.0556,0.0408,0.9048,credit_card,False
+REGION_RATING_CLIENT,redundant,WoE r = 0.95 with REGION_RATING_CLIENT_W_CITY,C,3,0.0,0.7382,0.0457,0.047,0.0447,1.0,application,False
+AMT_CREDIT,redundant,rank r = 0.98 with AMT_GOODS_PRICE,C,10,0.0,0.0318,0.0456,0.0413,0.0518,0.9879,application,False
+CC_BALANCE_LATEST_SUM,redundant,rank r = 0.94 with CC_UTIL_LATEST_MEAN,C,2,0.0,0.8991,0.0435,0.0513,0.0365,1.0,credit_card,False
+PREV_REFUSED_COUNT,redundant,rank r = 0.98 with PREV_REFUSED_SHARE,C,3,0.0,0.6744,0.0422,0.0426,0.042,1.0,previous,False
+INST_LATE_DAYS_MAX,redundant,rank r = 0.90 with INST_LATE_SHARE,C,7,0.0,0.4441,0.0356,0.0348,0.0367,0.9643,installments,False
+EMPLOYED_NA,redundant,WoE r = 0.77 with ORGANIZATION_TYPE,C,2,0.0,0.8195,0.0333,0.0344,0.0321,1.0,application,False
+AMT_ANNUITY,redundant,rank r = 0.83 with AMT_GOODS_PRICE,C,11,0.0,0.0205,0.0287,0.0285,0.0291,0.9818,application,False
+PREV_REJECT_HC_COUNT,redundant,rank r = 0.73 with PREV_REFUSED_SHARE,C,3,0.0,0.7854,0.0208,0.0206,0.0211,1.0,previous,False
+REG_CITY_NOT_LIVE_CITY,unstable,,C,2,0.0,0.9222,0.0245,0.0302,0.0195,1.0,application,False
+POS_LOAN_COUNT,unstable,,C,6,0.0,0.2902,0.0234,0.0182,0.0293,0.7714,pos,False
+BB_LATE_SHARE_MEAN,unstable,,C,5,0.1428,0.7043,0.0205,0.0192,0.0231,1.0,bureau,False
+BUR_OVERDUE_NOW_COUNT,weak,,C,8,0.1428,0.989,0.0185,0.0224,0.0168,0.75,bureau,False
+FLOORSMIN_AVG,weak,,C,8,0.0,0.6779,0.0179,0.0181,0.0183,0.9286,application,False
+BB_WORST_DPD_12M_MAX,weak,,C,7,0.1428,0.7146,0.0172,0.0167,0.0187,0.5714,bureau,False
+YEARS_BUILD_AVG,weak,,C,11,0.0,0.664,0.0169,0.0168,0.0186,0.5818,application,False
+CC_PAID_BELOW_MIN_SHARE,weak,,C,6,0.0,0.7172,0.0168,0.0175,0.0165,0.7714,credit_card,False
+PREV_TERM_MEAN,weak,,C,11,0.0,0.1344,0.0164,0.017,0.0166,0.4545,previous,False
+LANDAREA_AVG,weak,,C,10,0.0,0.5926,0.0163,0.0175,0.0152,0.9273,application,False
+NAME_CONTRACT_TYPE,weak,,C,2,0.0,0.9054,0.0156,0.0173,0.0139,1.0,application,False
+LIVINGAPARTMENTS_AVG,weak,,C,11,0.0,0.6823,0.0156,0.0157,0.0165,0.7636,application,False
+NAME_HOUSING_TYPE,weak,,C,5,0.0,0.8869,0.0155,0.0172,0.0142,1.0,application,False
+INST_COUNT,weak,,C,10,0.0,0.0515,0.0155,0.0133,0.019,0.9636,installments,False
+PREV_DAYS_DECISION_MAX,weak,,C,11,0.0,0.0533,0.015,0.0179,0.0144,0.8909,previous,False
+BB_WORST_DPD_MAX,weak,,C,7,0.1428,0.7043,0.0142,0.0126,0.017,0.6071,bureau,False
+DEF_30_CNT_SOCIAL_CIRCLE,weak,,C,9,0.0,0.8827,0.0138,0.0147,0.0142,0.5238,application,False
+COMMONAREA_AVG,weak,,C,11,0.0,0.6982,0.0136,0.0141,0.014,0.5273,application,False
+BUR_CARD_COUNT,weak,,C,4,0.1428,0.4401,0.0136,0.0091,0.0191,1.0,bureau,False
+DEF_60_CNT_SOCIAL_CIRCLE,weak,,C,9,0.0,0.9132,0.0134,0.012,0.0151,0.9643,application,False
+FONDKAPREMONT_MODE,weak,,C,5,0.0,0.6828,0.0128,0.0113,0.0142,1.0,application,False
+FLAG_DOCUMENT_6,weak,,C,2,0.0,0.9115,0.0125,0.0124,0.0125,1.0,application,False
+LIVE_CITY_NOT_WORK_CITY,weak,,C,2,0.0,0.8208,0.0122,0.0142,0.0105,1.0,application,False
+INST_PAID_RATIO_MEAN,weak,,C,4,0.0,0.8199,0.0117,0.0129,0.0111,0.4,installments,False
+NONLIVINGAPARTMENTS_AVG,weak,,C,6,0.0,0.6934,0.0112,0.0128,0.011,0.7143,application,False
+EXT_SOURCE_COUNT,weak,,C,4,0.0,0.5236,0.0108,0.0117,0.0103,-0.2,application_bureau,False
+PREV_APPROVED_COUNT,weak,,C,6,0.0,0.2482,0.0108,0.0075,0.015,0.8857,previous,False
+BB_MONTHS_COUNT,weak,,C,4,0.1428,0.699,0.0107,0.0146,0.0089,0.8,bureau,False
+CREDIT_INCOME,weak,,C,10,0.0,0.0172,0.0105,0.0094,0.0126,0.8909,application,False
+AMT_INCOME_TOTAL,weak,,C,10,0.0,0.117,0.0104,0.0105,0.0118,0.5394,application,False
+CC_LIMIT_LATEST_SUM,weak,,C,3,0.0,0.7852,0.0104,0.0137,0.0076,1.0,credit_card,False
+BUR_ACTIVE_CREDIT_SUM,weak,,C,7,0.1428,0.3034,0.0103,0.0083,0.0139,0.6429,bureau,False
+FLAG_WORK_PHONE,weak,,C,2,0.0,0.8009,0.0095,0.0099,0.0091,1.0,application,False
+POS_REMAINING_INSTALMENTS_SUM,weak,,C,5,0.0,0.5395,0.0095,0.0083,0.0109,0.9,pos,False
+POS_DPD_MAX,weak,,C,3,0.0,0.7633,0.0092,0.0092,0.0094,1.0,pos,False
+FLAG_PHONE,weak,,C,2,0.0,0.7184,0.0076,0.0088,0.0065,1.0,application,False
+PREV_RUNNING_ANNUITY_SUM,weak,,C,5,0.0,0.5434,0.0074,0.0056,0.0099,0.9,previous,False
+FLAG_OWN_CAR,weak,,C,2,0.0,0.6598,0.0069,0.0082,0.0057,1.0,application,False
+PREV_COUNT,weak,,C,8,0.0,0.1705,0.0062,0.007,0.006,0.6429,previous,False
+PHONE_CHANGE_DAY0,weak,,C,2,0.0,0.8779,0.0061,0.0044,0.008,1.0,application,False
+CC_MONTHS_COUNT,weak,,C,3,0.0,0.7172,0.0061,0.0063,0.0059,1.0,credit_card,False
+CC_DPD_MAX,weak,,C,3,0.0,0.7172,0.0059,0.0072,0.0049,1.0,credit_card,False
+ANNUITY_INCOME,weak,,C,11,0.0,0.0096,0.0056,0.0064,0.0054,0.9636,application,False
+INST_UNDERPAID_SHARE,weak,,C,2,0.0,0.9389,0.0054,0.0065,0.0043,1.0,installments,False
+BUR_ACTIVE_ANNUITY_SUM,weak,,C,2,0.1428,0.8535,0.0051,0.003,0.0077,1.0,bureau,False
+AMT_REQ_CREDIT_BUREAU_YEAR,weak,,C,5,0.1348,0.2333,0.005,0.0057,0.0049,0.3,application_bureau,False
+PREV_CANCELED_COUNT,weak,,C,3,0.0,0.6402,0.0049,0.0039,0.0063,1.0,previous,False
+BUR_COUNT,weak,,C,9,0.1428,0.1428,0.0048,0.0066,0.0053,0.5167,bureau,False
+CC_CARD_COUNT,weak,,C,5,0.0,0.7172,0.0037,0.005,0.0028,1.0,credit_card,False
+INCOME_PER_PERSON,weak,,C,11,0.0,0.0793,0.0036,0.0043,0.0041,0.7273,application,False
+CC_DPD_DEF_SHARE,weak,,C,3,0.0,0.7172,0.0034,0.0045,0.0029,0.5,credit_card,False
+CNT_FAM_MEMBERS,weak,,C,4,0.0,0.5146,0.0033,0.0043,0.0028,0.8,application,False
+BUR_BAD_OR_SOLD_COUNT,weak,,C,7,0.1428,0.9828,0.0032,0.0054,0.0019,0.8117,bureau,False
+PREV_RUNNING_COUNT,weak,,C,6,0.0,0.5426,0.0032,0.0052,0.0019,1.0,previous,False
+OBS_30_CNT_SOCIAL_CIRCLE,weak,,C,6,0.0,0.5334,0.003,0.0029,0.0032,0.6571,application,False
+AMT_REQ_CREDIT_BUREAU_MON,weak,,C,2,0.1348,0.7226,0.0025,0.004,0.0013,1.0,application_bureau,False
+NAME_TYPE_SUITE,weak,,C,6,0.0,0.8085,0.002,0.0013,0.0033,0.3714,application,False
+CNT_CHILDREN,weak,,C,3,0.0,0.7006,0.0015,0.0009,0.0024,1.0,application,False
+BUR_PROLONG_SUM,weak,,C,9,0.1428,0.972,0.0014,0.0013,0.0017,0.6071,bureau,False
+FLAG_DOCUMENT_8,weak,,C,2,0.0,0.9194,0.0011,0.0015,0.0007,1.0,application,False
+AMT_REQ_CREDIT_BUREAU_QRT,weak,,C,2,0.1348,0.7001,0.0009,0.0005,0.0014,1.0,application_bureau,False
+REG_REGION_NOT_WORK_REGION,weak,,C,2,0.0,0.949,0.0005,0.0006,0.0005,1.0,application,False
+AMT_REQ_CREDIT_BUREAU_WEEK,weak,,C,9,0.1348,0.8373,0.0003,0.0011,0.0005,-0.4505,application_bureau,False
+FLAG_OWN_REALTY,weak,,C,2,0.0,0.6933,0.0002,0.001,0.0,-1.0,application,False
+REG_REGION_NOT_LIVE_REGION,weak,,C,2,0.0,0.9848,0.0002,0.0007,0.0,1.0,application,False
+AMT_REQ_CREDIT_BUREAU_DAY,weak,,C,9,0.1348,0.8604,0.0002,0.0006,0.0003,-0.036,application_bureau,False
+LIVE_REGION_NOT_WORK_REGION,weak,,C,2,0.0,0.9592,0.0001,0.0001,0.0003,1.0,application,False
+AMT_REQ_CREDIT_BUREAU_HOUR,weak,,C,5,0.1348,0.8599,0.0001,0.0002,0.0002,0.4,application_bureau,False
+POS_DPD_12M_MAX,weak,,C,2,0.0,0.6415,0.0001,0.0008,0.0,-1.0,pos,False
+FLAG_EMAIL,weak,,C,2,0.0,0.9433,0.0,0.0,0.0,1.0,application,False
+FLAG_DOCUMENT_5,weak,,C,2,0.0,0.9849,0.0,0.0,0.0001,-1.0,application,False
+CAR_AGE_CODED,weak,,C,2,0.0,0.9892,0.0,0.0001,0.0,1.0,application,False
+BUR_DAY_OVERDUE_MAX,weak,,C,1,0.1428,0.8462,0.0,0.0,0.0,,bureau,False
+BUR_AMT_OVERDUE_SUM,weak,,C,1,0.1428,0.9893,0.0,0.0,0.0,,bureau,False
+BUR_MICROLOAN_COUNT,weak,,C,1,0.1428,0.9885,0.0,0.0,0.0,,bureau,False
+PREV_APPLIED_30D_COUNT,weak,,C,1,0.0,0.9359,0.0,0.0,0.0,,previous,False
+PREV_REJECT_LIMIT_COUNT,weak,,C,1,0.0,0.9075,0.0,0.0,0.0,,previous,False
+PREV_REJECT_SCO_COUNT,weak,,C,1,0.0,0.9298,0.0,0.0,0.0,,previous,False
+BUR_OPENED_7D_COUNT,near_constant,,C,5,0.1428,0.9979,0.0062,0.0068,0.006,1.0,bureau,False
+FLAG_DOCUMENT_16,near_constant,,C,2,0.0,0.99,0.0027,0.003,0.0023,1.0,application,False
+FLAG_DOCUMENT_13,near_constant,,C,2,0.0,0.9965,0.0024,0.0038,0.0014,1.0,application,False
+FLAG_DOCUMENT_14,near_constant,,C,2,0.0,0.9969,0.0018,0.0022,0.0012,1.0,application,False
+FLAG_DOCUMENT_18,near_constant,,C,2,0.0,0.9919,0.0009,0.0008,0.0009,1.0,application,False
+FLAG_DOCUMENT_9,near_constant,,C,2,0.0,0.9961,0.0008,0.0005,0.0012,1.0,application,False
+FLAG_DOCUMENT_15,near_constant,,C,2,0.0,0.9988,0.0007,0.0004,0.001,1.0,application,False
+FLAG_DOCUMENT_11,near_constant,,C,2,0.0,0.9961,0.0005,0.0003,0.0006,1.0,application,False
+FLAG_DOCUMENT_21,near_constant,,C,2,0.0,0.9997,0.0002,0.0002,0.0002,1.0,application,False
+FLAG_CONT_MOBILE,near_constant,,C,2,0.0,0.9982,0.0,0.0001,0.0,-1.0,application,False
+FLAG_DOCUMENT_19,near_constant,,C,2,0.0,0.9994,0.0,0.0,0.0,-1.0,application,False
+FLAG_DOCUMENT_20,near_constant,,C,2,0.0,0.9995,0.0,0.0003,0.0001,-1.0,application,False
+INST_UNPAID_COUNT,near_constant,,C,1,0.0,0.9965,0.0,0.0,0.0,,installments,False

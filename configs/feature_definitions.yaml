@@ -1,0 +1,521 @@
+# What each engineered feature means and how it is computed (read by `make feature-dictionary`).
+#
+# Features taken from the application form as recorded (79 of 158) are not listed here: the feature
+# dictionary takes their meaning from Kaggle's description (configs/data_dictionary.csv) and their
+# cleaning from `raw_notes`. Every other feature must have an entry; tests/test_feature_dictionary.py
+# checks that entries and features match one to one.
+#
+# Fields: meaning (plain words), how (the computation), unit, missing (when the value is missing),
+# and optionally rows (which source rows count, if narrower than the block's) and note.
+# "Days" are days before the application date, so -30 means 30 days earlier.
+
+raw_meaning:   # replaces Kaggle's description where it is wrong or unreadable
+  FLAG_WORK_PHONE: "Did the client give a work phone (1 = yes). Kaggle's description says home phone, which is FLAG_PHONE"
+  AMT_REQ_CREDIT_BUREAU_YEAR: "Enquiries to the credit bureau about the client in the year before the application, excluding the last 3 months"
+  NAME_INCOME_TYPE: "Client's income type (working, pensioner, commercial associate, state servant, ...)"
+
+building_statistics:   # meanings for the normalised building columns, which share one long description in Kaggle
+  description: "Building where the client lives: {what} ({stat}; normalised by Home Credit)"
+  stat: {_AVG: average, _MODE: most common value}
+  what:
+    APARTMENTS: apartment size
+    BASEMENTAREA: basement area
+    YEARS_BEGINEXPLUATATION: years since the building came into use
+    YEARS_BUILD: age of the building
+    COMMONAREA: common area
+    ELEVATORS: number of elevators
+    ENTRANCES: number of entrances
+    FLOORSMAX: highest floor
+    FLOORSMIN: lowest floor
+    LANDAREA: land area
+    LIVINGAPARTMENTS: living apartments
+    LIVINGAREA: living area
+    NONLIVINGAPARTMENTS: non-living apartments
+    NONLIVINGAREA: non-living area
+    TOTALAREA: total area
+    FONDKAPREMONT: capital-repair fund
+    HOUSETYPE: house type
+    WALLSMATERIAL: wall material
+    EMERGENCYSTATE: emergency state
+
+raw_notes:
+  DAYS_EMPLOYED: "365243 (pensioners and unemployed) recoded to missing; EMPLOYED_NA flags it"
+  OWN_CAR_AGE: "64 and 65 are codes, not ages: recoded to missing; CAR_AGE_CODED flags them (D55)"
+  DAYS_LAST_PHONE_CHANGE: "0 (37,672 rows) recoded to missing; PHONE_CHANGE_DAY0 flags it (D55)"
+  REGION_RATING_CLIENT: "values outside 1-3 recoded to missing (none in the training file, D60)"
+  REGION_RATING_CLIENT_W_CITY: "values outside 1-3 recoded to missing (none in the training file, D60)"
+
+blocks:
+  application:
+    source: application_train
+    rows: "The application itself"
+  application_bureau:
+    source: application_train
+    rows: "The application itself; these columns carry credit-bureau information, so they enter at stage B (D50)"
+  bureau:
+    source: bureau, bureau_balance
+    rows: >-
+      The applicant's credits at other lenders, as reported by the credit bureau, without the 17 credits updated
+      after the application (D37). Months of bureau_balance up to the application month (D37). An applicant with no
+      bureau rows gets 0 for counts and sums and missing for everything else (D44).
+  previous:
+    source: previous_application
+    rows: >-
+      The applicant's earlier applications to Home Credit, all decided before this application. Date marker 365243
+      means "no date" and is recoded to missing; amounts of applications that were not approved are not loans.
+  installments:
+    source: installments_payments
+    rows: >-
+      Instalments of the applicant's earlier Home Credit loans, all due before this application. Split payments are
+      summed, so there is one row per instalment; lateness is measured from the last payment.
+  pos:
+    source: POS_CASH_balance
+    rows: "Monthly snapshots of the applicant's earlier Home Credit point-of-sale and cash loans, all before this application"
+  credit_card:
+    source: credit_card_balance
+    rows: "Monthly snapshots of the applicant's earlier Home Credit credit cards, all before this application"
+
+features:
+  # ---------------------------------------------------------------- application (stage A)
+  EMPLOYED_NA:
+    meaning: "No employment dates: almost always a pensioner (D40)"
+    how: "1 if DAYS_EMPLOYED = 365243, else 0"
+    unit: flag
+    missing: never
+  CAR_AGE_CODED:
+    meaning: "Car age recorded as the code 64 or 65"
+    how: "1 if OWN_CAR_AGE is 64 or 65, else 0"
+    unit: flag
+    missing: never
+  PHONE_CHANGE_DAY0:
+    meaning: "Phone number recorded as changed on the application day"
+    how: "1 if DAYS_LAST_PHONE_CHANGE = 0, else 0"
+    unit: flag
+    missing: never
+  CREDIT_INCOME:
+    meaning: "Loan amount relative to annual income"
+    how: "AMT_CREDIT / AMT_INCOME_TOTAL"
+    unit: ratio
+    missing: never
+  ANNUITY_INCOME:
+    meaning: "Yearly repayment relative to annual income: the repayment burden"
+    how: "AMT_ANNUITY / AMT_INCOME_TOTAL"
+    unit: ratio
+    missing: "repayment amount not recorded (12 applications)"
+  CREDIT_GOODS:
+    meaning: "Amount borrowed relative to the price of the goods; above 1 means extras such as insurance are financed"
+    how: "AMT_CREDIT / AMT_GOODS_PRICE"
+    unit: ratio
+    missing: "no goods price, mostly revolving loans (278 applications)"
+  CREDIT_TERM:
+    meaning: "Approximate length of the loan in months"
+    how: "AMT_CREDIT / AMT_ANNUITY"
+    unit: months
+    missing: "repayment amount not recorded (12 applications)"
+    note: "The annuity is treated as a monthly payment; the result matches the usual loan terms"
+  INCOME_PER_PERSON:
+    meaning: "Income per family member"
+    how: "AMT_INCOME_TOTAL / CNT_FAM_MEMBERS"
+    unit: currency units
+    missing: "family size not recorded (2 applications)"
+  EXT_SOURCE_12_MEAN:
+    meaning: "Average of external scores 1 and 2 (higher = safer)"
+    how: "mean of EXT_SOURCE_1 and EXT_SOURCE_2, over the scores present"
+    unit: score 0-1
+    missing: "both scores missing"
+  EXT_SOURCE_12_MIN:
+    meaning: "Lower of external scores 1 and 2"
+    how: "min of EXT_SOURCE_1 and EXT_SOURCE_2, over the scores present"
+    unit: score 0-1
+    missing: "both scores missing"
+  DOCUMENT_COUNT:
+    meaning: "Number of supporting documents provided"
+    how: "sum of the 14 FLAG_DOCUMENT_* flags kept in stage A (the 6 near-constant ones are left out, D45)"
+    unit: count
+    missing: never
+
+  # ---------------------------------------------------------------- application_bureau (stage B)
+  EXT_SOURCE_MEAN:
+    meaning: "Average of the three external scores (higher = safer)"
+    how: "mean of EXT_SOURCE_1, EXT_SOURCE_2 and EXT_SOURCE_3, over the scores present"
+    unit: score 0-1
+    missing: "all three scores missing"
+  EXT_SOURCE_MIN:
+    meaning: "Lowest of the three external scores"
+    how: "min of EXT_SOURCE_1, EXT_SOURCE_2 and EXT_SOURCE_3, over the scores present"
+    unit: score 0-1
+    missing: "all three scores missing"
+  EXT_SOURCE_COUNT:
+    meaning: "How many of the three external scores exist"
+    how: "number of EXT_SOURCE_1/2/3 that are present"
+    unit: count 0-3
+    missing: never
+
+  # ---------------------------------------------------------------- bureau (stage B)
+  BUR_COUNT:
+    meaning: "Number of credits at other lenders"
+    how: "count of bureau credits"
+    unit: count
+    missing: "never (0 when no bureau record)"
+  BUR_ACTIVE_COUNT:
+    meaning: "Number of credits still active"
+    how: "count where CREDIT_ACTIVE = Active"
+    unit: count
+    missing: "never (0 when no bureau record)"
+  BUR_BAD_OR_SOLD_COUNT:
+    meaning: "Number of credits written off as bad debt or sold to a collector"
+    how: "count where CREDIT_ACTIVE is Bad debt or Sold"
+    unit: count
+    missing: "never (0 when no bureau record)"
+  BUR_OPENED_7D_COUNT:
+    meaning: "Credits applied for at other lenders in the week before"
+    how: "count where DAYS_CREDIT >= -7"
+    unit: count
+    missing: "never (0 when no bureau record)"
+  BUR_OPENED_90D_COUNT:
+    meaning: "Credits applied for at other lenders in the 90 days before"
+    how: "count where DAYS_CREDIT >= -90"
+    unit: count
+    missing: "never (0 when no bureau record)"
+  BUR_DAYS_CREDIT_MAX:
+    meaning: "How recently the applicant last took credit elsewhere"
+    how: "max of DAYS_CREDIT (closest to 0 = most recent)"
+    unit: days
+    missing: "no bureau record"
+  BUR_DAYS_CREDIT_MIN:
+    meaning: "Age of the oldest bureau credit: length of credit history"
+    how: "min of DAYS_CREDIT"
+    unit: days
+    missing: "no bureau record"
+  BUR_OVERDUE_NOW_COUNT:
+    meaning: "Credits overdue at the time of the application"
+    how: "count where CREDIT_DAY_OVERDUE > 0"
+    unit: count
+    missing: "never (0 when no bureau record)"
+  BUR_DAY_OVERDUE_MAX:
+    meaning: "Days overdue on the worst credit at the time of the application"
+    how: "max of CREDIT_DAY_OVERDUE"
+    unit: days past due
+    missing: "no bureau record"
+  BUR_AMT_OVERDUE_SUM:
+    meaning: "Amount overdue now, across all credits"
+    how: "sum of AMT_CREDIT_SUM_OVERDUE"
+    rows: "credits in the main currency only (D48)"
+    unit: currency units
+    missing: "never (0 when no bureau record)"
+  BUR_MAX_OVERDUE_MAX:
+    meaning: "Largest amount ever overdue on any one credit"
+    how: "max of AMT_CREDIT_MAX_OVERDUE"
+    rows: "credits in the main currency only (D48; Phase 3 review, finding 8, fixed 2 Dec)"
+    unit: currency units
+    missing: "no bureau record, or never reported"
+  BUR_PROLONG_SUM:
+    meaning: "Times credits were extended (prolonged)"
+    how: "sum of CNT_CREDIT_PROLONG"
+    unit: count
+    missing: "never (0 when no bureau record)"
+  BUR_ACTIVE_DEBT_SUM:
+    meaning: "Debt still owed on active credits"
+    how: "sum of AMT_CREDIT_SUM_DEBT, negative values set to 0"
+    rows: "active credits in the main currency"
+    unit: currency units
+    missing: "never (0 when no active credit)"
+  BUR_ACTIVE_CREDIT_SUM:
+    meaning: "Total amount of the active credits"
+    how: "sum of AMT_CREDIT_SUM"
+    rows: "active credits in the main currency"
+    unit: currency units
+    missing: "never (0 when no active credit)"
+  BUR_ACTIVE_ANNUITY_SUM:
+    meaning: "Repayments due on active credits"
+    how: "sum of AMT_ANNUITY"
+    rows: "active credits in the main currency"
+    unit: currency units
+    missing: "never (0 when no active credit)"
+    note: "The bureau records an annuity for a minority of credits, so 0 often means not reported"
+  BUR_ACTIVE_END_MAX:
+    meaning: "When the last active credit is planned to end (positive = after the application)"
+    how: "max of DAYS_CREDIT_ENDDATE"
+    rows: "active credits"
+    unit: days
+    missing: "no active credit, or no planned end date"
+  BUR_CARD_COUNT:
+    meaning: "Credit cards at other lenders"
+    how: "count where CREDIT_TYPE = Credit card"
+    unit: count
+    missing: "never (0 when no bureau record)"
+  BUR_MICROLOAN_COUNT:
+    meaning: "Microloans at other lenders"
+    how: "count where CREDIT_TYPE = Microloan"
+    unit: count
+    missing: "never (0 when no bureau record)"
+  BUR_ACTIVE_DEBT_RATIO:
+    meaning: "Share of the active credit still owed"
+    how: "BUR_ACTIVE_DEBT_SUM / BUR_ACTIVE_CREDIT_SUM (sums first, then the ratio, so large credits weigh more)"
+    unit: ratio
+    missing: "no active credit, or active credit amount 0"
+  BUR_NO_RECORD:
+    meaning: "No credit-bureau record: no or limited credit history"
+    how: "1 if the applicant has no bureau credit, else 0 (BUR_COUNT = 0)"
+    unit: flag
+    missing: never
+    note: >-
+      A model input but never a decline reason (D53). The scorecard carries 'no record' once, through this flag (D67).
+      Differs from the audit table's thin-file flag for one applicant, whose only bureau credit was updated after the
+      application and is dropped
+  BB_WORST_DPD_MAX:
+    meaning: "Worst lateness ever reported on any bureau credit"
+    how: >-
+      monthly STATUS to a bucket (0 = on time or closed, 1 = 1-30 days past due, 2 = 31-60, 3 = 61-90, 4 = 91-120,
+      5 = over 120 or written off; X = unknown, ignored); worst bucket per credit, then the worst over credits
+    rows: "months up to the application month"
+    unit: bucket 0-5
+    missing: "no monthly history (65% of applicants with a bureau record, Phase 3 review finding 6)"
+  BB_WORST_DPD_12M_MAX:
+    meaning: "Worst lateness on any bureau credit in the last 12 months"
+    how: "as BB_WORST_DPD_MAX, over months -12 to 0"
+    unit: bucket 0-5
+    missing: "no monthly history in the last 12 months"
+  BB_LATE_SHARE_MEAN:
+    meaning: "Share of months reported late, averaged over credits"
+    how: "per credit, share of months with bucket 1 or more (unknown months ignored); then the mean over credits"
+    rows: "months up to the application month"
+    unit: share 0-1
+    missing: "no monthly history"
+  BB_MONTHS_COUNT:
+    meaning: "Months of bureau history recorded"
+    how: "count of monthly rows over all credits"
+    rows: "months up to the application month"
+    unit: count
+    missing: "never (0 when no monthly history)"
+
+  # ---------------------------------------------------------------- previous (stage C)
+  PREV_COUNT:
+    meaning: "Earlier applications to Home Credit"
+    how: "count of earlier applications"
+    unit: count
+    missing: "never (0 when none)"
+  PREV_APPROVED_COUNT:
+    meaning: "Earlier applications approved"
+    how: "count where NAME_CONTRACT_STATUS = Approved"
+    unit: count
+    missing: "never (0 when none)"
+  PREV_REFUSED_COUNT:
+    meaning: "Earlier applications refused"
+    how: "count where NAME_CONTRACT_STATUS = Refused"
+    unit: count
+    missing: "never (0 when none)"
+  PREV_CANCELED_COUNT:
+    meaning: "Earlier applications cancelled by the applicant"
+    how: "count where NAME_CONTRACT_STATUS = Canceled"
+    unit: count
+    missing: "never (0 when none)"
+  PREV_REFUSED_SHARE:
+    meaning: "Share of earlier applications refused"
+    how: "PREV_REFUSED_COUNT / PREV_COUNT"
+    unit: share 0-1
+    missing: "no earlier application"
+  PREV_DAYS_DECISION_MAX:
+    meaning: "How recently the last earlier application was decided"
+    how: "max of DAYS_DECISION"
+    unit: days
+    missing: "no earlier application"
+  PREV_LAST_REFUSAL_DAYS:
+    meaning: "How recently the applicant was last refused"
+    how: "max of DAYS_DECISION over refused applications"
+    rows: "refused applications"
+    unit: days
+    missing: "never refused"
+  PREV_APPLIED_30D_COUNT:
+    meaning: "Earlier applications decided in the 30 days before"
+    how: "count where DAYS_DECISION >= -30"
+    unit: count
+    missing: "never (0 when none)"
+  PREV_APPROVED_CREDIT_MEAN:
+    meaning: "Average size of earlier approved loans"
+    how: "mean of AMT_CREDIT"
+    rows: "approved applications"
+    unit: currency units
+    missing: "no approved application"
+  PREV_ASKED_VS_GRANTED_MEAN:
+    meaning: "Amount asked for relative to the amount granted, on approved loans (above 1 = given less than asked)"
+    how: "mean of AMT_APPLICATION / AMT_CREDIT"
+    rows: "approved applications with a credit amount above 0"
+    unit: ratio
+    missing: "no approved application"
+  PREV_TERM_MEAN:
+    meaning: "Average planned term of earlier approved loans"
+    how: "mean of CNT_PAYMENT"
+    rows: "approved applications"
+    unit: months
+    missing: "no approved application, or terms not recorded"
+  PREV_RUNNING_COUNT:
+    meaning: "Earlier Home Credit loans and credit lines still open at the application"
+    how: "count of approved applications not yet ended (DAYS_LAST_DUE = 365243), whatever the product"
+    rows: "approved applications"
+    unit: count
+    missing: "never (0 when none)"
+    note: "Includes open credit lines and cards, about half of which were never drawn (Phase 3 review, finding 2, fixed 2 Dec)"
+  PREV_RUNNING_ANNUITY_SUM:
+    meaning: "Repayments due on earlier Home Credit loans and credit lines still open"
+    how: "sum of AMT_ANNUITY over the loans counted in PREV_RUNNING_COUNT"
+    rows: "approved applications not yet ended"
+    unit: currency units
+    missing: "never (0 when none)"
+  PREV_REJECT_HC_COUNT:
+    meaning: "Earlier refusals with reason code HC"
+    how: "count where CODE_REJECT_REASON = HC"
+    unit: count
+    missing: "never (0 when none)"
+    note: "Home Credit does not publish what the reason codes mean"
+  PREV_REJECT_LIMIT_COUNT:
+    meaning: "Earlier refusals with reason code LIMIT"
+    how: "count where CODE_REJECT_REASON = LIMIT"
+    unit: count
+    missing: "never (0 when none)"
+  PREV_REJECT_SCO_COUNT:
+    meaning: "Earlier refusals with reason code SCO"
+    how: "count where CODE_REJECT_REASON = SCO"
+    unit: count
+    missing: "never (0 when none)"
+  PREV_HIGH_YIELD_SHARE:
+    meaning: "Share of earlier applications in the high interest-rate group"
+    how: "share where NAME_YIELD_GROUP = high"
+    unit: share 0-1
+    missing: "no earlier application"
+
+  # ---------------------------------------------------------------- installments (stage C)
+  INST_COUNT:
+    meaning: "Instalments due on earlier Home Credit loans"
+    how: "count of instalments"
+    unit: count
+    missing: "never (0 when none)"
+  INST_LATE_SHARE:
+    meaning: "Share of instalments paid late"
+    how: "share with last payment day after the due day"
+    rows: "paid instalments"
+    unit: share 0-1
+    missing: "no paid instalment"
+  INST_LATE_SHARE_1Y:
+    meaning: "Share of instalments paid late, last year only"
+    how: "as INST_LATE_SHARE, for instalments due in the 365 days before"
+    rows: "paid instalments due in the last 365 days"
+    unit: share 0-1
+    missing: "no paid instalment due in the last year"
+  INST_LATE_DAYS_MEAN:
+    meaning: "Average days late per instalment (early payment counts as 0)"
+    how: "mean of max(0, last payment day - due day)"
+    rows: "paid instalments"
+    unit: days late
+    missing: "no paid instalment"
+  INST_LATE_DAYS_MAX:
+    meaning: "Most days late on any instalment"
+    how: "max of max(0, last payment day - due day)"
+    rows: "paid instalments"
+    unit: days late
+    missing: "no paid instalment"
+  INST_UNPAID_COUNT:
+    meaning: "Instalments with no payment recorded"
+    how: "count of instalments with no payment"
+    unit: count
+    missing: "never (0 when none)"
+  INST_UNDERPAID_SHARE:
+    meaning: "Share of instalments paid short or not at all"
+    how: "share where the amount paid is more than 1 unit below the amount due, or nothing was paid"
+    unit: share 0-1
+    missing: "no instalment"
+  INST_PAID_RATIO_MEAN:
+    meaning: "Amount paid relative to amount due, averaged over instalments"
+    how: "mean of AMT_PAYMENT / AMT_INSTALMENT"
+    rows: "paid instalments with an amount due above 0"
+    unit: ratio
+    missing: "no paid instalment"
+
+  # ---------------------------------------------------------------- pos (stage C)
+  POS_MONTHS_COUNT:
+    meaning: "Months of history on earlier POS and cash loans"
+    how: "count of monthly rows"
+    unit: count
+    missing: "never (0 when none)"
+  POS_LOAN_COUNT:
+    meaning: "Earlier POS and cash loans with monthly history"
+    how: "number of distinct loans (SK_ID_PREV)"
+    unit: count
+    missing: "never (0 when none)"
+  POS_DPD_MAX:
+    meaning: "Most days past due in any month"
+    how: "max of SK_DPD"
+    unit: days past due
+    missing: "no POS or cash history"
+  POS_DPD_12M_MAX:
+    meaning: "Most days past due in the last 12 months"
+    how: "max of SK_DPD over months -12 to -1"
+    unit: days past due
+    missing: "no POS or cash history in the last 12 months"
+  POS_DPD_DEF_SHARE:
+    meaning: "Share of months past due, ignoring very small debts"
+    how: "share of months with SK_DPD_DEF > 0"
+    unit: share 0-1
+    missing: "no POS or cash history"
+  POS_REMAINING_INSTALMENTS_SUM:
+    meaning: "Instalments still to pay on active POS and cash loans"
+    how: "sum of CNT_INSTALMENT_FUTURE, taking each loan's latest month"
+    rows: "loans whose latest month is Active"
+    unit: count
+    missing: "never (0 when none)"
+
+  # ---------------------------------------------------------------- credit_card (stage C)
+  CC_MONTHS_COUNT:
+    meaning: "Months of history on earlier Home Credit cards"
+    how: "count of monthly rows"
+    unit: count
+    missing: "never (0 when none)"
+  CC_CARD_COUNT:
+    meaning: "Earlier Home Credit cards"
+    how: "number of distinct cards (SK_ID_PREV)"
+    unit: count
+    missing: "never (0 when none)"
+  CC_UTIL_MEAN:
+    meaning: "Average share of the card limit in use"
+    how: "mean over months of AMT_BALANCE / AMT_CREDIT_LIMIT_ACTUAL"
+    rows: "months with a limit above 0"
+    unit: ratio
+    missing: "no card history, or no month with a limit"
+  CC_DRAWINGS_MEAN:
+    meaning: "Average amount drawn per month"
+    how: "mean of AMT_DRAWINGS_CURRENT"
+    unit: currency units
+    missing: "no card history"
+  CC_DPD_MAX:
+    meaning: "Most days past due on a card in any month"
+    how: "max of SK_DPD"
+    unit: days past due
+    missing: "no card history"
+  CC_DPD_DEF_SHARE:
+    meaning: "Share of card months past due, ignoring very small debts"
+    how: "share of months with SK_DPD_DEF > 0"
+    unit: share 0-1
+    missing: "no card history"
+  CC_PAID_BELOW_MIN_SHARE:
+    meaning: "Share of card months paid below the minimum due"
+    how: "share of months with a minimum due above 0 and AMT_PAYMENT_TOTAL_CURRENT below it"
+    unit: share 0-1
+    missing: "no card history"
+  CC_UTIL_LATEST_MEAN:
+    meaning: "Share of the card limit in use in each card's latest month"
+    how: "AMT_BALANCE / AMT_CREDIT_LIMIT_ACTUAL in each card's latest month, then the mean over cards"
+    rows: "each card's latest month, limit above 0"
+    unit: ratio
+    missing: "no card history, or no limit in the latest month"
+  CC_BALANCE_LATEST_SUM:
+    meaning: "Balance owed on Home Credit cards, latest month"
+    how: "sum over cards of AMT_BALANCE in each card's latest month"
+    rows: "each card's latest month"
+    unit: currency units
+    missing: "never (0 when none)"
+  CC_LIMIT_LATEST_SUM:
+    meaning: "Total card limit, latest month"
+    how: "sum over cards of AMT_CREDIT_LIMIT_ACTUAL in each card's latest month"
+    rows: "each card's latest month"
+    unit: currency units
+    missing: "never (0 when none)"

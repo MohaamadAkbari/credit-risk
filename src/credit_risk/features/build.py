@@ -49,6 +49,11 @@ def fingerprint(df: pd.DataFrame) -> str:
 
     Hashes values rather than file bytes, so it does not change with the Parquet writer's version or compression.
     """
+    # Text columns are hashed as object: pandas 3 reads them as its "str" dtype, pandas 2 as object, and the same
+    # table must give the same fingerprint under both.
+    text = [c for c, t in df.dtypes.items() if not isinstance(t, pd.CategoricalDtype) and pd.api.types.is_string_dtype(t)]
+    if text:
+        df = df.astype({c: "object" for c in text})
     h = hashlib.sha256()
     h.update(json.dumps([df.index.name] + [[c, str(t)] for c, t in df.dtypes.items()]).encode())
     h.update(pd.util.hash_pandas_object(df, index=True).to_numpy().tobytes())
@@ -105,6 +110,8 @@ def build_all(interim: Path, out: Path, availability: Path = AVAILABILITY, bb_ma
         raw = fn(interim)
         covered[name] = int(ids.isin(raw.index).sum())           # applicants with at least one source row
         blocks[name] = _tidy(raw, ids, name)
+        if name == "bureau":
+            blocks[name] = bureau.add_no_record_flag(blocks[name])
         del raw
         timing[name] = round(time.time() - t0, 1)
         print(f"{name:>12}: {blocks[name].shape[1]:>3} features in {timing[name]}s")

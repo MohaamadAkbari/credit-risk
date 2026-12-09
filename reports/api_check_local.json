@@ -1,0 +1,54 @@
+{
+ "label": "local",
+ "target": "in-process (FastAPI test client)",
+ "sample_seed": 135,
+ "check": {
+  "sent": 2000,
+  "answered": 2000,
+  "errors": 0,
+  "pd_max_diff": 1.734723475976807e-18,
+  "decisions_identical": 2000,
+  "reasons_identical": 2000,
+  "reason_fields_consistent": 2000,
+  "out_of_contract": 0,
+  "no_shown_reason": 0,
+  "versions": [
+   "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+  ],
+  "audit_sent": 100,
+  "audit_identical": 100,
+  "shares": {
+   "approve": 0.8505,
+   "decline": 0.094,
+   "review": 0.0555
+  },
+  "client_ms": {
+   "n": 2000,
+   "median": 88.16970799944102,
+   "p95": 117.50555980024728,
+   "p99": 131.0537930897408,
+   "max": 241.3956660002441
+  },
+  "server_ms": {
+   "n": 2000,
+   "median": 83.0266249995475,
+   "p95": 111.9398670013652,
+   "p99": 126.04058750010154,
+   "max": 231.18849999991653
+  }
+ },
+ "gates": {
+  "all_answered": true,
+  "pd_within_tolerance": true,
+  "decisions_identical": true,
+  "reasons_identical": true,
+  "audit_changes_nothing": true,
+  "no_out_of_contract": true,
+  "no_reasonless_decision": true
+ },
+ "machine": {
+  "platform": "Linux-6.8.0-149-generic-aarch64-with-glibc2.35",
+  "machine": "aarch64",
+  "python": "3.10.12"
+ }
+}
