@@ -1,0 +1,41 @@
+# The loan-officer page only (ADR 0013, D144, step 7): Streamlit and what it needs, resolved WITHIN the lock
+# (`uv pip compile` with -c requirements-lock.txt), so every package the lock also has keeps the lock's version.
+# Installed into its own environment, .venv-officer (see `make officer-env`); never into the service image.
+altair==6.2.2
+anyio==4.16.0
+attrs==26.1.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+exceptiongroup==1.3.2
+h11==0.16.0
+httptools==0.9.0
+idna==3.20
+itsdangerous==2.2.0
+jinja2==3.1.6
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+markupsafe==2.0.1
+narwhals==2.30.0
+numpy==2.2.6
+packaging==26.4
+pandas==2.3.3
+pillow==12.3.0
+protobuf==7.36.2
+pyarrow==25.0.1
+pydeck==0.9.3
+python-dateutil==3.0.0
+python-multipart==0.0.32
+pytz==2026.6
+referencing==0.37.0
+requests==2.34.2
+rpds-py==0.30.0
+six==1.17.0
+starlette==1.7.0
+streamlit==1.65.0
+toml==0.10.2
+typing-extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.0
+uvicorn==0.54.0
+websockets==16.1.1

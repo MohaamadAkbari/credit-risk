@@ -1,0 +1,14 @@
+# Service settings inside the container (Dockerfile). As configs/serving.yaml, with the container's paths.
+bundle: /app/bundle                        # the registered bundle, copied in at build time (D141)
+limits: /app/configs/serving_limits.json   # D148
+decision_log: /data/decisions.sqlite       # D138, D147: in the volume /data; retention: owner (D146)
+
+api_key_env: CREDIT_RISK_API_KEY           # required at run time; never in the image (D158)
+max_applicants_per_request: 100            # D148
+max_body_bytes: 10000000                   # D148, D158
+threads_per_worker: 1                      # D149
+design_load_concurrent_clients: 10         # D149 default (owner, D146)
+
+audit:                                     # D137
+  genders: [F, M]
+  age_bands: ["<25", "25-34", "35-44", "45-54", "55-64", "65+"]

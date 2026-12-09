@@ -3,6 +3,10 @@
     baselines    -> reports/baselines.md and .json            (python -m credit_risk.models.baselines)
     experiments  -> reports/experiments.md and .json          (python -m credit_risk.models.experiments)
     screening    -> reports/screening.md and .json            (python -m credit_risk.models.screen --only report)
+    evaluation   -> reports/evaluation.md and .json           (python -m credit_risk.evaluate.phase6 --no-mlflow)
+    decision_policy -> reports/decision_policy.md and .json   (python -m credit_risk.policy.run --no-cache)
+    serving_parity  -> reports/serving_parity.md and .json    (python -m credit_risk.serve.parity --no-cache; Phase 8,
+                       machine-independent by design, so it also checks the serving platform: D135, D110)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -23,7 +27,10 @@ from pathlib import Path
 REPORTS = Path("reports")
 MODULES = {"baselines": ["credit_risk.models.baselines"],
            "experiments": ["credit_risk.models.experiments", "--no-mlflow"],
-           "screening": ["credit_risk.models.screen", "--only", "report"]}
+           "screening": ["credit_risk.models.screen", "--only", "report"],
+           "evaluation": ["credit_risk.evaluate.phase6", "--no-mlflow"],    # D108; reads cached SHAP values
+           "decision_policy": ["credit_risk.policy.run", "--no-cache"],      # D120; reads the cached D53 SHAP values
+           "serving_parity": ["credit_risk.serve.parity", "--no-cache"]}     # D135, D150; needs make bundle first
 RTOL = 1e-9
 
 

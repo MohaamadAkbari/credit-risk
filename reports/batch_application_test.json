@@ -1,0 +1,101 @@
+{
+ "label": "application_test",
+ "input": "data/interim/application_test",
+ "version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+ "applicants": 48744,
+ "shares": {
+  "approve": 0.8782619399310685,
+  "review": 0.03813802724437879,
+  "decline": 0.08360003282455276
+ },
+ "valid_shares": {
+  "approve": 0.851841415039126,
+  "review": 0.05137320356360956,
+  "decline": 0.09678538139726443
+ },
+ "routes": {
+  "above_cutoff": 4075,
+  "band": 1555,
+  "below_cutoff": 42810,
+  "missing_bureau_history": 304
+ },
+ "mean_pd": 0.07337317861384407,
+ "valid_mean_pd": 0.07937500076064244,
+ "pd_quantiles": {
+  "0.1": 0.012450787159495864,
+  "0.5": 0.044562519693182305,
+  "0.9": 0.1717818550080759,
+  "0.99": 0.4032362470274531
+ },
+ "flagged_share": 0.000143607418348925,
+ "flagged_applicants": 7,
+ "flagged_columns": {
+  "application_test.OBS_30_CNT_SOCIAL_CIRCLE": 3,
+  "application_test.EXT_SOURCE_1": 1,
+  "application_test.CNT_CHILDREN": 1,
+  "application_test.REGION_POPULATION_RELATIVE": 1,
+  "application_test.CNT_FAM_MEMBERS": 1,
+  "application_test.REGION_RATING_CLIENT_W_CITY": 1,
+  "application_test.DAYS_LAST_PHONE_CHANGE": 1
+ },
+ "over_limits": 0,
+ "api_sample": {
+  "sent": 200,
+  "identical": 200
+ },
+ "groups": {
+  "gender": {
+   "rates": {
+    "F": 0.8976987575739029,
+    "M": 0.8387277480393377
+   },
+   "ratio": 0.93430868758921
+  },
+  "age_band": {
+   "rates": {
+    "25-34": 0.8211374911410347,
+    "35-44": 0.883191094619666,
+    "45-54": 0.8998410174880763,
+    "55-64": 0.9396542692509167,
+    "65+": 0.9846029173419774,
+    "<25": 0.674468085106383
+   },
+   "ratio": 0.6850153226512564
+  }
+ },
+ "no_shown_reason": 0,
+ "valid_groups": {
+  "gender": {
+   "rates": {
+    "F": 0.8728260869565218,
+    "M": 0.8114499461104419
+   },
+   "ratio": 0.9296811337753506
+  },
+  "age_band": {
+   "rates": {
+    "25-34": 0.7764563783331785,
+    "35-44": 0.8528767979987493,
+    "45-54": 0.8796640900849317,
+    "55-64": 0.9235507644923551,
+    "65+": 0.9877085162423178,
+    "<25": 0.6912787586944891
+   },
+   "ratio": 0.6998813388026872
+  }
+ },
+ "timing": {
+  "read_s": 2.2830244169999787,
+  "score_s": 5.430036919999111,
+  "applicants": 48744
+ },
+ "expected": {
+  "decline_within_2_points": true,
+  "flagged_under_1pct": true
+ },
+ "gates": {
+  "batch_equals_api": true,
+  "no_reasonless_decision": true,
+  "every_applicant_scored": true
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "label": "aws-graviton",
+ "target": "http://127.0.0.1:8080",
+ "sample_seed": 135,
+ "check": {
+  "sent": 2000,
+  "answered": 2000,
+  "errors": 0,
+  "pd_max_diff": 1.734723475976807e-18,
+  "decisions_identical": 2000,
+  "reasons_identical": 2000,
+  "reason_fields_consistent": 2000,
+  "out_of_contract": 0,
+  "no_shown_reason": 0,
+  "versions": [
+   "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+  ],
+  "audit_sent": 100,
+  "audit_identical": 100,
+  "shares": {
+   "approve": 0.8505,
+   "decline": 0.094,
+   "review": 0.0555
+  },
+  "client_ms": {
+   "n": 2000,
+   "median": 398.02854147274047,
+   "p95": 516.6486815258395,
+   "p99": 570.492212115787,
+   "max": 11659.337625023909
+  },
+  "server_ms": {
+   "n": 2000,
+   "median": 307.783596500002,
+   "p95": 417.7719159999356,
+   "p99": 470.6818371700376,
+   "max": 537.7342510000744
+  }
+ },
+ "gates": {
+  "all_answered": true,
+  "pd_within_tolerance": true,
+  "decisions_identical": true,
+  "reasons_identical": true,
+  "audit_changes_nothing": true,
+  "no_out_of_contract": true,
+  "no_reasonless_decision": true
+ },
+ "machine": {
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.10.12"
+ }
+}

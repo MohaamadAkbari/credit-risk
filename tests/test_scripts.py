@@ -30,3 +30,12 @@ def test_lock_covers_the_project_and_its_model_extra():
     if importlib.util.find_spec("lightgbm") and importlib.util.find_spec("optuna"):
         assert {"lightgbm", "optuna"} <= names
     assert "jupyter" not in names and "credit-risk" not in names
+
+
+def test_lock_refuses_an_environment_missing_a_requirement(monkeypatch):
+    """`make lock` must fail, not silently drop a requirement that is not installed (Phase 8 manager review)."""
+    pytest.importorskip("packaging")
+    lock = _load("write_lock")
+    monkeypatch.setattr(lock, "roots", lambda: ["numpy", "surely-not-an-installed-package-7f3a"])
+    with pytest.raises(SystemExit, match="surely-not-an-installed-package-7f3a"):
+        lock.closure()
