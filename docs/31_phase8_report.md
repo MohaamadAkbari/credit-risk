@@ -12,9 +12,10 @@ applicant's raw records with the training code, and **for all 261,384 training a
 training features exactly (0 of 41.3 million values differ); every validation PD, decision and reason equals Phase 7's.**
 The system was registered in MLflow, packaged in a 24-package image built from the registry, and gave the same answers
 in containers on both CPU architectures and on AWS (2,000 of 2,000 each time). It logs every decision with its inputs
-and records reviewers' outcomes. **One requirement failed:** on the AWS instance tried, a request took four times as
+and records reviewers' outcomes. **One requirement failed as first set:** on the AWS instance tried, a request took four times as
 long as on the Mac, and the p99 under 10 concurrent clients was 1.58 s against a 1 s budget (D16, D170). That is
-recorded, not tuned away. The deployment was torn down the same day; the two sessions cost well under US$1.
+recorded, not tuned away. On 9 December, after the measurement, the owner raised the D16 target to 2 s (D173); the
+AWS result is inside it with 0.42 s to spare, and the original 1 s stays missed in this record. The deployment was torn down the same day; the two sessions cost well under US$1.
 
 ## How the phase ran
 
@@ -67,10 +68,10 @@ recorded, not tuned away. The deployment was torn down the same day; the two ses
 | 2 | PD within 1e-15 on arm64, 1e-12 on amd64; no decision changes | below 1e-15 in-process; 1.7e-18 through the API on both; 0 changes | held |
 | 3 | Decisions and reasons exact; shares reproduce Phase 7's validation block | 46,133 and 6,835 identical; shares equal to four decimals | held |
 | 4 | Latency: in-process p99 about 0.1 s; container about 0.15 s; AWS below 0.5 s from Canada | 71 ms; 101 ms (4 workers); **620 ms** from the Mac through the tunnel (1 client) | **missed on AWS** |
-| 5 | Image under 1 GB | 582 MB in the rehearsal; the Mac build's size printed by CI, not yet recorded | pending a record |
+| 5 | Image under 1 GB | Mac build `aa8cfa983572`: 984 MB on disk (arm64; amd64 971 MB), 228 MB compressed; 582 MB in the rehearsal | held, by 16 MB on disk |
 | 6 | `application_test` decline within 2 points of validation; under 1% out of contract | −1.3 points; 0.01% | held |
 
-Four held, one missed, one held in rehearsal but still to be recorded from the real build. The miss is the one we
+Five held and one missed; row 5 held narrowly on disk (D174). The miss is the one we
 knew least about: no AWS machine had been measured before the plan was written.
 
 ## What we changed on the way, and why it was allowed
@@ -104,9 +105,9 @@ it after every change. What changed was how the system is served and checked:
 
 | Item | For |
 |---|---|
-| D16 not met on AWS: isolate the four-times gap (stage timing in the container, log driver, decision log off EBS), then a faster or larger Graviton, then a faster one-applicant feature build under the parity gate | a later phase (open item 34) |
+| D16 met on AWS only under the 2 s target set after the measurement (D173), with 0.42 s of headroom from one session; the four-times gap to the Mac is unexplained. Isolate it (stage timing in the container, log driver, decision log off EBS) before relying on the headroom | optional, a later phase (open item 34); p99 watched in Phase 9 |
 | D73 fairness gate in production needs repayment outcomes; the decision log keeps the audit fields | Phase 9 |
 | Reviewer outcomes: the review band's value rests on assumed catch rates (Phase 7); the log now records real outcomes | Phase 9 |
 | pandas 3: make the aggregations layout-independent, then the parity gate | when pandas 2 is retired |
-| The image size of the Mac build (D145 #5) | owner, before the pull request |
-| Delete the AWS operator's access key; keep a standing account budget | owner, at close |
+| The image size of the Mac build (D145 #5) | done (owner, 9 Dec): 984 MB on disk, held |
+| Delete the AWS operator's access key; keep a standing account budget | owner, 9 Dec: no instance running, bill US$0.11, key deleted; budget being created |

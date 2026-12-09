@@ -122,7 +122,7 @@ The system above is served unchanged as `cat_C-s42/policy-a524b440/bundle-aa8cfa
 | Same answers everywhere | 2,000 validation applicants through the API: in-process, arm64 and amd64 containers, AWS — all equal to Phase 7 |
 | Age and gender | Accepted only in an `audit` block, logged for monitoring, never used; the answer does not change when they do |
 | Decision log | Inputs to the model, reason contributions, PD, decision, timing, audit fields and reviewers' outcomes; no raw records |
-| Latency (D16: p99 under 1 s) | Met in the Mac container (10 clients: 727 ms). **Not met on AWS `t4g.xlarge`** (10 clients: 1,581 ms; one request about 4× slower than on the Mac; D170) |
+| Latency (D16: p99 under 2 s since 9 Dec, D173; 1 s before) | Met in the Mac container (10 clients: 727 ms). On AWS `t4g.xlarge` (10 clients: 1,581 ms) **met only under the amended 2 s**; the original 1 s was missed; one request about 4× slower than on the Mac (D170) |
 | Unlabelled Kaggle applications (48,744) | Decline 8.4%, review 3.8% (validation 9.7%, 5.1%); 0.01% with a value outside training's range |
 
 ## Limitations and risks
@@ -142,7 +142,9 @@ The system above is served unchanged as `cat_C-s42/policy-a524b440/bundle-aa8cfa
   pensioners, state servants, ages 55–64) who default later. Its confident false declines are mostly young wage earners
   with low external scores (`docs/14_phase6_report.md`).
 - **Only granted loans have outcomes** (reject inference), and the label is early payment difficulty, not write-off.
-- **Serving speed depends on the machine:** on the AWS instance tried, D16 failed under 10 concurrent clients (D170).
+- **Serving speed depends on the machine:** on the AWS instance tried, the p99 under 10 concurrent clients was 1.58 s:
+  inside the 2 s target set after the measurement (D173), not the original 1 s, and the four-times gap to the Mac is
+  unexplained (D170).
   Building features from raw records is three quarters of each request.
 - **Exact feature parity depends on pandas 2.x** (D168): pandas 3.1 changes float32 group sums by row layout.
 - **Fairness in production is not yet measured:** the D73 gate needs repayment outcomes; the decision log keeps the

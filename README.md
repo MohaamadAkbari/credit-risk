@@ -27,8 +27,9 @@ gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c
 > reason equals Phase 7's ([serving parity](reports/serving_parity.md)). Registered in MLflow and packaged in a
 > container built from the registry, it gave the same answers on 2,000 applicants in-process, in arm64 and amd64
 > containers and on AWS ([API check on AWS](reports/api_check_aws-graviton.md)), logs every decision with its inputs,
-> and records reviewers' outcomes, also from a loan-officer page. **On the AWS instance tried it was too slow under 10
-> concurrent clients** (p99 1.58 s against 1 s; [load on AWS](reports/load_aws-graviton.md), D170). The AWS deployment
+> and records reviewers' outcomes, also from a loan-officer page. **Under 10 concurrent clients on AWS the p99 was
+> 1.58 s**: inside the 2 s target the owner set after the measurement (D173), outside the original 1 s
+> ([load on AWS](reports/load_aws-graviton.md), D170). The AWS deployment
 > had no inbound port and was torn down the same day.
 >
 > Earlier Phase 5 documents:

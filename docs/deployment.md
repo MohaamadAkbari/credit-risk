@@ -134,7 +134,8 @@ about four times as long on the instance as on the Mac. The cause is not isolate
 
 ## Limits
 
-- D16 latency is not met on the AWS instance tried (D170); on the Mac container it is.
+- D16 latency (2 s since D173) is met on the AWS instance tried with 0.42 s to spare; the original 1 s was not (D170),
+  and the four-times gap to the Mac container is not explained.
 - One instance, no high availability, no autoscaling, no HTTPS endpoint: a demonstration, not a lending system.
 - pandas must stay below 3 (D168): pandas 3.1 changes float32 group sums by row layout, which breaks the bit-for-bit
   feature parity the release gate requires.
