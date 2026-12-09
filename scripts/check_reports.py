@@ -7,6 +7,8 @@
     decision_policy -> reports/decision_policy.md and .json   (python -m credit_risk.policy.run --no-cache)
     serving_parity  -> reports/serving_parity.md and .json    (python -m credit_risk.serve.parity --no-cache; Phase 8,
                        machine-independent by design, so it also checks the serving platform: D135, D110)
+    monitoring_reference -> reports/monitoring_reference.md and .json (python -m credit_risk.monitor.reference --only
+                       profile; Phase 9, from the stored half-A log; also fingerprints configs/monitoring_reference.json)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -30,7 +32,8 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "screening": ["credit_risk.models.screen", "--only", "report"],
            "evaluation": ["credit_risk.evaluate.phase6", "--no-mlflow"],    # D108; reads cached SHAP values
            "decision_policy": ["credit_risk.policy.run", "--no-cache"],      # D120; reads the cached D53 SHAP values
-           "serving_parity": ["credit_risk.serve.parity", "--no-cache"]}     # D135, D150; needs make bundle first
+           "serving_parity": ["credit_risk.serve.parity", "--no-cache"],     # D135, D150; needs make bundle first
+           "monitoring_reference": ["credit_risk.monitor.reference", "--only", "profile", "--no-config"]}  # D180
 RTOL = 1e-9
 
 
@@ -61,6 +64,9 @@ def check(name: str, extra: list[str]) -> list[str]:
         md_new, md_old = Path(tmp, f"{name}.md").read_text(), (REPORTS / f"{name}.md").read_text()
         if md_new != md_old:
             problems.append(f"{name}.md differs from the committed report")
+            changed = [f"    committed: {a!r}\n    now:       {b!r}"
+                       for a, b in zip(md_old.splitlines(), md_new.splitlines(), strict=False) if a != b]
+            problems += changed[:5] or ["    (the files differ in length only)"]
         problems += [f"{name}.json{d}" for d in diff(json.loads(Path(tmp, f"{name}.json").read_text()),
                                                        json.loads((REPORTS / f"{name}.json").read_text()))]
         return problems

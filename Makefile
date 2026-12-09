@@ -148,6 +148,12 @@ image: image-bundle  ## Phase 8: build the service image for this machine's arch
 image-amd64: image-bundle  ## Phase 8: the same image for linux/amd64, tagged <bundle id>-amd64 (D153; needs docker buildx)
 	id=$$($(BUNDLE_ID)); docker buildx build --platform linux/amd64 --load -t $(IMAGE):$$id-amd64 .
 
+monitor-halves:  ## Phase 9: validation halves A and B over persons -> data/models/phase9/halves.parquet, configs/monitor_halves.json (ADR 0014, D176)
+	$(PY) -m credit_risk.monitor.halves $(ARGS)
+
+monitor-reference:  ## Phase 9: half A through the API into a log, then the reference profile -> configs/monitoring_reference.json, reports/monitoring_reference.md (D179, D180; resumable, ARGS="--time-budget 150")
+	$(PY) -m credit_risk.monitor.reference $(ARGS)
+
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)
 

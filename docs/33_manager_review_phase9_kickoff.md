@@ -65,13 +65,13 @@ From the project plan (Phase 9 and the P1 plan) and the items carried into this 
 These are the manager's conditions for ADR 0014. Each one is a place where a monitoring phase on a static Kaggle
 dataset can quietly overclaim.
 
-**C1. There is no production traffic and no time axis.** Home Credit applications carry no dates. Every "week" in
+**C1. There is no production traffic and no time axis.** *(Amended by D190, `docs/34`: the labelled streams are validation halves A and B; the test fold stays closed under D132. The test-fold row below is withdrawn.)* Home Credit applications carry no dates. Every "week" in
 Phase 9 is simulated, and the report must say so in its first paragraph. Streams come from four sources:
 
 | Stream | Labels | Use |
 |---|---|---|
 | Validation fold (46,133) | Yes | The reference, and the stable stream for false-alarm tests and thresholds |
-| Test fold (46,127) | Yes | A replay stream for scenarios. It was read once in Phase 7; replaying it now chooses no model or policy. **No threshold is tuned on it** |
+| ~~Test fold (46,127)~~ | — | **Withdrawn (D190):** the test fold stays closed (D132); validation is split into halves A (reference, thresholds) and B (scenarios) |
 | Kaggle `application_test` (48,744) | No | A real shifted population (a classifier tells it from training with ROC-AUC 0.887, D41) |
 | Synthetic scenarios | From the source fold | Controlled shifts and incidents (below) |
 
@@ -140,8 +140,8 @@ ADR 0014 fixes the exact rules; this is the scope.
 | S0 | Stable | Validation replay | No alert: the false-alarm rate |
 | S1 | Real shift | Kaggle `application_test` | Input drift on the loan-term and revolving features of D41; decision mix inside its limits (batch scoring gave 8.4% declined). Closes open item 8 |
 | S2 | Population shift | Validation, reweighted toward a different income mix and younger applicants (the plan's example) | Approval-rate and fairness alerts |
-| S3 | Upstream incident | Test-fold replay with bureau records missing for a share of requests | M2 missing-rate spike; bureau-led declines routed to review (D53) push the review rate past 5% capacity. **The incident to write up** |
-| S4 | Silent decay | Test-fold replay with the default rate raised in one segment, inputs unchanged | M3–M6 stay quiet; only M7 fires. Report the detection delay under the C2 schedule |
+| S3 | Upstream incident | Validation half B (D190) with bureau records missing for a share of requests | M2 missing-rate spike; bureau-led declines routed to review (D53) push the review rate past 5% capacity. **The incident to write up** |
+| S4 | Silent decay | Validation half B (D190) with the default rate raised in one segment, inputs unchanged | M3–M6 stay quiet; only M7 fires. Report the detection delay under the C2 schedule |
 
 S4 is the scenario that justifies the whole phase: drift monitors cannot see a change in how inputs relate to
 outcomes, and the report should show how long it goes unnoticed.
