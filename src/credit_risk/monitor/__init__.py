@@ -18,5 +18,7 @@ Nothing here is imported by `credit_risk.serve`, and nothing here changes what d
     client     the in-process client writing both log forms, and an HTTP client
     replay     `make monitor-replay`: a scenario through the service, then simulated reviewers (D185, D194)
     selfcheck  the harness end to end on a synthetic bundle (the CI step)
+    expected   D187's expected results as judging rules, committed before any scenario runs (D221, D227)
+    report     `make monitor-report`: one scenario's report from its stored log and outputs (D188, D225)
     run        `make monitor`: the statistics of a log and, with the frozen config, its alerts and episodes
 """

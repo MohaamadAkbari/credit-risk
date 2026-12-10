@@ -304,3 +304,72 @@ monitoring_thresholds"`: both reproduce.
 ### Next
 
 The manager's review of step 5 (D215–D219 proposed). Step 6 is not started.
+
+## Step 6a — the scenarios and the judging rules, before any run (10 December 2026)
+
+ADR 0014 step 6, part a (`docs/38`, D221). Nothing ran: there is no S0–S4 folder under `data/models/phase9/`. The
+frozen configs are byte-identical (`7053dd9a…`, `57c4fa36…`), and `git diff --stat` on `src/credit_risk/serve`,
+`configs`, the Dockerfile and `requirements-serve.txt` is empty. D215–D225 are recorded (decision log, sections Z and AA).
+**The owner's commit of this step is the pre-registration of every rule below.**
+
+### What was built
+
+| Piece | What it does |
+| --- | --- |
+| `monitor/scenarios.py` | S1–S4 with D222's numbers, as hooks (D226). S2 `young_thin_campaign`: three groups weighted to their shares from week 5. S3 `bureau_feed_lost`: 600 applications a week without bureau records from week 9. S4 `silent_decay`: Working repayers turn defaulters with p = 0.5·r/(1 − r) from week 9 cohorts, r = 9.54% computed from half B (p = 5.27%). S1 from `application_test`. Each scenario's parameters go into `replay.json` |
+| `monitor/replay.py` | The `application_test` source (raw records with `read_interim(..., application_table="application_test")`, the audit block as `make batch` builds it, no outcomes). S1 has no review phase. `--require-commit` refuses another HEAD or changes under `src/credit_risk/monitor`, `configs` or `tests`, and the commit is stored in `replay.json` (D228) |
+| `monitor/expected.py` | D187's rows 1–8 as functions on the monitor outputs (D227); `judge(scenario)` picks a scenario's rows |
+| `monitor/report.py`, `make monitor-report SCENARIO=…` | `reports/monitoring_<scenario>.md/.json`: the C1 sentence first, then settings, commit and threshold fingerprint, volume, D187 rows with how each was measured, the weekly alert timeline, the episodes, M7 and M8 at each evaluation, and fairness against the truth. It rebuilds from the stored outputs in 0.65 s on the smoke log, so each scenario report joins `make check-reports` in 6b (D225) |
+| Tests | `tests/test_monitor_expected.py` (8): each row passes and fails on constructed outputs. `tests/test_monitor_replay.py` (+8): S2 hits 12.0% and twice the pool's thin share and keeps equal weight within groups (400,000 draws); S3 changes nothing before week 9 and drops 600 a week after; S4 raises the segment's rate by half (200,000 decisions), only turns repayers into defaulters, and changes nothing else; S1 refuses training-file ids, including real train and validation ids; the commit guard; a 422 kept out of the log, counted in `rejected.jsonl`, not resent on resume, and shown in M1's rejected share (`docs/38` finding 1); the report builds from stored outputs |
+
+On real data, without scoring: half B's Working default rate is 9.54% (p = 5.27%), as D222 says. One week-5 draw of S2
+has 12.9% under-25s, 52.3% of them without a bureau record (one draw of 2,000). The S1 pool has 48,744 applicants, and a
+training id is refused.
+
+### The judging rules (pre-registered; `monitor/expected.py`)
+
+Common to all rows:
+
+- An alert is a row of `alerts.parquet` with level "alert"; warnings never count. "Budget" alerts are the frozen
+  thresholds; "fixed" alerts are the absolute limits.
+- Episodes are D192's, of the weekly monitors M1–M6, budget alerts only, over weeks 1–26 (the "any" row).
+- M1's p99 latency rule is left out in-process; it is judged on the container in step 8 (D194).
+- For M7, the first alert is the first evaluation week after the change week with an alert (evaluations fall in
+  weeks 5, 9, 13, …). Earlier alerts are reported as false alerts.
+
+| Row | Scenario | Rule |
+| --- | --- | --- |
+| 1 | S0 | At most 4 episodes; no fixed-rule alert; no M7 or M8 alert at any evaluation |
+| 2 | S1 | Week-1 M3 budget alerts on at least 5 of the 20 alerted inputs, CREDIT_TERM among them. The enquiry inputs (AMT_REQ_CREDIT_BUREAU_HOUR…YEAR) and NAME_CONTRACT_TYPE are not alerted (D203), so they are judged on reported PSI over the warn level in week 1: at least 3 of the 6 enquiry inputs, and NAME_CONTRACT_TYPE. Any M4 budget alert in week 1. The decline share's mean weekly change over weeks 1–26 below 0, and a budget alert on that change in any week. No M6 floor alert |
+| 3 | S2 | An M5 alert (budget or fixed) in week 5 or 6. The weekly decline and review shares of weeks 5–6 above their mean over weeks 1–4. An M6 budget alert on the 13-week estimated age ratio in weeks 5–17 (13-week windows exist from week 13). The plain and estimated age ratios pooled from the log over weeks 1–4 and over weeks 5–17 (no 13-week window ends in week 4), the plain one changing more in absolute value |
+| 4 | S3 | An M2 budget alert in week 9 on at least one of the 24 bureau-block inputs (BUR_*, BB_*); the others are listed too. The review share's mean over weeks 9–12 above its mean over weeks 1–8. A budget alert on M5's 4-week review share in weeks 9–12 |
+| 5 | S4 | M1–M6 episodes at most S0's + 2. The first M7 alert on `income_type=Working` after week 9 falls in weeks 15–25 (the evaluations of weeks 17, 21 and 25). Under the slow schedule it comes later or not at all. The first alert on `all` after week 9 comes later than the segment's, or never |
+| 6 | S0, S2, S3, S4 | The age-band estimated ratio over all 26 weeks within 0.01 of the true ratio among repayers (true by the scenario's outcomes, so S4's changed ones) |
+| 7 | S0 | M8 on the band at the last evaluation: [e_lower, e_upper] covers e for e0-f0, e0.3-f0 and e0.6-f0. No M8 alert in any of the four variants. At e = 0, ê within 0.12 ± 0.15 (D213's "about"). The coverage of f is reported, not judged (D187 names e only) |
+| 8 | all | Every scenario log written by the served bundle, and no change to the serving code, its requirements, the Dockerfile or the policy since the pre-registered commit. The image digest and `make test` on the Mac come in step 8, so the row stays open until then |
+
+**Noted before any run (D227):** row 2's "alerts as a change" is unlikely to hold. The frozen weekly alert level for
+the decline share's change is 2.2 points, larger than the 1.3-point fall D187 predicts (against half A's reference
+the fall is nearer 1 point). If it fails, that is the finding.
+
+### Part 6b, as it will run (`--require-commit <6a commit>` on every replay call)
+
+1. `make monitor-replay SCENARIO=S0 ARGS="--require-commit <hash> --time-budget 150"`, repeated until scored and
+   reviewed. Then `ARGS="--phase review --variant e0-f0 --variant e0.6-f0 --variant e0.3-f0.1 --require-commit <hash>"`.
+2. S1 (score only), then S2, S3 and S4, the same way.
+3. `make monitor ARGS="--log data/models/phase9/<S>/decisions.sqlite --name <S> --outcomes scenario"` for each, S1
+   without outcomes. The variants use `--log data/models/phase9/S0/<variant>/decisions.sqlite --name S0/<variant>`. S0
+   and S4 are also run with `--name <S>/slow --schedule slow`.
+4. `make monitor-report SCENARIO=<S>` for S0–S4, then `check-reports` entries for them.
+
+Estimated time: about 55 minutes of scoring in 150 s calls, plus a few minutes of reviews, monitoring and reports.
+Disk: about 3.6 GB (D224).
+
+### Checks
+
+`make lint` green. `make test`: 284 pass, 9 skipped, 1 fails (the lock-file test, which needs `uv` on the VM).
+Self-check 10 of 10. `make check-reports ARGS="monitoring_reference monitoring_thresholds"`: both reproduce.
+
+### Next
+
+The owner commits 6a and gives the hash; then 6b. Step 7 is not started.

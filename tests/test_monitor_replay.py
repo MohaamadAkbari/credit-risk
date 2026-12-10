@@ -27,8 +27,8 @@ def test_week_selection_is_seeded_and_with_replacement():
     assert not np.array_equal(a, other.week_ids(pool, 1))
     with pytest.raises(ValueError):
         scn.Scenario("t", "the_test_fold", seed=1, weeks=1)
-    with pytest.raises(SystemExit, match="step 6"):
-        scn.get("S3")
+    with pytest.raises(SystemExit, match="unknown scenario"):
+        scn.get("S9")
 
 
 def test_request_ids_round_trip_and_bad_ones_are_refused():
@@ -243,3 +243,149 @@ def test_outcome_draws_follow_the_scenario_not_the_output_name():
     assert mrun.outcome_seed_name(L, SimpleNamespace(mode="replay", pseudo_weeks=0, name="smoke/e0-f0")) == "smoke"
     assert mrun.outcome_seed_name(L, SimpleNamespace(mode="replay", pseudo_weeks=11, name="x")) == "x"
     assert mrun.outcome_seed_name(L, SimpleNamespace(mode="live", pseudo_weeks=0, name="y")) == "y"
+
+
+# ------------------------------------------------------------------------------------------- S1-S4 hooks (step 6a)
+def _attrs(n=10_000, seed=0):
+    rng = np.random.default_rng(seed)
+    young = rng.random(n) < 0.0409
+    thin = np.where(young, rng.random(n) < 0.266, rng.random(n) < 0.14)
+    return pd.DataFrame({"young": young, "thin": thin}, index=np.arange(1, n + 1))
+
+
+def test_s2_reweights_from_week_5_and_keeps_the_rest_proportional():
+    a = _attrs()
+    sel = scn.young_thin_campaign(attrs=lambda: a)
+    pool = a.index.to_numpy()
+    rng = np.random.default_rng(1)
+    before = a.reindex(sel(pool, 4, rng, 200_000))
+    assert abs(before.young.mean() - a.young.mean()) < 0.002                                     # week 4: as half B
+    x = sel(pool, 5, rng, 400_000)
+    after = a.reindex(x)
+    assert abs(after.young.mean() - 0.12) < 0.002
+    assert abs(after.thin[after.young].mean() - 2 * a.thin[a.young].mean()) < 0.006               # 53.2% on half B
+    others = pd.Series(x[~after.young.to_numpy()]).value_counts()
+    old = a.index[~a.young]
+    cnt = others.reindex(old, fill_value=0)
+    assert abs(cnt[a.loc[old, "thin"]].mean() / cnt[~a.loc[old, "thin"]].mean() - 1) < 0.03     # equal weight within
+    s2 = scn.get("S2")
+    assert s2.describe()["params"] == {"start_week": 5, "young_share": 0.12, "thin_factor": 2.0}
+
+
+def test_s3_drops_bureau_records_of_30_percent_from_week_9_only():
+    hook = scn.bureau_feed_lost()
+    apps = [{"application": {"SK_ID_CURR": i}, **({"bureau": [1], "bureau_balance": [2]} if i % 5 else {})}
+            for i in range(2000)]
+    rng = np.random.default_rng(0)
+    assert hook(8, apps, rng) is apps
+    out = hook(9, apps, rng)
+    lost = [i for i, (a, b) in enumerate(zip(apps, out, strict=True)) if a != b]
+    assert len(out) == 2000 and all(b["application"] == a["application"] for a, b in zip(apps, out, strict=True))
+    assert all("bureau" not in out[i] and "bureau_balance" not in out[i] for i in lost)
+    assert 480 - 40 < len(lost) < 480 + 40                    # 600 chosen (30%), of which 4 in 5 had bureau records
+    again = hook(9, apps, np.random.default_rng(0))
+    assert again == out                                                                         # seeded by the week
+
+
+def test_s4_raises_the_segment_rate_by_half_and_changes_nothing_else():
+    n = 200_000
+    rng = np.random.default_rng(2)
+    idx = pd.Index([f"d{i}" for i in range(n)])
+    week = pd.Series(rng.integers(1, 27, n), index=idx)
+    working = rng.random(n) < 0.52
+    target = pd.Series((rng.random(n) < np.where(working, 0.1, 0.08)).astype(int), index=idx)
+    dec = pd.DataFrame({"request_id": [f"p9/S4/{w:03d}/{i // 100:05d}" for i, w in enumerate(week)],
+                        "applicant_id": np.arange(n)}, index=idx)
+    F = pd.DataFrame({"NAME_INCOME_TYPE": np.where(working, "Working", "Pensioner")}, index=idx)
+    L = mlog.Log(dec, F, None, None, "v")
+    hook = scn.silent_decay(seed=7, base_rate=lambda: 0.1)
+    new = hook(L, week, target)
+    late = (week >= 9).to_numpy()
+    assert new[~(working & late)].equals(target[~(working & late)])                             # nothing else changes
+    assert (new >= target).all()                                                                # only 0 -> 1
+    assert abs(new[working & late].mean() - 1.5 * target[working & late].mean()) < 0.004        # up by half
+    assert hook(L, week, target).equals(new)                                                    # seeded
+
+
+def test_s1_reads_application_test_only():
+    src = rp.ApplicationTest.__new__(rp.ApplicationTest)
+    src.pool = np.array([100001, 100005])
+    src.check([100001, 100005])
+    with pytest.raises(SystemExit, match="application_test"):
+        src.check([100002])                                                                     # a training-file id
+    with pytest.raises(SystemExit, match="no outcomes"):
+        src.targets([100001])
+    s1 = scn.get("S1")
+    assert s1.source == "application_test" and not s1.has_outcomes
+
+
+def test_s1_refuses_real_training_and_validation_ids():
+    if not (ROOT / "data/interim/application_test.parquet").exists():
+        pytest.skip("needs Kaggle's application_test")
+    from credit_risk.data.split import load_split
+    src = rp.ApplicationTest(schema={})
+    split = load_split()
+    for fold in ("train", "valid"):
+        with pytest.raises(SystemExit, match="application_test"):
+            src.check([int(src.pool[0]), int(split.index[split.fold == fold][0])])
+
+
+def test_the_run_refuses_another_commit_or_changed_code(monkeypatch):
+    monkeypatch.setattr(rp, "code_state", lambda: {"commit": "abc1234def", "dirty": False})
+    assert rp.require_commit("abc1234")["commit"] == "abc1234def"
+    with pytest.raises(SystemExit, match="not the pre-registered"):
+        rp.require_commit("fff9999")
+    monkeypatch.setattr(rp, "code_state", lambda: {"commit": "abc1234def", "dirty": True})
+    with pytest.raises(SystemExit, match="differ"):
+        rp.require_commit("abc1234")
+
+
+def test_a_rejected_request_is_kept_out_counted_and_reaches_m1(synthetic):
+    """docs/38 finding 1: a request the service refuses (422) goes to rejected.jsonl, is not sent again on resume, and
+    shows in M1's rejected share for its week."""
+    from credit_risk.monitor import monitors as mon
+    s = synthetic
+
+    def break_one(week, apps, rng):
+        if week != 1:
+            return apps
+        return [{**apps[0], "application": {**apps[0]["application"], "AMT_CREDIT": "not a number"}}, *apps[1:]]
+
+    sc = scn.Scenario("rej", "half_b", seed=14, weeks=2, per_week=40, singles=4, transform_records=break_one)
+    out = s["work"] / "rej"
+    assert rp.score(sc, s["source"], out, s["cm"](out))
+    rej = rp.rejected_requests(out / rp.REJECTED)
+    assert len(rej) == 1 and next(iter(rej.values()))["status"] == 422 and next(iter(rej.values()))["week"] == 1
+    plan = json.loads((out / rp.PLAN).read_text())
+    bad = next(iter(rej))
+    n_bad = next(len(r["ids"]) for r in plan["001"] if r["request_id"] == bad)
+    logged = rp.logged_requests(out / rp.SQLITE, "rej")
+    assert bad not in logged and sum(logged.values()) == 80 - n_bad
+    assert rp.score(sc, s["source"], out, s["cm"](out))                                     # resume: nothing resent
+    assert rp.logged_requests(out / rp.SQLITE, "rej") == logged and len(rp.rejected_requests(out / rp.REJECTED)) == 1
+    L = mlog.read(out / rp.SQLITE, s["spec"])
+    profile = json.loads((ROOT / "configs" / "monitoring_reference.json").read_text())
+    st = mon.weekly(L, profile, mlog.weeks(L.decisions, "replay"), rp.rejected_per_week(out))
+    share = st[(st.monitor == "M1") & (st.statistic == "rejected_share")].set_index("week")["value"]
+    assert share.loc[1] > 0 and share.loc[2] == 0
+
+
+def test_the_scenario_report_builds_from_stored_outputs(synthetic, tmp_path):
+    from credit_risk.monitor import report as rpt
+    from credit_risk.monitor import run as mrun
+    from credit_risk.monitor.alerts import ALERT_COLUMNS
+    s = synthetic
+    sc = scn.Scenario("rep", "half_b", seed=15, weeks=2, per_week=40, singles=4)
+    out = s["work"] / "rep"
+    assert rp.score(sc, s["source"], out, s["cm"](out))
+    rp.write_targets(sc, s["source"], out, s["spec"])
+    mrun.main(["--log", str(out / rp.SQLITE), "--name", str(out), "--statistics-only",
+               "--features-json", str(s["bundle"] / "features.json")])
+    pd.DataFrame(columns=ALERT_COLUMNS).to_parquet(out / "alerts.parquet")
+    rep = rpt.build("rep", s["work"])
+    md = rpt.markdown(rep)
+    assert md.startswith("# Phase 9 scenario rep") and "the Home Credit data has no dates" in md        # C1
+    assert rep["volume"]["decisions"] == 80 and rep["d187_summary"] == "not judged (plumbing)"
+    assert len(rep["timeline"]) == 2 and rep["fairness"]["age_band"]["true"] is not None
+    p = rpt.write(rep, tmp_path)
+    assert p.exists() and json.loads((tmp_path / "monitoring_rep.json").read_text())["volume"]["decisions"] == 80

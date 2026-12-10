@@ -184,10 +184,74 @@ class HalfB:
         return self.halves["TARGET"].reindex(ids).to_numpy().astype("int64")
 
 
+class ApplicationTest:
+    """Kaggle's unlabelled application_test (S1; D41): raw records from data/interim, the audit block as `make batch`
+    builds it (`serve.batch.monitoring_columns`). No outcomes, so no reviews and no M7-M9."""
+
+    name = "application_test"
+
+    def __init__(self, schema: dict):
+        from credit_risk.paths import INTERIM
+        self.schema = schema
+        app = pd.read_parquet(INTERIM / "application_test.parquet", columns=["SK_ID_CURR"])
+        self.pool = np.sort(app["SK_ID_CURR"].to_numpy().astype("int64"))
+
+    def check(self, ids) -> None:
+        bad = np.setdiff1d(np.asarray(ids, dtype="int64"), self.pool)
+        if len(bad):
+            raise SystemExit(f"{len(bad)} applicant(s) outside application_test, e.g. {bad[:3].tolist()}: S1 reads "
+                             "Kaggle's unlabelled applications only (D176, D41)")
+
+    def objects(self, ids) -> dict[int, dict]:
+        from credit_risk.paths import INTERIM
+        from credit_risk.serve.records import read_interim
+        from credit_risk.serve.schema import from_tables
+        u = sorted({int(i) for i in ids})
+        T = read_interim(INTERIM, u, self.schema, application_table="application_test")
+        return dict(zip(u, from_tables(T, u), strict=True))
+
+    def audit(self, ids) -> dict[int, dict]:
+        from credit_risk.paths import INTERIM
+        from credit_risk.serve.batch import monitoring_columns
+        u = sorted({int(i) for i in ids})
+        bureau = pd.read_parquet(INTERIM / "bureau.parquet", columns=["SK_ID_CURR"])
+        a = monitoring_columns(INTERIM, "application_test", u, bureau).reindex(u)    # indexed by SK_ID_CURR
+        return {int(i): {"gender": g if g in ("F", "M") else None, "age_band": b if isinstance(b, str) else None}
+                for i, g, b in zip(a.index, a["gender"], a["age_band"], strict=True)}
+
+    def targets(self, applicant_ids) -> np.ndarray:
+        raise SystemExit("application_test has no outcomes (S1): no targets, no reviews, no M7-M9")
+
+
 def make_source(sc: scn.Scenario, schema: dict):
     if sc.source == "half_b":
         return HalfB(schema)
-    raise SystemExit(f"source {sc.source!r} comes in step 6")
+    if sc.source == "application_test":
+        return ApplicationTest(schema)
+    raise SystemExit(f"unknown source {sc.source!r}")
+
+
+# ------------------------------------------------------------------------------------------------ code state (6b)
+GUARDED = ("src/credit_risk/monitor", "configs", "tests")
+
+
+def code_state() -> dict:
+    """The commit the harness runs from, and whether the guarded paths differ from it (D221)."""
+    import subprocess
+    def git(*args):
+        return subprocess.run(["git", "--no-optional-locks", *args], capture_output=True, text=True, check=True).stdout
+    return {"commit": git("rev-parse", "HEAD").strip(), "dirty": git("status", "--porcelain", "--", *GUARDED).strip() != ""}
+
+
+def require_commit(expected: str) -> dict:
+    """Refuse to run unless HEAD is `expected` (the owner's 6a commit, the pre-registration) and the guarded paths
+    are clean (D221)."""
+    st = code_state()
+    if not st["commit"].startswith(expected) or len(expected) < 7:
+        raise SystemExit(f"HEAD is {st['commit'][:12]}, not the pre-registered commit {expected}: refusing to run (D221)")
+    if st["dirty"]:
+        raise SystemExit(f"{', '.join(GUARDED)} differ from {expected}: refusing to run (D221)")
+    return st
 
 
 # ------------------------------------------------------------------------------------------------------ log state
@@ -262,15 +326,22 @@ def check_forms(out: Path, scenario: str) -> Counter:
 
 # ---------------------------------------------------------------------------------------------------------- score
 def score(sc: scn.Scenario, src, out: Path, client_cm, until_week: int | None = None, time_budget: float = 0,
-          max_requests: int | None = None) -> bool:
+          max_requests: int | None = None, code: dict | None = None) -> bool:
     """Send the scenario's weeks. `client_cm()` opens a client (in-process: writing into out/). Returns True when
     every planned request of weeks 1..until_week is logged or rejected."""
     out.mkdir(parents=True, exist_ok=True)
     last = min(until_week or sc.weeks, sc.weeks)
     meta = {"scenario": sc.describe(), "per_request": PER_REQUEST}
     mp = out / META
-    if mp.exists() and json.loads(mp.read_text())["scenario"] != meta["scenario"]:
-        raise SystemExit(f"{out} holds another run of {sc.name} (different settings); use another --out")
+    if mp.exists():
+        old = json.loads(mp.read_text())
+        if old["scenario"] != meta["scenario"]:
+            raise SystemExit(f"{out} holds another run of {sc.name} (different settings); use another --out")
+        if code is not None and old.get("code", {}).get("commit") not in (None, code["commit"]):
+            raise SystemExit(f"{out} was started from commit {old['code']['commit'][:12]}, not {code['commit'][:12]}")
+        meta = old | meta
+    if code is not None:
+        meta["code"] = code
     mp.write_text(json.dumps(meta, indent=1) + "\n")
     plans = json.loads((out / PLAN).read_text()) if (out / PLAN).exists() else {}
     done = check_forms(out, sc.name)
@@ -423,8 +494,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--until-week", type=int, default=None)
     ap.add_argument("--time-budget", type=float, default=0)
     ap.add_argument("--max-requests", type=int, default=None, help="stop after this many requests (resume test)")
+    ap.add_argument("--require-commit", default=None,
+                    help="refuse to run unless HEAD is this commit and the monitor code, configs and tests are clean "
+                         "(step 6b: the owner's pre-registration commit, D221); recorded in replay.json")
     a = ap.parse_args(argv)
     sc = scn.get(a.scenario)
+    code = require_commit(a.require_commit) if a.require_commit else None
     out = a.out or ROOT / sc.name
     schema, policy = _bundle_policy(a.settings)
     src = make_source(sc, schema)
@@ -436,14 +511,20 @@ def main(argv: list[str] | None = None) -> None:
 
     t0 = time.time()
     if a.phase in ("score", "all"):
-        if not score(sc, src, out, client_cm, a.until_week, a.time_budget, a.max_requests):
+        if not score(sc, src, out, client_cm, a.until_week, a.time_budget, a.max_requests, code):
             return
         if not a.until_week or a.until_week >= sc.weeks:
             write_targets(sc, src, out)
             if not a.url:
                 checkpoint(out / SQLITE)
         _err(f"{out}: scored ({time.time() - t0:.0f} s)")
-    if a.phase in ("review", "all"):
+    if a.phase in ("review", "all") and not sc.has_outcomes:
+        _err(f"{sc.name} has no outcomes: no review phase")
+    elif a.phase in ("review", "all"):
+        if code is not None:
+            meta = json.loads((out / META).read_text())
+            if meta.get("code", {}).get("commit") != code["commit"]:
+                raise SystemExit(f"{out} was scored from another commit than {code['commit'][:12]}")
         res = [review(sc, out, v, client_cm, policy, time_budget=a.time_budget) for v in (a.variant or [DEFAULT_VARIANT])]
         if not a.url:
             for r in res:

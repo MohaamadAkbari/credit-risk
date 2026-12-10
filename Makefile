@@ -161,6 +161,9 @@ monitor:  ## Phase 9: M1-M9 statistics of a decision log, no thresholds -> data/
 monitor-replay:  ## Phase 9: a scenario through the service, then simulated reviewers (ADR 0014 step 5; SCENARIO=smoke, ARGS="--time-budget 150")
 	$(PY) -m credit_risk.monitor.replay $(SCENARIO) $(ARGS)
 
+monitor-report:  ## Phase 9: one scenario's report from its stored log and monitor outputs (ADR 0014 step 6; SCENARIO=S0)
+	$(PY) -m credit_risk.monitor.report $(SCENARIO) $(ARGS)
+
 monitor-thresholds:  ## Phase 9: null distributions on half A, thresholds, validation -> configs/monitoring.yaml, reports/monitoring_thresholds.md (ADR 0014 step 4; resumable, ARGS="--time-budget 150"; about 25 minutes)
 	$(PY) -m credit_risk.monitor.thresholds $(ARGS)
 
