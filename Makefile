@@ -155,17 +155,20 @@ monitor-halves:  ## Phase 9: validation halves A and B over persons -> data/mode
 monitor-reference:  ## Phase 9: half A through the API into a log, then the reference profile -> configs/monitoring_reference.json, reports/monitoring_reference.md (D179, D180; resumable, ARGS="--time-budget 150")
 	$(PY) -m credit_risk.monitor.reference $(ARGS)
 
-monitor:  ## Phase 9: M1-M9 statistics of a decision log, no thresholds -> data/models/phase9/<name>/ (ADR 0014 step 3; ARGS="--log ... --name ... [--pseudo-weeks 11] [--outcomes split]")
+monitor:  ## Phase 9: M1-M9 statistics of a decision log and its alerts -> data/models/phase9/<name>/ (ADR 0014 steps 3-6c; ARGS="--log ... --name ... [--outcomes scenario] [--config v1|v2]")
 	$(PY) -m credit_risk.monitor.run $(ARGS)
 
 monitor-replay:  ## Phase 9: a scenario through the service, then simulated reviewers (ADR 0014 step 5; SCENARIO=smoke, ARGS="--time-budget 150")
 	$(PY) -m credit_risk.monitor.replay $(SCENARIO) $(ARGS)
 
-monitor-report:  ## Phase 9: one scenario's report from its stored log and monitor outputs (ADR 0014 step 6; SCENARIO=S0)
+monitor-report:  ## Phase 9: one scenario's report from its stored log and monitor outputs (ADR 0014 step 6; SCENARIO=S0; ARGS="--version v2" for the second reading, D234)
 	$(PY) -m credit_risk.monitor.report $(SCENARIO) $(ARGS)
 
 monitor-thresholds:  ## Phase 9: null distributions on half A, thresholds, validation -> configs/monitoring.yaml, reports/monitoring_thresholds.md (ADR 0014 step 4; resumable, ARGS="--time-budget 150"; about 25 minutes)
 	$(PY) -m credit_risk.monitor.thresholds $(ARGS)
+
+monitor-thresholds-v2:  ## Phase 9: three-level nulls on half A, thresholds v2 -> configs/monitoring_v2.yaml, reports/monitoring_thresholds_v2.md (ADR 0014 step 6c, D232; resumable, ARGS="--worker 0 --workers 4 --time-budget 150"; about 21 minutes of compute)
+	$(PY) -m credit_risk.monitor.thresholds_v2 $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

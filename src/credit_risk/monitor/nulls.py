@@ -9,6 +9,11 @@ statistics are bincounts over those rows: no log is re-read and no request is re
 A null series copies how a scenario is built (D191, two-level): a pool the size of half B drawn from half A with
 replacement, then 26 weeks of 2,000 drawn from the pool, compared with half A's reference. The one-level null (weeks
 straight from half A) is kept only to show the difference. Outcomes on the central schedule (D178) give M7's null.
+
+Thresholds v2 (D232, three-level): first A*, half A's size drawn from half A with replacement (the population as half
+A might have been), then the pool from A*, then the weeks; still compared with half A's fixed reference. The two-level
+null left out half A's own sampling noise, so it was too narrow on slow, small-count statistics (`docs/39`). M8's
+draws of c follow the same A* (D201): `c_of` on each series' A*.
 """
 from __future__ import annotations
 
@@ -102,13 +107,34 @@ def counts_for(c: Codes, idx: np.ndarray) -> mon.Agg:
 
 
 def series_rows(rng: np.random.Generator, n_a: int, pool_size: int, two_level: bool = True,
-                weeks: int = WEEKS, per_week: int = PER_WEEK) -> np.ndarray:
+                weeks: int = WEEKS, per_week: int = PER_WEEK, levels: int | None = None) -> np.ndarray:
     """Row indices (weeks x per_week) of one null series: weeks drawn from a pool drawn from half A (D191), or
-    straight from half A (one-level)."""
+    straight from half A (one-level), or (levels=3, D232) from a pool drawn from A*, itself drawn from half A."""
+    if levels == 3:
+        return three_level_rows(rng, n_a, pool_size, weeks, per_week)[1]
     if two_level:
         pool = rng.integers(0, n_a, pool_size)
         return pool[rng.integers(0, pool_size, (weeks, per_week))]
     return rng.integers(0, n_a, (weeks, per_week))
+
+
+def three_level_rows(rng: np.random.Generator, n_a: int, pool_size: int, weeks: int = WEEKS,
+                     per_week: int = PER_WEEK) -> tuple[np.ndarray, np.ndarray]:
+    """(A*, row indices weeks x per_week) of one three-level null series (D232)."""
+    a_star = rng.integers(0, n_a, n_a)
+    pool = a_star[rng.integers(0, n_a, pool_size)]
+    return a_star, pool[rng.integers(0, pool_size, (weeks, per_week))]
+
+
+def c_of(c: Codes, rows: np.ndarray) -> dict[str, float]:
+    """The calibration factor per review route (observed over predicted defaults among reviewed files) of a set of
+    half-A rows: on an A*, one draw of c that follows the series (D201, D232)."""
+    out = {}
+    for j, route in enumerate(mon.ROUTES):
+        m = (c.decision[rows] == 1) & (c.route[rows] == j)
+        if m.any():
+            out[route] = float(c.target[rows][m].sum() / c.pd[rows][m].sum())
+    return out
 
 
 def m7_for(c: Codes, idx: np.ndarray, rng: np.random.Generator, eval_weeks: list[int], schedule: str = "central"):
@@ -141,11 +167,20 @@ def c_draws(c: Codes, rng: np.random.Generator, n_draws: int, pool_size: int | N
 
 
 def catch_halfwidth(c: Codes, rng: np.random.Generator, n_files: int, c_band: np.ndarray, e: float = 0.3,
-                    reps: int = 2000) -> float:
-    """95% half-width of ê from n_files reviewed band files (D193): files resampled from half A's band, reviewers
-    catching a defaulter with probability e x s (D123), no false declines, outcomes final, one draw of c each."""
-    band = np.flatnonzero((c.decision == 1) & (c.route == mon.ROUTES.index("band")))
-    pick = band[rng.integers(0, len(band), (reps, n_files))]
+                    reps: int = 2000, three_level: bool = False) -> float:
+    """95% half-width of ê from n_files reviewed band files (D193): files resampled from half A's band (or, with
+    three_level, from the band of an A* drawn per replicate, D232), reviewers catching a defaulter with probability
+    e x s (D123), no false declines, outcomes final, one draw of c each."""
+    is_band = (c.decision == 1) & (c.route == mon.ROUTES.index("band"))
+    band = np.flatnonzero(is_band)
+    if three_level:                         # D232: the files come from A*, itself drawn from half A
+        pick = np.empty((reps, n_files), dtype="int64")
+        for i in range(reps):
+            a_star = rng.integers(0, c.n, c.n)
+            b = a_star[is_band[a_star]]
+            pick[i] = b[rng.integers(0, len(b), n_files)]
+    else:
+        pick = band[rng.integers(0, len(band), (reps, n_files))]
     p, s, y = c.pd[pick], c.s[pick], c.target[pick] == 1
     caught = y & (rng.random(pick.shape) < e * s)
     seen = (y & ~caught).sum(axis=1)

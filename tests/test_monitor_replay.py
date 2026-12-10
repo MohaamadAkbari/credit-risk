@@ -389,3 +389,32 @@ def test_the_scenario_report_builds_from_stored_outputs(synthetic, tmp_path):
     assert len(rep["timeline"]) == 2 and rep["fairness"]["age_band"]["true"] is not None
     p = rpt.write(rep, tmp_path)
     assert p.exists() and json.loads((tmp_path / "monitoring_rep.json").read_text())["volume"]["decisions"] == 80
+    v2 = out / "v2"                                           # the second reading's outputs beside the record (D234)
+    v2.mkdir()
+    for f in ("statistics.parquet", "alerts.parquet"):
+        (v2 / f).write_bytes((out / f).read_bytes())
+    rep2 = rpt.build("rep", s["work"], "v2")
+    md2 = rpt.markdown(rep2)
+    assert md2.startswith("# Phase 9 scenario rep, second reading") and "Post hoc, not a test" in md2
+    assert rep2["post_hoc"] and rpt.write(rep2, tmp_path).name == "monitoring_rep_v2.md"
+    assert (tmp_path / "monitoring_rep.md").read_text() == md                      # the record's file is untouched
+
+
+def test_a_torn_review_is_refused(synthetic):
+    """D229: a review in SQLite whose JSON line is missing is refused, by the check and by the next run."""
+    s = synthetic
+    sc = scn.Scenario("tornrev", "half_b", seed=14, weeks=2, per_week=50, singles=5)
+    out = s["work"] / "tornrev"
+    assert rp.score(sc, s["source"], out, s["cm"](out))
+    rp.write_targets(sc, s["source"], out, s["spec"])
+    res = rp.review(sc, out, rp.DEFAULT_VARIANT, s["cm"](out), s["policy"], s["spec"])
+    assert res["complete"] and rp.check_reviews(out) == res["reviews_planned"] > 0
+    lines = (out / rp.JSONL).read_text().splitlines()
+    k = max(i for i, x in enumerate(lines) if x.startswith('{"type":"review"'))
+    (out / rp.JSONL).write_text("\n".join(lines[:k] + lines[k + 1:]) + "\n")           # one review line lost
+    with pytest.raises(SystemExit, match="review\\(s\\) differ.*rerun the scenario"):
+        rp.check_reviews(out)
+    with pytest.raises(SystemExit, match="review\\(s\\) differ"):
+        rp.check_forms(out, sc.name)
+    with pytest.raises(SystemExit, match="review\\(s\\) differ"):
+        rp.review(sc, out, rp.DEFAULT_VARIANT, s["cm"](out), s["policy"], s["spec"])

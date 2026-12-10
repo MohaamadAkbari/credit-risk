@@ -13,8 +13,9 @@
               --statistics-only skips that check and every threshold (for a log of another bundle, e.g. in CI)
 
 Outputs: data/models/phase9/<name>/statistics.parquet (M1-M6) and performance.parquet (M7-M9); with the frozen
-configs/monitoring.yaml (refused if its fingerprint does not match), alerts.parquet and episodes.parquet; a summary on
-standard error.
+config (refused if its fingerprint does not match), alerts.parquet and episodes.parquet; a summary on standard error.
+--config v1 (default: configs/monitoring.yaml, the record) or v2 (configs/monitoring_v2.yaml: the three-level null,
+D232, and M8 on matured cohorts, D233) or a path. The second reading writes to <scenario>/v2 (D234).
 
 Usage: python -m credit_risk.monitor.run --log data/models/phase9/reference/decisions.sqlite --name smoke
            --pseudo-weeks 11 --outcomes split
@@ -38,6 +39,7 @@ from credit_risk.monitor import performance as perf
 OUT = Path("data/models/phase9")
 PROFILE = Path("configs/monitoring_reference.json")
 POLICY = Path("data/models/phase8/bundle/policy.json")
+CONFIGS = {"v1": al.CONFIG, "v2": Path("configs/monitoring_v2.yaml")}
 
 
 def pseudo_weeks(decisions: pd.DataFrame, n: int) -> pd.Series:
@@ -114,6 +116,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="the bundle's features.json (which logged inputs are text)")
     ap.add_argument("--statistics-only", action="store_true",
                     help="no model-version check against the reference and no thresholds (a log of another bundle)")
+    ap.add_argument("--config", default="v1",
+                    help="frozen thresholds: v1 (the record, default), v2 (D232, D233) or a path")
     a = ap.parse_args(argv)
     profile = json.loads(a.profile.read_text())
     spec = mlog.feature_spec(features_json=a.features_json)
@@ -133,7 +137,10 @@ def main(argv: list[str] | None = None) -> None:
         rejected = rejected_per_week(a.log.parent)
     stats = mon.weekly(L, profile, week, rejected)
     stats.to_parquet(out / "statistics.parquet", index=False)
-    cfg = al.load_config() if al.CONFIG.exists() and not a.statistics_only else None   # refuses a mismatch (D184)
+    cfg_path = CONFIGS.get(a.config, Path(a.config))
+    if a.config != "v1" and not cfg_path.exists():
+        raise SystemExit(f"no config {cfg_path}")
+    cfg = al.load_config(cfg_path) if cfg_path.exists() and not a.statistics_only else None   # refuses a mismatch
     ptab = None
     if a.outcomes != "none":
         policy = json.loads(POLICY.read_text())
@@ -141,7 +148,8 @@ def main(argv: list[str] | None = None) -> None:
         o = oc.simulate(L.decisions, week, target, L.reviews, a.schedule, a.seed, outcome_seed_name(L, a))
         c = {k: v["c"] for k, v in profile.get("review_calibration", {}).items()}
         draws = cfg["m8"]["c_draws"] if cfg else None
-        ptab = perf.performance(L, week, o, policy, assumed=a.assumed, c=c, c_draws=draws)
+        matured = bool(cfg.get("m8", {}).get("matured_only", False)) if cfg else False     # D233: v2 only
+        ptab = perf.performance(L, week, o, policy, assumed=a.assumed, c=c, c_draws=draws, m8_matured_only=matured)
         ptab.to_parquet(out / "performance.parquet", index=False)
     if cfg is not None:
         alerts = al.evaluate(stats, cfg)

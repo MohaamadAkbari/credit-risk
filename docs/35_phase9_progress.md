@@ -1,6 +1,6 @@
 # P01 Credit Default Risk — Phase 9 progress (engineer)
 
-*Plan: ADR 0014 as amended (D176–D195). Reviews: `docs/33`, `docs/34`. Branch `feature/phase9-monitoring`.*
+*Plan: ADR 0014 as amended (D176–D195, D207–D237). Reviews: `docs/33`, `docs/34`, `docs/36`–`docs/39`. Branch `feature/phase9-monitoring`.*
 
 ## Step 2 — halves, log reader, reference (9 December 2026)
 
@@ -468,3 +468,125 @@ configs are unchanged.
 ### Next
 
 The manager's review of step 6. Step 7 (runbook and incident) is not started.
+
+## Step 6c — corrections and the second reading (10 December 2026)
+
+**Done when (`docs/39`):** torn reviews are refused and every stored log passes; M8 never alerts on an immature cohort
+(test) and the v1 reading still rebuilds unchanged; `configs/monitoring_v2.yaml` frozen with its validation report,
+fitted on half A only; every scenario has its second reading next to the unchanged record; `make test`, `make lint`
+and `make check-reports` green. **Met.** Reports: [`reports/monitoring_thresholds_v2.md`](../reports/monitoring_thresholds_v2.md)
+and `reports/monitoring_S0_v2.md` … `monitoring_S4_v2.md`.
+
+**The record is unchanged.** `configs/monitoring.yaml` (fingerprint `7053dd9a…`), the v1 monitor outputs and the six
+step 6 reports are byte-identical (`git diff` empty; `check-reports` reproduces them). Rerunning `make monitor` on S0
+under v1 with the new code gives identical statistics, performance, alerts and episodes. No scenario was rescored.
+
+### What changed
+
+| Piece | Change |
+| --- | --- |
+| `monitor/replay.py` (D229) | `check_reviews` compares every review (decision id and outcome) between SQLite and the JSON lines and refuses a difference, with the recovery instruction (move the folder aside and rerun the scenario). `check_forms` now calls it, and the review phase checks the log before and after posting |
+| `monitor/performance.py`, `run.py` (D233) | `performance(..., m8_matured_only=True)` counts only reviewed files of cohorts at least 52 weeks old; an earlier evaluation writes `matured_files` 0 and nothing else, so M8 cannot alert on it. Switched on by `m8.matured_only` in the v2 config; v1 does not have it, so the record's path is unchanged. `make monitor` gains `--config v1\|v2\|<path>` (default v1) |
+| `monitor/nulls.py` (D232) | `three_level_rows`: A* (half A's 23,064 rows, drawn with replacement), then the half-B-sized pool from A*, then the weeks. `series_rows(levels=3)` uses it; the two- and one-level draws are unchanged (test). `c_of`: the calibration factor per review route of a set of rows, used on each series' A*. `catch_halfwidth(three_level=True)` draws the files from the band of an A* per replicate |
+| `monitor/thresholds_v2.py` (new; `make monitor-thresholds-v2`) | Step 4's procedure from `monitor/thresholds.py` (the same `fit_weekly`, `fit_monthly`, `validate`, `family_shares`, budget, floors, calibration weeks) on three-level nulls in `data/models/phase9/nulls_v2/` (598 MB): fit 10,000, validation 5,000, one-level 2,000, new seeds 1100 / 2100 / 3100. Chunks are written whole by rename, so four workers shared the work (21 minutes of compute, about 8 minutes of wall time). Writes `configs/monitoring_v2.yaml` (fingerprint `559a1ada…`) and `reports/monitoring_thresholds_v2.md/.json` |
+| `monitor/report.py` (D234) | `--version v2` reads `<scenario>/v2`, `<scenario>/v2/slow` and `S0/<variant>/v2`. The committed rules (`monitor/expected.py`, unchanged since `4a8b44d`) are applied by mapping their folders (`second_reading`), not by changing them. It writes `reports/monitoring_<S>_v2.md/.json`, labelled post hoc, with the record's result and what changed beside each row. The v1 files are untouched, so the second reading has its own files |
+| `scripts/check_reports.py`, `Makefile` | `monitoring_thresholds_v2` and `monitoring_S0_v2` … `S4_v2` in `make check-reports`; `make monitor-thresholds-v2` |
+| Tests | Torn review refused by the check, by `check_forms` and by the review phase; M8 alerts on an immature cohort under v1 but not under D233, and can alert once matured, with M7 and M9 unchanged; the three-level draw (A* first, v1's draws unchanged, wider by the expected factor on a mean); `c_of` by hand; the v2 config's fingerprint, settings shared with v1, and validation; the second reading's folder mapping and comparison lines; the v2 report builds beside the v1 one without touching it |
+
+### D229 on the stored logs
+
+Every stored log passes: S0 (2,580 reviews), its variants e0-f0, e0.6-f0 and e0.3-f0.1 (2,580 each), S1 (none), S2
+(2,673), S3 (2,627), S4 (2,564), smoke and smoke/e0-f0 (205 each), requests included. The two torn S2 runs kept in
+`_checks/S2_torn` and `_checks/S2_torn2` are refused, each on its one missing review line.
+
+### Thresholds v2: what the third level does
+
+Spreads over null weeks 13–26:
+
+| Statistic | One-level SD | Two-level SD (v1) | Three-level SD (v2) | v2 / v1 |
+| --- | --- | --- | --- | --- |
+| 13-week estimated age ratio | 0.0117 | 0.0171 | 0.0211 | 1.23 |
+| 4-week decline share | 0.0033 | 0.0038 | 0.0043 | 1.13 |
+| PSI of PD | 0.0021 | 0.0023 | 0.0025 | 1.07 |
+
+M7's observed over expected, auto-approved files, null series only:
+
+| Segment | Evaluation | SD v1 | SD v2 | v2 / v1 | Alert level (lower bound) v1 → v2 |
+| --- | --- | --- | --- | --- | --- |
+| Thin-file | 9 / 25 / 53 | 0.179 / 0.098 / 0.088 | 0.194 / 0.124 / 0.115 | 1.08 / 1.26 / 1.31 | 1.040 → 1.078 / 1.036 → 1.112 / 1.046 → 1.123 |
+| Men | 9 / 25 / 53 | 0.134 / 0.074 / 0.066 | 0.144 / 0.090 / 0.084 | 1.07 / 1.21 / 1.27 | 1.182 → 1.209 / 1.194 → 1.230 / 1.196 → 1.237 |
+| Under-25s | 9 / 25 / 53 | 0.316 / 0.171 / 0.153 | 0.342 / 0.216 / 0.203 | 1.08 / 1.26 / 1.33 | 1.064 → 1.108 / 1.079 → 1.198 / 1.086 → 1.227 |
+
+The widening is largest where `docs/39` said it would be: slow, small-count statistics late in the run. It is about
+1.2–1.3, not the √2 of the manager's back-of-envelope check, because the weeks' own noise is common to both nulls. The
+common rank levels barely move (alert 0.998843 against 0.998821); each statistic's null quantile widens. One level now
+sits below a fixed limit: the 13-week age ratio's budget alert is at 0.7437, under the 0.75 floor (v1: 0.7573), so
+the floor (D98) fires first.
+
+**Validation on fresh three-level series** (never used to set a level), with v1's levels applied to the same series:
+
+| Check | v2 | v1's levels |
+| --- | --- | --- |
+| Weeks with any alert, weeks 13–26 | 5.59% | 11.13% |
+| Weeks with any warning, weeks 13–26 | 24.10% | 36.30% |
+| False-alert episodes per 13 weeks, weekly monitors | 0.64 | 1.04 |
+| False alerts per 13 weeks, all monitors (D175: at most 1) | **0.86** | **1.74** |
+| M7: evaluations with any alert, mean / worst | 6.96% / 7.74% | 21.78% / 25.36% |
+
+So under the null that includes half A's noise, v1 would have spent its quarterly budget almost twice over, M7 three
+times over. Every budget family alerts above the 0.05% floor (M2 2.76% of null weeks, M3 2.18%, the rest 0.09–0.28%).
+
+**D193 under v2.** The band's *c* draws (each the *c* of one fit series' A*) have the same 95% range as v1's (1.035 to
+1.337, against 1.035 to 1.333). The half-width of ê with files drawn from an A* per replicate does not reach 0.15 at any
+size in the grid: 0.181 at 1,200 files, 0.164 at 3,000 (v1: 0.150 and 0.124). The two figures answer different
+questions. v2 copies a scenario on half B, whose roughly 1,000 band files are reused many times, so their own make-up
+adds spread that more files cannot remove. v1 copies fresh applicants, as in production. D187 #7's 1,200 files stays
+the production figure (D241); it is not edited.
+
+### The second reading, row by row
+
+Post hoc, not a test (D234): S0 motivated v2, so S0 cannot test it. Under v2 the monitors were run on every stored log
+and the slow schedules, without rescoring (about 7 s and 1.8 GB each, one at a time).
+
+| Row | Scenario | Record (v1) | Second reading (v2) | What changed |
+| --- | --- | --- | --- | --- |
+| 1 | S0 | **FAIL** | **FAIL** | Weekly episodes 2 → 1. M7 alerts 9 → 2 (thin-file at evaluation 5, men at 13). The decline cap (fixed) still fires in weeks 16–18: a true reading (D235), which the committed rule counts as a failure |
+| 2 | S1 | **FAIL** | **FAIL** | M3 week-1 alerts 15 → 14 of 20 (BUR_ACTIVE_DEBT_RATIO drops out). Still no M4 alert in week 1 and no decline-change alert; the age floor (fixed) is crossed in 4 weeks, as before |
+| 3 | S2 | **FAIL** | **FAIL** | Nothing: the premise was wrong, and thresholds cannot change that |
+| 4 | S3 | **FAIL** | **FAIL** | Nothing: M2 still alerts in week 9 on the bureau inputs; reviews still fall |
+| 5 | S4 | **FAIL** | **FAIL** | Overall M7 first alert 17 → 21. The segment is still caught at evaluation 13 (the rule allows the evaluations of weeks 17–25). Weekly episodes S4 5 → 4 against S0 2 → 1 (the rule allows S0 + 2): S4's are all M2 missing-rate changes, each just over its level |
+| 6 | S0, S2, S3, S4 | **FAIL** 3 of 4 | **FAIL** 3 of 4 | Nothing: no threshold is involved |
+| 7 | S0 | **FAIL** | **pass** | The one M8 alert (e0-f0, evaluation 5) is gone: that evaluation is now "not matured". Coverage and the D213 reading hold; intervals barely move (e0-f0: ê 0.099, [−0.078, 0.242]) |
+| 8 | all | open | open | Step 8 |
+
+**Second reading: 2 of 11 pass, 8 fail, 1 open** (record: 1 of 11). v2 removes most of what `docs/39` called defects
+(false M7 alerts, the M8 artefact). It changes none of the wrong predictions, as it should not.
+
+### Row 6 in context (finding 9; report only)
+
+A bootstrap over each scenario log's applicants (about 20,700 in S0, each with all its rows; 2,000 replicates):
+
+| Scenario | Estimated minus true | SD of the difference | 95% range |
+| --- | --- | --- | --- |
+| S0 | +0.0162 | 0.0087 | −0.0005 to +0.0339 |
+| S2 | +0.0146 | 0.0093 | −0.0031 to +0.0328 |
+| S3 | +0.0058 | 0.0087 | −0.0116 to +0.0223 |
+| S4 | +0.0100 | 0.0087 | −0.0066 to +0.0266 |
+
+In S0 the true ratio itself has an SD of 0.018 and the estimate 0.016. D187 #6's tolerance of 0.01 is about 1.1 SD of
+the difference, so even an unbiased estimator would fail it about a quarter of the time. All four differences are
+positive, though, and S0's is 1.9 SD: on half B the estimator also reads high (half B's under-25s default more than
+their PD says, O/E 1.25). The four scenarios share half B, so they are not four independent checks (D242).
+
+### Checks
+
+- `make lint`: all checks passed. Tests: 292 passed, 9 skipped; the lock-file test fails on the VM as before (needs
+  uv and every extra), so it was deselected there.
+- `check-reports`: `monitoring_reference`, `monitoring_thresholds`, `monitoring_S0`–`S4` reproduce unchanged;
+  `monitoring_thresholds_v2` and `monitoring_S0_v2`–`S4_v2` reproduce (about 2 minutes for the thirteen).
+- `configs/monitoring.yaml` and `configs/monitoring_reference.json` unchanged; nothing under `src/credit_risk/serve`,
+  `configs/phase7.yaml`, the bundle or the Dockerfile changed.
+
+### Next
+
+The manager's review of step 6c. Step 7 (runbook and incident, written against v2, D237) is not started.

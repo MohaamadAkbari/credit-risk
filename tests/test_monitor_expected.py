@@ -160,3 +160,34 @@ def test_row8_stays_open_until_the_owner_runs_step_8():
     other = pd.DataFrame({"model_version": ["cat_C-s42/policy-a524b440/bundle-000000000000"]}, index=["b"])
     assert ex.row8({"S0": run(d=d), "S1": run(d=other)}, None)["pass"] is False
     assert ex.summary([{"pass": True}, {"pass": False}, {"pass": None}]) == "1 of 3 pass, 1 fail, 1 open"
+
+
+# ------------------------------------------------------------------------------------- step 6c: the second reading
+def test_the_second_reading_maps_folders_not_rules(tmp_path):
+    """D234: under `report.second_reading`, the committed rules read <folder>/v2 (and <scenario>/v2/slow) with the
+    same log; outside it they read the record."""
+    from credit_risk.monitor import report as rpt
+    root = tmp_path
+    assert rpt.v2_folder(root / "S0", root) == root / "S0" / "v2"
+    assert rpt.v2_folder(root / "S0" / "e0-f0", root) == root / "S0" / "e0-f0" / "v2"
+    assert rpt.v2_folder(root / "S4" / "slow", root) == root / "S4" / "v2" / "slow"
+    for sub, n in (("S0", 1), ("S0/v2", 2)):
+        f = root / sub
+        f.mkdir(parents=True, exist_ok=True)
+        S([(w, "M4", "psi_pd", "", 1, 0.0) for w in range(1, n + 1)]).to_parquet(f / "statistics.parquet")
+        A().to_parquet(f / "alerts.parquet")
+    assert len(ex.Run.load(root / "S0").stats) == 1
+    with rpt.second_reading(root):
+        assert len(ex.Run.load(root / "S0").stats) == 2
+    assert len(ex.Run.load(root / "S0").stats) == 1                                    # restored
+
+
+def test_the_comparison_names_what_changed():
+    from credit_risk.monitor import report as rpt
+    a = {"row": 7, "scenario": "S0", "pass": False, "observed": {"m8_alerts": 1, "parts": {"x": True, "y": False}}}
+    b = {"row": 7, "scenario": "S0", "pass": True, "observed": {"m8_alerts": 0, "parts": {"x": True, "y": True}}}
+    c = {"row": 1, "scenario": "S0", "pass": False, "observed": {"episodes": 2, "keys": ["a", "b"]}}
+    d = {"row": 1, "scenario": "S0", "pass": False, "observed": {"episodes": 2, "keys": ["a"]}}
+    one, two = rpt.compare([a, c], [b, d])
+    assert "record **FAIL**, second reading **pass**" in one and "y **FAIL** → **pass**" in one
+    assert "m8_alerts 1 → 0" in one and "keys 2 → 1 items" in two and "episodes" not in two

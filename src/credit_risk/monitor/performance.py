@@ -12,7 +12,10 @@ what would be visible by then on the assumed schedule (D178).
                           f_hat = (reviewer declines - e_hat c sum PD s) / (N - c sum PD)
                       s = the policy's own risk scaling (`PolicyEconomics.catch` with catch rate 1, D123), v = share
                       visible, c = the route's calibration factor; with draws of c, percentile intervals over
-                      replicates that resample the files and take one draw each (D201)
+                      replicates that resample the files and take one draw each (D201). With `m8_matured_only`
+                      (D233, thresholds v2), only reviewed files of cohorts past the outcome horizon count; an
+                      evaluation without any reports `matured_files` 0 ("not matured") and nothing else, so M8 cannot
+                      alert on it. v1 (the record) reads every scored cohort
     M9  business KPI  matured cohorts: realised profit per 1,000 of principal applied for (`evaluate.profit`, review
                       cost on every reviewed file) against the expected profit at scoring (`policy.metrics`, the
                       planning economics). Reported only (D181)
@@ -151,10 +154,11 @@ def default_eval_weeks(cohorts, every: int = 4) -> list[int]:
 def performance(L: mlog.Log, week: pd.Series, outcomes: pd.DataFrame, policy: dict,
                 eval_weeks: list[int] | None = None, assumed: str = "central",
                 c: dict[str, float] | None = None, c_draws: dict[str, list] | None = None,
-                seed: int = 0) -> pd.DataFrame:
+                seed: int = 0, m8_matured_only: bool = False) -> pd.DataFrame:
     """M7-M9 at each evaluation week. `outcomes` from `outcomes.simulate`; `assumed`: the schedule the monitor uses
     to compute what should be visible (the simulation may use another, to test the assumption); `c`: the calibration
-    factor per review route (default 1); `c_draws`: draws of c per route, for M8's intervals (D201)."""
+    factor per review route (default 1); `c_draws`: draws of c per route, for M8's intervals (D201);
+    `m8_matured_only`: M8 on cohorts past the horizon only (D233)."""
     d = L.decisions
     wk = week.reindex(d.index).to_numpy(dtype="float64")
     o = outcomes.reindex(d.index)
@@ -193,6 +197,9 @@ def performance(L: mlog.Log, week: pd.Series, outcomes: pd.DataFrame, policy: di
             rows.append((int(t), "all", "M7", "files", "granted_matured", float(mature.sum())))
         for route in sorted(set(d["route"][is_rev & scored])):
             m = is_rev & scored & (d["route"] == route).to_numpy() & rv.notna().to_numpy()
+            if m8_matured_only:
+                m &= age >= sch.HORIZON_WEEKS
+                rows.append((int(t), "all", "M8", "matured_files", route, float(m.sum())))
             if not m.any():
                 continue
             files = pd.DataFrame({"pd": p[m], "s": s_all[m], "visible": vis[m], "default_seen": (seen & granted)[m],

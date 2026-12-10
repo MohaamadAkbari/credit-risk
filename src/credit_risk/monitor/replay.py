@@ -22,7 +22,8 @@ log, its reviews and `targets.parquet`.
 
 Resumable by request: a request already in the log (or in `rejected.jsonl`) is not sent again. The service writes a
 request's SQLite rows in one transaction and then its JSON lines; a run stopped between the two leaves the forms
-different, which is detected at the next start and refused (delete the scenario folder and run again). Use
+different, which is detected at the next start and refused (delete the scenario folder and run again); the same
+holds for reviews, compared line by line before and after the review phase (D229). Use
 `--time-budget` (seconds) to stop cleanly between requests.
 
 Sources: half B only so far (`application_test` is step 6). Any applicant outside the source is refused: half A, the
@@ -314,13 +315,50 @@ def checkpoint(sqlite: Path) -> None:
         c.close()
 
 
+def logged_reviews(sqlite: Path) -> dict[str, str]:
+    """decision_id -> outcome of every review in the SQLite form."""
+    if not sqlite.exists():
+        return {}
+    c = sqlite3.connect(f"file:{sqlite}?mode=ro", uri=True, timeout=30)
+    try:
+        return dict(c.execute("SELECT decision_id, outcome FROM reviews").fetchall())
+    finally:
+        c.close()
+
+
+def jsonl_reviews(jsonl: Path) -> dict[str, str]:
+    """decision_id -> outcome of every review line in the JSON-lines form (a repeated line counts as a difference)."""
+    out: dict[str, str] = {}
+    if jsonl.exists():
+        with open(jsonl) as fh:
+            for line in fh:
+                if line.startswith('{"type":"review"'):
+                    r = json.loads(line)
+                    out[r["decision_id"]] = "repeated" if r["decision_id"] in out else r["outcome"]
+    return out
+
+
+def check_reviews(out: Path) -> int:
+    """Number of reviews; refuses a log whose two forms hold different reviews (D229: a review written to SQLite
+    whose JSON line was never written, as when a run is killed between the service's two writes)."""
+    sq, js = logged_reviews(out / SQLITE), jsonl_reviews(out / JSONL)
+    torn = sorted(d for d in set(sq) | set(js) if sq.get(d) != js.get(d))
+    if torn:
+        raise SystemExit(f"{len(torn)} review(s) differ between {SQLITE} and {JSONL} in {out} (e.g. {torn[0]}): the "
+                         f"review phase was stopped between the service's two writes. The log cannot be repaired: "
+                         f"move {out} aside and rerun the scenario (scoring, then reviews) (D229).")
+    return len(sq)
+
+
 def check_forms(out: Path, scenario: str) -> Counter:
-    """Requests in the SQLite log; refuses a log whose JSON lines lack part of a request (an interrupted run)."""
+    """Requests in the SQLite log; refuses a log whose JSON lines lack part of a request or a review (an interrupted
+    run; D229 for reviews)."""
     sq, js = logged_requests(out / SQLITE, scenario), jsonl_requests(out / JSONL)
     torn = sorted(r for r in set(sq) | set(js) if sq.get(r, 0) != js.get(r, 0))
     if torn:
         raise SystemExit(f"{len(torn)} request(s) differ between {SQLITE} and {JSONL} (e.g. {torn[0]}): the run was "
                          f"stopped between the service's two writes. Delete {out} and run again.")
+    check_reviews(out)
     return sq
 
 
@@ -446,8 +484,10 @@ def review(sc: scn.Scenario, out: Path, variant: str, client_cm, policy: dict, s
     parse_variant(variant)
     vdir = out if variant == DEFAULT_VARIANT else out / variant
     before = files_sha256(out / SQLITE, out / JSONL)
+    check_reviews(out)
     if vdir != out and not (vdir / SQLITE).exists():
         copy_without_reviews(out, vdir)
+    check_reviews(vdir)
     targets = pd.read_parquet(out / TARGETS)["target"]
     L = mlog.read(vdir / SQLITE, spec)
     rv = reviewer_outcomes(sc, L, targets, policy, variant)
@@ -464,6 +504,7 @@ def review(sc: scn.Scenario, out: Path, variant: str, client_cm, policy: dict, s
             if resp.status_code != 200:
                 raise SystemExit(f"HTTP {resp.status_code} for review of {did}: {resp.text[:300]}")
             posted += 1
+    check_reviews(vdir)
     after = files_sha256(out / SQLITE, out / JSONL) if vdir != out else None
     res = {"variant": variant, "folder": str(vdir), "reviews_planned": int(len(rv)), "posted": posted,
            "complete": posted == len(todo), "declined": int((rv.outcome == "decline").sum()),

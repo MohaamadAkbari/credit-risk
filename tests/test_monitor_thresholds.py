@@ -186,3 +186,91 @@ def test_frozen_config_on_disk_matches_its_fingerprint_if_present():
     cfg = yaml.safe_load(p.read_text())
     assert al.fingerprint({k: v for k, v in cfg.items() if k != "fingerprint"}) == cfg["fingerprint"]
     assert json.loads((root / "configs/monitoring_reference.json").read_text())       # the reference it names exists
+
+
+# ------------------------------------------------------------------------------------------------- step 6c (v2)
+def _reviewed_band(n=3000, pd_=0.2, arrive=2.0):
+    """Reviewed band files scored in week 1, all granted (no reviewer declines), a share pd_ of defaulters whose
+    defaults all show by week `arrive`: early arrivals make an immature cohort look as if reviewers caught nobody."""
+    from test_monitor_stats import _perf_log
+
+    from credit_risk.monitor import log as mlog
+    from credit_risk.monitor import schedule as sch
+    d = _decisions(n, week=1, decision="review", route="band", pd_=pd_)
+    L0 = _perf_log(d)
+    L = mlog.Log(L0.decisions, L0.features, L0.contributions, pd.DataFrame({"outcome": "approve", "reviewer": "t",
+                                                                    "created_utc": ""}, index=d.index), "v")
+    k = int(n * pd_)
+    o = pd.DataFrame({"cohort": 1.0, "granted": True, "default": 0.0, "arrival_week": np.nan,
+                      "confirmed_week": 1 + sch.HORIZON_WEEKS}, index=d.index)
+    o.iloc[:k, [2, 3]] = [1.0, 1.0 + arrive]
+    return L, pd.Series(1, index=d.index), o
+
+
+def test_m8_never_alerts_on_an_immature_cohort_and_still_can_on_a_matured_one():
+    """D233: with matured_only, an evaluation before the horizon reports matured_files 0 and no estimate, so M8
+    cannot alert; after it, the same files can. v1 (the record) alerts on the immature evaluation."""
+    from credit_risk.monitor import performance as perf
+    L, week, o = _reviewed_band()
+    draws = {"band": [1.0] * 200}
+    cfg = _cfg()
+    v1 = perf.performance(L, week, o, POLICY, eval_weeks=[5, 60], c_draws=draws)
+    v2 = perf.performance(L, week, o, POLICY, eval_weeks=[5, 60], c_draws=draws, m8_matured_only=True)
+    a1, a2 = al.evaluate_monthly(v1, cfg), al.evaluate_monthly(v2, cfg)
+    assert 5 in set(a1[a1.monitor == "M8"].week)                                        # the step 6 artefact
+    m8 = v2[(v2.monitor == "M8") & (v2.key == "band")]
+    assert m8[m8.eval_week == 5].set_index("statistic").value.to_dict() == {"matured_files": 0.0}
+    assert set(a2[a2.monitor == "M8"].week) == {60}                                      # matured: it can alert
+    assert m8[(m8.eval_week == 60) & (m8.statistic == "matured_files")].value.item() == 3000
+    pd.testing.assert_frame_equal(v1[v1.monitor != "M8"].reset_index(drop=True),        # nothing else changes
+                                  v2[v2.monitor != "M8"].reset_index(drop=True))
+
+
+def test_three_level_rows_draw_a_star_first_and_keep_v1_draws():
+    rng = np.random.default_rng(3)
+    a_star, idx = nulls.three_level_rows(rng, 1000, 1200, weeks=4, per_week=50)
+    assert len(a_star) == 1000 and idx.shape == (4, 50) and set(idx.ravel()) <= set(a_star)
+    r1, r2 = np.random.default_rng(5), np.random.default_rng(5)
+    assert np.array_equal(nulls.series_rows(r1, 1000, 1200, levels=3, weeks=4, per_week=50),
+                          nulls.three_level_rows(r2, 1000, 1200, weeks=4, per_week=50)[1])
+    r1, r2 = np.random.default_rng(6), np.random.default_rng(6)                        # v1's draws are unchanged
+    pool = r2.integers(0, 1000, 1200)
+    assert np.array_equal(nulls.series_rows(r1, 1000, 1200, weeks=4, per_week=50),
+                          pool[r2.integers(0, 1200, (4, 50))])
+
+
+def test_the_three_level_null_is_wider_than_the_two_level_one():
+    """D232 on a mean: the spread of a week's mean around the reference sample's mean, with A's own noise counted."""
+    rng = np.random.default_rng(11)
+    x = rng.normal(size=2000)
+    def sd(levels):
+        g = np.random.default_rng(12)
+        return np.std([x[nulls.series_rows(g, len(x), len(x), levels=levels, two_level=levels == 2, weeks=1,
+                                           per_week=4000)].mean() - x.mean() for _ in range(1500)])
+    assert sd(3) / sd(2) == pytest.approx(np.sqrt(5 / 3), rel=0.1)          # var: 1/2000 + 1/2000 + 1/4000 vs 1/2000 + 1/4000
+
+
+def test_c_of_is_observed_over_predicted_per_route():
+    c = nulls.Codes(n=4, decision=np.array([1, 1, 1, 0]), route=np.array([1, 1, 2, 0]), top=None, top_levels=[],
+                    pd=np.array([0.2, 0.3, 0.5, 0.1]), pd_bin=None, pd_k=0, ooc=None, reasonless=None, fbin=None,
+                    feat_k=[], feat_names=[], groups={}, target=np.array([1, 0, 0, 1]), segs=[], s=None)
+    assert nulls.c_of(c, np.arange(4)) == {"band": pytest.approx(2.0), "missing_bureau_history": 0.0}
+    assert nulls.c_of(c, np.array([0, 0, 1])) == {"band": pytest.approx(2 / 0.7)}
+
+
+def test_v2_config_is_frozen_on_half_a_and_leaves_v1_alone():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    p1, p2 = root / "configs/monitoring.yaml", root / "configs/monitoring_v2.yaml"
+    if not p2.exists():
+        pytest.skip("no configs/monitoring_v2.yaml")
+    c1, c2 = yaml.safe_load(p1.read_text()), yaml.safe_load(p2.read_text())
+    assert c1["fingerprint"].startswith("7053dd9a") and "matured_only" not in c1["m8"]            # the record
+    body = {k: v for k, v in c2.items() if k != "fingerprint"}
+    assert al.fingerprint(body) == c2["fingerprint"] and c2["version"] == "v2"
+    assert c2["null"]["levels"] == 3 and c2["m8"]["matured_only"] is True
+    assert c2["reference_sha256"] == c1["reference_sha256"]                         # half A's reference, as v1
+    assert c2["budget"] == c1["budget"] and c2["fixed"] == c1["fixed"]               # step 4's settings, unchanged
+    assert c2["null"]["calibration_weeks"] == c1["null"]["calibration_weeks"]
+    v = c2["validation"]
+    assert v["false_alerts_per_13_weeks_all_monitors"] <= 1.0 and 0.04 < v["alert_week_share"]["weeks_13_26"] < 0.08

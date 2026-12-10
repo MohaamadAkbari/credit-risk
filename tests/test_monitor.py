@@ -199,7 +199,7 @@ def test_monitoring_is_never_in_the_service_or_its_image():
     served = [*(root / "src/credit_risk/serve").glob("*.py"), *(root / "app").rglob("*.py")]   # service and page
     for f in served:
         assert not re.search(r"^\s*(from|import)\s+credit_risk\.monitor", f.read_text(), re.M), f.name
-    for m in ("replay", "scenarios", "client", "selfcheck"):                  # step 5's harness sits in the package
+    for m in ("replay", "scenarios", "client", "selfcheck", "thresholds_v2"):  # steps 5-6c sit in the package
         assert (root / "src/credit_risk/monitor" / f"{m}.py").exists()        # the image leaves out (D197)
     assert "monitor" not in (root / "Dockerfile").read_text()
     lines = [ln.strip() for ln in (root / ".dockerignore").read_text().splitlines()]

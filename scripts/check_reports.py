@@ -13,6 +13,10 @@
                        --only report; Phase 9, from the stored null series, which are measured: about 25 minutes)
     monitoring_S0 .. monitoring_S4 -> reports/monitoring_S<k>.md and .json (python -m credit_risk.monitor.report S<k>;
                        Phase 9 step 6b, from the stored scenario logs and monitor outputs, D225)
+    monitoring_thresholds_v2 -> reports/monitoring_thresholds_v2.md and .json (python -m
+                       credit_risk.monitor.thresholds_v2 --only report; Phase 9 step 6c, the three-level nulls, D232)
+    monitoring_S0_v2 .. monitoring_S4_v2 -> the second reading under thresholds v2 (python -m credit_risk.monitor.report
+                       S<k> --version v2; D234), beside the unchanged record
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -39,7 +43,9 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "serving_parity": ["credit_risk.serve.parity", "--no-cache"],     # D135, D150; needs make bundle first
            "monitoring_reference": ["credit_risk.monitor.reference", "--only", "profile", "--no-config"],  # D180
            "monitoring_thresholds": ["credit_risk.monitor.thresholds", "--only", "report", "--no-config"],  # D184
-           **{f"monitoring_S{k}": ["credit_risk.monitor.report", f"S{k}"] for k in range(5)}}  # D225
+           **{f"monitoring_S{k}": ["credit_risk.monitor.report", f"S{k}"] for k in range(5)},  # D225
+           "monitoring_thresholds_v2": ["credit_risk.monitor.thresholds_v2", "--only", "report", "--no-config"],  # D232
+           **{f"monitoring_S{k}_v2": ["credit_risk.monitor.report", f"S{k}", "--version", "v2"] for k in range(5)}}  # D234
 RTOL = 1e-9
 
 
