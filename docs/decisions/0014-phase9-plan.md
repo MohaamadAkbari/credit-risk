@@ -266,7 +266,8 @@ applicants *within* a band, so a pure income mix would test the wrong thing. S3 
 | 3 | Monitors M1–M9, D182 and D183 estimators, with unit tests | `make test` green |
 | 4 | Two-level null distributions and thresholds on half A (D191); the D193 sample-size figure written into D187 #7; `configs/monitoring.yaml` frozen | Done: accepted (D211, `docs/37`) |
 | 5 | Replay harness; the 2-week smoke scenario in-process and in CI | Done: accepted (D220, `docs/38`) |
-| 6 | S0–S4 in-process on the VM, in two parts (D221): 6a hooks and the D187 judging rules committed first; 6b runs | Each scenario against D187, judged by the committed rules |
+| 6 | S0–S4 in-process on the VM, in two parts (D221): 6a hooks and the D187 judging rules committed first; 6b runs | Done: the record, 1 of 11 pass (D231, `docs/39`) |
+| 6c | Corrections (torn reviews, M8 on matured cohorts, the three-level null) and the second reading under thresholds v2 (D229, D232–D234) | v2 frozen and validated on half A; second reading beside the unchanged record |
 | 7 | Runbook (actions as D195); incident write-up for S3, including that the service cannot tell a lost bureau feed from no credit history | Manager review |
 | 8 | Owner runs S0–S4 against the container on the Mac; the officer-page screenshot | Same answers as step 6; reports reproduce |
 | 9 | Phase 9 report, model card section, README, closing review, pull request | `test` and `image` green; owner actions done before the merge |
@@ -351,3 +352,16 @@ logging rejected requests (D179 gap 1).
 | D223 | D194 | Every scenario monitored with the harness's outcomes; S0 variants e0-f0, e0.6-f0, e0.3-f0.1; S0 and S4 under the slow schedule too; S1 score only |
 | D224 | D185 | All step 6 logs kept until Phase 9 closes (about 3.6 GB, outside git) |
 | D225 | D188 | Scenario reports rebuilt from the stored logs; in `make check-reports` if each rebuilds in under about 2 minutes |
+
+## Amendment — manager's review of step 6, 10 December 2026
+
+`docs/39_manager_review_phase9_step6.md`. Step 6 accepted as the record: 1 of 11 judgments pass, 9 fail, 1 open (D231).
+
+| ID | Amends | Change |
+|---|---|---|
+| D232 | D191, D184 | Three-level null: A* drawn from half A at its own size, then the half-B-sized pool from A*, then the weeks. It adds the reference's own sampling noise, which D191 left out (S0's M7 readings fall from 2.0–3.0 to 1.1–2.1 standard deviations). Thresholds v2 fitted on half A by step 4's procedure, frozen in `configs/monitoring_v2.yaml`; v1 stays as the record |
+| D233 | D181 M8 | M8 reads cohorts past the 52-week horizon only, as D181 says; earlier evaluations never alert |
+| D234 | D188, D221 | Second reading under v2 and D233 on the stored logs, judged by the committed rules, beside the unchanged record and labelled post hoc |
+| D235 | D184 | Fixed limits are business limits: their alerts are true readings, never false alerts |
+| D236 | D186, D187 | Wrong predictions recorded as lessons (S2, S3, S4, S1's M4); fairness detection shown only by S1, without truth: a stated limitation |
+| D237 | Steps | Step 6c before step 7; the runbook is written against v2 |
