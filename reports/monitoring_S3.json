@@ -1,0 +1,1583 @@
+{
+ "code_commit": "4a8b44d1afb75156da46c3754ca0ac87096eac97",
+ "config_fingerprint": "7053dd9a9d6131dbd5263e7487b88e17a92495d4b4ad57a9f1917ec8ded3b10f",
+ "d187": [
+  {
+   "expected": "M2 alerts in week 9 on the bureau inputs; M5's review share rises and the rolling capacity alert fires within 4 weeks",
+   "how": "M2 budget alerts on missing-rate change in week 9 on at least one of the 24 inputs of the bureau block of the feature manifest (BUR_*, BB_*; the AMT_REQ_CREDIT_BUREAU_* inputs come from the application and do not change); the weekly review share's mean over weeks 9-12 above its mean over weeks 1-8; a budget alert on M5's 4-week review share in weeks 9-12",
+   "observed": {
+    "bureau_inputs": 24,
+    "capacity_alert_weeks": [],
+    "m2_week9_bureau": [
+     "BB_LATE_SHARE_MEAN",
+     "BB_WORST_DPD_12M_MAX",
+     "BB_WORST_DPD_MAX",
+     "BUR_ACTIVE_DEBT_RATIO",
+     "BUR_ACTIVE_END_MAX",
+     "BUR_DAYS_CREDIT_MAX",
+     "BUR_DAYS_CREDIT_MIN",
+     "BUR_DAY_OVERDUE_MAX",
+     "BUR_MAX_OVERDUE_MAX"
+    ],
+    "m2_week9_other": [],
+    "parts": {
+     "capacity_alert_by_12": false,
+     "m2_bureau_alerts_week9": true,
+     "review_share_rises": false
+    },
+    "review_share_change_weeks_9_12_vs_1_8": -0.0021
+   },
+   "pass": false,
+   "row": 4,
+   "scenario": "S3"
+  },
+  {
+   "expected": "the estimated age ratio over the whole scenario within 0.01 of the true ratio",
+   "how": "D182 measures over all decisions of weeks 1-26 from the log; true = approval rate among repayers by the scenario's outcomes (targets.parquet, so S4's changed outcomes); age band ratio",
+   "observed": {
+    "estimate_minus_true": 0.0058,
+    "estimated": 0.7941,
+    "plain": 0.7449,
+    "true": 0.7883
+   },
+   "pass": true,
+   "row": 6,
+   "scenario": "S3"
+  }
+ ],
+ "d187_summary": "1 of 2 pass, 1 fail, 0 open",
+ "episodes": [
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "",
+   "last_week": 26,
+   "monitor": "any",
+   "statistic": ""
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BB_LATE_SHARE_MEAN",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BB_WORST_DPD_12M_MAX",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BB_WORST_DPD_MAX",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BUR_ACTIVE_DEBT_RATIO",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BUR_ACTIVE_END_MAX",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BUR_DAYS_CREDIT_MAX",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BUR_DAYS_CREDIT_MIN",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BUR_DAY_OVERDUE_MAX",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BUR_MAX_OVERDUE_MAX",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 18,
+   "key": "CC_UTIL_LATEST_MEAN",
+   "last_week": 18,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 13,
+   "key": "AMT_GOODS_PRICE",
+   "last_week": 13,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 18,
+   "first_week": 9,
+   "key": "BUR_ACTIVE_DEBT_RATIO",
+   "last_week": 26,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 11,
+   "key": "EXT_SOURCE_MIN",
+   "last_week": 11,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 9,
+   "key": "",
+   "last_week": 9,
+   "monitor": "M4",
+   "statistic": "mean_pd_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 21,
+   "key": "",
+   "last_week": 21,
+   "monitor": "M4",
+   "statistic": "mean_pd_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 9,
+   "key": "",
+   "last_week": 9,
+   "monitor": "M4",
+   "statistic": "psi_pd"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 9,
+   "key": "approve",
+   "last_week": 9,
+   "monitor": "M5",
+   "statistic": "share_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 9,
+   "key": "decline",
+   "last_week": 9,
+   "monitor": "M5",
+   "statistic": "share_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 21,
+   "key": "decline",
+   "last_week": 21,
+   "monitor": "M5",
+   "statistic": "share_change"
+  }
+ ],
+ "evaluations": [
+  {
+   "eval_week": 5,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 59.1993,
+    "observed": 67.0,
+    "oe": 1.1318,
+    "oe_lower": 0.8771
+   },
+   "m7_working": {
+    "expected": 32.7809,
+    "observed": 39.0,
+    "oe_lower": 0.846
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4112,
+    "e_lower": -0.1308,
+    "e_upper": 0.9127,
+    "f_hat": -0.0081,
+    "files": 459.0
+   }
+  },
+  {
+   "eval_week": 9,
+   "m7_alert_keys": [
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 203.7828,
+    "observed": 218.0,
+    "oe": 1.0698,
+    "oe_lower": 0.9325
+   },
+   "m7_working": {
+    "expected": 112.5162,
+    "observed": 122.0,
+    "oe_lower": 0.9004
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.5374,
+    "e_lower": 0.2592,
+    "e_upper": 0.7838,
+    "f_hat": -0.0451,
+    "files": 822.0
+   }
+  },
+  {
+   "eval_week": 13,
+   "m7_alert_keys": [
+    "age_band=65+"
+   ],
+   "m7_all": {
+    "expected": 412.8522,
+    "observed": 438.0,
+    "oe": 1.0609,
+    "oe_lower": 0.9639
+   },
+   "m7_working": {
+    "expected": 227.6051,
+    "observed": 244.0,
+    "oe_lower": 0.9417
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4767,
+    "e_lower": 0.2671,
+    "e_upper": 0.6564,
+    "f_hat": -0.0356,
+    "files": 1182.0
+   }
+  },
+  {
+   "eval_week": 17,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 660.8903,
+    "observed": 692.0,
+    "oe": 1.0471,
+    "oe_lower": 0.9705
+   },
+   "m7_working": {
+    "expected": 363.3744,
+    "observed": 395.0,
+    "oe_lower": 0.9825
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.508,
+    "e_lower": 0.3282,
+    "e_upper": 0.6518,
+    "f_hat": -0.0462,
+    "files": 1525.0
+   }
+  },
+  {
+   "eval_week": 21,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 931.5165,
+    "observed": 976.0,
+    "oe": 1.0478,
+    "oe_lower": 0.983
+   },
+   "m7_working": {
+    "expected": 510.5768,
+    "observed": 558.0,
+    "oe_lower": 1.0041
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.484,
+    "e_lower": 0.3121,
+    "e_upper": 0.6156,
+    "f_hat": -0.0426,
+    "files": 1904.0
+   }
+  },
+  {
+   "eval_week": 25,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1222.8692,
+    "observed": 1286.0,
+    "oe": 1.0516,
+    "oe_lower": 0.9949
+   },
+   "m7_working": {
+    "expected": 670.5818,
+    "observed": 736.0,
+    "oe_lower": 1.0197
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4421,
+    "e_lower": 0.3037,
+    "e_upper": 0.5651,
+    "f_hat": -0.0353,
+    "files": 2281.0
+   }
+  },
+  {
+   "eval_week": 29,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1513.2157,
+    "observed": 1574.0,
+    "oe": 1.0402,
+    "oe_lower": 0.9894
+   },
+   "m7_working": {
+    "expected": 830.8175,
+    "observed": 884.0,
+    "oe_lower": 0.995
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4506,
+    "e_lower": 0.3083,
+    "e_upper": 0.5663,
+    "f_hat": -0.0372,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 33,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1722.6508,
+    "observed": 1766.0,
+    "oe": 1.0252,
+    "oe_lower": 0.9779
+   },
+   "m7_working": {
+    "expected": 946.5793,
+    "observed": 985.0,
+    "oe_lower": 0.9766
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4493,
+    "e_lower": 0.31,
+    "e_upper": 0.5571,
+    "f_hat": -0.0369,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 37,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1860.2669,
+    "observed": 1902.0,
+    "oe": 1.0224,
+    "oe_lower": 0.977
+   },
+   "m7_working": {
+    "expected": 1022.3676,
+    "observed": 1051.0,
+    "oe_lower": 0.9668
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.438,
+    "e_lower": 0.299,
+    "e_upper": 0.5406,
+    "f_hat": -0.0347,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 41,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1952.929,
+    "observed": 2003.0,
+    "oe": 1.0256,
+    "oe_lower": 0.9812
+   },
+   "m7_working": {
+    "expected": 1073.3896,
+    "observed": 1104.0,
+    "oe_lower": 0.9687
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4426,
+    "e_lower": 0.3106,
+    "e_upper": 0.5453,
+    "f_hat": -0.0356,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 45,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2024.6909,
+    "observed": 2082.0,
+    "oe": 1.0283,
+    "oe_lower": 0.9846
+   },
+   "m7_working": {
+    "expected": 1113.0484,
+    "observed": 1159.0,
+    "oe_lower": 0.9822
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.452,
+    "e_lower": 0.3206,
+    "e_upper": 0.5524,
+    "f_hat": -0.0375,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 49,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2080.4885,
+    "observed": 2130.0,
+    "oe": 1.0238,
+    "oe_lower": 0.9808
+   },
+   "m7_working": {
+    "expected": 1143.8988,
+    "observed": 1185.0,
+    "oe_lower": 0.9778
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4556,
+    "e_lower": 0.3285,
+    "e_upper": 0.5555,
+    "f_hat": -0.0382,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 53,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2120.5945,
+    "observed": 2179.0,
+    "oe": 1.0275,
+    "oe_lower": 0.9848
+   },
+   "m7_working": {
+    "expected": 1165.9868,
+    "observed": 1212.0,
+    "oe_lower": 0.9818
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.443,
+    "e_lower": 0.3108,
+    "e_upper": 0.5446,
+    "f_hat": -0.0357,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 57,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2151.5492,
+    "observed": 2212.0,
+    "oe": 1.0281,
+    "oe_lower": 0.9857
+   },
+   "m7_working": {
+    "expected": 1182.9957,
+    "observed": 1226.0,
+    "oe_lower": 0.9791
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4417,
+    "e_lower": 0.3115,
+    "e_upper": 0.5407,
+    "f_hat": -0.0354,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 61,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2177.2855,
+    "observed": 2240.0,
+    "oe": 1.0288,
+    "oe_lower": 0.9866
+   },
+   "m7_working": {
+    "expected": 1197.1324,
+    "observed": 1238.0,
+    "oe_lower": 0.9773
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4361,
+    "e_lower": 0.306,
+    "e_upper": 0.5383,
+    "f_hat": -0.0343,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 65,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2197.7621,
+    "observed": 2260.0,
+    "oe": 1.0283,
+    "oe_lower": 0.9864
+   },
+   "m7_working": {
+    "expected": 1208.3804,
+    "observed": 1246.0,
+    "oe_lower": 0.9747
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4316,
+    "e_lower": 0.3011,
+    "e_upper": 0.5317,
+    "f_hat": -0.0335,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 69,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2212.9035,
+    "observed": 2267.0,
+    "oe": 1.0244,
+    "oe_lower": 0.9827
+   },
+   "m7_working": {
+    "expected": 1216.7335,
+    "observed": 1249.0,
+    "oe_lower": 0.9704
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4283,
+    "e_lower": 0.2981,
+    "e_upper": 0.5299,
+    "f_hat": -0.0328,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 73,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2222.6961,
+    "observed": 2274.0,
+    "oe": 1.0231,
+    "oe_lower": 0.9815
+   },
+   "m7_working": {
+    "expected": 1222.2023,
+    "observed": 1254.0,
+    "oe_lower": 0.97
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4314,
+    "e_lower": 0.3019,
+    "e_upper": 0.5326,
+    "f_hat": -0.0334,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 77,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2227.2192,
+    "observed": 2277.0,
+    "oe": 1.0224,
+    "oe_lower": 0.9808
+   },
+   "m7_working": {
+    "expected": 1224.7134,
+    "observed": 1255.0,
+    "oe_lower": 0.9688
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4327,
+    "e_lower": 0.3036,
+    "e_upper": 0.5338,
+    "f_hat": -0.0337,
+    "files": 2362.0
+   }
+  },
+  {
+   "eval_week": 81,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2227.5307,
+    "observed": 2278.0,
+    "oe": 1.0227,
+    "oe_lower": 0.9811
+   },
+   "m7_working": {
+    "expected": 1224.889,
+    "observed": 1256.0,
+    "oe_lower": 0.9695
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4328,
+    "e_lower": 0.3037,
+    "e_upper": 0.5339,
+    "f_hat": -0.0337,
+    "files": 2362.0
+   }
+  }
+ ],
+ "fairness": {
+  "age_band": {
+   "estimated": 0.7941,
+   "plain": 0.7449,
+   "true": 0.7883
+  },
+  "gender": {
+   "estimated": 0.9608,
+   "plain": 0.9488,
+   "true": 0.9689
+  }
+ },
+ "scenario": {
+  "about": "bureau feed lost for 30% of applications from week 9 (D186, D222)",
+  "has_outcomes": true,
+  "name": "S3",
+  "params": {
+   "share": 0.3,
+   "start_week": 9
+  },
+  "per_week": 2000,
+  "seed": 1863,
+  "select": "draw_with_replacement",
+  "singles": 100,
+  "source": "half_b",
+  "transform_outcomes": "same_outcomes",
+  "transform_records": "bureau_feed_lost",
+  "weeks": 26
+ },
+ "timeline": [
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 2
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 1
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 2
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 3
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 3
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 4
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 2
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 5
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 6
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 6
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 7
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 4
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 8
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 18
+   },
+   "M4": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 2,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 9
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 22
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 10
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 19
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 11
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 18
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 12
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 18
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 13
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 23
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 14
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 18
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 15
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 20
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 16
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 21
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 17
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 10,
+    "fixed": 0,
+    "warn": 5
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 23
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 18
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 18
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 19
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 18
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 20
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 20
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M5": {
+    "alert": 1,
+    "fixed": 1,
+    "warn": 1
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 21
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 20
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 22
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 19
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 23
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 19
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 24
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 19
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 25
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 23
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 26
+  }
+ ],
+ "volume": {
+  "decision_mix": {
+   "approve": 0.8475,
+   "decline": 0.1019,
+   "review": 0.0505
+  },
+  "decisions": 52000,
+  "rejected_requests": 0,
+  "requests": 3098,
+  "reviews": {
+   "e0.3-f0": {
+    "declined": 117,
+    "posted": 2627
+   }
+  },
+  "weeks": 26
+ }
+}

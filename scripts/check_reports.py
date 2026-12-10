@@ -11,6 +11,8 @@
                        profile; Phase 9, from the stored half-A log; also fingerprints configs/monitoring_reference.json)
     monitoring_thresholds -> reports/monitoring_thresholds.md and .json (python -m credit_risk.monitor.thresholds
                        --only report; Phase 9, from the stored null series, which are measured: about 25 minutes)
+    monitoring_S0 .. monitoring_S4 -> reports/monitoring_S<k>.md and .json (python -m credit_risk.monitor.report S<k>;
+                       Phase 9 step 6b, from the stored scenario logs and monitor outputs, D225)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -36,7 +38,8 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "decision_policy": ["credit_risk.policy.run", "--no-cache"],      # D120; reads the cached D53 SHAP values
            "serving_parity": ["credit_risk.serve.parity", "--no-cache"],     # D135, D150; needs make bundle first
            "monitoring_reference": ["credit_risk.monitor.reference", "--only", "profile", "--no-config"],  # D180
-           "monitoring_thresholds": ["credit_risk.monitor.thresholds", "--only", "report", "--no-config"]}  # D184
+           "monitoring_thresholds": ["credit_risk.monitor.thresholds", "--only", "report", "--no-config"],  # D184
+           **{f"monitoring_S{k}": ["credit_risk.monitor.report", f"S{k}"] for k in range(5)}}  # D225
 RTOL = 1e-9
 
 

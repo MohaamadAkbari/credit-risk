@@ -373,3 +373,98 @@ Self-check 10 of 10. `make check-reports ARGS="monitoring_reference monitoring_t
 ### Next
 
 The owner commits 6a and gives the hash; then 6b. Step 7 is not started.
+
+## Step 6b — the scenarios run and judged (10 December 2026)
+
+Run from the owner's 6a commit `4a8b44d1afb75156da46c3754ca0ac87096eac97`. Every replay call used `--require-commit`;
+the commit is stored in each `replay.json` and printed in each report. Nothing under `src/credit_risk/monitor`,
+`configs` or `tests` changed during the runs, and no rule, threshold or scenario was changed after seeing a result
+(D221). Reports: `reports/monitoring_S0.md` … `monitoring_S4.md`. All five are now in `make check-reports` and
+reproduce (S0 rebuilds in 12 s, the rest in 2–5 s).
+
+### What ran
+
+| Scenario | Decisions | Reviews (e0.3-f0) | Monitor runs |
+| --- | --- | --- | --- |
+| S0 | 52,000 (20,739 applicants) | 2,580; variants e0-f0, e0.6-f0, e0.3-f0.1 on copies, originals unchanged | central, slow, 3 variants |
+| S1 | 52,000 from `application_test` | none (no outcomes) | statistics and alerts |
+| S2 | 52,000 | 2,673 | central |
+| S3 | 52,000 | 2,627 | central |
+| S4 | 52,000 | 2,564 | central, slow |
+
+Plumbing (task 9): both log forms are identical for S0–S4 and the three variants (reviews included). All 52,000 S0
+answers equal the served system's: PD within 1.1e-16 of Phase 6's predictions, and every decision and reason group equal
+to Phase 7's.
+
+### D187, judged by the committed rules: 1 of 11 judgments pass, 9 fail, 1 open
+
+Row 6 is judged once per scenario (S0, S2, S3, S4), so there are 11 judgments over 8 rows.
+
+| Row | Scenario | Result | What happened |
+| --- | --- | --- | --- |
+| 1 | S0 | **FAIL** | 2 episodes (≤ 4: held) and no M8 alert (held). But the 4-week decline share crossed the 10.5% cap in weeks 16–18 (10.51–10.79%), and M7 alerted at 9 segment evaluations: thin-file in weeks 5, 9, 21 and 25; men in weeks 9 and 13; under-25s in weeks 21 and 25; Working in week 33. All are false: S0 is stable |
+| 2 | S1 | **FAIL** | M3 alerted in week 1 on 15 of 20 alerted inputs, CREDIT_TERM among them; 5 of 6 enquiry inputs and NAME_CONTRACT_TYPE warned; the decline share fell 0.91 points. Failed: no M4 alert in week 1 (PSI of PD 0.0121 against an alert level of 0.0150; M4 alerted in weeks 7 and 10); no alert on the decline change (noted before the run, D227); and M6's age floor was crossed in weeks 18–21 (estimated ratio 0.745–0.750) |
+| 3 | S2 | **FAIL** | M5 alerted in week 5 (decline change), and declines rose 1.04 points. But reviews fell 0.91 points. The 13-week estimated age ratio hardly moved (0.791 to 0.794), so M6 never alerted. "The plain ratio moves further" held only trivially (0.0031 against 0.0029) |
+| 4 | S3 | **FAIL** | M2 alerted in week 9 on 9 bureau inputs, and on no other input. But the review share fell 0.21 points instead of rising, and the capacity alert never fired |
+| 5 | S4 | **FAIL** | M7 caught the Working segment at the week-13 evaluation, 4 weeks after the change: earlier than the predicted 15–25. It came later under the slow schedule (week 33), and the whole portfolio alerted later (week 17), both as predicted. M1–M6 had 5 episodes against S0's 2 (the limit was S0 + 2), although S4's inputs are as stable as S0's |
+| 6 | S0, S2, S3, S4 | **FAIL** 3 of 4 | Estimated minus true age ratio: S0 +0.0163, S2 +0.0146, S3 +0.0058 (pass), S4 +0.0100 (just over 0.01) |
+| 7 | S0 | **FAIL** | ê's interval covered e at 0, 0.3 and 0.6: ê = 0.10, 0.36 and 0.63, half-widths about 0.16. At e = 0, ê read 0.10, as D213 expected. But M8 alerted once: e0-f0 at the week-5 evaluation, with an upper bound of −0.056 that excludes the true 0 |
+| 8 | all | open | Every log comes from `bundle-aa8cfa983572`, and the serving code is unchanged since the commit. The image digest and `make test` come in step 8 |
+
+### Findings for the manager
+
+1. **The thresholds treat half A as the truth, so half B's own sampling differences become alerts.** The two-level
+   null (D191) draws a half-B-sized pool from half A and compares it with half A. That adds the noise of one sample of
+   B's size, but a real half B differs from A by two samples' noise: A's and B's. The missing part is large where
+   counts are small. Among approved files, observed over expected defaults:
+
+   | Segment | Half A | Half B |
+   | --- | --- | --- |
+   | Under-25s | 0.88 | 1.25 |
+   | Thin-file | 0.93 | 1.09 |
+   | Men | 1.10 | 1.18 |
+
+   Half B's decline share is 9.93% against A's 9.42%, close to the 10.5% cap. This explains S0's 9 false M7 alerts
+   and its decline-cap alerts. It probably also explains S4's 5 weekly episodes (S4's inputs are another stable draw of
+   half B). The M7 levels are also per evaluation, while a segment's miscalibration persists across evaluations: one
+   cause gives an alert at every evaluation.
+2. **M8 is judged on immature cohorts.** D181 says M8 reads matured reviewed cohorts, but `alerts.evaluate_monthly`
+   applies its fixed rules at every evaluation. At week 5 the interval is too short of data to be right: it excluded
+   the true e = 0.
+3. **S4 was detected faster than predicted.** A 50% rise in a half-of-the-book segment shows up at the first
+   evaluation after the change under the central schedule. The 15–25 week window in D187 #5 was too conservative.
+4. **Two scenario premises were wrong.**
+   - S2: young applicants without a bureau record are approved at about the same rate as young applicants with one,
+     so tripling and thinning the young group changes the age ratio by almost nothing. The scenario does not test
+     fairness monitoring.
+   - S3: a lost bureau feed lowers reviews slightly instead of raising them. The D53 route does not behave as
+     D187 #4 assumed. Only M2 sees the loss, in week 9 and cleanly. That is the S3 incident's real lesson: the
+     decision mix cannot tell a lost feed from nothing.
+5. **S1 crosses the age floor.** On Kaggle's `application_test`, the estimated age ratio falls to 0.745–0.750 in
+   weeks 18–21. That is a real reading on a real shifted population, not a scenario artefact. The PD distribution
+   barely shifts (week-1 PSI 0.012, mean PD 7.5% against 7.9%), so M4 is late.
+6. **The fairness estimator is off by up to 0.016 on half B,** against −0.001 on half A. The true age ratio on half
+   B's draws is 0.778 against half A's 0.812, and the model-based estimate (about 0.79) does not follow it. With about
+   1,000 under-25 repayers per scenario, part of this is noise in the truth itself.
+7. **A gap in the harness, found in this step.** A review torn between the service's two writes is not detected:
+   `check_forms` checks decisions only. It happened twice in S2. The first time, the process was killed for lack of
+   memory (four runs on the 4 GB VM reached their review phase together). The second time it was my error: scoring and
+   reviews ran in one call, the review phase restarted its time budget, and the call's hard limit killed it. Both times
+   the folder was set aside (`_checks/S2_torn*`) and S2 rerun from scratch (D218). The rerun matched the first S2's
+   alerts and performance exactly; only per-request server times differ. The fix (compare review lines too) changes
+   guarded code, so it waits for the review (proposed D229).
+
+### Runtime and disk
+
+Scoring took about 1 h 40 min of wall time in 150 s calls (four scenarios in parallel, then S1 and the S2 reruns).
+Monitoring takes 7 s and 1.8 GB per run; reports take seconds. Disk: 3.4 GB for S0–S4 and the variants, plus 0.9 GB of
+scratch in `_checks/` (deletable). `data/models/phase9/` is 5.2 GB in all.
+
+### Checks
+
+`make check-reports` reproduces `monitoring_S0`–`S4`, `monitoring_reference` and `monitoring_thresholds`. The frozen
+configs are unchanged.
+
+### Next
+
+The manager's review of step 6. Step 7 (runbook and incident) is not started.

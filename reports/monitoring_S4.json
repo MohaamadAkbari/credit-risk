@@ -1,0 +1,1754 @@
+{
+ "code_commit": "4a8b44d1afb75156da46c3754ca0ac87096eac97",
+ "config_fingerprint": "7053dd9a9d6131dbd5263e7487b88e17a92495d4b4ad57a9f1917ec8ded3b10f",
+ "d187": [
+  {
+   "expected": "M1-M6 behave as S0; M7 alerts on the Working segment 6-16 weeks after week 9 under the central schedule, later under the slow one; overall M7 later than the segment",
+   "how": "M1-M6 episodes in S4 at most S0's + 2; M7 budget alerts on key income_type=Working (all cohorts to date, as evaluate_monthly judges); the first evaluation after week 9 with an alert must be week 15-25 (of the evaluations 17, 21, 25); under the slow schedule it must come later or not at all; the first alert on key all after week 9 later than the segment's or none; a segment alert before week 9 is reported as false",
+   "observed": {
+    "episodes_s0": 2,
+    "episodes_s4": 5,
+    "overall_first_alert": 17,
+    "parts": {
+     "overall_later": true,
+     "segment_alert_6_to_16_weeks_after": false,
+     "slow_later": true,
+     "weekly_as_s0": false
+    },
+    "segment_alerts_before_change": [],
+    "segment_first_alert": 13,
+    "segment_first_alert_slow": 33
+   },
+   "pass": false,
+   "row": 5,
+   "scenario": "S4"
+  },
+  {
+   "expected": "the estimated age ratio over the whole scenario within 0.01 of the true ratio",
+   "how": "D182 measures over all decisions of weeks 1-26 from the log; true = approval rate among repayers by the scenario's outcomes (targets.parquet, so S4's changed outcomes); age band ratio",
+   "observed": {
+    "estimate_minus_true": 0.01,
+    "estimated": 0.7852,
+    "plain": 0.7348,
+    "true": 0.7752
+   },
+   "pass": false,
+   "row": 6,
+   "scenario": "S4"
+  }
+ ],
+ "d187_summary": "0 of 2 pass, 2 fail, 0 open",
+ "episodes": [
+  {
+   "alert_weeks": 3,
+   "first_week": 2,
+   "key": "",
+   "last_week": 5,
+   "monitor": "any",
+   "statistic": ""
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 8,
+   "key": "",
+   "last_week": 8,
+   "monitor": "any",
+   "statistic": ""
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 11,
+   "key": "",
+   "last_week": 11,
+   "monitor": "any",
+   "statistic": ""
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 18,
+   "key": "",
+   "last_week": 18,
+   "monitor": "any",
+   "statistic": ""
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "",
+   "last_week": 25,
+   "monitor": "any",
+   "statistic": ""
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 11,
+   "key": "BUR_ACTIVE_DEBT_RATIO",
+   "last_week": 11,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 4,
+   "key": "BUR_ACTIVE_END_MAX",
+   "last_week": 4,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 11,
+   "key": "BUR_ACTIVE_END_MAX",
+   "last_week": 11,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_DPD_DEF_SHARE",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_DPD_MAX",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_DRAWINGS_MEAN",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_PAID_BELOW_MIN_SHARE",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_UTIL_MEAN",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 8,
+   "key": "NAME_TYPE_SUITE",
+   "last_week": 8,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 5,
+   "key": "POS_DPD_DEF_SHARE",
+   "last_week": 5,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 5,
+   "key": "POS_DPD_MAX",
+   "last_week": 5,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 18,
+   "key": "EXT_SOURCE_1",
+   "last_week": 18,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 2,
+   "key": "",
+   "last_week": 2,
+   "monitor": "M4",
+   "statistic": "psi_pd"
+  }
+ ],
+ "evaluations": [
+  {
+   "eval_week": 5,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 58.1965,
+    "observed": 48.0,
+    "oe": 0.8248,
+    "oe_lower": 0.6081
+   },
+   "m7_working": {
+    "expected": 31.5045,
+    "observed": 30.0,
+    "oe_lower": 0.6425
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": -0.179,
+    "e_lower": -0.9686,
+    "e_upper": 0.4879,
+    "f_hat": 0.0762,
+    "files": 418.0
+   }
+  },
+  {
+   "eval_week": 9,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 202.0152,
+    "observed": 201.0,
+    "oe": 0.995,
+    "oe_lower": 0.8622
+   },
+   "m7_working": {
+    "expected": 110.4978,
+    "observed": 126.0,
+    "oe_lower": 0.9499
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.052,
+    "e_lower": -0.3564,
+    "e_upper": 0.3944,
+    "f_hat": 0.0291,
+    "files": 775.0
+   }
+  },
+  {
+   "eval_week": 13,
+   "m7_alert_keys": [
+    "income_type=Working"
+   ],
+   "m7_all": {
+    "expected": 409.9766,
+    "observed": 448.0,
+    "oe": 1.0927,
+    "oe_lower": 0.9939
+   },
+   "m7_working": {
+    "expected": 225.8631,
+    "observed": 275.0,
+    "oe_lower": 1.0779
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.2817,
+    "e_lower": 0.0326,
+    "e_upper": 0.4858,
+    "f_hat": -0.0058,
+    "files": 1111.0
+   }
+  },
+  {
+   "eval_week": 17,
+   "m7_alert_keys": [
+    "age_band=35-44",
+    "age_band=45-54",
+    "all",
+    "contract_type=Cash loans",
+    "gender=M",
+    "income_type=Working"
+   ],
+   "m7_all": {
+    "expected": 655.8706,
+    "observed": 760.0,
+    "oe": 1.1588,
+    "oe_lower": 1.0778
+   },
+   "m7_working": {
+    "expected": 361.6805,
+    "observed": 487.0,
+    "oe_lower": 1.2295
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.2757,
+    "e_lower": 0.0738,
+    "e_upper": 0.4518,
+    "f_hat": -0.0045,
+    "files": 1457.0
+   }
+  },
+  {
+   "eval_week": 21,
+   "m7_alert_keys": [
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no"
+   ],
+   "m7_all": {
+    "expected": 922.3793,
+    "observed": 1146.0,
+    "oe": 1.2424,
+    "oe_lower": 1.1715
+   },
+   "m7_working": {
+    "expected": 509.5228,
+    "observed": 761.0,
+    "oe_lower": 1.3893
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.2797,
+    "e_lower": 0.0925,
+    "e_upper": 0.441,
+    "f_hat": -0.0016,
+    "files": 1835.0
+   }
+  },
+  {
+   "eval_week": 25,
+   "m7_alert_keys": [
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 1209.7994,
+    "observed": 1584.0,
+    "oe": 1.3093,
+    "oe_lower": 1.2456
+   },
+   "m7_working": {
+    "expected": 669.5882,
+    "observed": 1067.0,
+    "oe_lower": 1.4993
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3014,
+    "e_lower": 0.1312,
+    "e_upper": 0.4486,
+    "f_hat": -0.0056,
+    "files": 2191.0
+   }
+  },
+  {
+   "eval_week": 29,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 1497.3707,
+    "observed": 2026.0,
+    "oe": 1.353,
+    "oe_lower": 1.2948
+   },
+   "m7_working": {
+    "expected": 829.3736,
+    "observed": 1346.0,
+    "oe_lower": 1.5374
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.325,
+    "e_lower": 0.1555,
+    "e_upper": 0.4513,
+    "f_hat": -0.0088,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 33,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 1705.2789,
+    "observed": 2343.0,
+    "oe": 1.374,
+    "oe_lower": 1.3189
+   },
+   "m7_working": {
+    "expected": 944.6614,
+    "observed": 1565.0,
+    "oe_lower": 1.5756
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.2935,
+    "e_lower": 0.13,
+    "e_upper": 0.424,
+    "f_hat": -0.0026,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 37,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 1841.7628,
+    "observed": 2521.0,
+    "oe": 1.3688,
+    "oe_lower": 1.3159
+   },
+   "m7_working": {
+    "expected": 1020.1059,
+    "observed": 1688.0,
+    "oe_lower": 1.5767
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3111,
+    "e_lower": 0.1532,
+    "e_upper": 0.4328,
+    "f_hat": -0.0061,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 41,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 1933.3995,
+    "observed": 2660.0,
+    "oe": 1.3758,
+    "oe_lower": 1.324
+   },
+   "m7_working": {
+    "expected": 1070.8856,
+    "observed": 1778.0,
+    "oe_lower": 1.584
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3147,
+    "e_lower": 0.1651,
+    "e_upper": 0.4338,
+    "f_hat": -0.0068,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 45,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2004.5119,
+    "observed": 2754.0,
+    "oe": 1.3739,
+    "oe_lower": 1.3231
+   },
+   "m7_working": {
+    "expected": 1110.3981,
+    "observed": 1841.0,
+    "oe_lower": 1.5831
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3101,
+    "e_lower": 0.151,
+    "e_upper": 0.4253,
+    "f_hat": -0.0059,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 49,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2059.9569,
+    "observed": 2837.0,
+    "oe": 1.3772,
+    "oe_lower": 1.327
+   },
+   "m7_working": {
+    "expected": 1141.0759,
+    "observed": 1901.0,
+    "oe_lower": 1.5919
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3052,
+    "e_lower": 0.1536,
+    "e_upper": 0.4265,
+    "f_hat": -0.0049,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 53,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2099.7268,
+    "observed": 2889.0,
+    "oe": 1.3759,
+    "oe_lower": 1.3262
+   },
+   "m7_working": {
+    "expected": 1163.0275,
+    "observed": 1934.0,
+    "oe_lower": 1.5896
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3087,
+    "e_lower": 0.1567,
+    "e_upper": 0.4268,
+    "f_hat": -0.0056,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 57,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2130.4001,
+    "observed": 2930.0,
+    "oe": 1.3753,
+    "oe_lower": 1.326
+   },
+   "m7_working": {
+    "expected": 1180.0603,
+    "observed": 1962.0,
+    "oe_lower": 1.5899
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3061,
+    "e_lower": 0.1515,
+    "e_upper": 0.4251,
+    "f_hat": -0.0051,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 61,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2155.85,
+    "observed": 2981.0,
+    "oe": 1.3827,
+    "oe_lower": 1.3336
+   },
+   "m7_working": {
+    "expected": 1194.2011,
+    "observed": 2003.0,
+    "oe_lower": 1.6046
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.2876,
+    "e_lower": 0.13,
+    "e_upper": 0.409,
+    "f_hat": -0.0015,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 65,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2176.0715,
+    "observed": 3018.0,
+    "oe": 1.3869,
+    "oe_lower": 1.3379
+   },
+   "m7_working": {
+    "expected": 1205.4125,
+    "observed": 2032.0,
+    "oe_lower": 1.6132
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.287,
+    "e_lower": 0.1325,
+    "e_upper": 0.4095,
+    "f_hat": -0.0014,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 69,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2191.0344,
+    "observed": 3047.0,
+    "oe": 1.3907,
+    "oe_lower": 1.3417
+   },
+   "m7_working": {
+    "expected": 1213.7484,
+    "observed": 2054.0,
+    "oe_lower": 1.6199
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.2872,
+    "e_lower": 0.1324,
+    "e_upper": 0.4076,
+    "f_hat": -0.0014,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 73,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2200.7862,
+    "observed": 3061.0,
+    "oe": 1.3909,
+    "oe_lower": 1.342
+   },
+   "m7_working": {
+    "expected": 1219.1624,
+    "observed": 2063.0,
+    "oe_lower": 1.6199
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.2854,
+    "e_lower": 0.1313,
+    "e_upper": 0.4065,
+    "f_hat": -0.0011,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 77,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2205.3072,
+    "observed": 3067.0,
+    "oe": 1.3907,
+    "oe_lower": 1.3419
+   },
+   "m7_working": {
+    "expected": 1221.6392,
+    "observed": 2068.0,
+    "oe_lower": 1.6206
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.287,
+    "e_lower": 0.1333,
+    "e_upper": 0.4079,
+    "f_hat": -0.0014,
+    "files": 2271.0
+   }
+  },
+  {
+   "eval_week": 81,
+   "m7_alert_keys": [
+    "age_band=25-34",
+    "age_band=35-44",
+    "age_band=45-54",
+    "age_band=<25",
+    "all",
+    "contract_type=Cash loans",
+    "gender=F",
+    "gender=M",
+    "income_type=Working",
+    "thin_file=no",
+    "thin_file=yes"
+   ],
+   "m7_all": {
+    "expected": 2205.6203,
+    "observed": 3067.0,
+    "oe": 1.3905,
+    "oe_lower": 1.3418
+   },
+   "m7_working": {
+    "expected": 1221.8034,
+    "observed": 2068.0,
+    "oe_lower": 1.6204
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.2871,
+    "e_lower": 0.1334,
+    "e_upper": 0.408,
+    "f_hat": -0.0014,
+    "files": 2271.0
+   }
+  }
+ ],
+ "fairness": {
+  "age_band": {
+   "estimated": 0.7852,
+   "plain": 0.7348,
+   "true": 0.7752
+  },
+  "gender": {
+   "estimated": 0.9619,
+   "plain": 0.9512,
+   "true": 0.9713
+  }
+ },
+ "scenario": {
+  "about": "silent decay: Working repayers turn defaulters from week 9 cohorts (D186, D222)",
+  "has_outcomes": true,
+  "name": "S4",
+  "params": {
+   "increase": 0.5,
+   "segment": "NAME_INCOME_TYPE=Working",
+   "start_week": 9
+  },
+  "per_week": 2000,
+  "seed": 1864,
+  "select": "draw_with_replacement",
+  "singles": 100,
+  "source": "half_b",
+  "transform_outcomes": "silent_decay",
+  "transform_records": "same_records",
+  "weeks": 26
+ },
+ "timeline": [
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 1
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 2
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 4
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 3
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 2
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 4
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 12
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 6
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 5
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 6
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 7
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 8
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 9
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 10
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 4
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 11
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 12
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 2
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 13
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 14
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 15
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 2
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 16
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 17
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 2
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 18
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 19
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 20
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 3
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 21
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 3
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 22
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 23
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 24
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 5,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 7
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 25
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 6
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 26
+  }
+ ],
+ "volume": {
+  "decision_mix": {
+   "approve": 0.8504,
+   "decline": 0.1003,
+   "review": 0.0493
+  },
+  "decisions": 52000,
+  "rejected_requests": 0,
+  "requests": 3099,
+  "reviews": {
+   "e0.3-f0": {
+    "declined": 127,
+    "posted": 2564
+   }
+  },
+  "weeks": 26
+ }
+}
