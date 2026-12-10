@@ -267,8 +267,8 @@ applicants *within* a band, so a pure income mix would test the wrong thing. S3 
 | 4 | Two-level null distributions and thresholds on half A (D191); the D193 sample-size figure written into D187 #7; `configs/monitoring.yaml` frozen | Done: accepted (D211, `docs/37`) |
 | 5 | Replay harness; the 2-week smoke scenario in-process and in CI | Done: accepted (D220, `docs/38`) |
 | 6 | S0–S4 in-process on the VM, in two parts (D221): 6a hooks and the D187 judging rules committed first; 6b runs | Done: the record, 1 of 11 pass (D231, `docs/39`) |
-| 6c | Corrections (torn reviews, M8 on matured cohorts, the three-level null) and the second reading under thresholds v2 (D229, D232–D234) | v2 frozen and validated on half A; second reading beside the unchanged record |
-| 7 | Runbook (actions as D195); incident write-up for S3, including that the service cannot tell a lost bureau feed from no credit history | Manager review |
+| 6c | Corrections (torn reviews, M8 on matured cohorts, the three-level null) and the second reading under thresholds v2 (D229, D232–D234) | Done: v2 frozen (`559a1ada…`); second reading 2 of 11, post hoc (D243, `docs/40`) |
+| 7 | Runbook against v2 (actions as D195; false-alert patterns and reading rules, D246–D247); incident write-up for S3 with impact numbers from stored data, including that the service cannot tell a lost bureau feed from no credit history; model card monitoring section | Manager review |
 | 8 | Owner runs S0–S4 against the container on the Mac; the officer-page screenshot | Same answers as step 6; reports reproduce |
 | 9 | Phase 9 report, model card section, README, closing review, pull request | `test` and `image` green; owner actions done before the merge |
 
@@ -365,3 +365,16 @@ logging rejected requests (D179 gap 1).
 | D235 | D184 | Fixed limits are business limits: their alerts are true readings, never false alerts |
 | D236 | D186, D187 | Wrong predictions recorded as lessons (S2, S3, S4, S1's M4); fairness detection shown only by S1, without truth: a stated limitation |
 | D237 | Steps | Step 6c before step 7; the runbook is written against v2 |
+
+## Amendment — manager's review of step 6c, 10 December 2026
+
+`docs/40_manager_review_phase9_step6c.md`. Step 6c accepted (D243): thresholds v2 frozen, second reading 2 of 11
+pass (post hoc) beside the record's 1 of 11.
+
+| ID | Amends | Change |
+| --- | --- | --- |
+| D244 | D242 | The four row-6 differences are one draw of half B; estimator bias is not established |
+| D245 | D187, D221 | Each failed row is assigned one cause (monitoring defect fixed in 6c, wrong prediction, rule tighter than its noise, true reading). Row 1 had a pass probability of 0.72 on its own null. Later pre-registrations state each row's null pass probability before the commit |
+| D246 | D181 M8, D193 | M8 readings below 1,200 matured band files are provisional in the runbook; the frozen rule is unchanged; a minimum-files rule goes to Phase 10 |
+| D247 | Step 7 | Runbook against v2 with the known false-alert patterns; S3 incident numbers from stored data, no rescoring, in `make check-reports` |
+| D248 | D188 | `make monitor` keeps v1 as default until Phase 9 closes; the runbook passes `--config v2` |
