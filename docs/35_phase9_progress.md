@@ -233,3 +233,74 @@ the log path, fast M7, config refusal, half-A guard, the frozen config's fingerp
 ### Next
 
 The manager's review of step 4 (D207–D210 proposed; the M7 worst-evaluation miss; the age drift level next to the 0.75 floor). Step 5 is not started.
+
+## Step 5 — the replay harness and the smoke scenario (10 December 2026)
+
+ADR 0014 step 5 (D177, D185, D194), brief in `docs/37`. Only the plumbing scenario `smoke` ran (2 weeks of 2,000 from
+half B, its own seed); S0–S4 did not run, and smoke's alerts are not judged against D187. Nothing that decides
+changed: `git diff --stat` on `src/credit_risk/serve`, `configs/phase7.yaml`, the bundle, the Dockerfile,
+`requirements-serve.txt`, `configs/monitoring.yaml` (`7053dd9a…`) and `configs/monitoring_reference.json` (`57c4fa36…`)
+is empty. D207–D214 recorded as accepted (decision log, sections X and Y).
+
+### What was built
+
+| Piece | What it does |
+| --- | --- |
+| `monitor/scenarios.py` | A scenario is data (name, source, seed, weeks, per week, latency slice) and three hooks: `select`, `transform_records` (on the applicant objects as sent), `transform_outcomes` (after scoring). All draws seeded by (seed, name, week, purpose). S0, `smoke` and `smoke-http` defined; S1–S4 are step 6 (D215) |
+| `monitor/replay.py`, `make monitor-replay SCENARIO=…` | **Score phase:** per week, the planned requests (latency slice at seeded positions, the rest in requests of up to 100, no applicant twice in one, no batch of one; D217), raw records from data/interim with the audit block, request ids `p9/<scenario>/<week>/<seq>`; rejected requests in `rejected.jsonl`; resumable by request; a log whose two forms differ is refused (D218); then `targets.parquet` (TARGET through the outcome hook). **Review phase:** a simulated reviewer per variant `e<e>-f<f>` (catch e × s_i from the policy's scaling, false decline f; seeded by seed, scenario, variant) posted to `/review`; any variant but e0.3-f0 runs on a copy of the scored log without reviews (D218). In-process by default, `--url` for a running service |
+| `monitor/client.py` | The in-process client that writes both log forms, now shared by `make monitor-reference` (its report still reproduces) and the harness; an HTTP client |
+| `monitor/run.py` | Refuses a log of another model version (D184) unless `--statistics-only`; `--outcomes scenario` (the harness's targets); M1's rejected share from the sidecar; outcome draws seeded by the log's scenario (D216); the policy read only when outcomes are simulated (D219) |
+| `monitor/selfcheck.py` | The harness end to end on the synthetic bundle (`scripts/synthetic_bundle.py`) with synthetic applicants; the new CI step in the `test` job |
+| `monitor/thresholds.py` | Per-family alert shares on the validation nulls in the report and its JSON (`docs/37` finding 1); config and fingerprint unchanged; still reproduces |
+| `tests/test_monitor_replay.py` (13) | Seeded selection with replacement; request ids round-trip; packing (no repeat, latency slice alone, no batch of one, also with 2,000 draws from 60 applicants); half A and test-fold ids refused (real halves); the simulated reviewer recovers e × s_i and f (40,000 files); resume without duplicates and a torn log refused; a variant leaves the original byte-identical; toy hooks for S1–S4-like changes; every budget family alerts on the null; a switched-off family is reported; outcome seeding (D216); the self-check. `tests/test_monitor.py`: the officer page never imports monitoring either, and the new modules sit in the excluded package |
+
+### Smoke checks (in-process on the VM, half B, weeks 1–2)
+
+| Check | Result |
+| --- | --- |
+| a. Logged as planned | 4,000 decisions, 2,000 a week, 239 requests, all as planned; 100 one-applicant requests a week; 0 rejected; 205 reviews |
+| b. Both log forms | identical; every M1–M9 table built from either form identical (976 statistics, 1,550 performance rows) |
+| c. Same answers as the served system | PD within 1.1e-16 of Phase 6's predictions; 4,000 of 4,000 decisions and reason groups equal to Phase 7's; 3,643 applicants, 329 drawn more than once, all answered identically; 0 reasonless |
+| d. Determinism | week 1 rerun into a fresh folder: SQLite and JSON lines identical apart from decision ids, times and server times |
+| e. Resume | stopped after 150 requests (in week 2) and resumed: identical to the uninterrupted run, no duplicates, same targets |
+| f. Reviews | e0.3-f0 in the scored log: 205 posted, 7 declined (7 of 38 reviewed defaulters); e0-f0 on a copy: 205 posted, 0 declined; the original's SHA-256 unchanged; 205 reviews in each form of the copy |
+| g. HTTP | `smoke-http` (200 applicants) against `python -m credit_risk.serve.api --no-auth` on 127.0.0.1: SQLite and JSON lines identical to in-process apart from ids and times (the service's standard output also holds 14 uvicorn lines, which the reader skips) |
+| h. Throughput | 2,000 applicants a week in about 25 s (78 a second, the latency slice included: 100 one-applicant requests take about 10 s); reviews about 50 a second |
+
+`make monitor` on the smoke log with the frozen config: statistics, alerts, episodes and M8 rows (252 each) for both
+variants; one budget warning (M7), one reported warning (M3), no alert, no episode. M7 is identical in both variants
+(179 observed defaults against 170.9 expected at the last evaluation); M8 on the band, 183 files: ê = 0.16 [−0.20,
+0.46] at e = 0.3 and −0.04 [−0.43, 0.30] at e = 0. These are plumbing numbers, not results.
+
+### Findings
+
+1. **Two problems caught by the smoke run, both fixed before the checks:**
+   - Week 2 showed 101 one-applicant requests. A repeated applicant held back to the end of the week became a batch
+     of one, which M1 would read as latency (D217).
+   - The two variants first had different M7 numbers. Outcome arrivals were seeded by the monitor's output name, so
+     a variant's reviewer effect was mixed with outcome noise (D216).
+2. **Logs are larger than D185 assumed.** About 8.5 KB per decision in both forms (6.3 KB SQLite, 2.2 KB JSON lines),
+   against about 5. Projected: S0 about 445 MB, its three copies for reviewer variants about 1.3 GB more, S0–S4 about
+   3.6 GB in all. The Mac folder has 70 GB free (93% used). Copies can be deleted once monitored.
+3. **Runtime for step 6:** one 26-week scenario scores in about 11 minutes in-process (5 calls of 150 s); the five
+   passes about 55 minutes; each reviewer variant under a minute; `make monitor` seconds.
+4. **For step 8 (the Mac container):** with `--url`, resume, targets and reviews read the service's log from `<out>`,
+   so the container's `/data` volume must be mounted there.
+5. The old `data/models/phase9/smoke/` (step 3's pseudo-week sanity outputs) was replaced by the smoke scenario's
+   folder; those outputs are regenerated by the step 3 command whenever needed. Scratch runs are in
+   `data/models/phase9/_checks/` (git-ignored, deletable).
+
+### Environment
+
+VM: `~/venv9`, `PYTHONPATH=src`. SQLite needs delete permission in the project folder (its journal files); it was
+granted again for this session.
+
+### Checks
+
+`make lint` green; `make test`: 268 pass, 9 skipped, 1 fails (the lock-file test, which needs `uv`, as before);
+`python -m credit_risk.monitor.selfcheck`: 10 of 10; `make check-reports ARGS="monitoring_reference
+monitoring_thresholds"`: both reproduce.
+
+### Next
+
+The manager's review of step 5 (D215–D219 proposed). Step 6 is not started.

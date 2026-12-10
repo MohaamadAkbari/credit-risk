@@ -14,5 +14,9 @@ Nothing here is imported by `credit_risk.serve`, and nothing here changes what d
     nulls      fast counts for null series: half-A rows to weekly sums without a log (D191), equal to `monitors`
     alerts     the frozen config (refused if its fingerprint differs), alert and warning rows, episodes (D184, D192)
     thresholds `make monitor-thresholds`: two-level nulls on half A, levels to the budget, validation, the D193 figure
+    scenarios  scenarios as data and three hooks (D186, D215)
+    client     the in-process client writing both log forms, and an HTTP client
+    replay     `make monitor-replay`: a scenario through the service, then simulated reviewers (D185, D194)
+    selfcheck  the harness end to end on a synthetic bundle (the CI step)
     run        `make monitor`: the statistics of a log and, with the frozen config, its alerts and episodes
 """

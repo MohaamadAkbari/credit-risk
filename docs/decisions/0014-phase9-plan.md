@@ -229,7 +229,7 @@ applicants *within* a band, so a pure income mix would test the wrong thing. S3 
 | 4 | **S3:** M2 alerts in week 9 on the bureau features; M5's review share rises (bureau-led declines go to review, D53) and the rolling capacity alert fires within 4 weeks; the size of the rise is not predicted (missing bureau history moves PD either way) |
 | 5 | **S4:** M1–M6 behave as S0; M7 alerts on the segment 6–16 simulated weeks after week 9 under the central schedule, later under the slow one; overall M7 alerts later than the segment |
 | 6 | **D182:** the estimated age ratio over each whole labelled scenario is within 0.01 of the true ratio |
-| 7 | **D183:** ê recovers *e* (at the cutoff) within its interval at 0, 0.3 and 0.6 on the band route; **1,200 reviewed band files give a 95% half-width of 0.15 or less** (derived in step 4 under D123's scaling, *e* = 0.3, *c* re-drawn per replicate, D201; `reports/monitoring_thresholds.md`; written 9 December 2026, before any scenario ran; D193: the flat-rate figure of about 550 is withdrawn); at about 93 band files a simulated week that is about 13 weeks of reviews. Beyond about 2,000 files the half-width stops shrinking: the uncertainty of *c* sets the floor; the first evidence on D09 comes that many weeks after launch plus the outcome wait |
+| 7 | **D183:** ê recovers *e* (at the cutoff) within its interval at 0, 0.3 and 0.6 on the band route; **1,200 reviewed band files give a 95% half-width of 0.15 or less** (derived in step 4 under D123's scaling, *e* = 0.3, *c* re-drawn per replicate, D201; `reports/monitoring_thresholds.md`; written 9 December 2026, before any scenario ran; D193: the flat-rate figure of about 550 is withdrawn); at about 93 band files a simulated week that is about 13 weeks of reviews. Beyond about 2,000 files the half-width stops shrinking: the uncertainty of *c* sets the floor; the first evidence on D09 comes that many weeks after launch plus the outcome wait. **Added by the manager, 9 December 2026, before any scenario (D213):** on half B, ê reads about 0.1 above the *e* that was set, because *c* is 1.19 on half A and 1.06 on half B (D201); at S0's roughly 2,400 band files the interval is about ±0.15; the *e* = 0 variant reads about 0.12 (interval about −0.05 to 0.26) and M8 does not alert: with *c* from half A, its upper bound cannot fall below 0.075 |
 | 8 | `serve-parity` unchanged; image digest `9516e7a99a36` unchanged; `make test` green |
 
 ### D188 — Outputs
@@ -264,9 +264,9 @@ applicants *within* a band, so a pure income mix would test the wrong thing. S3 
 | 1 | This plan | Done: reviewed and amended (D190–D195) |
 | 2 | Halves A/B; the log reader; the reference from half A through the API; feature importances; `make monitor-reference` | Both log forms give identical results (test); halves fingerprinted |
 | 3 | Monitors M1–M9, D182 and D183 estimators, with unit tests | `make test` green |
-| 4 | Two-level null distributions and thresholds on half A (D191); the D193 sample-size figure written into D187 #7; `configs/monitoring.yaml` frozen | `reports/monitoring_thresholds.md` with the one- and two-level spreads; manager review |
-| 5 | Replay harness; the 2-week smoke scenario in-process and in CI | S0 smoke runs end to end |
-| 6 | S0–S4 in-process on the VM | Each scenario against D187 |
+| 4 | Two-level null distributions and thresholds on half A (D191); the D193 sample-size figure written into D187 #7; `configs/monitoring.yaml` frozen | Done: accepted (D211, `docs/37`) |
+| 5 | Replay harness; the 2-week smoke scenario in-process and in CI | Done: accepted (D220, `docs/38`) |
+| 6 | S0–S4 in-process on the VM, in two parts (D221): 6a hooks and the D187 judging rules committed first; 6b runs | Each scenario against D187, judged by the committed rules |
 | 7 | Runbook (actions as D195); incident write-up for S3, including that the service cannot tell a lost bureau feed from no credit history | Manager review |
 | 8 | Owner runs S0–S4 against the container on the Mac; the officer-page screenshot | Same answers as step 6; reports reproduce |
 | 9 | Phase 9 report, model card section, README, closing review, pull request | `test` and `image` green; owner actions done before the merge |
@@ -329,3 +329,25 @@ been run.
 Carried to Phase 10: a `bureau_status` request field (a lost bureau feed cannot be told from no credit history), and
 logging rejected requests (D179 gap 1).
 
+## Amendment — manager's review of step 4, 9 December 2026
+
+`docs/37_manager_review_phase9_step4.md`. Step 4 accepted with D207–D210 (D211); thresholds frozen in
+`configs/monitoring.yaml` (fingerprint `7053dd9a…`).
+
+| ID | Amends | Change |
+|---|---|---|
+| D212 | D184 | M7's per-evaluation spread accepted as reported (mean 6.93%, worst 7.58% against 7%); not re-tuned per evaluation |
+| D213 | D181 M8, D187 #7 | M8's break-even rule kept but unreachable while *c* comes from half A (upper bound of ê stays near 0.15 even when reviewers catch nobody); ê reads about 0.1 high on half B; both written into D187 #7 before S0 |
+| D214 | — | Carried to Phase 10: a random review holdout to measure the band's *c* in production (a policy change; the owner's decision) |
+
+## Amendment — manager's review of step 5, 10 December 2026
+
+`docs/38_manager_review_phase9_step5.md`. Step 5 accepted with D215–D219 (D220).
+
+| ID | Amends | Change |
+|---|---|---|
+| D221 | Step 6, D187 | Step 6 in two parts: 6a writes S1–S4 and the D187 judging rules as code and the owner commits them (the pre-registration); 6b runs and judges with the committed rules, unchanged |
+| D222 | D186 | Scenario parameters fixed from half B: S2 under-25s 12% of each week from week 5, 53.2% of them thin-file; S3 bureau records of 30% of each week's applicants removed from week 9; S4 "Working" repayers become defaulters with p = 0.5·r/(1 − r) from week 9 cohorts (r = 9.54% on half B, p ≈ 5.27%); S1 from `application_test` without outcomes |
+| D223 | D194 | Every scenario monitored with the harness's outcomes; S0 variants e0-f0, e0.6-f0, e0.3-f0.1; S0 and S4 under the slow schedule too; S1 score only |
+| D224 | D185 | All step 6 logs kept until Phase 9 closes (about 3.6 GB, outside git) |
+| D225 | D188 | Scenario reports rebuilt from the stored logs; in `make check-reports` if each rebuilds in under about 2 minutes |

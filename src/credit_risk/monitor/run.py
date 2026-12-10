@@ -1,11 +1,16 @@
-"""`make monitor`: the M1-M9 statistics of a decision log (ADR 0014, step 3). Statistics only: no thresholds, no
-alerts (step 4), no scenarios (step 6).
+"""`make monitor`: the M1-M9 statistics of a decision log, and with the frozen thresholds its alerts and episodes
+(ADR 0014, steps 3-5).
 
     weeks     replay: from the request ids `p9/<scenario>/<week>/<seq>` (D177); live: ISO weeks of `created_utc`;
               --pseudo-weeks N: the decisions cut in request order into N consecutive weeks (a smoke test on a log
               that has none, such as the half-A reference log)
     outcomes  --outcomes split: each applicant's TARGET from the split, its arrival simulated on --schedule (D178);
-              validation applicants only, a test-fold applicant stops the run (D176). Without it, M7-M9 are skipped
+              validation applicants only, a test-fold applicant stops the run (D176). --outcomes scenario: the
+              eventual outcomes the replay harness fixed (`targets.parquet` beside the log, or beside the scored log for
+              a review variant). Without either, M7-M9 are skipped
+    rejected  in replay mode, the harness's count of rejected requests per week (`rejected.jsonl`, D179 gap 1) for M1
+    version   the log must come from the served system the reference profile describes; otherwise the run stops.
+              --statistics-only skips that check and every threshold (for a log of another bundle, e.g. in CI)
 
 Outputs: data/models/phase9/<name>/statistics.parquet (M1-M6) and performance.parquet (M7-M9); with the frozen
 configs/monitoring.yaml (refused if its fingerprint does not match), alerts.parquet and episodes.parquet; a summary on
@@ -55,6 +60,29 @@ def split_targets(decisions: pd.DataFrame) -> pd.Series:
     return pd.Series(split["TARGET"].reindex(ids.to_numpy()).to_numpy(), index=decisions.index)
 
 
+def outcome_seed_name(L: mlog.Log, a) -> str:
+    """The name that seeds the outcome draws (D216): in replay mode the scenario of the request ids, so a reviewer
+    variant (another folder, another --name) gets the same arrival draws as its scenario; otherwise --name."""
+    if a.mode == "replay" and not a.pseudo_weeks:
+        names = sorted(set(mlog.replay_weeks(L.decisions)["scenario"]))
+        if len(names) == 1:
+            return names[0]
+    return a.name
+
+
+def scenario_targets(log: Path, decisions: pd.DataFrame) -> pd.Series:
+    """The eventual outcomes the replay harness fixed for this log's decisions (`targets.parquet`)."""
+    from credit_risk.monitor.replay import TARGETS
+    p = next((q / TARGETS for q in (Path(log).parent, Path(log).parent.parent) if (q / TARGETS).exists()), None)
+    if p is None:
+        raise SystemExit(f"no {TARGETS} beside {log} or its parent folder: run the harness's score phase to the end")
+    t = pd.read_parquet(p)["target"]
+    missing = ~decisions.index.isin(t.index)
+    if missing.any():
+        raise SystemExit(f"{int(missing.sum())} decision(s) of {log} have no target in {p}")
+    return t.reindex(decisions.index)
+
+
 def summary(stats: pd.DataFrame, perf_tab: pd.DataFrame | None) -> pd.DataFrame:
     """One row per week: the largest drift numbers and the decision mix (for reading, not for alerting)."""
     s = stats[stats.window == 1]
@@ -77,24 +105,40 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--mode", choices=["replay", "live"], default="replay")
     ap.add_argument("--pseudo-weeks", type=int, default=0)
-    ap.add_argument("--outcomes", choices=["none", "split"], default="none")
+    ap.add_argument("--outcomes", choices=["none", "split", "scenario"], default="none")
     ap.add_argument("--schedule", default="central", help="the schedule outcomes arrive on (simulation)")
     ap.add_argument("--assumed", default="central", help="the schedule the monitors assume (M7, M8)")
     ap.add_argument("--profile", default=PROFILE, type=Path)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--features-json", type=Path, default=mlog.BUNDLE_FEATURES,
+                    help="the bundle's features.json (which logged inputs are text)")
+    ap.add_argument("--statistics-only", action="store_true",
+                    help="no model-version check against the reference and no thresholds (a log of another bundle)")
     a = ap.parse_args(argv)
     profile = json.loads(a.profile.read_text())
-    policy = json.loads(POLICY.read_text())
-    L = mlog.read(a.log, expect_version=profile["model_version"])
+    spec = mlog.feature_spec(features_json=a.features_json)
+    try:
+        L = mlog.read(a.log, spec, expect_version=None if a.statistics_only else profile["model_version"])
+    except ValueError as err:
+        if "was written by" not in str(err):
+            raise
+        raise SystemExit(f"{err}: the reference profile and the frozen thresholds belong to "
+                         f"{profile['model_version']} (D184). Use --statistics-only for statistics without them.") from None
     week = pseudo_weeks(L.decisions, a.pseudo_weeks) if a.pseudo_weeks else mon.week_index(L.decisions, a.mode)
     out = OUT / a.name
     out.mkdir(parents=True, exist_ok=True)
-    stats = mon.weekly(L, profile, week)
+    rejected = None
+    if a.mode == "replay" and not a.pseudo_weeks:
+        from credit_risk.monitor.replay import rejected_per_week
+        rejected = rejected_per_week(a.log.parent)
+    stats = mon.weekly(L, profile, week, rejected)
     stats.to_parquet(out / "statistics.parquet", index=False)
-    cfg = al.load_config() if al.CONFIG.exists() else None          # refuses a config that does not match (D184)
+    cfg = al.load_config() if al.CONFIG.exists() and not a.statistics_only else None   # refuses a mismatch (D184)
     ptab = None
-    if a.outcomes == "split":
-        o = oc.simulate(L.decisions, week, split_targets(L.decisions), L.reviews, a.schedule, a.seed, a.name)
+    if a.outcomes != "none":
+        policy = json.loads(POLICY.read_text())
+        target = split_targets(L.decisions) if a.outcomes == "split" else scenario_targets(a.log, L.decisions)
+        o = oc.simulate(L.decisions, week, target, L.reviews, a.schedule, a.seed, outcome_seed_name(L, a))
         c = {k: v["c"] for k, v in profile.get("review_calibration", {}).items()}
         draws = cfg["m8"]["c_draws"] if cfg else None
         ptab = perf.performance(L, week, o, policy, assumed=a.assumed, c=c, c_draws=draws)

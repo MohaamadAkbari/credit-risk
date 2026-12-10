@@ -1,4 +1,5 @@
 PY      ?= python
+SCENARIO ?= smoke
 IMAGE   ?= credit-risk-service
 BUNDLE_ID = $(PY) -c "import json; print(json.load(open('build/bundle/manifest.json'))['bundle_id'])"
 RAW     := data/home-credit-default-risk
@@ -156,6 +157,9 @@ monitor-reference:  ## Phase 9: half A through the API into a log, then the refe
 
 monitor:  ## Phase 9: M1-M9 statistics of a decision log, no thresholds -> data/models/phase9/<name>/ (ADR 0014 step 3; ARGS="--log ... --name ... [--pseudo-weeks 11] [--outcomes split]")
 	$(PY) -m credit_risk.monitor.run $(ARGS)
+
+monitor-replay:  ## Phase 9: a scenario through the service, then simulated reviewers (ADR 0014 step 5; SCENARIO=smoke, ARGS="--time-budget 150")
+	$(PY) -m credit_risk.monitor.replay $(SCENARIO) $(ARGS)
 
 monitor-thresholds:  ## Phase 9: null distributions on half A, thresholds, validation -> configs/monitoring.yaml, reports/monitoring_thresholds.md (ADR 0014 step 4; resumable, ARGS="--time-budget 150"; about 25 minutes)
 	$(PY) -m credit_risk.monitor.thresholds $(ARGS)

@@ -1,0 +1,245 @@
+"""Phase 9, step 5 (ADR 0014): scenarios, the replay harness, simulated reviewers. No Kaggle data needed: the harness
+runs on the synthetic bundle of scripts/synthetic_bundle.py with synthetic applicants (credit_risk.monitor.selfcheck)."""
+import json
+import sqlite3
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+from _require import require
+
+from credit_risk.monitor import log as mlog
+from credit_risk.monitor import replay as rp
+from credit_risk.monitor import scenarios as scn
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+# ------------------------------------------------------------------------------------------------ pure functions
+def test_week_selection_is_seeded_and_with_replacement():
+    sc = scn.Scenario("t", "half_b", seed=1, weeks=3, per_week=500, singles=10)
+    pool = np.arange(100, 400)
+    a, b = sc.week_ids(pool, 1), sc.week_ids(pool, 1)
+    assert np.array_equal(a, b) and not np.array_equal(a, sc.week_ids(pool, 2))
+    assert len(a) == 500 and len(set(a)) < 500 and set(a) <= set(pool)               # repeats: with replacement
+    other = scn.Scenario("t2", "half_b", seed=1, weeks=3, per_week=500)               # the name is in the seed
+    assert not np.array_equal(a, other.week_ids(pool, 1))
+    with pytest.raises(ValueError):
+        scn.Scenario("t", "the_test_fold", seed=1, weeks=1)
+    with pytest.raises(SystemExit, match="step 6"):
+        scn.get("S3")
+
+
+def test_request_ids_round_trip_and_bad_ones_are_refused():
+    rid = rp.request_id("smoke", 7, 42)
+    assert rid == "p9/smoke/007/00042" and rp.parse_request_id(rid) == ("smoke", 7, 42)
+    assert mlog.REPLAY_ID.match(rid)["week"] == "007"                                  # the monitor reads the same week
+    for bad in ("p9/smoke/7/42", "p9/smoke/007", "api-check"):
+        with pytest.raises(ValueError):
+            rp.parse_request_id(bad)
+    with pytest.raises(ValueError):
+        rp.request_id("a/b", 1, 0)
+    assert rp.parse_variant("e0.3-f0") == (0.3, 0.0) and rp.parse_variant("e0-f0.1") == (0.0, 0.1)
+    with pytest.raises(ValueError):
+        rp.parse_variant("e1.5-f0")
+
+
+def test_packing_keeps_requests_valid_and_the_latency_slice_alone():
+    rng = np.random.default_rng(0)
+    for n, k in ((2000, 100), (377, 13), (250, 0)):
+        ids = rng.integers(0, 60, n)                                                     # many repeats
+        singles = set(rng.choice(n, k, replace=False).tolist())
+        reqs = rp.pack(ids, singles)
+        assert sorted(i for r in reqs for i in r["ids"]) == sorted(ids.tolist())
+        assert sum(r["single"] for r in reqs) == k and all(len(r["ids"]) == 1 for r in reqs if r["single"])
+        batches = [r["ids"] for r in reqs if not r["single"]]
+        assert all(1 < len(b) <= rp.PER_REQUEST and len(set(b)) == len(b) for b in batches)  # no repeat, never 1
+
+
+def test_scenario_source_refuses_applicants_outside_half_b():
+    src = rp.HalfB.__new__(rp.HalfB)                                                     # no data: just the guard
+    src.pool = np.array([5, 6, 7])
+    src.check([5, 7, 7])
+    with pytest.raises(SystemExit, match="D176"):
+        src.check([5, 8])
+
+
+def test_real_halves_refuse_half_a_and_test_fold_ids():
+    from credit_risk.monitor.halves import MANIFEST
+    if not Path(MANIFEST).exists() or not (ROOT / "data/processed/split.parquet").exists():
+        pytest.skip("needs the halves and the split (Kaggle data)")
+    from credit_risk.data.split import load_split
+    src = rp.HalfB(schema={})
+    split = load_split()
+    a = int(src.halves.index[src.halves.half == "A"][0])
+    test = int(split.index[split.fold == "test"][0])
+    for i in (a, test):
+        with pytest.raises(SystemExit, match="D176"):
+            src.check([int(src.pool[0]), i])
+
+
+def test_simulated_reviewer_recovers_e_and_f(monkeypatch):
+    from credit_risk.monitor import performance as perf
+    monkeypatch.setattr(perf, "policy_economics", lambda policy: None)
+    monkeypatch.setattr(perf, "scaling", lambda p, e: np.where(np.asarray(p) > 0.15, 1.0, 0.5))
+    n = 40_000
+    rng = np.random.default_rng(1)
+    idx = [f"d{i}" for i in range(n)]
+    pd_ = rng.uniform(0.08, 0.25, n)
+    dec = pd.DataFrame({"decision": "review", "request_id": [f"p9/t/{1 + i % 5:03d}/{i // 100:05d}" for i in range(n)],
+                        "applicant_id": np.arange(n), "pd": pd_}, index=pd.Index(idx, name="decision_id"))
+    L = mlog.Log(dec, pd.DataFrame(index=dec.index), pd.DataFrame(index=dec.index),
+                 pd.DataFrame(columns=["outcome", "reviewer", "created_utc"]), "v")
+    y = pd.Series((rng.random(n) < pd_).astype(int), index=dec.index)
+    sc = scn.Scenario("t", "half_b", seed=3, weeks=5)
+    out = rp.reviewer_outcomes(sc, L, y, {}, "e0.3-f0.1")
+    dl = out.outcome == "decline"
+    for s_val in (1.0, 0.5):
+        m = (out.target == 1) & (out.s == s_val)
+        assert abs(dl[m].mean() - 0.3 * s_val) < 0.02                                    # caught: e x s_i
+    assert abs(dl[out.target == 0].mean() - 0.1) < 0.01                                 # false declines: f
+    again = rp.reviewer_outcomes(sc, L, y, {}, "e0.3-f0.1")
+    assert again.outcome.equals(out.outcome)                                             # seeded
+    assert not rp.reviewer_outcomes(sc, L, y, {}, "e0.6-f0.1").outcome.equals(out.outcome)
+
+
+# --------------------------------------------------------------------------------------- end to end, synthetic
+@pytest.fixture(scope="module")
+def synthetic(tmp_path_factory):
+    require("catboost")
+    import runpy
+
+    import yaml
+
+    from credit_risk.monitor import client as mclient
+    from credit_risk.monitor import selfcheck as sch
+    work = tmp_path_factory.mktemp("replay")
+    bundle = work / "bundle"
+    runpy.run_path(str(ROOT / "scripts" / "synthetic_bundle.py"))["main"](str(bundle))
+    settings = yaml.safe_load((ROOT / "configs" / "serving.yaml").read_text())
+    settings |= {"bundle": str(bundle), "limits": str(ROOT / "configs" / "serving_limits.json")}
+    spec = mlog.feature_spec(ROOT / "configs" / "feature_manifest.json", bundle / "features.json")
+
+    def cm(folder):
+        return lambda f=None: mclient.inprocess((f or folder) / rp.SQLITE, (f or folder) / rp.JSONL, settings)
+
+    return {"work": work, "settings": settings, "spec": spec, "cm": cm, "source": sch.SyntheticSource(),
+            "policy": json.loads((bundle / "policy.json").read_text()), "bundle": bundle}
+
+
+def _content(path):
+    c = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        d = pd.read_sql("SELECT * FROM decisions", c)
+    finally:
+        c.close()
+    return d.drop(columns=["decision_id", "created_utc", "server_ms"]).sort_values(
+        ["request_id", "applicant_id"]).reset_index(drop=True)
+
+
+def test_selfcheck_passes(tmp_path):
+    require("catboost")
+    from credit_risk.monitor import selfcheck
+    res = selfcheck.run(tmp_path)
+    assert all(res["checks"].values()), res["checks"]
+
+
+def test_resume_leaves_no_duplicates_and_a_torn_log_is_refused(synthetic):
+    s = synthetic
+    sc = scn.Scenario("res", "half_b", seed=11, weeks=2, per_week=40, singles=4)
+    whole, part = s["work"] / "whole", s["work"] / "part"
+    assert rp.score(sc, s["source"], whole, s["cm"](whole))
+    assert not rp.score(sc, s["source"], part, s["cm"](part), max_requests=5)           # stopped partway
+    assert rp.score(sc, s["source"], part, s["cm"](part))                               # resumed
+    a, b = _content(whole / rp.SQLITE), _content(part / rp.SQLITE)
+    assert a.equals(b) and not b.duplicated(["request_id", "applicant_id"]).any()
+    lines = (part / rp.JSONL).read_text().splitlines()
+    (part / rp.JSONL).write_text("\n".join(lines[:-1]) + "\n")                          # one JSON line lost
+    with pytest.raises(SystemExit, match="stopped between"):
+        rp.score(sc, s["source"], part, s["cm"](part))
+
+
+def test_a_review_variant_leaves_the_scored_log_untouched(synthetic):
+    s = synthetic
+    sc = scn.Scenario("var", "half_b", seed=12, weeks=2, per_week=50, singles=5)
+    out = s["work"] / "var"
+    assert rp.score(sc, s["source"], out, s["cm"](out))
+    rp.write_targets(sc, s["source"], out, s["spec"])
+    main = rp.review(sc, out, rp.DEFAULT_VARIANT, s["cm"](out), s["policy"], s["spec"])
+    rp.checkpoint(out / rp.SQLITE)
+    before = rp.files_sha256(out / rp.SQLITE, out / rp.JSONL)
+    other = rp.review(sc, out, "e0-f0.5", s["cm"](out), s["policy"], s["spec"])
+    assert other["original_unchanged"] is True and before == rp.files_sha256(out / rp.SQLITE, out / rp.JSONL)
+    assert main["complete"] and other["complete"] and other["reviews_planned"] == main["reviews_planned"]
+    L0, L1 = mlog.read(out / rp.SQLITE, s["spec"]), mlog.read(out / "e0-f0.5" / rp.SQLITE, s["spec"])
+    assert len(L0.reviews) == len(L1.reviews) == main["reviews_planned"]
+    assert mlog.same(L1, mlog.read(out / "e0-f0.5" / rp.JSONL, s["spec"])) == []       # the copy's two forms agree
+    assert set(L0.reviews.reviewer) <= {f"sim-{rp.DEFAULT_VARIANT}"} and set(L1.reviews.reviewer) <= {"sim-e0-f0.5"}
+
+
+def test_hooks_reach_the_service_and_the_outcomes_without_harness_changes(synthetic):
+    """The scenario interface takes S1-S4-like hooks unchanged: a reweighted draw, records changed from a week on,
+    outcomes changed after scoring."""
+    s = synthetic
+
+    def evens(pool, week, rng, n):
+        p = np.asarray(pool)
+        return rng.choice(p[p % 2 == 0], n)
+
+    def drop_bureau(week, apps, rng):
+        if week < 2:
+            return apps
+        return [{k: v for k, v in a.items() if k not in ("bureau", "bureau_balance")} for a in apps]
+
+    def all_default(L, week, target):
+        return target.where(week < 2, 1)
+
+    sc = scn.Scenario("hooks", "half_b", seed=13, weeks=2, per_week=40, singles=4, select=evens,
+                      transform_records=drop_bureau, transform_outcomes=all_default)
+    out = s["work"] / "hooks"
+    assert rp.score(sc, s["source"], out, s["cm"](out))
+    t = rp.write_targets(sc, s["source"], out, s["spec"])
+    L = mlog.read(out / rp.SQLITE, s["spec"])
+    wk = mlog.weeks(L.decisions, "replay")
+    assert (L.decisions.applicant_id % 2 == 0).all()
+    assert (L.features.loc[wk == 2, "BUR_NO_RECORD"] == 1).all()
+    assert (L.features.loc[(wk == 1) & (L.decisions.applicant_id % 5 != 0), "BUR_NO_RECORD"] == 0).all()
+    assert (t.loc[wk[wk == 2].index, "target"] == 1).all()
+
+
+# ----------------------------------------------------------------------------------- thresholds report (finding 1)
+def test_every_budget_family_alerts_on_the_null():
+    """docs/37 finding 1: a switched-off family is invisible in the total alert share."""
+    from credit_risk.monitor import thresholds as th
+    js = json.loads((ROOT / "reports" / "monitoring_thresholds.json").read_text())
+    fam = js["families"]
+    assert fam and th.quiet_families(fam) == []
+    assert {(x["monitor"], x["statistic"]) for x in fam} >= {("M2", "missing_change"), ("M3", "psi"), ("M6", "estimated_ratio")}
+
+
+def test_a_switched_off_family_is_reported():
+    from credit_risk.monitor import thresholds as th
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(500, 26, 2))
+    keys = [("M3", "psi", "A", 1, True), ("M6", "estimated_ratio", "age_band", 13, False)]
+    weekly = {"statistics": [
+        {"monitor": "M3", "statistic": "psi", "key": "A", "window": 1, "direction": "upper", "alert": 2.0},
+        {"monitor": "M6", "statistic": "estimated_ratio", "key": "age_band", "window": 13, "direction": "lower",
+         "alert": 0.0}]}                                                                 # -x > 0: half the weeks
+    rows = th.family_shares(X, keys, weekly)
+    assert th.quiet_families(rows) == [] and rows[-1]["monitor"] == "any"
+    weekly["statistics"][1]["alert"] = 99.0                                              # can never fire
+    assert th.quiet_families(th.family_shares(X, keys, weekly)) == ["M6 estimated_ratio"]
+
+
+def test_outcome_draws_follow_the_scenario_not_the_output_name():
+    """D216: a reviewer variant, monitored under another --name, gets its scenario's outcome arrival draws."""
+    from types import SimpleNamespace
+
+    from credit_risk.monitor import run as mrun
+    dec = pd.DataFrame({"request_id": ["p9/smoke/001/00000", "p9/smoke/002/00003"]}, index=["a", "b"])
+    L = mlog.Log(dec, None, None, None, "v")
+    assert mrun.outcome_seed_name(L, SimpleNamespace(mode="replay", pseudo_weeks=0, name="smoke/e0-f0")) == "smoke"
+    assert mrun.outcome_seed_name(L, SimpleNamespace(mode="replay", pseudo_weeks=11, name="x")) == "x"
+    assert mrun.outcome_seed_name(L, SimpleNamespace(mode="live", pseudo_weeks=0, name="y")) == "y"

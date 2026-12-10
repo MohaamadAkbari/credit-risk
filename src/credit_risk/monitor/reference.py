@@ -30,7 +30,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -38,6 +37,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from credit_risk.monitor import client as mclient
 from credit_risk.monitor import log as mlog
 from credit_risk.monitor import profile as pf
 from credit_risk.monitor.halves import MANIFEST as HALVES_MANIFEST
@@ -83,9 +83,6 @@ def done_applicants(path: Path = SQLITE) -> tuple[set[int], int]:
 
 def score(halves: pd.DataFrame, settings: Path = SETTINGS, time_budget: float = 0) -> bool:
     """Half A through the API into the log. Returns True when every half-A applicant is logged."""
-    from fastapi.testclient import TestClient
-
-    from credit_risk.serve.api import create_app
     from credit_risk.serve.records import read_interim
     from credit_risk.serve.schema import from_tables
 
@@ -95,17 +92,11 @@ def score(halves: pd.DataFrame, settings: Path = SETTINGS, time_budget: float = 
     if not todo:
         return True
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    os.environ["CREDIT_RISK_JSON_LOG"] = "1"                    # D165: the service writes JSON lines to stdout
-    client = TestClient(create_app(settings, auth=False, log_path=SQLITE))
-    schema = client.app.state.scorer.bundle.schema
     audit = audit_blocks(todo)
     t_end = time.time() + time_budget if time_budget else float("inf")
     t0, n = time.time(), 0
-    sys.stdout.flush()
-    fh = open(JSONL, "ab")
-    saved = os.dup(1)
-    os.dup2(fh.fileno(), 1)                                     # the service's standard output -> decisions.jsonl
-    try:
+    with mclient.inprocess(SQLITE, JSONL, settings) as client:      # D165: JSON lines from stdout into decisions.jsonl
+        schema = client.app.state.scorer.bundle.schema
         for k in range(0, len(todo), CHUNK):
             chunk = todo[k:k + CHUNK]
             objs = from_tables(read_interim(INTERIM, chunk, schema), chunk)
@@ -121,10 +112,6 @@ def score(halves: pd.DataFrame, settings: Path = SETTINGS, time_budget: float = 
             if time.time() > t_end:
                 _err("time budget used; run again to continue")
                 return False
-    finally:
-        os.dup2(saved, 1)
-        os.close(saved)
-        fh.close()
     return True
 
 

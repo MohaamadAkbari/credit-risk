@@ -78,5 +78,61 @@
    "band": 1.187854953,
    "missing_bureau_history": 0.8417576655
   }
- }
+ },
+ "families": [
+  {
+   "monitor": "M2",
+   "statistic": "missing_change",
+   "statistics": 158,
+   "alert_week_share": 0.02914285714
+  },
+  {
+   "monitor": "M3",
+   "statistic": "psi",
+   "statistics": 20,
+   "alert_week_share": 0.02321428571
+  },
+  {
+   "monitor": "M4",
+   "statistic": "mean_pd_change",
+   "statistics": 1,
+   "alert_week_share": 0.0009714285714
+  },
+  {
+   "monitor": "M4",
+   "statistic": "psi_pd",
+   "statistics": 1,
+   "alert_week_share": 0.0008142857143
+  },
+  {
+   "monitor": "M5",
+   "statistic": "psi_top_reason",
+   "statistics": 1,
+   "alert_week_share": 0.0009571428571
+  },
+  {
+   "monitor": "M5",
+   "statistic": "share",
+   "statistics": 1,
+   "alert_week_share": 0.0007285714286
+  },
+  {
+   "monitor": "M5",
+   "statistic": "share_change",
+   "statistics": 3,
+   "alert_week_share": 0.003828571429
+  },
+  {
+   "monitor": "M6",
+   "statistic": "estimated_ratio",
+   "statistics": 2,
+   "alert_week_share": 0.002285714286
+  },
+  {
+   "monitor": "any",
+   "statistic": "",
+   "statistics": 187,
+   "alert_week_share": 0.0594
+  }
+ ]
 }

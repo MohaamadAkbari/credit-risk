@@ -28,6 +28,8 @@ jobs:
         env:
           REQUIRE_MODEL_LIBS: "1"
         run: python -m pytest
+      - name: Phase 9 replay harness on a synthetic bundle (ADR 0014 step 5; no Kaggle data, no thresholds)
+        run: python -m credit_risk.monitor.selfcheck
 
   # Warning only: the newest releases the version ranges in pyproject.toml allow,
   # so a breaking upgrade shows up here before anyone relocks.
