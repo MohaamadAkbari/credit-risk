@@ -191,3 +191,25 @@ def test_the_comparison_names_what_changed():
     one, two = rpt.compare([a, c], [b, d])
     assert "record **FAIL**, second reading **pass**" in one and "y **FAIL** → **pass**" in one
     assert "m8_alerts 1 → 0" in one and "keys 2 → 1 items" in two and "episodes" not in two
+
+
+def test_incident_impact_counts_transitions_and_prices_them():
+    """Step 7: impact on hand-made decisions; contributions as `policy.metrics.contributions` with the served
+    economics (approve: margin on repayers, LGD on defaulters; decline: nothing)."""
+    from credit_risk.monitor import incident as inc
+    from credit_risk.monitor import performance as perf
+    e = perf.policy_economics({"economics": {"margin": 0.12, "lgd": 0.6, "review_cost": 0.003, "catch_rate": 0.3},
+                               "false_decline": 0.0, "catch_model": "risk_scaled"})
+    a = pd.DataFrame({"applicant_id": [1, 2, 3, 4], "amount": 1000.0, "target": [0, 1, 0, 0],
+                      "base_decision": ["approve", "decline", "approve", "approve"],
+                      "decision": ["decline", "approve", "approve", "approve"],
+                      "base_pd": [0.05, 0.3, 0.05, 0.05], "pd": [0.3, 0.1, 0.05, 0.05],
+                      "base_route": "below_cutoff", "route": "below_cutoff"})
+    x = inc.impact(a, e)
+    assert x["changed"] == 2 and x["transitions"]["approve->decline"] == 1 and x["transitions"]["decline->approve"] == 1
+    assert x["newly_approved"] == 1 and x["defaults_among_newly_approved"] == 1
+    assert x["newly_declined"] == 1 and x["repayers_among_newly_declined"] == 1
+    # with full records: 3 repayers approved (+120 each); as sent: 2 repayers (+120 each) and a default (-600)
+    assert x["contribution"]["change_total"] == -720.0
+    assert x["contribution"]["change_per_1000_principal"] == -180.0
+    assert inc._weeks([9, 10, 11, 13]) == "weeks 9-11, 13" and inc._weeks([18]) == "week 18"

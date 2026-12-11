@@ -418,3 +418,22 @@ def test_a_torn_review_is_refused(synthetic):
         rp.check_forms(out, sc.name)
     with pytest.raises(SystemExit, match="review\\(s\\) differ"):
         rp.review(sc, out, rp.DEFAULT_VARIANT, s["cm"](out), s["policy"], s["spec"])
+
+
+def test_the_incident_finds_exactly_the_applications_sent_without_bureau_records(synthetic):
+    """Step 7 (D247): the S3 hook replayed on the stored plans names the applications the run sent without bureau
+    records, and the log agrees: each is logged with BUR_NO_RECORD = 1; the others keep their records."""
+    from credit_risk.monitor import incident as inc
+    s = synthetic
+    sc = scn.Scenario("feed", "half_b", seed=16, weeks=2, per_week=50, singles=5,
+                      transform_records=scn.bureau_feed_lost(start_week=2, share=0.3))
+    out = s["work"] / "feed"
+    assert rp.score(sc, s["source"], out, s["cm"](out))
+    aff = inc.affected_pairs(sc, json.loads((out / rp.PLAN).read_text()))
+    assert set(aff.week) == {2} and len(aff) == 15                                     # round(0.3 x 50), week 2 only
+    d = inc.decisions(out / rp.SQLITE)
+    m = d.merge(aff, on=["request_id", "applicant_id", "week"], how="left", indicator=True)
+    lost, kept = m[m._merge == "both"], m[(m._merge == "left_only") & (m.week == 2)]
+    assert len(lost) == 15 and (lost.bur_no_record == 1).all()
+    had = kept.applicant_id % 5 != 0                                                   # the synthetic source's rule
+    assert (kept[had].bur_no_record == 0).all() and (kept[~had].bur_no_record == 1).all()

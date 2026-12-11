@@ -1,6 +1,6 @@
 # P01 Credit Default Risk — Phase 9 progress (engineer)
 
-*Plan: ADR 0014 as amended (D176–D195, D207–D237). Reviews: `docs/33`, `docs/34`, `docs/36`–`docs/39`. Branch `feature/phase9-monitoring`.*
+*Plan: ADR 0014 as amended (D176–D195, D207–D248; engineer's D249–D253 proposed). Reviews: `docs/33`, `docs/34`, `docs/36`–`docs/40`. Branch `feature/phase9-monitoring`.*
 
 ## Step 2 — halves, log reader, reference (9 December 2026)
 
@@ -590,3 +590,55 @@ their PD says, O/E 1.25). The four scenarios share half B, so they are not four 
 ### Next
 
 The manager's review of step 6c. Step 7 (runbook and incident, written against v2, D237) is not started.
+
+## Step 7 — the runbook and incident 001 (10 December 2026)
+
+**Done when (`docs/40`):** the runbook covers every alert source of thresholds v2 (test), with first checks, who
+decides and D195's actions, and D246–D247's false-alert patterns and reading rules; the S3 incident is told from
+detection to action items, with impact numbers from `reports/incident_001.json`, reproduced by `check-reports`; the
+model card has a monitoring section; tests, lint and `check-reports` green; v1, v2 and `expected.py` unchanged.
+**Met.** D243–D248 recorded as accepted (decision log, section AD).
+
+### What was built
+
+| Piece | What it is |
+| --- | --- |
+| [`docs/runbook.md`](runbook.md) | Roles (on-call engineer, owner, upstream feed owner); how to run monitoring with `--config v2`, live and replay; alerts, warnings and episodes; the three correctness failures and how a feed loss is confirmed; one entry per alert source (19, each tagged), with what it measures, its v2 level, what the scenarios showed, first checks in order, who decides and the allowed actions; the three false-alert patterns; the reading rules; a weekly routine |
+| `tests/test_runbook.py` | Every budget family, fixed limit, the M7 monthly family, the reported M3 inputs and M9 in `configs/monitoring_v2.yaml` has an entry, and no entry is orphaned; every entry has measures, scenarios, first checks, who decides and actions. It failed once while writing: the two fairness floors had no "measures" line |
+| `monitor/incident.py` → [`reports/incident_001.md`](../reports/incident_001.md) | S3's numbers from stored data, no rescoring (D249): the affected applications from the S3 hook replayed with its seeded draw on the stored plans (all logged with BUR_NO_RECORD = 1, checked); their full-record decisions from 197,200 stored decisions of the same bundle (determinism checked: one decision and one PD per applicant); decision transitions, PD shift, routes, outcomes and money; and the S3 log rebuilt with full records and run through `monitors.weekly` and thresholds v2, which attributes each alert to the lost feed or to the weeks' own draws (the as-sent statistics recomputed this way equal the stored ones). 15 s, 2 GB; in `make check-reports` |
+| [`docs/incident_001.md`](incident_001.md) | The postmortem: summary, timeline, detection, impact, root cause, what the runbook would have done under D195 week by week, what went right and wrong, six action items with owners |
+| `docs/model_card.md` | A monitoring section (what is watched, thresholds, scenarios, the record and its causes as D245, what it caught and missed) and four monitoring limitations |
+| Tests | Plus 2: the incident finds exactly the applications sent without bureau records (synthetic bundle, the real hook, checked against the log); impact counts and prices transitions by hand |
+
+### Findings
+
+1. **S3's decision-mix alerts in week 9 were not detection (D252).** Rebuilt with full records, week 9 still declines
+   12.40% (12.60% as sent) and its mean PD is 0.0863 (0.0876): that week's own draw raised the M4 and M5 alerts. What
+   the loss itself caused, weeks 9–26: 162 M2 alerts (9 bureau inputs every week), 18 M3 alerts (BUR_ACTIVE_DEBT_RATIO
+   every week), the decline cap in weeks 9–12 and 21–24 (with full records it stays under 10.5%), and one M5 change.
+   So "nothing in the decision mix" (`docs/40`) needs one correction: the cap crossings were the loss's. It pushed a
+   book already near the cap over it.
+2. **Why reviews fell.** The bureau-history review route (D116) went from 59 files to 1 among the affected. A decline
+   led by the hidden bureau group goes to review; without bureau records nothing is led by it. D187 #4's premise
+   assumed the opposite.
+3. **The loss was cheap here.** 595 of 9,291 affected decisions changed (6.4%), in both directions. At the model's own
+   full-record PD the loss cost 0.56 per 1,000 of principal on those applications; on actual outcomes the change is
+   +0.14 (95% interval −1.07 to +1.31). A pause, which D195 allows on a confirmed feed loss, stops all lending.
+   Proposed for the owner: revisit the pause for a partial loss (D251).
+4. **The clearest signal only warns.** BUR_NO_RECORD's PSI went from 0.0002 to 0.34 in week 9, but it is not among
+   the 20 alerted inputs (D203). In the log, the share with no bureau record went from about 14–15% to about 40%.
+5. **The service has no pause switch**, so the runbook's "pause scoring (503)" means stopping the service. **Live use
+   has no outcome feed**, so M7–M9 run only on replays. Both are carried to Phase 10 (D253).
+
+### Checks
+
+- `make lint` green.
+- Tests: 297 passed and 9 skipped on the VM; the lock-file test was deselected (it needs uv).
+- `check-reports`: `incident_001`, `monitoring_reference`, `monitoring_thresholds`, `monitoring_thresholds_v2`,
+  `monitoring_S0`–`S4` and `monitoring_S0_v2`–`S4_v2` all reproduce.
+- `configs/monitoring.yaml`, `configs/monitoring_v2.yaml`, `configs/monitoring_reference.json`, `expected.py` and
+  everything that decides are unchanged.
+
+### Next
+
+The manager's review of step 7. Step 8 (the owner runs S0–S4 against the container on the Mac) is not started.

@@ -1,6 +1,6 @@
 # Model card — P01 credit default risk: CatBoost (stage C) and its decision policy
 
-*Version: Phase 8, 8 December 2026 (decision system unchanged since Phase 7, 6 December). This card covers the finished decision system: the model, the cost-based cutoff,
+*Version: Phase 9 step 7, 10 December 2026 (decision system unchanged since Phase 7, 6 December; monitoring added in Phase 9). This card covers the finished decision system: the model, the cost-based cutoff,
 the manual-review band, the rule for declines that rest on missing bureau history, and the reason codes. It was scored
 once on the untouched test fold (D92). Sources: `reports/test_result.md`, `reports/decision_policy.md`,
 `reports/evaluation.md`, `docs/22_phase7_report.md`, ADR 0009–0012. Serving: `docs/deployment.md`, `docs/31_phase8_report.md`, ADR 0013.*
@@ -125,6 +125,21 @@ The system above is served unchanged as `cat_C-s42/policy-a524b440/bundle-aa8cfa
 | Latency (D16: p99 under 2 s since 9 Dec, D173; 1 s before) | Met in the Mac container (10 clients: 727 ms). On AWS `t4g.xlarge` (10 clients: 1,581 ms) **met only under the amended 2 s**; the original 1 s was missed; one request about 4× slower than on the Mac (D170) |
 | Unlabelled Kaggle applications (48,744) | Decline 8.4%, review 3.8% (validation 9.7%, 5.1%); 0.01% with a value outside training's range |
 
+## Monitoring (Phase 9)
+
+The served system is monitored from its own decision log (ADR 0014); nothing that decides changed. Runbook:
+[`docs/runbook.md`](runbook.md); thresholds v2: `configs/monitoring_v2.yaml`
+([`reports/monitoring_thresholds_v2.md`](../reports/monitoring_thresholds_v2.md)).
+
+| | |
+| --- | --- |
+| What is watched | Service health (latency, reasonless decisions, out-of-contract inputs), missing inputs and input drift (158 inputs; 20 alerted), score drift, the decision mix and the 10% decline cap, the 13-week fairness ratios against D73's and D98's floors, and, once outcomes arrive, observed against expected defaults by segment, the reviewers' catch and false-decline rates, and realised profit |
+| Thresholds | Fitted on validation half A only, for at most one false alert per quarter across all monitors (D175): 0.86 per 13 weeks on fresh stable series (v2). Fixed business limits sit outside that budget |
+| Tested on | Five simulated 26-week scenarios on half B and Kaggle's unlabelled applications: stable, a real population shift, a young thin-file campaign, a lost bureau feed, and silent decay in one segment |
+| The record | Judged against expectations written before any run: **1 of 11 met** (v1 thresholds). The failures have four kinds of cause (D245): monitoring defects since fixed (thresholds that ignored the reference sample's own noise; the reviewer monitor reading immature cohorts); wrong predictions (the real shift's score and decline change, the campaign, the lost feed, the decay's timing); rules tighter than their own noise (the stable run's, the fairness tolerance); and true readings of business limits (the decline cap, the age floor). Re-read under v2, post hoc: 2 of 11 |
+| What it caught | The lost bureau feed in its first week, on exactly the bureau inputs (`docs/incident_001.md`); decay in one segment 4 simulated weeks after it began; Kaggle's applications cross the age floor (estimated ratio 0.745–0.750) after 18 weeks |
+| What it missed | The review-capacity alert never fired. The predicted rise in reviews in the lost-feed scenario did not happen: reviews fell. No scenario stressed fairness enough to test the fairness alert on labelled data |
+
 ## Limitations and risks
 
 - **The review band rests on assumptions.** Its value (about +1 per 1,000 of principal on test) depends on reviewers
@@ -147,8 +162,16 @@ The system above is served unchanged as `cat_C-s42/policy-a524b440/bundle-aa8cfa
   unexplained (D170).
   Building features from raw records is three quarters of each request.
 - **Exact feature parity depends on pandas 2.x** (D168): pandas 3.1 changes float32 group sums by row layout.
-- **Fairness in production is not yet measured:** the D73 gate needs repayment outcomes; the decision log keeps the
-  audit fields for Phase 9.
+- **Fairness in production is estimated, not observed:** the D73 gate needs repayment outcomes, which declined
+  applicants never have. Monitoring weights each applicant by 1 − PD (D182). Over a 26-week scenario the estimate's
+  error has a standard deviation of about 0.009; a reading within about 0.02 of a floor is inside its noise.
+- **Monitoring rests on simulation:** the data has no dates, so its weeks are simulated, and the outcome schedule
+  (how fast defaults show) is invented (D178). Under the slower schedule, the segment decay was caught at week 33
+  instead of 13.
+- **The reviewer monitor waits more than a year:** it reads only cohorts past the 52-week outcome horizon and needs
+  about 1,200 matured reviewed files, so its first reliable reading comes about 65 weeks after launch (D193, D246).
+- **A lost bureau feed looks like thin-file applicants** to the service; confirming a loss needs the upstream
+  system's own record counts (`docs/runbook.md`).
 
 ## Reproducibility
 

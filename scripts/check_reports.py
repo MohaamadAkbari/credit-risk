@@ -17,6 +17,8 @@
                        credit_risk.monitor.thresholds_v2 --only report; Phase 9 step 6c, the three-level nulls, D232)
     monitoring_S0_v2 .. monitoring_S4_v2 -> the second reading under thresholds v2 (python -m credit_risk.monitor.report
                        S<k> --version v2; D234), beside the unchanged record
+    incident_001 -> reports/incident_001.md and .json (python -m credit_risk.monitor.incident; Phase 9 step 7, S3's
+                       impact and alert attribution from the stored logs, no rescoring, D247)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -45,7 +47,8 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "monitoring_thresholds": ["credit_risk.monitor.thresholds", "--only", "report", "--no-config"],  # D184
            **{f"monitoring_S{k}": ["credit_risk.monitor.report", f"S{k}"] for k in range(5)},  # D225
            "monitoring_thresholds_v2": ["credit_risk.monitor.thresholds_v2", "--only", "report", "--no-config"],  # D232
-           **{f"monitoring_S{k}_v2": ["credit_risk.monitor.report", f"S{k}", "--version", "v2"] for k in range(5)}}  # D234
+           **{f"monitoring_S{k}_v2": ["credit_risk.monitor.report", f"S{k}", "--version", "v2"] for k in range(5)},  # D234
+           "incident_001": ["credit_risk.monitor.incident"]}  # D247
 RTOL = 1e-9
 
 

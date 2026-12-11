@@ -1,4 +1,4 @@
-"""Phase 9: monitoring the served system from its own decision log (ADR 0014, D176-D195, D207-D242).
+"""Phase 9: monitoring the served system from its own decision log (ADR 0014, D176-D195, D207-D253).
 
 Nothing here is imported by `credit_risk.serve`, and nothing here changes what decides (D132, D176).
 
@@ -27,4 +27,6 @@ Nothing here is imported by `credit_risk.serve`, and nothing here changes what d
                --version v2, the second reading beside the record (D234)
     run        `make monitor`: the statistics of a log and, with a frozen config (--config v1|v2), its alerts and
                episodes
+    incident   incident 001 (S3) from stored data: the affected applications, their full-record decisions, the impact,
+               and which alerts the lost feed caused (D247; reports/incident_001.md)
 """

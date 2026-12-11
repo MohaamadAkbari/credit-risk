@@ -1,0 +1,1141 @@
+{
+ "affected": {
+  "applications": 10800,
+  "first_week": 9,
+  "had_bureau_records_with_full_records": 9291,
+  "logged_bur_no_record_1": 10800,
+  "per_week": {
+   "9": 600,
+   "10": 600,
+   "11": 600,
+   "12": 600,
+   "13": 600,
+   "14": 600,
+   "15": 600,
+   "16": 600,
+   "17": 600,
+   "18": 600,
+   "19": 600,
+   "20": 600,
+   "21": 600,
+   "22": 600,
+   "23": 600,
+   "24": 600,
+   "25": 600,
+   "26": 600
+  },
+  "share_of_applications_from_then": 0.3
+ },
+ "attribution": {
+  "both": {
+   "M2 missing_change": {
+    "alerts": 1,
+    "weeks": [
+     18
+    ]
+   },
+   "M3 psi": {
+    "alerts": 1,
+    "weeks": [
+     13
+    ]
+   },
+   "M4 mean_pd_change": {
+    "alerts": 1,
+    "weeks": [
+     9
+    ]
+   },
+   "M4 psi_pd": {
+    "alerts": 1,
+    "weeks": [
+     9
+    ]
+   },
+   "M5 share_change": {
+    "alerts": 2,
+    "weeks": [
+     9
+    ]
+   }
+  },
+  "only_as_sent": {
+   "M2 missing_change": {
+    "alerts": 162,
+    "weeks": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ]
+   },
+   "M3 psi": {
+    "alerts": 18,
+    "weeks": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ]
+   },
+   "M5 share [fixed]": {
+    "alerts": 8,
+    "weeks": [
+     9,
+     10,
+     11,
+     12,
+     21,
+     22,
+     23,
+     24
+    ]
+   },
+   "M5 share_change": {
+    "alerts": 1,
+    "weeks": [
+     21
+    ]
+   }
+  },
+  "only_with_full_records": {}
+ },
+ "baseline": {
+  "affected_coverage": 0.9994,
+  "affected_covered": 10794,
+  "applicants": 23060,
+  "applicants_with_more_than_one_decision": 0,
+  "decisions_read": 197200,
+  "largest_pd_difference_within_applicant": 0.0,
+  "model_versions": [
+   "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+  ],
+  "sources": {
+   "S0": 52000,
+   "S2": 52000,
+   "S3": 41200,
+   "S4": 52000
+  }
+ },
+ "code_commit": "4a8b44d1afb75156da46c3754ca0ac87096eac97",
+ "full_records": {
+  "as_sent": {
+   "9": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M4 mean_pd_change",
+    "M4 psi_pd",
+    "M5 share decline (4w) [fixed]",
+    "M5 share_change approve",
+    "M5 share_change decline"
+   ],
+   "10": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "11": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "12": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "13": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi AMT_GOODS_PRICE",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "14": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "15": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "16": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "17": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "18": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M2 missing_change CC_UTIL_LATEST_MEAN",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "19": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "20": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "21": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]",
+    "M5 share_change decline"
+   ],
+   "22": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "23": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "24": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "25": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "26": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ]
+  },
+  "decline_4w_as_sent": {
+   "4": 0.0978,
+   "5": 0.1004,
+   "6": 0.0995,
+   "7": 0.0993,
+   "8": 0.0999,
+   "9": 0.1054,
+   "10": 0.1062,
+   "11": 0.1054,
+   "12": 0.1082,
+   "13": 0.1001,
+   "14": 0.1041,
+   "15": 0.1017,
+   "16": 0.1015,
+   "17": 0.1014,
+   "18": 0.0964,
+   "19": 0.0993,
+   "20": 0.0988,
+   "21": 0.1051,
+   "22": 0.107,
+   "23": 0.1084,
+   "24": 0.1069,
+   "25": 0.1009,
+   "26": 0.1013
+  },
+  "decline_4w_full_records": {
+   "4": 0.0978,
+   "5": 0.1004,
+   "6": 0.0995,
+   "7": 0.0993,
+   "8": 0.0999,
+   "9": 0.1049,
+   "10": 0.1044,
+   "11": 0.1022,
+   "12": 0.1042,
+   "13": 0.0955,
+   "14": 0.0999,
+   "15": 0.0986,
+   "16": 0.098,
+   "17": 0.0974,
+   "18": 0.0925,
+   "19": 0.095,
+   "20": 0.0944,
+   "21": 0.1016,
+   "22": 0.1041,
+   "23": 0.1049,
+   "24": 0.1044,
+   "25": 0.0985,
+   "26": 0.0979
+  },
+  "decline_as_sent": {
+   "1": 0.0935,
+   "2": 0.099,
+   "3": 0.105,
+   "4": 0.0935,
+   "5": 0.104,
+   "6": 0.0955,
+   "7": 0.104,
+   "8": 0.096,
+   "9": 0.126,
+   "10": 0.099,
+   "11": 0.1005,
+   "12": 0.1075,
+   "13": 0.0935,
+   "14": 0.115,
+   "15": 0.091,
+   "16": 0.1065,
+   "17": 0.093,
+   "18": 0.095,
+   "19": 0.1025,
+   "20": 0.1045,
+   "21": 0.1185,
+   "22": 0.1025,
+   "23": 0.108,
+   "24": 0.0985,
+   "25": 0.0945,
+   "26": 0.104
+  },
+  "decline_full_records": {
+   "1": 0.0935,
+   "2": 0.099,
+   "3": 0.105,
+   "4": 0.0935,
+   "5": 0.104,
+   "6": 0.0955,
+   "7": 0.104,
+   "8": 0.096,
+   "9": 0.124,
+   "10": 0.0935,
+   "11": 0.0955,
+   "12": 0.104,
+   "13": 0.089,
+   "14": 0.111,
+   "15": 0.0905,
+   "16": 0.1015,
+   "17": 0.0865,
+   "18": 0.0915,
+   "19": 0.1005,
+   "20": 0.099,
+   "21": 0.1155,
+   "22": 0.1015,
+   "23": 0.1035,
+   "24": 0.097,
+   "25": 0.092,
+   "26": 0.099
+  },
+  "full_records": {
+   "9": [
+    "M4 mean_pd_change",
+    "M4 psi_pd",
+    "M5 share_change approve",
+    "M5 share_change decline"
+   ],
+   "13": [
+    "M3 psi AMT_GOODS_PRICE"
+   ],
+   "18": [
+    "M2 missing_change CC_UTIL_LATEST_MEAN"
+   ]
+  },
+  "mean_pd_as_sent": {
+   "1": 0.0786,
+   "2": 0.0813,
+   "3": 0.0812,
+   "4": 0.0809,
+   "5": 0.0803,
+   "6": 0.0789,
+   "7": 0.0808,
+   "8": 0.08,
+   "9": 0.0876,
+   "10": 0.0807,
+   "11": 0.0802,
+   "12": 0.0804,
+   "13": 0.0793,
+   "14": 0.084,
+   "15": 0.0803,
+   "16": 0.0847,
+   "17": 0.0763,
+   "18": 0.0802,
+   "19": 0.083,
+   "20": 0.0811,
+   "21": 0.0856,
+   "22": 0.0821,
+   "23": 0.0831,
+   "24": 0.0798,
+   "25": 0.0786,
+   "26": 0.0792
+  },
+  "mean_pd_full_records": {
+   "1": 0.0786,
+   "2": 0.0813,
+   "3": 0.0812,
+   "4": 0.0809,
+   "5": 0.0803,
+   "6": 0.0789,
+   "7": 0.0808,
+   "8": 0.08,
+   "9": 0.0863,
+   "10": 0.0792,
+   "11": 0.0787,
+   "12": 0.0796,
+   "13": 0.0783,
+   "14": 0.0826,
+   "15": 0.0797,
+   "16": 0.0837,
+   "17": 0.075,
+   "18": 0.0787,
+   "19": 0.0818,
+   "20": 0.0797,
+   "21": 0.084,
+   "22": 0.0807,
+   "23": 0.0818,
+   "24": 0.0784,
+   "25": 0.0775,
+   "26": 0.0781
+  },
+  "no_bureau_record_as_sent": {
+   "1": 0.153,
+   "2": 0.1475,
+   "3": 0.1315,
+   "4": 0.1395,
+   "5": 0.1315,
+   "6": 0.1395,
+   "7": 0.1475,
+   "8": 0.1515,
+   "9": 0.3975,
+   "10": 0.41,
+   "11": 0.395,
+   "12": 0.398,
+   "13": 0.3915,
+   "14": 0.394,
+   "15": 0.402,
+   "16": 0.3975,
+   "17": 0.406,
+   "18": 0.413,
+   "19": 0.3955,
+   "20": 0.3895,
+   "21": 0.401,
+   "22": 0.405,
+   "23": 0.4025,
+   "24": 0.4015,
+   "25": 0.3935,
+   "26": 0.393
+  },
+  "no_bureau_record_full_records": {
+   "1": 0.153,
+   "2": 0.1475,
+   "3": 0.1315,
+   "4": 0.1395,
+   "5": 0.1315,
+   "6": 0.1395,
+   "7": 0.1475,
+   "8": 0.1515,
+   "9": 0.144,
+   "10": 0.1525,
+   "11": 0.139,
+   "12": 0.1445,
+   "13": 0.1315,
+   "14": 0.1285,
+   "15": 0.1405,
+   "16": 0.141,
+   "17": 0.141,
+   "18": 0.1525,
+   "19": 0.14,
+   "20": 0.1335,
+   "21": 0.144,
+   "22": 0.1435,
+   "23": 0.1465,
+   "24": 0.143,
+   "25": 0.137,
+   "26": 0.138
+  },
+  "recomputed_equals_stored": true,
+  "replaced": 10794
+ },
+ "impact_all_affected": {
+  "approved_with_full_records_but_not_now": 273,
+  "changed": 595,
+  "changed_share": 0.0551,
+  "contribution": {
+   "as_sent_per_1000_principal": 76.032,
+   "change_per_1000_applications": 73831.8,
+   "change_per_1000_principal": 0.122,
+   "change_per_1000_principal_95": [
+    -0.938,
+    1.171
+   ],
+   "change_total": 796940.0,
+   "expected_change_per_1000_principal_at_full_record_pd": -0.489,
+   "principal": 6535884780.0,
+   "with_full_records_per_1000_principal": 75.91
+  },
+  "decision_shares": {
+   "as_sent": {
+    "approve": 0.8424,
+    "decline": 0.1098,
+    "review": 0.0478
+   },
+   "with_full_records": {
+    "approve": 0.8518,
+    "decline": 0.0977,
+    "review": 0.0505
+   }
+  },
+  "decisions": 10794,
+  "default_rate": {
+   "all": 0.0813,
+   "approved_with_full_records_but_not_now": 0.1575,
+   "newly_approved": 0.1977
+  },
+  "defaults_among_newly_approved": 34,
+  "newly_approved": 172,
+  "newly_declined": 222,
+  "pd": {
+   "mean_as_sent": 0.0832,
+   "mean_shift": 0.0042,
+   "mean_with_full_records": 0.0791,
+   "median_shift": 0.0028,
+   "p05_shift": -0.0291,
+   "p95_shift": 0.0409,
+   "share_down": 0.2306,
+   "share_up": 0.6302
+  },
+  "repayers_among_newly_declined": 168,
+  "repayers_among_them": 230,
+  "routes": {
+   "as_sent": {
+    "above_cutoff": 1185,
+    "band": 510,
+    "below_cutoff": 9093,
+    "missing_bureau_history": 6
+   },
+   "with_full_records": {
+    "above_cutoff": 1055,
+    "band": 481,
+    "below_cutoff": 9194,
+    "missing_bureau_history": 64
+   }
+  },
+  "transitions": {
+   "approve->approve": 8921,
+   "approve->decline": 119,
+   "approve->review": 154,
+   "decline->approve": 45,
+   "decline->decline": 963,
+   "decline->review": 47,
+   "review->approve": 127,
+   "review->decline": 103,
+   "review->review": 315
+  }
+ },
+ "impact_with_bureau_records": {
+  "approved_with_full_records_but_not_now": 273,
+  "changed": 595,
+  "changed_share": 0.064,
+  "contribution": {
+   "as_sent_per_1000_principal": 78.251,
+   "change_per_1000_applications": 85775.5,
+   "change_per_1000_principal": 0.141,
+   "change_per_1000_principal_95": [
+    -1.071,
+    1.307
+   ],
+   "change_total": 796940.0,
+   "expected_change_per_1000_principal_at_full_record_pd": -0.564,
+   "principal": 5670265180.0,
+   "with_full_records_per_1000_principal": 78.111
+  },
+  "decision_shares": {
+   "as_sent": {
+    "approve": 0.8516,
+    "decline": 0.1031,
+    "review": 0.0453
+   },
+   "with_full_records": {
+    "approve": 0.8624,
+    "decline": 0.0891,
+    "review": 0.0484
+   }
+  },
+  "decisions": 9291,
+  "default_rate": {
+   "all": 0.0762,
+   "approved_with_full_records_but_not_now": 0.1575,
+   "newly_approved": 0.1977
+  },
+  "defaults_among_newly_approved": 34,
+  "newly_approved": 172,
+  "newly_declined": 222,
+  "pd": {
+   "mean_as_sent": 0.0803,
+   "mean_shift": 0.0048,
+   "mean_with_full_records": 0.0755,
+   "median_shift": 0.0044,
+   "p05_shift": -0.035,
+   "p95_shift": 0.0441,
+   "share_down": 0.2679,
+   "share_up": 0.7321
+  },
+  "repayers_among_newly_declined": 168,
+  "repayers_among_them": 230,
+  "routes": {
+   "as_sent": {
+    "above_cutoff": 958,
+    "band": 420,
+    "below_cutoff": 7912,
+    "missing_bureau_history": 1
+   },
+   "with_full_records": {
+    "above_cutoff": 828,
+    "band": 391,
+    "below_cutoff": 8013,
+    "missing_bureau_history": 59
+   }
+  },
+  "transitions": {
+   "approve->approve": 7740,
+   "approve->decline": 119,
+   "approve->review": 154,
+   "decline->approve": 45,
+   "decline->decline": 736,
+   "decline->review": 47,
+   "review->approve": 127,
+   "review->decline": 103,
+   "review->review": 220
+  }
+ },
+ "scenario": {
+  "about": "bureau feed lost for 30% of applications from week 9 (D186, D222)",
+  "has_outcomes": true,
+  "name": "S3",
+  "params": {
+   "share": 0.3,
+   "start_week": 9
+  },
+  "per_week": 2000,
+  "seed": 1863,
+  "select": "draw_with_replacement",
+  "singles": 100,
+  "source": "half_b",
+  "transform_outcomes": "same_outcomes",
+  "transform_records": "bureau_feed_lost",
+  "weeks": 26
+ },
+ "timeline": [
+  {
+   "alerts_v1_only": [],
+   "alerts_v2": [],
+   "bureau_led_route_4w": 0.0076,
+   "caused_by_the_feed_loss": [],
+   "decline": 0.0955,
+   "decline_4w": 0.0995,
+   "decline_4w_full_records": 0.0995,
+   "decline_full_records": 0.0955,
+   "max_missing_change": 0.0142,
+   "mean_pd": 0.0789,
+   "mean_pd_full_records": 0.0789,
+   "no_bureau_record": 0.1395,
+   "no_bureau_record_full_records": 0.1395,
+   "psi_pd": 0.0015,
+   "review": 0.0575,
+   "review_4w": 0.0534,
+   "week": 6,
+   "weekly_alerts_full_records": [],
+   "without_the_feed_loss_only": []
+  },
+  {
+   "alerts_v1_only": [],
+   "alerts_v2": [],
+   "bureau_led_route_4w": 0.0065,
+   "caused_by_the_feed_loss": [],
+   "decline": 0.104,
+   "decline_4w": 0.0993,
+   "decline_4w_full_records": 0.0993,
+   "decline_full_records": 0.104,
+   "max_missing_change": 0.0361,
+   "mean_pd": 0.0808,
+   "mean_pd_full_records": 0.0808,
+   "no_bureau_record": 0.1475,
+   "no_bureau_record_full_records": 0.1475,
+   "psi_pd": 0.0036,
+   "review": 0.0425,
+   "review_4w": 0.0521,
+   "week": 7,
+   "weekly_alerts_full_records": [],
+   "without_the_feed_loss_only": []
+  },
+  {
+   "alerts_v1_only": [],
+   "alerts_v2": [],
+   "bureau_led_route_4w": 0.0065,
+   "caused_by_the_feed_loss": [],
+   "decline": 0.096,
+   "decline_4w": 0.0999,
+   "decline_4w_full_records": 0.0999,
+   "decline_full_records": 0.096,
+   "max_missing_change": 0.0271,
+   "mean_pd": 0.08,
+   "mean_pd_full_records": 0.08,
+   "no_bureau_record": 0.1515,
+   "no_bureau_record_full_records": 0.1515,
+   "psi_pd": 0.0057,
+   "review": 0.0545,
+   "review_4w": 0.0539,
+   "week": 8,
+   "weekly_alerts_full_records": [],
+   "without_the_feed_loss_only": []
+  },
+  {
+   "alerts_v1_only": [
+    "M7 oe_lower thin_file=yes"
+   ],
+   "alerts_v2": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M4 mean_pd_change",
+    "M4 psi_pd",
+    "M5 share decline (4w) [fixed]",
+    "M5 share_change approve",
+    "M5 share_change decline"
+   ],
+   "bureau_led_route_4w": 0.0066,
+   "caused_by_the_feed_loss": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "decline": 0.126,
+   "decline_4w": 0.1054,
+   "decline_4w_full_records": 0.1049,
+   "decline_full_records": 0.124,
+   "max_missing_change": 0.2511,
+   "mean_pd": 0.0876,
+   "mean_pd_full_records": 0.0863,
+   "no_bureau_record": 0.3975,
+   "no_bureau_record_full_records": 0.144,
+   "psi_pd": 0.0164,
+   "review": 0.0535,
+   "review_4w": 0.052,
+   "week": 9,
+   "weekly_alerts_full_records": [
+    "M4 mean_pd_change",
+    "M4 psi_pd",
+    "M5 share_change approve",
+    "M5 share_change decline"
+   ],
+   "without_the_feed_loss_only": []
+  },
+  {
+   "alerts_v1_only": [],
+   "alerts_v2": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "bureau_led_route_4w": 0.0054,
+   "caused_by_the_feed_loss": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "decline": 0.099,
+   "decline_4w": 0.1062,
+   "decline_4w_full_records": 0.1044,
+   "decline_full_records": 0.0935,
+   "max_missing_change": 0.2636,
+   "mean_pd": 0.0807,
+   "mean_pd_full_records": 0.0792,
+   "no_bureau_record": 0.41,
+   "no_bureau_record_full_records": 0.1525,
+   "psi_pd": 0.0065,
+   "review": 0.053,
+   "review_4w": 0.0509,
+   "week": 10,
+   "weekly_alerts_full_records": [],
+   "without_the_feed_loss_only": []
+  },
+  {
+   "alerts_v1_only": [
+    "M3 psi EXT_SOURCE_MIN"
+   ],
+   "alerts_v2": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "bureau_led_route_4w": 0.0046,
+   "caused_by_the_feed_loss": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "decline": 0.1005,
+   "decline_4w": 0.1054,
+   "decline_4w_full_records": 0.1022,
+   "decline_full_records": 0.0955,
+   "max_missing_change": 0.2486,
+   "mean_pd": 0.0802,
+   "mean_pd_full_records": 0.0787,
+   "no_bureau_record": 0.395,
+   "no_bureau_record_full_records": 0.139,
+   "psi_pd": 0.0076,
+   "review": 0.048,
+   "review_4w": 0.0522,
+   "week": 11,
+   "weekly_alerts_full_records": [],
+   "without_the_feed_loss_only": []
+  },
+  {
+   "alerts_v1_only": [],
+   "alerts_v2": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "bureau_led_route_4w": 0.0043,
+   "caused_by_the_feed_loss": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO",
+    "M5 share decline (4w) [fixed]"
+   ],
+   "decline": 0.1075,
+   "decline_4w": 0.1082,
+   "decline_4w_full_records": 0.1042,
+   "decline_full_records": 0.104,
+   "max_missing_change": 0.2516,
+   "mean_pd": 0.0804,
+   "mean_pd_full_records": 0.0796,
+   "no_bureau_record": 0.398,
+   "no_bureau_record_full_records": 0.1445,
+   "psi_pd": 0.0055,
+   "review": 0.0455,
+   "review_4w": 0.05,
+   "week": 12,
+   "weekly_alerts_full_records": [],
+   "without_the_feed_loss_only": []
+  },
+  {
+   "alerts_v1_only": [
+    "M7 oe_lower age_band=65+"
+   ],
+   "alerts_v2": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi AMT_GOODS_PRICE",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "bureau_led_route_4w": 0.0032,
+   "caused_by_the_feed_loss": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "decline": 0.0935,
+   "decline_4w": 0.1001,
+   "decline_4w_full_records": 0.0955,
+   "decline_full_records": 0.089,
+   "max_missing_change": 0.2451,
+   "mean_pd": 0.0793,
+   "mean_pd_full_records": 0.0783,
+   "no_bureau_record": 0.3915,
+   "no_bureau_record_full_records": 0.1315,
+   "psi_pd": 0.0116,
+   "review": 0.0465,
+   "review_4w": 0.0483,
+   "week": 13,
+   "weekly_alerts_full_records": [
+    "M3 psi AMT_GOODS_PRICE"
+   ],
+   "without_the_feed_loss_only": []
+  },
+  {
+   "alerts_v1_only": [],
+   "alerts_v2": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "bureau_led_route_4w": 0.0032,
+   "caused_by_the_feed_loss": [
+    "M2 missing_change BB_LATE_SHARE_MEAN",
+    "M2 missing_change BB_WORST_DPD_12M_MAX",
+    "M2 missing_change BB_WORST_DPD_MAX",
+    "M2 missing_change BUR_ACTIVE_DEBT_RATIO",
+    "M2 missing_change BUR_ACTIVE_END_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MAX",
+    "M2 missing_change BUR_DAYS_CREDIT_MIN",
+    "M2 missing_change BUR_DAY_OVERDUE_MAX",
+    "M2 missing_change BUR_MAX_OVERDUE_MAX",
+    "M3 psi BUR_ACTIVE_DEBT_RATIO"
+   ],
+   "decline": 0.115,
+   "decline_4w": 0.1041,
+   "decline_4w_full_records": 0.0999,
+   "decline_full_records": 0.111,
+   "max_missing_change": 0.2476,
+   "mean_pd": 0.084,
+   "mean_pd_full_records": 0.0826,
+   "no_bureau_record": 0.394,
+   "no_bureau_record_full_records": 0.1285,
+   "psi_pd": 0.0091,
+   "review": 0.047,
+   "review_4w": 0.0467,
+   "week": 14,
+   "weekly_alerts_full_records": [],
+   "without_the_feed_loss_only": []
+  }
+ ],
+ "whole_book_from_week": {
+  "applications": 36000,
+  "change_per_1000_principal": 0.037,
+  "principal": 21499830603.0
+ }
+}
