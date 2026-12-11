@@ -268,8 +268,9 @@ applicants *within* a band, so a pure income mix would test the wrong thing. S3 
 | 5 | Replay harness; the 2-week smoke scenario in-process and in CI | Done: accepted (D220, `docs/38`) |
 | 6 | S0–S4 in-process on the VM, in two parts (D221): 6a hooks and the D187 judging rules committed first; 6b runs | Done: the record, 1 of 11 pass (D231, `docs/39`) |
 | 6c | Corrections (torn reviews, M8 on matured cohorts, the three-level null) and the second reading under thresholds v2 (D229, D232–D234) | Done: v2 frozen (`559a1ada…`); second reading 2 of 11, post hoc (D243, `docs/40`) |
-| 7 | Runbook against v2 (actions as D195; false-alert patterns and reading rules, D246–D247); incident write-up for S3 with impact numbers from stored data, including that the service cannot tell a lost bureau feed from no credit history; model card monitoring section | Manager review |
-| 8 | Owner runs S0–S4 against the container on the Mac; the officer-page screenshot | Same answers as step 6; reports reproduce |
+| 7 | Runbook against v2 (actions as D195; false-alert patterns and reading rules, D246–D247); incident write-up for S3 with impact numbers from stored data, including that the service cannot tell a lost bureau feed from no credit history; model card monitoring section | Done: runbook, incident 001, model card section (D254, `docs/41`) |
+| 8a | Engineer: the container-comparison tool, the owner's run script and checklist, a dry run; D255 and D256 into the runbook (D257) | Manager review |
+| 8b | Owner runs S0–S4 against the container on the Mac; the officer-page screenshot; row 8's checks | Same answers as step 6; latency judged on the container; reports reproduce |
 | 9 | Phase 9 report, model card section, README, closing review, pull request | `test` and `image` green; owner actions done before the merge |
 
 ## What Phase 9 does not do
@@ -378,3 +379,13 @@ pass (post hoc) beside the record's 1 of 11.
 | D246 | D181 M8, D193 | M8 readings below 1,200 matured band files are provisional in the runbook; the frozen rule is unchanged; a minimum-files rule goes to Phase 10 |
 | D247 | Step 7 | Runbook against v2 with the known false-alert patterns; S3 incident numbers from stored data, no rescoring, in `make check-reports` |
 | D248 | D188 | `make monitor` keeps v1 as default until Phase 9 closes; the runbook passes `--config v2` |
+
+## Amendment — manager's review of step 7, 11 December 2026
+
+`docs/41_manager_review_phase9_step7.md`. Step 7 accepted (D254).
+
+| ID | Amends | Change |
+| --- | --- | --- |
+| D255 | D195 | A partial feed loss is never a reason to pause: the owner is told the same day, with the window and the decision ids; re-decision of the affected declines and reviews when the feed is back is the owner's choice. A pause on a feed loss stays only for a total loss (the no-bureau-record share near 100% for a day). Reasonless decisions and a version mismatch still pause. Decided by the manager on the owner's delegation, as D195 was |
+| D256 | Runbook | The block rule and the false-alert patterns are labelled as set after the scenarios: guidance, not thresholds |
+| D257 | Step 8 | Two parts: 8a (engineer: comparison tool, run script, owner checklist, dry run) and 8b (owner, on the Mac). Container logs in `data/models/phase9/container/<S>/`; step 6 logs never touched |
