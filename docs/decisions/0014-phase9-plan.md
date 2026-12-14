@@ -269,7 +269,7 @@ applicants *within* a band, so a pure income mix would test the wrong thing. S3 
 | 6 | S0–S4 in-process on the VM, in two parts (D221): 6a hooks and the D187 judging rules committed first; 6b runs | Done: the record, 1 of 11 pass (D231, `docs/39`) |
 | 6c | Corrections (torn reviews, M8 on matured cohorts, the three-level null) and the second reading under thresholds v2 (D229, D232–D234) | Done: v2 frozen (`559a1ada…`); second reading 2 of 11, post hoc (D243, `docs/40`) |
 | 7 | Runbook against v2 (actions as D195; false-alert patterns and reading rules, D246–D247); incident write-up for S3 with impact numbers from stored data, including that the service cannot tell a lost bureau feed from no credit history; model card monitoring section | Done: runbook, incident 001, model card section (D254, `docs/41`) |
-| 8a | Engineer: the container-comparison tool, the owner's run script and checklist, a dry run; D255 and D256 into the runbook (D257) | Manager review |
+| 8a | Engineer: the container-comparison tool, the owner's run script and checklist, a dry run; D255 and D256 into the runbook (D257) | Done: accepted (D263, `docs/43`); 8b's reading fixed before the run (D264–D268) |
 | 8b | Owner runs S0–S4 against the container on the Mac; the officer-page screenshot; row 8's checks | Same answers as step 6; latency judged on the container; reports reproduce |
 | 9 | Phase 9 report, model card section, README, closing review, pull request | `test` and `image` green; owner actions done before the merge |
 
@@ -389,3 +389,15 @@ pass (post hoc) beside the record's 1 of 11.
 | D255 | D195 | A partial feed loss is never a reason to pause: the owner is told the same day, with the window and the decision ids; re-decision of the affected declines and reviews when the feed is back is the owner's choice. A pause on a feed loss stays only for a total loss (the no-bureau-record share near 100% for a day). Reasonless decisions and a version mismatch still pause. Decided by the manager on the owner's delegation, as D195 was |
 | D256 | Runbook | The block rule and the false-alert patterns are labelled as set after the scenarios: guidance, not thresholds |
 | D257 | Step 8 | Two parts: 8a (engineer: comparison tool, run script, owner checklist, dry run) and 8b (owner, on the Mac). Container logs in `data/models/phase9/container/<S>/`; step 6 logs never touched |
+
+## Amendment — manager's review of step 8a, 11 December 2026
+
+`docs/43_manager_review_phase9_step8a.md`. Step 8a accepted (D263); D258–D262 accepted, D260 and D262 amended.
+
+| ID | Amends | Change |
+| --- | --- | --- |
+| D264 | D260 | 8b accepted per scenario only with inputs within 1e-12 and contributions within 1e-9; otherwise a finding to explain, never a rerun |
+| D265 | D262 | A missing Phase 8 image is rebuilt and 8b runs on it; row 8 fails on the digest line with the new digest recorded |
+| D266 | D258 | The 95% total-loss rule labelled as set after the scenarios (D256) |
+| D267 | D257 | The step 6 logs hashed before and after 8b; any change stops 8b |
+| D268 | Step 8b | S0 first and alone, then S1–S4 |

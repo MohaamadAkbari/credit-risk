@@ -167,6 +167,9 @@ monitor-report:  ## Phase 9: one scenario's report from its stored log and monit
 monitor-thresholds:  ## Phase 9: null distributions on half A, thresholds, validation -> configs/monitoring.yaml, reports/monitoring_thresholds.md (ADR 0014 step 4; resumable, ARGS="--time-budget 150"; about 25 minutes)
 	$(PY) -m credit_risk.monitor.thresholds $(ARGS)
 
+monitor-container-check:  ## Phase 9 step 8b: the container runs against step 6 -> reports/monitoring_container.md (ADR 0014, D257; per scenario first: scripts/phase9_container_run.sh)
+	$(PY) -m credit_risk.monitor.container report $(ARGS)
+
 monitor-thresholds-v2:  ## Phase 9: three-level nulls on half A, thresholds v2 -> configs/monitoring_v2.yaml, reports/monitoring_thresholds_v2.md (ADR 0014 step 6c, D232; resumable, ARGS="--worker 0 --workers 4 --time-budget 150"; about 21 minutes of compute)
 	$(PY) -m credit_risk.monitor.thresholds_v2 $(ARGS)
 

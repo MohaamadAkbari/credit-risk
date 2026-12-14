@@ -51,6 +51,15 @@ def test_the_runbook_names_the_config_it_is_written_against_and_d195s_actions():
     cfg = yaml.safe_load(CONFIG.read_text())
     text = RUNBOOK.read_text()
     assert cfg["fingerprint"][:8] in text and "--config v2" in text
-    for phrase in ("reasonless decision", "registry's `production`", "confirmed upstream feed loss",
+    for phrase in ("reasonless decision", "registry's `production`", "total** upstream feed loss",
                    "send everything to review"):
         assert phrase in text, phrase
+
+
+def test_section_3_states_d255_partial_feed_loss_never_pauses():
+    text = RUNBOOK.read_text()
+    sec = text[text.index("## 3."):text.index("## 4.")]
+    for phrase in ("D255", "A partial feed loss never pauses scoring", "same day", "decision ids", "re-decided",
+                   "**total**", "95% of a whole day"):
+        assert phrase in sec, phrase
+    assert "set after the scenarios" in sec and "(D256)" in text[text.index("## 5."):text.index("## 6.")]

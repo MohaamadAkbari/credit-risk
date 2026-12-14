@@ -1,4 +1,4 @@
-"""Phase 9: monitoring the served system from its own decision log (ADR 0014, D176-D195, D207-D253).
+"""Phase 9: monitoring the served system from its own decision log (ADR 0014, D176-D195, D207-D262).
 
 Nothing here is imported by `credit_risk.serve`, and nothing here changes what decides (D132, D176).
 
@@ -29,4 +29,6 @@ Nothing here is imported by `credit_risk.serve`, and nothing here changes what d
                episodes
     incident   incident 001 (S3) from stored data: the affected applications, their full-record decisions, the impact,
                and which alerts the lost feed caused (D247; reports/incident_001.md)
+    container  step 8b: the owner's container runs against step 6, per scenario and as a report (D257;
+               scripts/phase9_container_run.sh, reports/monitoring_container.md)
 """

@@ -105,9 +105,10 @@ relies on bureau evidence being present, so a feed loss quietly removes those fi
 | Week | Runbook step | Who |
 | --- | --- | --- |
 | 9 | Group the alerts by cause. M2 on 9 bureau inputs → the feed-loss checks (`docs/runbook.md`, section 3): the monitors (yes: 9 inputs of one block, "more missing"); the log (yes: 39.75% logged with no bureau record against 14–15% in weeks 6–8); ask the upstream feed owner for their record counts. Open an incident; tell the owner. M4 and M5 in the same week: "one large week" (runbook section 5); note them, do not act on them | On-call engineer |
-| 9–10 | If the upstream count confirms the loss, D195 allows the on-call engineer to **pause scoring** (stop the service; the load balancer answers 503). Without the upstream count, no pause: the owner decides | On-call engineer and upstream feed owner (confirm); owner (otherwise) |
+| 9 | **No pause: a 30% loss is partial (D255).** The same day, a message to the owner with the window (from the first week-9 decision) and the decision ids logged with BUR_NO_RECORD = 1 in it (`docs/runbook.md`, section 3) | On-call engineer |
+| 9–10 | The upstream count, when it comes, confirms or denies the loss. Under the original D195 a confirmed loss would have paused scoring; under D255 it does not | On-call engineer and upstream feed owner |
 | 10–12 | The decline cap alerts: a business event (D235), for the owner, with the attribution above | Owner |
-| Later | Resume when the feed is restored and the owner agrees; record the affected applications (the log has them: decision ids with BUR_NO_RECORD = 1 in the affected weeks) | Owner |
+| When the feed is back | The owner decides whether the affected declines and reviews are re-decided with full records: 222 newly declined (168 of them repayers) and 154 + 119 lost approvals in this incident. By hand from the log's decision ids until Phase 10 provides re-decision | Owner |
 
 The simulation cannot produce the upstream count, so in S3 the loss could not have been confirmed from our data
 alone. That is the honest limit of the runbook: our own log shows "more applicants without bureau records", never
@@ -130,9 +131,10 @@ alone. That is the honest limit of the runbook: our own log shows "more applican
   large week" before reading M4 or M5 as a cause.
 - **The best single signal only warns.** BUR_NO_RECORD's PSI jumped from 0.0002 to 0.34, but it is outside the 20
   alerted inputs (D203), chosen by importance, not by role.
-- **Pausing may cost more than the loss.** D195 lets the on-call engineer pause on a confirmed feed loss. Here the loss
-  cost about 0.5 per 1,000 of principal on the affected applications (model view); a pause stops every application.
-  Proposed for the owner (D251).
+- **Pausing would have cost more than the loss.** D195 let the on-call engineer pause on a confirmed feed loss. Here the
+  loss cost about 0.5 per 1,000 of principal on the affected applications (model view); a pause stops every
+  application. Settled by D255 (manager, 11 Dec): a partial loss never pauses; affected applicants are re-decided when
+  the feed is back.
 - **The service has no pause switch.** "Pause scoring (503)" means stopping the service. A planned maintenance answer
   would be kinder to callers and is out of scope in Phase 9 (D132).
 
@@ -143,6 +145,6 @@ alone. That is the honest limit of the runbook: our own log shows "more applican
 | 1 | Add a `bureau_status` field (sent, not found, feed unavailable) to the request, so a feed loss is visible in the log (ADR 0014, carried) | Owner (a schema change) | Phase 10 |
 | 2 | Agree with the upstream feed owner on a daily count of bureau records sent per application, the evidence the runbook needs to confirm a loss | Owner and upstream feed owner | Before go-live |
 | 3 | Alert on BUR_NO_RECORD's share (or add it to the alerted inputs) as a feed-health statistic, outside the drift budget | Owner (a new decision; thresholds are frozen) | Phase 10 |
-| 4 | Revisit D195's pause on a partial feed loss, with this incident's numbers (D251) | Owner | Before go-live |
+| 4 | Revisit D195's pause on a partial feed loss, with this incident's numbers | Manager, on the owner's delegation | Done: D255 (11 Dec). A partial loss never pauses; a total loss still does; re-decision of the affected declines and reviews when the feed is back |
 | 5 | Decide what happens to D116's review route when bureau records are missing for a known reason | Owner | Phase 10, with item 1 |
 | 6 | A pause switch that answers 503 without stopping the process (a serving change) | Owner | Phase 10 |

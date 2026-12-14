@@ -1,6 +1,6 @@
 # P01 Credit Default Risk — Phase 9 progress (engineer)
 
-*Plan: ADR 0014 as amended (D176–D195, D207–D248; engineer's D249–D253 proposed). Reviews: `docs/33`, `docs/34`, `docs/36`–`docs/40`. Branch `feature/phase9-monitoring`.*
+*Plan: ADR 0014 as amended (D176–D195, D207–D257; engineer's D258–D262 proposed). Reviews: `docs/33`, `docs/34`, `docs/36`–`docs/41`. Branch `feature/phase9-monitoring`.*
 
 ## Step 2 — halves, log reader, reference (9 December 2026)
 
@@ -642,3 +642,78 @@ model card has a monitoring section; tests, lint and `check-reports` green; v1, 
 ### Next
 
 The manager's review of step 7. Step 8 (the owner runs S0–S4 against the container on the Mac) is not started.
+
+## Step 8a — the owner's container run, prepared (11 December 2026)
+
+**Done when (`docs/41`):** the runbook and incident carry D255 and D256 (test); the comparison module, the run script
+and the owner's checklist exist; the dry run passes and catches a planted difference; tests, lint and `check-reports`
+green; nothing that decides and no step 6 log changed. **Met.** D254–D257 recorded as accepted (decision log,
+section AE).
+
+### What was built
+
+| Piece | What it is |
+| --- | --- |
+| `docs/runbook.md`, `docs/incident_001.md` (D255, D256) | Section 3 rewritten: a partial feed loss never pauses; the same-day message to the owner with the window and the decision ids (a query given); re-decision of affected declines and reviews when the feed is back; a total loss (at least 95% of a whole day's decisions with no bureau record, D258) still pauses. The block rule and the false-alert patterns are labelled "set after the scenarios". The incident's runbook table and action item 4 follow. A new test holds section 3 to D255 |
+| `monitor/container.py` (`make monitor-container-check`) | `check <S>`: plans, requests (missing or extra), model version, decisions, routes, reasons, PD (within 1e-12, Phase 8's `api_check` tolerance), inputs and contributions, reviews, both log forms (`log.same`), torn requests and reviews (`check_forms`), latency of one-applicant requests (per week and over the run, against 2,000 ms), and the v2 monitor outputs against step 6's (identical except M1 latency); writes `container/<S>/check.json`. `report`: the check files, `run.json` and `owner_checks.json` → `reports/monitoring_container.md/.json` in seconds; D187 #1's container part and #8 stay open until all five scenarios and the owner's checks exist. `officer`: an applicant reviewed in S0 that the officer page offers (102590) |
+| `scripts/phase9_container_run.sh` | One scenario, start to end, resumable: the image as `crs-p9-<S>` with `container/<S>` as `/data` (the image's own command, its standard output appended to `/data/decisions.jsonl`, D259); `/health`; `/version` must be the served bundle (`run.json` records the image id, its repository digests, Docker and the host); score and reviews through `--url`, locked to the 8a commit; the container stopped; the monitors under v2; the comparison. `SERVER=local` runs a local `python -m credit_risk.serve.api` instead (the VM dry run). Written for macOS's bash 3.2 |
+| `scripts/phase9_owner_checks.sh` | D187 #8: `make test`, `check-reports serving_parity`, the image's id and repository digests, the screenshot; writes `container/owner_checks.json` |
+| [`docs/42_phase9_step8_owner.md`](42_phase9_step8_owner.md) | The owner's checklist for 8b: what it proves, prerequisites, the five runs, what to do when a run stops, is torn or fails, the officer screenshot on a separate container, the owner checks, what to send back, the commit |
+| Tests | Plus 3: two runs of one plan pass the check, while a changed decision, a missing request, a PD 1e-9 off and a torn review each fail (a PD 1e-15 off passes); the report stays open until every scenario and the owner's checks exist, and judges the digest; section 3 states D255 |
+
+### The image and its digest (task 2)
+
+`9516e7a99a36` is the ECR manifest digest of `credit-risk-service:aa8cfa983572` as pushed by `deploy/aws/up.sh` in
+Phase 8 (`reports/aws_session.md`: `credit-risk-service@sha256:9516e7a99a36f260706d…`). The ECR repository was deleted
+at teardown, but a pushed local image keeps that value in its `RepoDigests`. The checks therefore read
+`docker image inspect … RepoDigests` on the existing image and never rebuild. If the image is gone, `make image` builds
+a new one; its digest is then reported, not passed (D262).
+
+### Dry run on the VM (task 4)
+
+There is no Docker on the VM. The script ran with `SERVER=local` (a local service on port 8765, two workers, its
+standard output appended to the log folder as in the container) on `smoke-http` (one week, 200 applicants,
+10 one-applicant requests), against an in-process `smoke-http` run with its own v2 monitors:
+
+| Check | Result |
+| --- | --- |
+| Version | `cat_C-s42/policy-a524b440/bundle-aa8cfa983572`, bundle `aa8cfa983572` |
+| Requests, decisions, routes, reasons | 200 of 200; 0 missing, 0 extra, 0 differ |
+| PD | identical in 200 of 200 (largest difference 0) |
+| Inputs, contributions | identical |
+| Reviews (e0.3-f0) | 6 of 6 identical |
+| Both log forms, torn | identical; none |
+| Monitors (v2) | statistics, alerts and performance identical (M1 latency aside) |
+| Latency, one-applicant | p99 132 ms, median 76 ms (10 requests; a local service, not the container) |
+| Rerun of the finished scenario | skipped the server, reran the monitors and the comparison: pass |
+| Planted difference (one approve set to decline in a copy) | **FAIL** on answers and on the two forms; exit 1 |
+
+### Findings
+
+1. **The JSON-lines form of the container's log needs a redirect.** In the image the JSON lines go to standard
+   output, which `docker logs` keeps but the harness cannot read as a file. The script appends it to
+   `/data/decisions.jsonl` with the image's own command (D259). The image itself is unchanged.
+2. **The host reads the container's SQLite only when the service is idle.** The harness sends one request at a time,
+   and the service opens and closes a connection per operation (D149), so between requests nothing holds the database
+   open. The full comparison runs after the container is stopped.
+3. **The step 6 logs are unchanged.** Their database files date from 10 December, their WAL files are empty, and the
+   decisions and reviews count as before (52,000 each; 2,580, 0, 2,673, 2,627, 2,564 reviews). Read connections update
+   the `-shm` file's time. `log.read` opens read-write on purpose (WAL readers need the `-shm` file), which can
+   checkpoint a WAL left by a writer; that changes no content, and every step 6 report still reproduces. 8a read the
+   step 6 logs read-only only.
+4. **The latency 8b measures is latency without load:** one client, requests one after another. D16's load figure (10
+   clients) is Phase 8's measurement (727 ms in the Mac container); 8b judges D187 #1's per-week p99 rule.
+5. **The serving-parity time on the Mac is not recorded anywhere**, so the checklist says only that it takes a while.
+
+### Checks
+
+- `make lint` green.
+- Tests: 300 passed and 9 skipped on the VM; the lock-file test was deselected (it needs uv).
+- `check-reports`: all 14 existing reports reproduce (`incident_001`, `monitoring_reference`, `monitoring_thresholds`,
+  `monitoring_thresholds_v2`, `monitoring_S0`–`S4`, `monitoring_S0_v2`–`S4_v2`). `monitoring_container` joins after 8b
+  (one line in `scripts/check_reports.py`, in the manager's review of 8b).
+- `git diff` is empty for `configs`, `src/credit_risk/serve`, `expected.py`, the Dockerfile and `reports`.
+
+### Next
+
+The manager's review of step 8a. Then 8b on the Mac (`docs/42`), from the owner's 8a commit.

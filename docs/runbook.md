@@ -1,7 +1,7 @@
 # Runbook: monitoring the credit-risk service (Phase 9)
 
 *Written in step 7 of ADR 0014 against thresholds v2 (`configs/monitoring_v2.yaml`, fingerprint `559a1ada…`; D232,
-D233, D237, D248). Actions follow D195. The scenario evidence comes from `reports/monitoring_S0_v2.md` …
+D233, D237, D248). Actions follow D195 as amended by D255 (a partial feed loss never pauses). The scenario evidence comes from `reports/monitoring_S0_v2.md` …
 `monitoring_S4_v2.md` (the second reading, post hoc) and the record `reports/monitoring_S0.md` … `S4.md` (v1); the S3
 numbers come from `reports/incident_001.md`. The weeks in all of them are simulated: the Home Credit data has no dates,
 so a week is 2,000 applications drawn as each scenario says (C1). A test (`tests/test_runbook.py`) holds every alert
@@ -67,40 +67,58 @@ python -c "import pandas as pd; a = pd.read_parquet('data/models/phase9/<name>/a
 - **Episode:** it opens in the first week a statistic crosses its alert level and closes after two consecutive weeks
   below it. Count episodes, not alert rows: one cause usually raises many rows (S3: 9 inputs every week).
 
-## 3. Correctness failures: the only reasons to pause without the owner (D195)
+## 3. Correctness failures: the only reasons to pause without the owner (D195, as amended by D255)
 
-Pausing scoring is the only action the on-call engineer takes alone, and only for one of these three. The service has
-no pause switch of its own (nothing that decides changes in Phase 9, D132). **Pausing means stopping the service**:
-`docker stop <container>`, or stopping `make serve`. Clients then get a connection error, or a 503 from the load
-balancer in front of the service. Tell the owner at once; only the owner resumes.
+Pausing scoring is the only action the on-call engineer takes alone, and only for one of the three failures below. The
+service has no pause switch of its own (nothing that decides changes in Phase 9, D132). **Pausing means stopping the
+service**: `docker stop <container>`, or stopping `make serve`. Clients then get a connection error, or a 503 from the
+load balancer in front of the service. Tell the owner at once; only the owner resumes.
 
 | Correctness failure | Evidence that is enough |
 | --- | --- |
 | A reasonless decision | Any alert `[fixed M1 reasonless 1]` (section 4) |
 | A model version that is not the registry's `production` | `GET /version` returns a `model_version` or `bundle_id` other than the `production` alias in MLflow (`make register ARGS=--check` on the Mac verifies the bundle byte for byte, D141). The monitor also refuses a log of another version (D184) |
-| A confirmed upstream feed loss | All three below |
+| A confirmed **total** upstream feed loss | All three confirmation checks below, and **at least 95% of a whole day's decisions logged with `BUR_NO_RECORD = 1`** (D255's "near 100% for a day"; the 95% is this runbook's reading, D258, set after the scenarios and never tested on one, D256, D266). The usual share is about 14% (`reports/incident_001.md`, weeks 1–8) |
 
-**How a feed loss is confirmed** (the service cannot tell a lost bureau feed from applicants with no credit history:
-both arrive as missing bureau records; `docs/incident_001.md`):
+**A partial feed loss never pauses scoring (D255).** Losing 30% of bureau records (S3) changed 6.4% of the affected
+decisions and cost about 0.5 per 1,000 of principal on them, at the model's own full-record PD. A pause stops all
+lending (`docs/incident_001.md`). Instead, the on-call engineer does three things:
 
-1. **The monitors:** an M2 alert on at least 3 inputs of one source block (bureau inputs: `BUR_*`, `BB_*`; earlier
-   loans: `PREV_*`, `INST_*`, `POS_*`, `CC_*`) in the same week, all in the direction "more missing". In S3 this was
-   9 bureau inputs every week from week 9. Missing-rate changes ran +0.25 to +0.26, against v2 levels of at most
-   0.0395.
-2. **The log:** the share of decisions logged with `BUR_NO_RECORD = 1` (for the bureau block) jumps against the
-   previous 4 weeks. In S3 every one of the 10,800 applications sent without bureau records was logged with
-   `BUR_NO_RECORD = 1`.
+1. **The same day**, sends the owner a message with:
+   - the affected window: the first and last `created_utc` of the period with the raised no-bureau-record share;
+   - the decision ids logged with `BUR_NO_RECORD = 1` in that window, with the count and the decisions among them:
+
+     ```sql
+     SELECT decision_id, request_id, created_utc, decision, route FROM decisions
+     WHERE json_extract(features, '$.BUR_NO_RECORD') = 1 AND created_utc BETWEEN :first AND :last;
+     ```
+
+     The list includes genuine thin-file applicants, about 14% of decisions in normal weeks. Only the upstream feed
+     owner's records can say which applications really lost their bureau records.
+   - the evidence below, and whether the upstream feed owner has confirmed.
+2. Keeps monitoring: the episode stays open.
+3. **When the feed is back**, the owner decides whether the declines and reviews among the affected applications are
+   re-decided with full records. Re-deciding is a Phase 10 capability; until it exists, it is done by hand from the
+   log's decision ids and the restored records (D255).
+
+**How a feed loss is confirmed.** The service cannot tell a lost bureau feed from applicants with no credit history:
+both arrive as missing bureau records (`docs/incident_001.md`). Three checks:
+
+1. **The monitors:** an M2 alert on at least 3 inputs of one source block in the same week, all in the direction "more
+   missing". The source blocks are bureau inputs (`BUR_*`, `BB_*`) and earlier loans (`PREV_*`, `INST_*`, `POS_*`,
+   `CC_*`). In S3 this was 9 bureau inputs every week from week 9; missing-rate changes ran +0.25 to +0.26, against v2
+   levels of at most 0.0395. *The rule of 3 inputs was set after the scenarios (S3: 9 inputs; S4's false alerts: 1
+   each). It decides the order of checks; it is never a threshold (D256).*
+2. **The log:** the share of decisions logged with `BUR_NO_RECORD = 1` jumps against the previous 4 weeks. In S3, every
+   one of the 10,800 applications sent without bureau records was logged with `BUR_NO_RECORD = 1`. The share went from
+   about 14% to about 40%.
 3. **Upstream:** the upstream feed owner reports their own count of records sent per application for the same days,
    and it has dropped. This is the only evidence that separates a lost feed from a real arrival of thin-file
-   applicants (S2's campaign raised the same M2 inputs: 256 alerts on 20 inputs from week 5).
+   applicants. S2's campaign raised the same M2 inputs: 256 alerts on 20 inputs from week 5.
 
 **Who signs:** the on-call engineer and the upstream feed owner, in writing, in the incident. Without the upstream
-count it is not confirmed: do not pause; open an incident and ask the owner.
-
-**Before pausing for a partial feed loss, read `docs/incident_001.md`.** Losing 30% of bureau records changed 6.4% of
-the affected decisions. Measured at the model's own full-record PD, it cost about 0.5 per 1,000 of principal on the
-affected applications. Pausing stops all lending. D195 still says pause; the incident proposes that the owner revisit
-this (D251).
+count, a loss is not confirmed. A partial loss goes to the owner either way; for a total loss, an unconfirmed one also
+goes to the owner, who decides on the pause.
 
 ## 4. One entry per alert source
 
@@ -173,7 +191,8 @@ mean PD 0.0786.
   3. Does it persist next week?
   4. For a bureau or earlier-loans block, the feed-loss checks of section 3.
 - **Decides:** on-call engineer (watch, open an incident), owner (anything else). **Actions:** watch; confirm or rule
-  out a feed loss; pause only on a confirmed feed loss (section 3).
+  out a feed loss; pause only on a confirmed total feed loss. A partial loss goes to the owner the same day, with the
+  window and the decision ids (section 3, D255).
 
 ### M3 · PSI of the 20 alerted inputs `[budget M3 psi]`
 
@@ -361,6 +380,9 @@ mean PD 0.0786.
 - **Actions:** none; read it with M7.
 
 ## 5. Known false-alert patterns (D247)
+
+*These patterns were identified after the scenarios ran (D256). They decide the order of the checks, never whether
+an alert counts; no threshold comes from them.*
 
 | Pattern | Evidence | More likely real when | Less likely real when |
 | --- | --- | --- | --- |

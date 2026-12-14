@@ -437,3 +437,68 @@ def test_the_incident_finds_exactly_the_applications_sent_without_bureau_records
     assert len(lost) == 15 and (lost.bur_no_record == 1).all()
     had = kept.applicant_id % 5 != 0                                                   # the synthetic source's rule
     assert (kept[had].bur_no_record == 0).all() and (kept[~had].bur_no_record == 1).all()
+
+
+# ------------------------------------------------------------------------------------- step 8a: the container check
+def _twin_runs(s, name, seed):
+    """The same scenario run twice (as step 6 and as the container would), with statistics under v2/ in each."""
+    from credit_risk.monitor import run as mrun
+    sc = scn.Scenario(name, "half_b", seed=seed, weeks=2, per_week=40, singles=4)
+    ref, box = s["work"] / f"{name}_ref" / name, s["work"] / f"{name}_box" / name
+    for out in (ref, box):
+        assert rp.score(sc, s["source"], out, s["cm"](out))
+        rp.write_targets(sc, s["source"], out, s["spec"])
+        rp.review(sc, out, rp.DEFAULT_VARIANT, s["cm"](out), s["policy"], s["spec"])
+        mrun.main(["--log", str(out / rp.SQLITE), "--name", str(out / "v2"), "--statistics-only",
+                   "--features-json", str(s["bundle"] / "features.json")])
+    return ref.parent, box.parent
+
+
+def test_the_container_check_passes_identical_runs_and_catches_each_planted_difference(synthetic, monkeypatch):
+    """Step 8a (D257): two runs of one plan agree on everything but server time; a changed decision, a missing
+    request, a PD beyond the tolerance and a torn review each fail."""
+    import shutil
+
+    from credit_risk.monitor import container as ct
+    from credit_risk.monitor import expected as ex
+    s = synthetic
+    ref_root, box_root = _twin_runs(s, "twin", 17)
+    monkeypatch.setattr(ex, "SERVED", sorted(set(ct.answers(ref_root / "twin" / rp.SQLITE).model_version))[0])
+    monkeypatch.setattr(mlog, "feature_spec", lambda *a, **k: s["spec"])
+    ok = ct.check("twin", box_root, ref_root)
+    assert ok["pass"] and ok["answers"]["pd_max_abs_diff"] == 0 and ok["answers"]["reviews_differ"] == 0
+    assert ok["latency"]["requests"] == 8 and ok["monitors"]["pass"]
+    ref = ct.answers(ref_root / "twin" / rp.SQLITE)
+    box = ct.answers(box_root / "twin" / rp.SQLITE)
+    changed = box.copy()
+    changed.iloc[0, changed.columns.get_loc("decision")] = "decline" if changed.decision.iloc[0] != "decline" else "approve"
+    assert not ct.compare_answers(ref, changed)["pass"]
+    assert ct.compare_answers(ref, box.iloc[1:])["missing_in_container"] == 1
+    assert not ct.compare_answers(ref, box.iloc[1:])["pass"]
+    nudged = box.copy()
+    nudged.iloc[0, nudged.columns.get_loc("pd")] += 1e-9
+    assert not ct.compare_answers(ref, nudged)["pass"]
+    tiny = box.copy()
+    tiny.iloc[0, tiny.columns.get_loc("pd")] += 1e-15
+    assert ct.compare_answers(ref, tiny)["pass"]                                     # machine-level noise passes
+    torn = s["work"] / "twin_torn" / "twin"
+    shutil.copytree(box_root / "twin", torn)
+    lines = (torn / rp.JSONL).read_text().splitlines()
+    k = max(i for i, x in enumerate(lines) if x.startswith('{"type":"review"'))
+    (torn / rp.JSONL).write_text("\n".join(lines[:k] + lines[k + 1:]) + "\n")
+    bad = ct.check("twin", torn.parent, ref_root)
+    assert not bad["pass"] and not bad["no_torn_request_or_review"] and not bad["forms_identical"]
+
+
+def test_the_container_report_is_open_until_every_scenario_and_the_owner_checks_exist(tmp_path):
+    from credit_risk.monitor import container as ct
+    rep = ct.build(tmp_path)
+    assert rep["scenarios_checked"] == [] and rep["row8"]["pass"] is None
+    assert "none yet" in ct.markdown(rep)
+    (tmp_path / "owner_checks.json").write_text(json.dumps({
+        "image_repo_digests": [f"x.dkr.ecr.ca-central-1.amazonaws.com/credit-risk-service@{ct.DIGEST}"],
+        "make_test_passed": True, "serving_parity_reproduces": True, "image_id": "sha256:abc"}))
+    assert ct.build(tmp_path)["row8"]["pass"] is True
+    (tmp_path / "owner_checks.json").write_text(json.dumps({"image_repo_digests": [], "make_test_passed": True,
+                                                            "serving_parity_reproduces": True}))
+    assert ct.build(tmp_path)["row8"]["pass"] is False
