@@ -1,0 +1,262 @@
+{
+ "fingerprint": "559a1adafd1fa8e61561543a8b87d924a42a99cab62d3ff3d2a25b6d64fc6cfc",
+ "v1_fingerprint": "7053dd9a9d6131dbd5263e7487b88e17a92495d4b4ad57a9f1917ec8ded3b10f",
+ "validation": {
+  "series": 5000,
+  "alert_week_share": {
+   "weeks_13_26": 0.05588571429,
+   "weeks_4_12": 0.05764444444,
+   "weeks_1_3": 0.05126666667
+  },
+  "warn_week_share_13_26": 0.2409857143,
+  "episodes_per_13_weeks": 0.6351,
+  "series_with_no_episode": 0.2382,
+  "fixed_rule_week_share": {
+   "M1 out_of_contract_share": 0.0,
+   "M5 share decline": 0.004947826087,
+   "M6 estimated_ratio age_band": 0.003157142857,
+   "M6 estimated_ratio gender": 0.0
+  },
+  "reported_warn_share": {
+   "mean": 0.005288302277,
+   "max": 0.006714285714
+  },
+  "m7_alert_share_per_evaluation": {
+   "mean": 0.0696,
+   "max": 0.0774
+  },
+  "false_alerts_per_13_weeks_all_monitors": 0.8613
+ },
+ "validation_v1_levels": {
+  "series": 5000,
+  "alert_week_share": {
+   "weeks_13_26": 0.1113,
+   "weeks_4_12": 0.1001111111,
+   "weeks_1_3": 0.08813333333
+  },
+  "warn_week_share_13_26": 0.363,
+  "episodes_per_13_weeks": 1.0355,
+  "series_with_no_episode": 0.083,
+  "fixed_rule_week_share": {
+   "M1 out_of_contract_share": 0.0,
+   "M5 share decline": 0.004947826087,
+   "M6 estimated_ratio age_band": 0.003157142857,
+   "M6 estimated_ratio gender": 0.0
+  },
+  "reported_warn_share": {
+   "mean": 0.008477225673,
+   "max": 0.01225714286
+  },
+  "m7_alert_share_per_evaluation": {
+   "mean": 0.21778,
+   "max": 0.2536
+  },
+  "false_alerts_per_13_weeks_all_monitors": 1.743285
+ },
+ "spreads": [
+  {
+   "statistic": "13-week estimated age ratio",
+   "one_level_sd": 0.01167423401,
+   "two_level_sd": 0.01713280336,
+   "three_level_sd": 0.02113185847,
+   "ratio_three_two": 1.233415106,
+   "two_level_p01": 0.7691342574,
+   "three_level_p01": 0.7599533296,
+   "two_level_p99": 0.8487750202,
+   "three_level_p99": 0.8584370148
+  },
+  {
+   "statistic": "4-week decline share",
+   "one_level_sd": 0.003302039159,
+   "two_level_sd": 0.003777443304,
+   "three_level_sd": 0.00425617126,
+   "ratio_three_two": 1.126733327,
+   "two_level_p01": 0.08550000191,
+   "three_level_p01": 0.08437500149,
+   "two_level_p99": 0.1031249985,
+   "three_level_p99": 0.1041250005
+  },
+  {
+   "statistic": "PSI of PD",
+   "one_level_sd": 0.002145179187,
+   "two_level_sd": 0.002311396231,
+   "three_level_sd": 0.002483206589,
+   "ratio_three_two": 1.07433185,
+   "two_level_p01": 0.001138631372,
+   "three_level_p01": 0.001236732927,
+   "two_level_p99": 0.01185345947,
+   "three_level_p99": 0.01268356059
+  }
+ ],
+ "m7_spreads": [
+  {
+   "segment": "Thin-file",
+   "key": "thin_file=yes",
+   "eval_week": 9,
+   "v1_median": 0.9265435448,
+   "v1_sd": 0.1793279815,
+   "v2_median": 0.9240005687,
+   "v2_sd": 0.1937974293,
+   "ratio_sd": 1.080687061
+  },
+  {
+   "segment": "Thin-file",
+   "key": "thin_file=yes",
+   "eval_week": 25,
+   "v1_median": 0.9277930942,
+   "v1_sd": 0.09805483275,
+   "v2_median": 0.9290967324,
+   "v2_sd": 0.1238668663,
+   "ratio_sd": 1.26324081
+  },
+  {
+   "segment": "Thin-file",
+   "key": "thin_file=yes",
+   "eval_week": 53,
+   "v1_median": 0.9287160289,
+   "v1_sd": 0.08818571594,
+   "v2_median": 0.9306538597,
+   "v2_sd": 0.115414518,
+   "ratio_sd": 1.308766582
+  },
+  {
+   "segment": "Men",
+   "key": "gender=M",
+   "eval_week": 9,
+   "v1_median": 1.101239784,
+   "v1_sd": 0.1344534985,
+   "v2_median": 1.099151915,
+   "v2_sd": 0.1443025491,
+   "ratio_sd": 1.073252468
+  },
+  {
+   "segment": "Men",
+   "key": "gender=M",
+   "eval_week": 25,
+   "v1_median": 1.102243533,
+   "v1_sd": 0.07418090738,
+   "v2_median": 1.101210282,
+   "v2_sd": 0.09009287045,
+   "ratio_sd": 1.214502136
+  },
+  {
+   "segment": "Men",
+   "key": "gender=M",
+   "eval_week": 53,
+   "v1_median": 1.102357791,
+   "v1_sd": 0.06646280732,
+   "v2_median": 1.10098792,
+   "v2_sd": 0.0842162614,
+   "ratio_sd": 1.267118631
+  },
+  {
+   "segment": "Under-25s",
+   "key": "age_band=<25",
+   "eval_week": 9,
+   "v1_median": 0.8629733947,
+   "v1_sd": 0.3164316868,
+   "v2_median": 0.8505555377,
+   "v2_sd": 0.341649435,
+   "ratio_sd": 1.079694131
+  },
+  {
+   "segment": "Under-25s",
+   "key": "age_band=<25",
+   "eval_week": 25,
+   "v1_median": 0.8721801623,
+   "v1_sd": 0.1712825461,
+   "v2_median": 0.8641673484,
+   "v2_sd": 0.2162535037,
+   "ratio_sd": 1.262554233
+  },
+  {
+   "segment": "Under-25s",
+   "key": "age_band=<25",
+   "eval_week": 53,
+   "v1_median": 0.8740216476,
+   "v1_sd": 0.1527137765,
+   "v2_median": 0.8672063146,
+   "v2_sd": 0.203341958,
+   "ratio_sd": 1.331523342
+  }
+ ],
+ "weekly_level_alert": 0.9988428571,
+ "weekly_level_warn": 0.9942785714,
+ "d193": {
+  "half_width_by_files": {
+   "100": 0.4117420031,
+   "200": 0.3226739942,
+   "300": 0.2730283723,
+   "400": 0.2556171993,
+   "500": 0.2401492441,
+   "600": 0.2220953143,
+   "800": 0.2024739548,
+   "1000": 0.1968188362,
+   "1200": 0.1813479595,
+   "1500": 0.1818047794,
+   "2000": 0.1695352469,
+   "2500": 0.1645362103,
+   "3000": 0.1639469291
+  },
+  "target_half_width": 0.15,
+  "files_needed": null,
+  "band_files_per_week": 92.69857787,
+  "weeks_of_reviews": null
+ },
+ "families": [
+  {
+   "monitor": "M2",
+   "statistic": "missing_change",
+   "statistics": 158,
+   "alert_week_share": 0.0276
+  },
+  {
+   "monitor": "M3",
+   "statistic": "psi",
+   "statistics": 20,
+   "alert_week_share": 0.02178571429
+  },
+  {
+   "monitor": "M4",
+   "statistic": "mean_pd_change",
+   "statistics": 1,
+   "alert_week_share": 0.001314285714
+  },
+  {
+   "monitor": "M4",
+   "statistic": "psi_pd",
+   "statistics": 1,
+   "alert_week_share": 0.001171428571
+  },
+  {
+   "monitor": "M5",
+   "statistic": "psi_top_reason",
+   "statistics": 1,
+   "alert_week_share": 0.001157142857
+  },
+  {
+   "monitor": "M5",
+   "statistic": "share",
+   "statistics": 1,
+   "alert_week_share": 0.0008714285714
+  },
+  {
+   "monitor": "M5",
+   "statistic": "share_change",
+   "statistics": 3,
+   "alert_week_share": 0.0028
+  },
+  {
+   "monitor": "M6",
+   "statistic": "estimated_ratio",
+   "statistics": 2,
+   "alert_week_share": 0.002428571429
+  },
+  {
+   "monitor": "any",
+   "statistic": "",
+   "statistics": 187,
+   "alert_week_share": 0.05588571429
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "source": "validation fold of configs/split_manifest.json (the test fold is not read: D132, D176)",
+ "seed": 42,
+ "unit": "person group of SK_ID_CURR",
+ "person_key": [
+  "CODE_GENDER",
+  "DAYS_BIRTH",
+  "DAYS_ID_PUBLISH",
+  "DAYS_REGISTRATION"
+ ],
+ "stratified_on": "TARGET (any default per person)",
+ "halves": {
+  "A": {
+   "rows": 23064,
+   "defaults": 1863,
+   "default_rate": 0.08078,
+   "sha256_ids": "dc75136715f5f040dd89134304cd0b7545a8ecea6507cd8ad897d69b3f3da1b0"
+  },
+  "B": {
+   "rows": 23069,
+   "defaults": 1862,
+   "default_rate": 0.08071,
+   "sha256_ids": "e320369f327da21ea2b0a431c11cfd76bc038e8aac634a9701d8c1dc8509a2a3"
+  }
+ }
+}

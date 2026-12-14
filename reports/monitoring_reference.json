@@ -1,0 +1,172 @@
+{
+ "gates": {
+  "forms_identical": true,
+  "half_a_logged_once_each": true,
+  "pd_reproduced": true,
+  "decisions_reproduced": true,
+  "reasons_reproduced": true,
+  "no_reasonless_decision": true
+ },
+ "checks": {
+  "decisions_sqlite": 23064,
+  "decisions_jsonl": 23064,
+  "forms_identical": true,
+  "form_differences": [],
+  "applicants_in_half_a": 23064,
+  "applicants_logged": 23064,
+  "logged_once_each": true,
+  "only_half_a": true,
+  "all_of_half_a": true,
+  "model_version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+  "reviews": 0,
+  "rescored": {
+   "pd_max_diff": 0.0,
+   "decisions_identical": 23064,
+   "reasons_identical": 23064,
+   "n": 23064
+  }
+ },
+ "profile_sha256": "57c4fa366c6cd15b80138609dffb566406ffe0c159c5b92abf0af49442a461a0",
+ "halves": {
+  "A": {
+   "rows": 23064,
+   "defaults": 1863,
+   "default_rate": 0.08078,
+   "sha256_ids": "dc75136715f5f040dd89134304cd0b7545a8ecea6507cd8ad897d69b3f3da1b0"
+  },
+  "B": {
+   "rows": 23069,
+   "defaults": 1862,
+   "default_rate": 0.08071,
+   "sha256_ids": "e320369f327da21ea2b0a431c11cfd76bc038e8aac634a9701d8c1dc8509a2a3"
+  }
+ },
+ "summary": {
+  "decisions": {
+   "approve": 0.853798127,
+   "review": 0.05202913632,
+   "decline": 0.09417273673
+  },
+  "routes": {
+   "below_cutoff": 0.853798127,
+   "band": 0.04634928894,
+   "missing_bureau_history": 0.005679847381,
+   "above_cutoff": 0.09417273673
+  },
+  "calibration": {
+   "mean_pd": 0.07858642621,
+   "default_rate": 0.08077523413,
+   "observed_over_expected": 1.027852239
+  },
+  "fairness": {
+   "gender": {
+    "plain": {
+     "rates": {
+      "F": 0.9213357091,
+      "M": 0.8761218556
+     },
+     "ratio": 0.9509257559,
+     "lowest": "M",
+     "highest": "F"
+    },
+    "estimated": {
+     "rates": {
+      "F": 0.9401216963,
+      "M": 0.9044726805
+     },
+     "ratio": 0.9620804243,
+     "lowest": "M",
+     "highest": "F"
+    },
+    "true": {
+     "rates": {
+      "F": 0.939208863,
+      "M": 0.9073033708
+     },
+     "ratio": 0.9660293961,
+     "lowest": "M",
+     "highest": "F"
+    }
+   },
+   "age_band": {
+    "plain": {
+     "rates": {
+      "25-34": 0.8461682593,
+      "35-44": 0.9082338152,
+      "45-54": 0.9328175127,
+      "55-64": 0.9592690445,
+      "65+": 0.9932998325,
+      "<25": 0.76
+     },
+     "ratio": 0.7651264755,
+     "lowest": "<25",
+     "highest": "65+"
+    },
+    "estimated": {
+     "rates": {
+      "25-34": 0.8800136484,
+      "35-44": 0.9297632446,
+      "45-54": 0.9490443429,
+      "55-64": 0.9687333585,
+      "65+": 0.9947211049,
+      "<25": 0.8063241456
+     },
+     "ratio": 0.810603235,
+     "lowest": "<25",
+     "highest": "65+"
+    },
+    "true": {
+     "rates": {
+      "25-34": 0.8792058516,
+      "35-44": 0.93021262,
+      "45-54": 0.9517143437,
+      "55-64": 0.9688743272,
+      "65+": 0.9930795848,
+      "<25": 0.8059701493
+     },
+     "ratio": 0.811586666,
+     "lowest": "<25",
+     "highest": "65+"
+    }
+   }
+  },
+  "review_calibration": {
+   "band": {
+    "files": 1069,
+    "observed_defaults": 192,
+    "sum_pd": 161.6358963,
+    "c": 1.187854953
+   },
+   "missing_bureau_history": {
+    "files": 131,
+    "observed_defaults": 34,
+    "sum_pd": 40.39167256,
+    "c": 0.8417576655
+   }
+  },
+  "alerted_features": [
+   "EXT_SOURCE_MEAN",
+   "EXT_SOURCE_3",
+   "AMT_ANNUITY",
+   "PREV_TERM_MEAN",
+   "POS_MONTHS_COUNT",
+   "CREDIT_GOODS",
+   "DAYS_EMPLOYED",
+   "EXT_SOURCE_1",
+   "CREDIT_TERM",
+   "PREV_APPROVED_CREDIT_MEAN",
+   "EXT_SOURCE_12_MEAN",
+   "POS_REMAINING_INSTALMENTS_SUM",
+   "EXT_SOURCE_MIN",
+   "NAME_EDUCATION_TYPE",
+   "INST_COUNT",
+   "PREV_ASKED_VS_GRANTED_MEAN",
+   "AMT_GOODS_PRICE",
+   "BUR_ACTIVE_DEBT_RATIO",
+   "INST_LATE_SHARE_1Y",
+   "PREV_HIGH_YIELD_SHARE"
+  ],
+  "out_of_contract_share": 0.0,
+  "reasonless_decisions": 0
+ }
+}

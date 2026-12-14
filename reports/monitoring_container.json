@@ -1,0 +1,987 @@
+{
+ "all_scenarios": true,
+ "latency_row1": {
+  "pass": true,
+  "worst_p99_ms": 110.9
+ },
+ "row8": {
+  "image_id": "sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+  "image_repo_digests": [
+   "689180405026.dkr.ecr.ca-central-1.amazonaws.com/credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+   "credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652"
+  ],
+  "make_test": "356 passed, 1 skipped in 37.22s",
+  "officer_screenshot": "docs/img/officer_phase9.png",
+  "parts": {
+   "image_digest_unchanged": true,
+   "make_test_green": true,
+   "serving_parity_reproduces": true
+  },
+  "pass": true
+ },
+ "runs": {
+  "S0": {
+   "check": {
+    "answers": {
+     "contributions_max_abs_diff": 0.0,
+     "contributions_rows_differ": 0,
+     "decision_differ": 0,
+     "decisions_container": 52000,
+     "decisions_step6": 52000,
+     "examples_extra": [],
+     "examples_missing": [],
+     "extra_in_container": 0,
+     "inputs_max_abs_diff": 0.0,
+     "inputs_rows_differ": 0,
+     "missing_in_container": 0,
+     "model_versions": [
+      "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+     ],
+     "pass": true,
+     "pd_identical": 52000,
+     "pd_max_abs_diff": 0.0,
+     "reasons_differ": 0,
+     "reviews_container": 2580,
+     "reviews_differ": 0,
+     "reviews_step6": 2580,
+     "route_differ": 0
+    },
+    "forms_differences": [],
+    "forms_identical": true,
+    "latency": {
+     "limit_ms": 2000.0,
+     "max_ms": 264.3,
+     "median_ms": 82.9,
+     "p99_ms": 110.9,
+     "pass": true,
+     "per_week_p99_ms": {
+      "1": 113.8,
+      "10": 108.7,
+      "11": 109.3,
+      "12": 106.5,
+      "13": 111.1,
+      "14": 98.6,
+      "15": 111.8,
+      "16": 105.1,
+      "17": 110.3,
+      "18": 228.1,
+      "19": 109.2,
+      "2": 108.3,
+      "20": 107.9,
+      "21": 109.4,
+      "22": 103.6,
+      "23": 104.5,
+      "24": 106.0,
+      "25": 111.2,
+      "26": 108.2,
+      "3": 108.4,
+      "4": 107.9,
+      "5": 107.1,
+      "6": 105.6,
+      "7": 122.3,
+      "8": 100.1,
+      "9": 105.8
+     },
+     "requests": 2600,
+     "worst_week_p99_ms": 228.1
+    },
+    "monitors": {
+     "alerts": {
+      "examples": [],
+      "max_abs_diff": 0.0,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 52,
+      "values_differ": 0
+     },
+     "pass": true,
+     "performance": {
+      "examples": [
+       [
+        "9",
+        "2",
+        "M7",
+        "expected",
+        "all"
+       ],
+       [
+        "9",
+        "2",
+        "M7",
+        "oe",
+        "all"
+       ],
+       [
+        "9",
+        "2",
+        "M7",
+        "oe_lower",
+        "all"
+       ]
+      ],
+      "max_abs_diff": 2.2737367544323206e-13,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 4564,
+      "values_differ": 138
+     },
+     "statistics": {
+      "examples": [
+       [
+        "6",
+        "1",
+        "M3",
+        "psi",
+        "ORGANIZATION_TYPE"
+       ],
+       [
+        "9",
+        "1",
+        "M3",
+        "psi",
+        "EXT_SOURCE_MIN"
+       ],
+       [
+        "11",
+        "1",
+        "M3",
+        "psi",
+        "BUR_ACTIVE_DEBT_RATIO"
+       ]
+      ],
+      "max_abs_diff": 1.734723475976807e-18,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 13103,
+      "values_differ": 5
+     }
+    },
+    "no_torn_request_or_review": true,
+    "pass": true,
+    "plans_identical": true,
+    "scenario": "S0"
+   },
+   "run": {
+    "commit": "79c5ce34b9b00ada4ac5129550e54b1c092f05ae",
+    "docker": "29.8.0 linux/arm64",
+    "finished_utc": "2026-12-14T15:05:27.866539Z",
+    "first_started_utc": "2026-12-14T14:51:48.141569Z",
+    "host": "Darwin arm64",
+    "image": "credit-risk-service:aa8cfa983572",
+    "image_id": "sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+    "image_repo_digests": [
+     "689180405026.dkr.ecr.ca-central-1.amazonaws.com/credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+     "credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652"
+    ],
+    "server": "docker",
+    "started_utc": "2026-12-14T14:51:48.141569Z",
+    "version": {
+     "bundle_id": "aa8cfa983572",
+     "max_applicants_per_request": 100,
+     "max_rows_per_applicant": {
+      "POS_CASH_balance": 590,
+      "application_train": 1,
+      "bureau": 232,
+      "bureau_balance": 5314,
+      "credit_card_balance": 384,
+      "installments_payments": 744,
+      "previous_application": 146
+     },
+     "model_version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+     "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+     "registry": {
+      "alias": "production",
+      "bundle_id": "aa8cfa983572",
+      "model": "credit-risk-system",
+      "run_id": "a8aeb95a27f7462fa110687db5565017",
+      "version": 1
+     },
+     "schema_sha256": "ff416a48bfba44dc5ceea46b2bc92961167ae37ed3ef5c0785ec6ee0733bb661",
+     "service_version": "0.1.0"
+    },
+    "workers": 2
+   }
+  },
+  "S1": {
+   "check": {
+    "answers": {
+     "contributions_max_abs_diff": 0.0,
+     "contributions_rows_differ": 0,
+     "decision_differ": 0,
+     "decisions_container": 52000,
+     "decisions_step6": 52000,
+     "examples_extra": [],
+     "examples_missing": [],
+     "extra_in_container": 0,
+     "inputs_max_abs_diff": 0.0,
+     "inputs_rows_differ": 0,
+     "missing_in_container": 0,
+     "model_versions": [
+      "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+     ],
+     "pass": true,
+     "pd_identical": 52000,
+     "pd_max_abs_diff": 0.0,
+     "reasons_differ": 0,
+     "reviews_container": 0,
+     "reviews_differ": 0,
+     "reviews_step6": 0,
+     "route_differ": 0
+    },
+    "forms_differences": [],
+    "forms_identical": true,
+    "latency": {
+     "limit_ms": 2000.0,
+     "max_ms": 304.8,
+     "median_ms": 80.2,
+     "p99_ms": 110.1,
+     "pass": true,
+     "per_week_p99_ms": {
+      "1": 173.2,
+      "10": 105.4,
+      "11": 106.1,
+      "12": 112.2,
+      "13": 113.6,
+      "14": 107.8,
+      "15": 104.0,
+      "16": 100.1,
+      "17": 111.5,
+      "18": 106.9,
+      "19": 102.1,
+      "2": 110.4,
+      "20": 103.7,
+      "21": 105.9,
+      "22": 93.7,
+      "23": 115.0,
+      "24": 126.0,
+      "25": 105.6,
+      "26": 110.2,
+      "3": 99.5,
+      "4": 99.4,
+      "5": 94.5,
+      "6": 103.8,
+      "7": 106.7,
+      "8": 106.3,
+      "9": 112.6
+     },
+     "requests": 2600,
+     "worst_week_p99_ms": 173.2
+    },
+    "monitors": {
+     "alerts": {
+      "examples": [
+       [
+        "1",
+        "M3",
+        "psi",
+        "BUR_ACTIVE_CREDIT_SUM",
+        "1",
+        "warn",
+        "reported"
+       ],
+       [
+        "7",
+        "M3",
+        "psi",
+        "PREV_DAYS_DECISION_MAX",
+        "1",
+        "warn",
+        "reported"
+       ],
+       [
+        "26",
+        "M3",
+        "psi",
+        "APARTMENTS_AVG",
+        "1",
+        "warn",
+        "reported"
+       ]
+      ],
+      "max_abs_diff": 6.938893903907228e-18,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 2812,
+      "values_differ": 4
+     },
+     "pass": true,
+     "statistics": {
+      "examples": [
+       [
+        "1",
+        "1",
+        "M3",
+        "psi",
+        "BUR_ACTIVE_CREDIT_SUM"
+       ],
+       [
+        "7",
+        "1",
+        "M3",
+        "psi",
+        "PREV_DAYS_DECISION_MAX"
+       ],
+       [
+        "10",
+        "1",
+        "M3",
+        "psi",
+        "FLOORSMIN_AVG"
+       ]
+      ],
+      "max_abs_diff": 6.938893903907228e-18,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 13103,
+      "values_differ": 5
+     }
+    },
+    "no_torn_request_or_review": true,
+    "pass": true,
+    "plans_identical": true,
+    "scenario": "S1"
+   },
+   "run": {
+    "commit": "79c5ce34b9b00ada4ac5129550e54b1c092f05ae",
+    "docker": "29.8.0 linux/arm64",
+    "finished_utc": "2026-12-14T15:40:18.122106Z",
+    "first_started_utc": "2026-12-14T15:09:27.074800Z",
+    "host": "Darwin arm64",
+    "image": "credit-risk-service:aa8cfa983572",
+    "image_id": "sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+    "image_repo_digests": [
+     "689180405026.dkr.ecr.ca-central-1.amazonaws.com/credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+     "credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652"
+    ],
+    "server": "docker",
+    "started_utc": "2026-12-14T15:28:58.225972Z",
+    "version": {
+     "bundle_id": "aa8cfa983572",
+     "max_applicants_per_request": 100,
+     "max_rows_per_applicant": {
+      "POS_CASH_balance": 590,
+      "application_train": 1,
+      "bureau": 232,
+      "bureau_balance": 5314,
+      "credit_card_balance": 384,
+      "installments_payments": 744,
+      "previous_application": 146
+     },
+     "model_version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+     "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+     "registry": {
+      "alias": "production",
+      "bundle_id": "aa8cfa983572",
+      "model": "credit-risk-system",
+      "run_id": "a8aeb95a27f7462fa110687db5565017",
+      "version": 1
+     },
+     "schema_sha256": "ff416a48bfba44dc5ceea46b2bc92961167ae37ed3ef5c0785ec6ee0733bb661",
+     "service_version": "0.1.0"
+    },
+    "workers": 2
+   }
+  },
+  "S2": {
+   "check": {
+    "answers": {
+     "contributions_max_abs_diff": 0.0,
+     "contributions_rows_differ": 0,
+     "decision_differ": 0,
+     "decisions_container": 52000,
+     "decisions_step6": 52000,
+     "examples_extra": [],
+     "examples_missing": [],
+     "extra_in_container": 0,
+     "inputs_max_abs_diff": 0.0,
+     "inputs_rows_differ": 0,
+     "missing_in_container": 0,
+     "model_versions": [
+      "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+     ],
+     "pass": true,
+     "pd_identical": 52000,
+     "pd_max_abs_diff": 0.0,
+     "reasons_differ": 0,
+     "reviews_container": 2673,
+     "reviews_differ": 0,
+     "reviews_step6": 2673,
+     "route_differ": 0
+    },
+    "forms_differences": [],
+    "forms_identical": true,
+    "latency": {
+     "limit_ms": 2000.0,
+     "max_ms": 167.2,
+     "median_ms": 78.8,
+     "p99_ms": 106.6,
+     "pass": true,
+     "per_week_p99_ms": {
+      "1": 112.5,
+      "10": 114.5,
+      "11": 100.9,
+      "12": 94.2,
+      "13": 108.5,
+      "14": 93.6,
+      "15": 94.4,
+      "16": 94.4,
+      "17": 95.1,
+      "18": 109.3,
+      "19": 102.1,
+      "2": 108.6,
+      "20": 118.3,
+      "21": 110.4,
+      "22": 98.6,
+      "23": 95.9,
+      "24": 105.5,
+      "25": 102.9,
+      "26": 94.6,
+      "3": 103.3,
+      "4": 92.7,
+      "5": 100.3,
+      "6": 94.8,
+      "7": 93.6,
+      "8": 93.2,
+      "9": 104.6
+     },
+     "requests": 2600,
+     "worst_week_p99_ms": 118.3
+    },
+    "monitors": {
+     "alerts": {
+      "examples": [
+       [
+        "8",
+        "M3",
+        "psi",
+        "DAYS_EMPLOYED",
+        "1",
+        "warn",
+        "budget"
+       ],
+       [
+        "17",
+        "M7",
+        "oe_lower",
+        "age_band=<25",
+        "0",
+        "warn",
+        "budget"
+       ]
+      ],
+      "max_abs_diff": 2.220446049250313e-16,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 842,
+      "values_differ": 2
+     },
+     "pass": true,
+     "performance": {
+      "examples": [
+       [
+        "9",
+        "2",
+        "M7",
+        "expected",
+        "all"
+       ],
+       [
+        "9",
+        "2",
+        "M7",
+        "oe",
+        "all"
+       ],
+       [
+        "9",
+        "2",
+        "M7",
+        "oe_lower",
+        "all"
+       ]
+      ],
+      "max_abs_diff": 4.547473508864641e-13,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 4534,
+      "values_differ": 102
+     },
+     "statistics": {
+      "examples": [
+       [
+        "1",
+        "1",
+        "M3",
+        "psi",
+        "EXT_SOURCE_MIN"
+       ],
+       [
+        "1",
+        "1",
+        "M3",
+        "psi",
+        "POS_DPD_MAX"
+       ],
+       [
+        "1",
+        "1",
+        "M3",
+        "psi",
+        "REG_CITY_NOT_LIVE_CITY"
+       ]
+      ],
+      "max_abs_diff": 3.469446951953614e-18,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 13103,
+      "values_differ": 8
+     }
+    },
+    "no_torn_request_or_review": true,
+    "pass": true,
+    "plans_identical": true,
+    "scenario": "S2"
+   },
+   "run": {
+    "commit": "79c5ce34b9b00ada4ac5129550e54b1c092f05ae",
+    "docker": "29.8.0 linux/arm64",
+    "finished_utc": "2026-12-14T15:53:45.703704Z",
+    "first_started_utc": "2026-12-14T15:40:20.964205Z",
+    "host": "Darwin arm64",
+    "image": "credit-risk-service:aa8cfa983572",
+    "image_id": "sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+    "image_repo_digests": [
+     "689180405026.dkr.ecr.ca-central-1.amazonaws.com/credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+     "credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652"
+    ],
+    "server": "docker",
+    "started_utc": "2026-12-14T15:40:20.964205Z",
+    "version": {
+     "bundle_id": "aa8cfa983572",
+     "max_applicants_per_request": 100,
+     "max_rows_per_applicant": {
+      "POS_CASH_balance": 590,
+      "application_train": 1,
+      "bureau": 232,
+      "bureau_balance": 5314,
+      "credit_card_balance": 384,
+      "installments_payments": 744,
+      "previous_application": 146
+     },
+     "model_version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+     "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+     "registry": {
+      "alias": "production",
+      "bundle_id": "aa8cfa983572",
+      "model": "credit-risk-system",
+      "run_id": "a8aeb95a27f7462fa110687db5565017",
+      "version": 1
+     },
+     "schema_sha256": "ff416a48bfba44dc5ceea46b2bc92961167ae37ed3ef5c0785ec6ee0733bb661",
+     "service_version": "0.1.0"
+    },
+    "workers": 2
+   }
+  },
+  "S3": {
+   "check": {
+    "answers": {
+     "contributions_max_abs_diff": 0.0,
+     "contributions_rows_differ": 0,
+     "decision_differ": 0,
+     "decisions_container": 52000,
+     "decisions_step6": 52000,
+     "examples_extra": [],
+     "examples_missing": [],
+     "extra_in_container": 0,
+     "inputs_max_abs_diff": 0.0,
+     "inputs_rows_differ": 0,
+     "missing_in_container": 0,
+     "model_versions": [
+      "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+     ],
+     "pass": true,
+     "pd_identical": 52000,
+     "pd_max_abs_diff": 0.0,
+     "reasons_differ": 0,
+     "reviews_container": 2627,
+     "reviews_differ": 0,
+     "reviews_step6": 2627,
+     "route_differ": 0
+    },
+    "forms_differences": [],
+    "forms_identical": true,
+    "latency": {
+     "limit_ms": 2000.0,
+     "max_ms": 176.5,
+     "median_ms": 79.7,
+     "p99_ms": 106.2,
+     "pass": true,
+     "per_week_p99_ms": {
+      "1": 114.3,
+      "10": 94.9,
+      "11": 96.4,
+      "12": 97.1,
+      "13": 94.5,
+      "14": 95.9,
+      "15": 99.1,
+      "16": 98.2,
+      "17": 98.6,
+      "18": 98.1,
+      "19": 106.8,
+      "2": 105.4,
+      "20": 109.9,
+      "21": 105.8,
+      "22": 94.3,
+      "23": 99.4,
+      "24": 99.9,
+      "25": 96.0,
+      "26": 101.9,
+      "3": 93.7,
+      "4": 107.8,
+      "5": 96.7,
+      "6": 101.6,
+      "7": 96.0,
+      "8": 108.6,
+      "9": 110.9
+     },
+     "requests": 2600,
+     "worst_week_p99_ms": 114.3
+    },
+    "monitors": {
+     "alerts": {
+      "examples": [],
+      "max_abs_diff": 0.0,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 553,
+      "values_differ": 0
+     },
+     "pass": true,
+     "performance": {
+      "examples": [
+       [
+        "9",
+        "2",
+        "M7",
+        "expected",
+        "all"
+       ],
+       [
+        "9",
+        "2",
+        "M7",
+        "oe",
+        "all"
+       ],
+       [
+        "9",
+        "2",
+        "M7",
+        "oe_lower",
+        "all"
+       ]
+      ],
+      "max_abs_diff": 1.1368683772161603e-13,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 4569,
+      "values_differ": 129
+     },
+     "statistics": {
+      "examples": [
+       [
+        "2",
+        "1",
+        "M3",
+        "psi",
+        "EMERGENCYSTATE_MODE"
+       ],
+       [
+        "2",
+        "1",
+        "M3",
+        "psi",
+        "LIVINGAPARTMENTS_AVG"
+       ],
+       [
+        "2",
+        "1",
+        "M3",
+        "psi",
+        "POS_DPD_12M_MAX"
+       ]
+      ],
+      "max_abs_diff": 1.734723475976807e-18,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 13103,
+      "values_differ": 11
+     }
+    },
+    "no_torn_request_or_review": true,
+    "pass": true,
+    "plans_identical": true,
+    "scenario": "S3"
+   },
+   "run": {
+    "commit": "79c5ce34b9b00ada4ac5129550e54b1c092f05ae",
+    "docker": "29.8.0 linux/arm64",
+    "finished_utc": "2026-12-14T16:07:13.704220Z",
+    "first_started_utc": "2026-12-14T15:53:48.523352Z",
+    "host": "Darwin arm64",
+    "image": "credit-risk-service:aa8cfa983572",
+    "image_id": "sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+    "image_repo_digests": [
+     "689180405026.dkr.ecr.ca-central-1.amazonaws.com/credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+     "credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652"
+    ],
+    "server": "docker",
+    "started_utc": "2026-12-14T15:53:48.523352Z",
+    "version": {
+     "bundle_id": "aa8cfa983572",
+     "max_applicants_per_request": 100,
+     "max_rows_per_applicant": {
+      "POS_CASH_balance": 590,
+      "application_train": 1,
+      "bureau": 232,
+      "bureau_balance": 5314,
+      "credit_card_balance": 384,
+      "installments_payments": 744,
+      "previous_application": 146
+     },
+     "model_version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+     "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+     "registry": {
+      "alias": "production",
+      "bundle_id": "aa8cfa983572",
+      "model": "credit-risk-system",
+      "run_id": "a8aeb95a27f7462fa110687db5565017",
+      "version": 1
+     },
+     "schema_sha256": "ff416a48bfba44dc5ceea46b2bc92961167ae37ed3ef5c0785ec6ee0733bb661",
+     "service_version": "0.1.0"
+    },
+    "workers": 2
+   }
+  },
+  "S4": {
+   "check": {
+    "answers": {
+     "contributions_max_abs_diff": 0.0,
+     "contributions_rows_differ": 0,
+     "decision_differ": 0,
+     "decisions_container": 52000,
+     "decisions_step6": 52000,
+     "examples_extra": [],
+     "examples_missing": [],
+     "extra_in_container": 0,
+     "inputs_max_abs_diff": 0.0,
+     "inputs_rows_differ": 0,
+     "missing_in_container": 0,
+     "model_versions": [
+      "cat_C-s42/policy-a524b440/bundle-aa8cfa983572"
+     ],
+     "pass": true,
+     "pd_identical": 52000,
+     "pd_max_abs_diff": 0.0,
+     "reasons_differ": 0,
+     "reviews_container": 2564,
+     "reviews_differ": 0,
+     "reviews_step6": 2564,
+     "route_differ": 0
+    },
+    "forms_differences": [],
+    "forms_identical": true,
+    "latency": {
+     "limit_ms": 2000.0,
+     "max_ms": 188.8,
+     "median_ms": 79.3,
+     "p99_ms": 107.6,
+     "pass": true,
+     "per_week_p99_ms": {
+      "1": 170.5,
+      "10": 110.5,
+      "11": 111.1,
+      "12": 98.7,
+      "13": 106.9,
+      "14": 103.3,
+      "15": 97.6,
+      "16": 93.6,
+      "17": 95.6,
+      "18": 94.2,
+      "19": 94.7,
+      "2": 105.0,
+      "20": 101.4,
+      "21": 93.6,
+      "22": 94.8,
+      "23": 94.5,
+      "24": 92.0,
+      "25": 135.7,
+      "26": 107.3,
+      "3": 104.4,
+      "4": 102.3,
+      "5": 108.4,
+      "6": 106.1,
+      "7": 104.2,
+      "8": 101.2,
+      "9": 97.7
+     },
+     "requests": 2600,
+     "worst_week_p99_ms": 170.5
+    },
+    "monitors": {
+     "alerts": {
+      "examples": [
+       [
+        "17",
+        "M7",
+        "oe_lower",
+        "all",
+        "0",
+        "warn",
+        "budget"
+       ],
+       [
+        "33",
+        "M7",
+        "oe_lower",
+        "age_band=<25",
+        "0",
+        "warn",
+        "budget"
+       ],
+       [
+        "33",
+        "M7",
+        "oe_lower",
+        "contract_type=Cash loans",
+        "0",
+        "alert",
+        "budget"
+       ]
+      ],
+      "max_abs_diff": 2.220446049250313e-16,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 242,
+      "values_differ": 6
+     },
+     "pass": true,
+     "performance": {
+      "examples": [
+       [
+        "9",
+        "3",
+        "M7",
+        "expected",
+        "all"
+       ],
+       [
+        "9",
+        "3",
+        "M7",
+        "oe",
+        "all"
+       ],
+       [
+        "9",
+        "3",
+        "M7",
+        "oe_lower",
+        "all"
+       ]
+      ],
+      "max_abs_diff": 2.2737367544323206e-13,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 4569,
+      "values_differ": 140
+     },
+     "statistics": {
+      "examples": [
+       [
+        "9",
+        "1",
+        "M3",
+        "psi",
+        "EMERGENCYSTATE_MODE"
+       ],
+       [
+        "10",
+        "1",
+        "M3",
+        "psi",
+        "BUR_ACTIVE_DEBT_RATIO"
+       ],
+       [
+        "15",
+        "1",
+        "M3",
+        "psi",
+        "PREV_ASKED_VS_GRANTED_MEAN"
+       ]
+      ],
+      "max_abs_diff": 1.734723475976807e-18,
+      "only_one_side": 0,
+      "pass": true,
+      "rows": 13103,
+      "values_differ": 12
+     }
+    },
+    "no_torn_request_or_review": true,
+    "pass": true,
+    "plans_identical": true,
+    "scenario": "S4"
+   },
+   "run": {
+    "commit": "79c5ce34b9b00ada4ac5129550e54b1c092f05ae",
+    "docker": "29.8.0 linux/arm64",
+    "finished_utc": "2026-12-14T16:20:43.009614Z",
+    "first_started_utc": "2026-12-14T16:07:16.515055Z",
+    "host": "Darwin arm64",
+    "image": "credit-risk-service:aa8cfa983572",
+    "image_id": "sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+    "image_repo_digests": [
+     "689180405026.dkr.ecr.ca-central-1.amazonaws.com/credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652",
+     "credit-risk-service@sha256:9516e7a99a36f260706db36c2f6bbae56a3ba657e3122af7425714b60e260652"
+    ],
+    "server": "docker",
+    "started_utc": "2026-12-14T16:07:16.515055Z",
+    "version": {
+     "bundle_id": "aa8cfa983572",
+     "max_applicants_per_request": 100,
+     "max_rows_per_applicant": {
+      "POS_CASH_balance": 590,
+      "application_train": 1,
+      "bureau": 232,
+      "bureau_balance": 5314,
+      "credit_card_balance": 384,
+      "installments_payments": 744,
+      "previous_application": 146
+     },
+     "model_version": "cat_C-s42/policy-a524b440/bundle-aa8cfa983572",
+     "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+     "registry": {
+      "alias": "production",
+      "bundle_id": "aa8cfa983572",
+      "model": "credit-risk-system",
+      "run_id": "a8aeb95a27f7462fa110687db5565017",
+      "version": 1
+     },
+     "schema_sha256": "ff416a48bfba44dc5ceea46b2bc92961167ae37ed3ef5c0785ec6ee0733bb661",
+     "service_version": "0.1.0"
+    },
+    "workers": 2
+   }
+  }
+ },
+ "same_answers_as_step6": true,
+ "scenarios_checked": [
+  "S0",
+  "S1",
+  "S2",
+  "S3",
+  "S4"
+ ]
+}

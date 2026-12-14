@@ -1,6 +1,6 @@
 # Model card — P01 credit default risk: CatBoost (stage C) and its decision policy
 
-*Version: Phase 8, 8 December 2026 (decision system unchanged since Phase 7, 6 December). This card covers the finished decision system: the model, the cost-based cutoff,
+*Version: Phase 9 step 9, 14 December 2026 (decision system unchanged since Phase 7, 6 December; monitoring added in Phase 9, [`docs/45_phase9_report.md`](45_phase9_report.md)). This card covers the finished decision system: the model, the cost-based cutoff,
 the manual-review band, the rule for declines that rest on missing bureau history, and the reason codes. It was scored
 once on the untouched test fold (D92). Sources: `reports/test_result.md`, `reports/decision_policy.md`,
 `reports/evaluation.md`, `docs/22_phase7_report.md`, ADR 0009–0012. Serving: `docs/deployment.md`, `docs/31_phase8_report.md`, ADR 0013.*
@@ -122,8 +122,29 @@ The system above is served unchanged as `cat_C-s42/policy-a524b440/bundle-aa8cfa
 | Same answers everywhere | 2,000 validation applicants through the API: in-process, arm64 and amd64 containers, AWS — all equal to Phase 7 |
 | Age and gender | Accepted only in an `audit` block, logged for monitoring, never used; the answer does not change when they do |
 | Decision log | Inputs to the model, reason contributions, PD, decision, timing, audit fields and reviewers' outcomes; no raw records |
-| Latency (D16: p99 under 1 s) | Met in the Mac container (10 clients: 727 ms). **Not met on AWS `t4g.xlarge`** (10 clients: 1,581 ms; one request about 4× slower than on the Mac; D170) |
+| Latency (D16: p99 under 2 s since 9 Dec, D173; 1 s before) | Met in the Mac container (10 clients: 727 ms). On AWS `t4g.xlarge` (10 clients: 1,581 ms) **met only under the amended 2 s**; the original 1 s was missed; one request about 4× slower than on the Mac (D170) |
 | Unlabelled Kaggle applications (48,744) | Decline 8.4%, review 3.8% (validation 9.7%, 5.1%); 0.01% with a value outside training's range |
+
+## Monitoring (Phase 9)
+
+The served system is monitored from its own decision log (ADR 0014); nothing that decides changed. Runbook:
+[`docs/runbook.md`](runbook.md); thresholds v2: `configs/monitoring_v2.yaml`
+([`reports/monitoring_thresholds_v2.md`](../reports/monitoring_thresholds_v2.md)); the Phase 9 report:
+[`docs/45_phase9_report.md`](45_phase9_report.md).
+
+**Model performance is not monitored in production yet:** the observed-against-expected monitor (M7), which caught the
+segment decay below, needs repayment outcomes, and live use has no outcome feed (D253). Until one exists, monitoring
+covers inputs, scores, decisions and fairness estimates only.
+
+| | |
+| --- | --- |
+| What is watched | Service health (latency, reasonless decisions, out-of-contract inputs), missing inputs and input drift (158 inputs; 20 alerted), score drift, the decision mix and the 10% decline cap, the 13-week fairness ratios against D73's and D98's floors, and, once outcomes arrive, observed against expected defaults by segment, the reviewers' catch and false-decline rates, and realised profit |
+| Thresholds | Fitted on validation half A only, for at most one false alert per quarter across all monitors (D175): 0.86 per 13 weeks on fresh stable series (v2). Fixed business limits sit outside that budget |
+| Tested on | Five simulated 26-week scenarios on half B and Kaggle's unlabelled applications: stable, a real population shift, a young thin-file campaign, a lost bureau feed, and silent decay in one segment |
+| The record | Judged against expectations written before any run: **2 of 11 met** (v1 thresholds; row 8, the service checks, settled in step 8b, D271). The failures have four kinds of cause (D245): monitoring defects since fixed (thresholds that ignored the reference sample's own noise; the reviewer monitor reading immature cohorts); wrong predictions (the real shift's score and decline change, the campaign, the lost feed, the decay's timing); rules tighter than their own noise (the stable run's, the fairness tolerance); and true readings of business limits (the decline cap, the age floor). Re-read under v2, post hoc: 3 of 11 |
+| What it caught | The lost bureau feed in its first week, on exactly the bureau inputs (`docs/incident_001.md`); decay in one segment 4 simulated weeks after it began; Kaggle's applications cross the age floor (estimated ratio 0.745–0.750) after 18 weeks |
+| What it missed | The review-capacity alert never fired. The predicted rise in reviews in the lost-feed scenario did not happen: reviews fell. No scenario stressed fairness enough to test the fairness alert on labelled data |
+| Through the served image | S0–S4 run through the image on the Mac gave the in-process answers exactly: 260,000 PDs bit-identical, the same decisions, reasons, reviews and monitor outputs; p99 of one-applicant requests 106–111 ms against the 2 s target, one client, no load ([`reports/monitoring_container.md`](../reports/monitoring_container.md)) |
 
 ## Limitations and risks
 
@@ -142,11 +163,23 @@ The system above is served unchanged as `cat_C-s42/policy-a524b440/bundle-aa8cfa
   pensioners, state servants, ages 55–64) who default later. Its confident false declines are mostly young wage earners
   with low external scores (`docs/14_phase6_report.md`).
 - **Only granted loans have outcomes** (reject inference), and the label is early payment difficulty, not write-off.
-- **Serving speed depends on the machine:** on the AWS instance tried, D16 failed under 10 concurrent clients (D170).
+- **Serving speed depends on the machine:** on the AWS instance tried, the p99 under 10 concurrent clients was 1.58 s:
+  inside the 2 s target set after the measurement (D173), not the original 1 s, and the four-times gap to the Mac is
+  unexplained (D170).
   Building features from raw records is three quarters of each request.
 - **Exact feature parity depends on pandas 2.x** (D168): pandas 3.1 changes float32 group sums by row layout.
-- **Fairness in production is not yet measured:** the D73 gate needs repayment outcomes; the decision log keeps the
-  audit fields for Phase 9.
+- **Fairness in production is estimated, not observed:** the D73 gate needs repayment outcomes, which declined
+  applicants never have. Monitoring weights each applicant by 1 − PD (D182). Over a 26-week scenario the estimate's
+  error has a standard deviation of about 0.009; a reading within about 0.02 of a floor is inside its noise.
+- **Model performance is not monitored live:** M7–M9 need repayment outcomes, which the service does not receive
+  (D253, Phase 10).
+- **Monitoring rests on simulation:** the data has no dates, so its weeks are simulated, and the outcome schedule
+  (how fast defaults show) is invented (D178). Under the slower schedule, the segment decay was caught at week 33
+  instead of 13.
+- **The reviewer monitor waits more than a year:** it reads only cohorts past the 52-week outcome horizon and needs
+  about 1,200 matured reviewed files, so its first reliable reading comes about 65 weeks after launch (D193, D246).
+- **A lost bureau feed looks like thin-file applicants** to the service; confirming a loss needs the upstream
+  system's own record counts (`docs/runbook.md`).
 
 ## Reproducibility
 

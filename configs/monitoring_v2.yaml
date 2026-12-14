@@ -1,0 +1,5801 @@
+about: 'Phase 9 alert thresholds v2 (ADR 0014, D232-D234; step 6c): step 4''s procedure on half A''s three-level nulls (A*,
+  then a half-B-sized pool, then weeks) and M8 on matured cohorts (D233). Fitted on half A only, without reading any scenario.
+  configs/monitoring.yaml (v1) is the record of step 6; this file is the second reading''s and step 7''s. Regenerate with
+  `make monitor-thresholds-v2`; a change needs a new decision record.'
+version: v2
+reference_sha256: 57c4fa366c6cd15b80138609dffb566406ffe0c159c5b92abf0af49442a461a0
+halves_manifest_sha256: d1bfe023a5d0640080584ad5fefaa8d6866c0953c869e84a4108a95f8f81a1ef
+'null':
+  weeks: 26
+  per_week: 2000
+  pool_size: 23069
+  a_size: 23064
+  kinds:
+    fit:
+      series: 10000
+      seed: 1100
+      levels: 3
+      chunk: 500
+    val:
+      series: 5000
+      seed: 2100
+      levels: 3
+      chunk: 500
+    one:
+      series: 2000
+      seed: 3100
+      levels: 1
+      chunk: 500
+  levels: 3
+  calibration_weeks:
+  - 13
+  - 26
+budget:
+  weekly_alert: 0.06
+  weekly_warn: 0.25
+  monthly_alert: 0.07
+  monthly_warn: 0.25
+  missing_change_floor: 0.005
+schedule:
+  assumed: central
+weekly:
+  level_alert: 0.9988428571
+  level_warn: 0.9942785714
+  statistics:
+  - monitor: M2
+    statistic: missing_change
+    key: NAME_CONTRACT_TYPE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_OWN_CAR
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_OWN_REALTY
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: CNT_CHILDREN
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_INCOME_TOTAL
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_CREDIT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_ANNUITY
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: -0.0001300728472
+  - monitor: M3
+    statistic: psi
+    key: AMT_ANNUITY
+    window: 1
+    direction: upper
+    alert: 0.01663538069
+    warn: 0.01391706243
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_GOODS_PRICE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: -4.05827268e-05
+  - monitor: M3
+    statistic: psi
+    key: AMT_GOODS_PRICE
+    window: 1
+    direction: upper
+    alert: 0.01724838093
+    warn: 0.01456375793
+  - monitor: M2
+    statistic: missing_change
+    key: NAME_TYPE_SUITE
+    window: 1
+    direction: both
+    alert: 0.005499999814
+    warn: 0.005
+    center: -3.225806358e-05
+  - monitor: M2
+    statistic: missing_change
+    key: NAME_INCOME_TYPE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: NAME_EDUCATION_TYPE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M3
+    statistic: psi
+    key: NAME_EDUCATION_TYPE
+    window: 1
+    direction: upper
+    alert: 0.01039016899
+    warn: 0.008278021589
+  - monitor: M2
+    statistic: missing_change
+    key: NAME_FAMILY_STATUS
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: NAME_HOUSING_TYPE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: REGION_POPULATION_RELATIVE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: DAYS_EMPLOYED
+    window: 1
+    direction: both
+    alert: 0.02999999933
+    warn: 0.02549999952
+    center: 2.532079998e-05
+  - monitor: M3
+    statistic: psi
+    key: DAYS_EMPLOYED
+    window: 1
+    direction: upper
+    alert: 0.01741170138
+    warn: 0.01462222822
+  - monitor: M2
+    statistic: missing_change
+    key: DAYS_REGISTRATION
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: DAYS_ID_PUBLISH
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: OWN_CAR_AGE
+    window: 1
+    direction: both
+    alert: 0.03750000145
+    warn: 0.03150000054
+    center: 0.0001137704021
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_WORK_PHONE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_CONT_MOBILE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_PHONE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_EMAIL
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: OCCUPATION_TYPE
+    window: 1
+    direction: both
+    alert: 0.03649999869
+    warn: 0.03049999957
+    center: 0.0001083940006
+  - monitor: M2
+    statistic: missing_change
+    key: CNT_FAM_MEMBERS
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: REGION_RATING_CLIENT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: REGION_RATING_CLIENT_W_CITY
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: REG_REGION_NOT_LIVE_REGION
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: REG_REGION_NOT_WORK_REGION
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: LIVE_REGION_NOT_WORK_REGION
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: REG_CITY_NOT_LIVE_CITY
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: REG_CITY_NOT_WORK_CITY
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: LIVE_CITY_NOT_WORK_CITY
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: ORGANIZATION_TYPE
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: EXT_SOURCE_1
+    window: 1
+    direction: both
+    alert: 0.03899999903
+    warn: 0.03300000177
+    center: -1.890390013e-05
+  - monitor: M3
+    statistic: psi
+    key: EXT_SOURCE_1
+    window: 1
+    direction: upper
+    alert: 0.01716544293
+    warn: 0.0146739129
+  - monitor: M2
+    statistic: missing_change
+    key: EXT_SOURCE_2
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: -0.000167880673
+  - monitor: M2
+    statistic: missing_change
+    key: APARTMENTS_AVG
+    window: 1
+    direction: both
+    alert: 0.03899999989
+    warn: 0.03349999992
+    center: 0.0001808880043
+  - monitor: M2
+    statistic: missing_change
+    key: BASEMENTAREA_AVG
+    window: 1
+    direction: both
+    alert: 0.03900000048
+    warn: 0.03299999949
+    center: 8.18592016e-05
+  - monitor: M2
+    statistic: missing_change
+    key: YEARS_BEGINEXPLUATATION_AVG
+    window: 1
+    direction: both
+    alert: 0.03900000085
+    warn: 0.03350000079
+    center: 0.0001484565
+  - monitor: M2
+    statistic: missing_change
+    key: YEARS_BUILD_AVG
+    window: 1
+    direction: both
+    alert: 0.03749999816
+    warn: 0.0315000009
+    center: 0.0001710023935
+  - monitor: M2
+    statistic: missing_change
+    key: COMMONAREA_AVG
+    window: 1
+    direction: both
+    alert: 0.0360000006
+    warn: 0.03050000063
+    center: 0.0002367325942
+  - monitor: M2
+    statistic: missing_change
+    key: ELEVATORS_AVG
+    window: 1
+    direction: both
+    alert: 0.03949999934
+    warn: 0.03349999836
+    center: -5.324310041e-05
+  - monitor: M2
+    statistic: missing_change
+    key: ENTRANCES_AVG
+    window: 1
+    direction: both
+    alert: 0.0394999992
+    warn: 0.03349999973
+    center: -0.0001364898053
+  - monitor: M2
+    statistic: missing_change
+    key: FLOORSMAX_AVG
+    window: 1
+    direction: both
+    alert: 0.03900000137
+    warn: 0.0335000014
+    center: 0.0001300728036
+  - monitor: M2
+    statistic: missing_change
+    key: FLOORSMIN_AVG
+    window: 1
+    direction: both
+    alert: 0.03649999925
+    warn: 0.03099999971
+    center: 0.0001609434985
+  - monitor: M2
+    statistic: missing_change
+    key: LANDAREA_AVG
+    window: 1
+    direction: both
+    alert: 0.03849999834
+    warn: 0.03299999837
+    center: 0.0001852237037
+  - monitor: M2
+    statistic: missing_change
+    key: LIVINGAPARTMENTS_AVG
+    window: 1
+    direction: both
+    alert: 0.03700000062
+    warn: 0.03099999964
+    center: 0.0002181754971
+  - monitor: M2
+    statistic: missing_change
+    key: LIVINGAREA_AVG
+    window: 1
+    direction: both
+    alert: 0.03900000153
+    warn: 0.03350000011
+    center: -0.0002490461047
+  - monitor: M2
+    statistic: missing_change
+    key: NONLIVINGAPARTMENTS_AVG
+    window: 1
+    direction: both
+    alert: 0.03649999882
+    warn: 0.0304999997
+    center: -0.0002743669902
+  - monitor: M2
+    statistic: missing_change
+    key: NONLIVINGAREA_AVG
+    window: 1
+    direction: both
+    alert: 0.03949999908
+    warn: 0.03349999984
+    center: -4.665279994e-05
+  - monitor: M2
+    statistic: missing_change
+    key: FONDKAPREMONT_MODE
+    window: 1
+    direction: both
+    alert: 0.03650000168
+    warn: 0.03099999985
+    center: -1.612900087e-05
+  - monitor: M2
+    statistic: missing_change
+    key: HOUSETYPE_MODE
+    window: 1
+    direction: both
+    alert: 0.03949999948
+    warn: 0.03349999849
+    center: -0.0001623309072
+  - monitor: M2
+    statistic: missing_change
+    key: TOTALAREA_MODE
+    window: 1
+    direction: both
+    alert: 0.03949999864
+    warn: 0.03350000138
+    center: 4.786680074e-05
+  - monitor: M2
+    statistic: missing_change
+    key: WALLSMATERIAL_MODE
+    window: 1
+    direction: both
+    alert: 0.03899999944
+    warn: 0.03349999848
+    center: 0.0001836628944
+  - monitor: M2
+    statistic: missing_change
+    key: EMERGENCYSTATE_MODE
+    window: 1
+    direction: both
+    alert: 0.03900000095
+    warn: 0.03350000098
+    center: 0.0002166146005
+  - monitor: M2
+    statistic: missing_change
+    key: OBS_30_CNT_SOCIAL_CIRCLE
+    window: 1
+    direction: both
+    alert: 0.005000000026
+    warn: 0.005
+    center: -1.196670109e-05
+  - monitor: M2
+    statistic: missing_change
+    key: DEF_30_CNT_SOCIAL_CIRCLE
+    window: 1
+    direction: both
+    alert: 0.005000000026
+    warn: 0.005
+    center: -1.196670109e-05
+  - monitor: M2
+    statistic: missing_change
+    key: DEF_60_CNT_SOCIAL_CIRCLE
+    window: 1
+    direction: both
+    alert: 0.005000000026
+    warn: 0.005
+    center: -1.196670109e-05
+  - monitor: M2
+    statistic: missing_change
+    key: DAYS_LAST_PHONE_CHANGE
+    window: 1
+    direction: both
+    alert: 0.02599999961
+    warn: 0.02200000081
+    center: -0.0001762052998
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_3
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_5
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_6
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_8
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_9
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_11
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_13
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_14
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_15
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_16
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_18
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_19
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_20
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: FLAG_DOCUMENT_21
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: EMPLOYED_NA
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: CAR_AGE_CODED
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PHONE_CHANGE_DAY0
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: CREDIT_INCOME
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: ANNUITY_INCOME
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: -0.0001300728472
+  - monitor: M2
+    statistic: missing_change
+    key: CREDIT_GOODS
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: -4.05827268e-05
+  - monitor: M3
+    statistic: psi
+    key: CREDIT_GOODS
+    window: 1
+    direction: upper
+    alert: 0.01505142078
+    warn: 0.01254750416
+  - monitor: M2
+    statistic: missing_change
+    key: CREDIT_TERM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: -0.0001300728472
+  - monitor: M3
+    statistic: psi
+    key: CREDIT_TERM
+    window: 1
+    direction: upper
+    alert: 0.01634055935
+    warn: 0.01392481197
+  - monitor: M2
+    statistic: missing_change
+    key: INCOME_PER_PERSON
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: EXT_SOURCE_12_MEAN
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: -0.0003007283958
+  - monitor: M3
+    statistic: psi
+    key: EXT_SOURCE_12_MEAN
+    window: 1
+    direction: upper
+    alert: 0.01736292616
+    warn: 0.01468437817
+  - monitor: M2
+    statistic: missing_change
+    key: EXT_SOURCE_12_MIN
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: -0.0003007283958
+  - monitor: M2
+    statistic: missing_change
+    key: DOCUMENT_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: EXT_SOURCE_3
+    window: 1
+    direction: both
+    alert: 0.03150000071
+    warn: 0.0270000005
+    center: -9.816160309e-05
+  - monitor: M3
+    statistic: psi
+    key: EXT_SOURCE_3
+    window: 1
+    direction: upper
+    alert: 0.01721374132
+    warn: 0.01454288606
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_REQ_CREDIT_BUREAU_HOUR
+    window: 1
+    direction: both
+    alert: 0.02750000076
+    warn: 0.02299999909
+    center: -9.399929695e-05
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_REQ_CREDIT_BUREAU_DAY
+    window: 1
+    direction: both
+    alert: 0.02750000076
+    warn: 0.02299999909
+    center: -9.399929695e-05
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_REQ_CREDIT_BUREAU_WEEK
+    window: 1
+    direction: both
+    alert: 0.02750000076
+    warn: 0.02299999909
+    center: -9.399929695e-05
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_REQ_CREDIT_BUREAU_MON
+    window: 1
+    direction: both
+    alert: 0.02750000076
+    warn: 0.02299999909
+    center: -9.399929695e-05
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_REQ_CREDIT_BUREAU_QRT
+    window: 1
+    direction: both
+    alert: 0.02750000076
+    warn: 0.02299999909
+    center: -9.399929695e-05
+  - monitor: M2
+    statistic: missing_change
+    key: AMT_REQ_CREDIT_BUREAU_YEAR
+    window: 1
+    direction: both
+    alert: 0.02750000076
+    warn: 0.02299999909
+    center: -9.399929695e-05
+  - monitor: M2
+    statistic: missing_change
+    key: EXT_SOURCE_MEAN
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 6.642386143e-05
+  - monitor: M3
+    statistic: psi
+    key: EXT_SOURCE_MEAN
+    window: 1
+    direction: upper
+    alert: 0.01679091714
+    warn: 0.01429149043
+  - monitor: M2
+    statistic: missing_change
+    key: EXT_SOURCE_MIN
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 6.642386143e-05
+  - monitor: M3
+    statistic: psi
+    key: EXT_SOURCE_MIN
+    window: 1
+    direction: upper
+    alert: 0.01663503237
+    warn: 0.01417603809
+  - monitor: M2
+    statistic: missing_change
+    key: EXT_SOURCE_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_ACTIVE_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_BAD_OR_SOLD_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_OPENED_7D_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_OPENED_90D_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_DAYS_CREDIT_MAX
+    window: 1
+    direction: both
+    alert: 0.02799999991
+    warn: 0.02350000015
+    center: 8.133889787e-05
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_DAYS_CREDIT_MIN
+    window: 1
+    direction: both
+    alert: 0.02799999991
+    warn: 0.02350000015
+    center: 8.133889787e-05
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_OVERDUE_NOW_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_DAY_OVERDUE_MAX
+    window: 1
+    direction: both
+    alert: 0.02799999991
+    warn: 0.02350000015
+    center: 8.133889787e-05
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_AMT_OVERDUE_SUM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_MAX_OVERDUE_MAX
+    window: 1
+    direction: both
+    alert: 0.0384999994
+    warn: 0.03299999943
+    center: 0.0001441206987
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_PROLONG_SUM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_ACTIVE_DEBT_SUM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_ACTIVE_CREDIT_SUM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_ACTIVE_ANNUITY_SUM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_ACTIVE_END_MAX
+    window: 1
+    direction: both
+    alert: 0.03650000065
+    warn: 0.03149999932
+    center: -9.26119028e-05
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_CARD_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_MICROLOAN_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_ACTIVE_DEBT_RATIO
+    window: 1
+    direction: both
+    alert: 0.03600000168
+    warn: 0.03099999999
+    center: -0.0001481095969
+  - monitor: M3
+    statistic: psi
+    key: BUR_ACTIVE_DEBT_RATIO
+    window: 1
+    direction: upper
+    alert: 0.01732300408
+    warn: 0.01462112647
+  - monitor: M2
+    statistic: missing_change
+    key: BB_WORST_DPD_MAX
+    window: 1
+    direction: both
+    alert: 0.03549999819
+    warn: 0.03049999924
+    center: -0.0001368366065
+  - monitor: M2
+    statistic: missing_change
+    key: BB_WORST_DPD_12M_MAX
+    window: 1
+    direction: both
+    alert: 0.03549999887
+    warn: 0.03000000076
+    center: -4.543879913e-05
+  - monitor: M2
+    statistic: missing_change
+    key: BB_LATE_SHARE_MEAN
+    window: 1
+    direction: both
+    alert: 0.03549999819
+    warn: 0.03049999924
+    center: -0.0001368366065
+  - monitor: M2
+    statistic: missing_change
+    key: BB_MONTHS_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: BUR_NO_RECORD
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_APPROVED_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_REFUSED_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_CANCELED_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_REFUSED_SHARE
+    window: 1
+    direction: both
+    alert: 0.01799999984
+    warn: 0.01500000028
+    center: -0.0002865071001
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_DAYS_DECISION_MAX
+    window: 1
+    direction: both
+    alert: 0.01799999984
+    warn: 0.01500000028
+    center: -0.0002865071001
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_LAST_REFUSAL_DAYS
+    window: 1
+    direction: both
+    alert: 0.03649999847
+    warn: 0.03100000049
+    center: 7.509539864e-05
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_APPLIED_30D_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_APPROVED_CREDIT_MEAN
+    window: 1
+    direction: both
+    alert: 0.01850000015
+    warn: 0.01549999966
+    center: -0.0003648976854
+  - monitor: M3
+    statistic: psi
+    key: PREV_APPROVED_CREDIT_MEAN
+    window: 1
+    direction: upper
+    alert: 0.01716516167
+    warn: 0.01462241821
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_ASKED_VS_GRANTED_MEAN
+    window: 1
+    direction: both
+    alert: 0.01850000015
+    warn: 0.01549999966
+    center: -0.0003648976854
+  - monitor: M3
+    statistic: psi
+    key: PREV_ASKED_VS_GRANTED_MEAN
+    window: 1
+    direction: upper
+    alert: 0.01711316407
+    warn: 0.01468569972
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_TERM_MEAN
+    window: 1
+    direction: both
+    alert: 0.01850000015
+    warn: 0.01549999966
+    center: -0.0003648976854
+  - monitor: M3
+    statistic: psi
+    key: PREV_TERM_MEAN
+    window: 1
+    direction: upper
+    alert: 0.01648758911
+    warn: 0.01404089201
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_RUNNING_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_RUNNING_ANNUITY_SUM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_REJECT_HC_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_REJECT_LIMIT_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_REJECT_SCO_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: PREV_HIGH_YIELD_SHARE
+    window: 1
+    direction: both
+    alert: 0.01799999984
+    warn: 0.01500000028
+    center: -0.0002865071001
+  - monitor: M3
+    statistic: psi
+    key: PREV_HIGH_YIELD_SHARE
+    window: 1
+    direction: upper
+    alert: 0.01417407673
+    warn: 0.01162268687
+  - monitor: M2
+    statistic: missing_change
+    key: INST_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M3
+    statistic: psi
+    key: INST_COUNT
+    window: 1
+    direction: upper
+    alert: 0.01639898494
+    warn: 0.01376509015
+  - monitor: M2
+    statistic: missing_change
+    key: INST_LATE_SHARE
+    window: 1
+    direction: both
+    alert: 0.01750000044
+    warn: 0.01450000015
+    center: -3.191120049e-05
+  - monitor: M2
+    statistic: missing_change
+    key: INST_LATE_SHARE_1Y
+    window: 1
+    direction: both
+    alert: 0.03600000015
+    warn: 0.03050000051
+    center: -2.82691999e-05
+  - monitor: M3
+    statistic: psi
+    key: INST_LATE_SHARE_1Y
+    window: 1
+    direction: upper
+    alert: 0.01084809378
+    warn: 0.008582298644
+  - monitor: M2
+    statistic: missing_change
+    key: INST_LATE_DAYS_MEAN
+    window: 1
+    direction: both
+    alert: 0.01750000044
+    warn: 0.01450000015
+    center: -3.191120049e-05
+  - monitor: M2
+    statistic: missing_change
+    key: INST_LATE_DAYS_MAX
+    window: 1
+    direction: both
+    alert: 0.01750000044
+    warn: 0.01450000015
+    center: -3.191120049e-05
+  - monitor: M2
+    statistic: missing_change
+    key: INST_UNPAID_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: INST_UNDERPAID_SHARE
+    window: 1
+    direction: both
+    alert: 0.01749999949
+    warn: 0.01450000017
+    center: 5.480401887e-05
+  - monitor: M2
+    statistic: missing_change
+    key: INST_PAID_RATIO_MEAN
+    window: 1
+    direction: both
+    alert: 0.01750000044
+    warn: 0.01450000015
+    center: -3.191120049e-05
+  - monitor: M2
+    statistic: missing_change
+    key: POS_MONTHS_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M3
+    statistic: psi
+    key: POS_MONTHS_COUNT
+    window: 1
+    direction: upper
+    alert: 0.0162252672
+    warn: 0.01382552646
+  - monitor: M2
+    statistic: missing_change
+    key: POS_LOAN_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: POS_DPD_MAX
+    window: 1
+    direction: both
+    alert: 0.01850000085
+    warn: 0.01550000036
+    center: -0.0001859174517
+  - monitor: M2
+    statistic: missing_change
+    key: POS_DPD_12M_MAX
+    window: 1
+    direction: both
+    alert: 0.03700000157
+    warn: 0.03149999942
+    center: -0.0002171349042
+  - monitor: M2
+    statistic: missing_change
+    key: POS_DPD_DEF_SHARE
+    window: 1
+    direction: both
+    alert: 0.01850000085
+    warn: 0.01550000036
+    center: -0.0001859174517
+  - monitor: M2
+    statistic: missing_change
+    key: POS_REMAINING_INSTALMENTS_SUM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M3
+    statistic: psi
+    key: POS_REMAINING_INSTALMENTS_SUM
+    window: 1
+    direction: upper
+    alert: 0.01194712333
+    warn: 0.00974107068
+  - monitor: M2
+    statistic: missing_change
+    key: CC_MONTHS_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: CC_CARD_COUNT
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: CC_UTIL_MEAN
+    window: 1
+    direction: both
+    alert: 0.03550000052
+    warn: 0.02999999997
+    center: -6.850500358e-05
+  - monitor: M2
+    statistic: missing_change
+    key: CC_DRAWINGS_MEAN
+    window: 1
+    direction: both
+    alert: 0.03549999856
+    warn: 0.03000000045
+    center: 0.000206382203
+  - monitor: M2
+    statistic: missing_change
+    key: CC_DPD_MAX
+    window: 1
+    direction: both
+    alert: 0.03549999856
+    warn: 0.03000000045
+    center: 0.000206382203
+  - monitor: M2
+    statistic: missing_change
+    key: CC_DPD_DEF_SHARE
+    window: 1
+    direction: both
+    alert: 0.03549999856
+    warn: 0.03000000045
+    center: 0.000206382203
+  - monitor: M2
+    statistic: missing_change
+    key: CC_PAID_BELOW_MIN_SHARE
+    window: 1
+    direction: both
+    alert: 0.03549999856
+    warn: 0.03000000045
+    center: 0.000206382203
+  - monitor: M2
+    statistic: missing_change
+    key: CC_UTIL_LATEST_MEAN
+    window: 1
+    direction: both
+    alert: 0.03249999962
+    warn: 0.0275000009
+    center: 0.0002299688058
+  - monitor: M2
+    statistic: missing_change
+    key: CC_BALANCE_LATEST_SUM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M2
+    statistic: missing_change
+    key: CC_LIMIT_LATEST_SUM
+    window: 1
+    direction: both
+    alert: 0.005
+    warn: 0.005
+    center: 0.0
+  - monitor: M4
+    statistic: psi_pd
+    key: ''
+    window: 1
+    direction: upper
+    alert: 0.01612938382
+    warn: 0.01364126801
+  - monitor: M4
+    statistic: mean_pd_change
+    key: ''
+    window: 1
+    direction: both
+    alert: 0.007029523264
+    warn: 0.006044577685
+    center: -3.511051727e-05
+  - monitor: M5
+    statistic: share_change
+    key: approve
+    window: 1
+    direction: both
+    alert: 0.02750000033
+    warn: 0.02350000058
+    center: 0.0002018730011
+  - monitor: M5
+    statistic: share_change
+    key: review
+    window: 1
+    direction: both
+    alert: 0.01800000005
+    warn: 0.01499999956
+    center: -2.913631943e-05
+  - monitor: M5
+    statistic: share_change
+    key: decline
+    window: 1
+    direction: both
+    alert: 0.02300000066
+    warn: 0.01949999979
+    center: -0.0001727367344
+  - monitor: M5
+    statistic: psi_top_reason
+    key: ''
+    window: 1
+    direction: upper
+    alert: 0.2671630383
+    warn: 0.2317289859
+  - monitor: M5
+    statistic: share
+    key: review
+    window: 4
+    direction: upper
+    alert: 0.0625
+    warn: 0.06049999967
+  - monitor: M6
+    statistic: estimated_ratio
+    key: gender
+    window: 13
+    direction: lower
+    alert: -0.942707181
+    warn: -0.9462152123
+  - monitor: M6
+    statistic: estimated_ratio
+    key: age_band
+    window: 13
+    direction: lower
+    alert: -0.7437443733
+    warn: -0.7551855445
+reported:
+- monitor: M3
+  statistic: psi
+  key: NAME_CONTRACT_TYPE
+  window: 1
+  direction: upper
+  warn: 0.004480014089
+- monitor: M3
+  statistic: psi
+  key: FLAG_OWN_CAR
+  window: 1
+  direction: upper
+  warn: 0.004435881041
+- monitor: M3
+  statistic: psi
+  key: FLAG_OWN_REALTY
+  window: 1
+  direction: upper
+  warn: 0.004492889158
+- monitor: M3
+  statistic: psi
+  key: CNT_CHILDREN
+  window: 1
+  direction: upper
+  warn: 0.007513839286
+- monitor: M3
+  statistic: psi
+  key: AMT_INCOME_TOTAL
+  window: 1
+  direction: upper
+  warn: 0.01368066948
+- monitor: M3
+  statistic: psi
+  key: AMT_CREDIT
+  window: 1
+  direction: upper
+  warn: 0.01366259344
+- monitor: M3
+  statistic: psi
+  key: NAME_TYPE_SUITE
+  window: 1
+  direction: upper
+  warn: 0.01040753163
+- monitor: M3
+  statistic: psi
+  key: NAME_INCOME_TYPE
+  window: 1
+  direction: upper
+  warn: 0.007721275091
+- monitor: M3
+  statistic: psi
+  key: NAME_FAMILY_STATUS
+  window: 1
+  direction: upper
+  warn: 0.008554528467
+- monitor: M3
+  statistic: psi
+  key: NAME_HOUSING_TYPE
+  window: 1
+  direction: upper
+  warn: 0.008804641664
+- monitor: M3
+  statistic: psi
+  key: REGION_POPULATION_RELATIVE
+  window: 1
+  direction: upper
+  warn: 0.0137283979
+- monitor: M3
+  statistic: psi
+  key: DAYS_REGISTRATION
+  window: 1
+  direction: upper
+  warn: 0.01371763088
+- monitor: M3
+  statistic: psi
+  key: DAYS_ID_PUBLISH
+  window: 1
+  direction: upper
+  warn: 0.01365839597
+- monitor: M3
+  statistic: psi
+  key: OWN_CAR_AGE
+  window: 1
+  direction: upper
+  warn: 0.01496543176
+- monitor: M3
+  statistic: psi
+  key: FLAG_WORK_PHONE
+  window: 1
+  direction: upper
+  warn: 0.004531321116
+- monitor: M3
+  statistic: psi
+  key: FLAG_CONT_MOBILE
+  window: 1
+  direction: upper
+  warn: 0.0
+- monitor: M3
+  statistic: psi
+  key: FLAG_PHONE
+  window: 1
+  direction: upper
+  warn: 0.004509064835
+- monitor: M3
+  statistic: psi
+  key: FLAG_EMAIL
+  window: 1
+  direction: upper
+  warn: 0.00462797517
+- monitor: M3
+  statistic: psi
+  key: OCCUPATION_TYPE
+  window: 1
+  direction: upper
+  warn: 0.01654042676
+- monitor: M3
+  statistic: psi
+  key: CNT_FAM_MEMBERS
+  window: 1
+  direction: upper
+  warn: 0.007401271258
+- monitor: M3
+  statistic: psi
+  key: REGION_RATING_CLIENT
+  window: 1
+  direction: upper
+  warn: 0.00602861261
+- monitor: M3
+  statistic: psi
+  key: REGION_RATING_CLIENT_W_CITY
+  window: 1
+  direction: upper
+  warn: 0.006009376608
+- monitor: M3
+  statistic: psi
+  key: REG_REGION_NOT_LIVE_REGION
+  window: 1
+  direction: upper
+  warn: 0.004655323923
+- monitor: M3
+  statistic: psi
+  key: REG_REGION_NOT_WORK_REGION
+  window: 1
+  direction: upper
+  warn: 0.004499073606
+- monitor: M3
+  statistic: psi
+  key: LIVE_REGION_NOT_WORK_REGION
+  window: 1
+  direction: upper
+  warn: 0.004668532871
+- monitor: M3
+  statistic: psi
+  key: REG_CITY_NOT_LIVE_CITY
+  window: 1
+  direction: upper
+  warn: 0.004462482408
+- monitor: M3
+  statistic: psi
+  key: REG_CITY_NOT_WORK_CITY
+  window: 1
+  direction: upper
+  warn: 0.004360601772
+- monitor: M3
+  statistic: psi
+  key: LIVE_CITY_NOT_WORK_CITY
+  window: 1
+  direction: upper
+  warn: 0.004519322421
+- monitor: M3
+  statistic: psi
+  key: ORGANIZATION_TYPE
+  window: 1
+  direction: upper
+  warn: 0.02120432444
+- monitor: M3
+  statistic: psi
+  key: EXT_SOURCE_2
+  window: 1
+  direction: upper
+  warn: 0.01507088542
+- monitor: M3
+  statistic: psi
+  key: APARTMENTS_AVG
+  window: 1
+  direction: upper
+  warn: 0.01472562924
+- monitor: M3
+  statistic: psi
+  key: BASEMENTAREA_AVG
+  window: 1
+  direction: upper
+  warn: 0.01473468635
+- monitor: M3
+  statistic: psi
+  key: YEARS_BEGINEXPLUATATION_AVG
+  window: 1
+  direction: upper
+  warn: 0.01472451258
+- monitor: M3
+  statistic: psi
+  key: YEARS_BUILD_AVG
+  window: 1
+  direction: upper
+  warn: 0.01470327936
+- monitor: M3
+  statistic: psi
+  key: COMMONAREA_AVG
+  window: 1
+  direction: upper
+  warn: 0.01476880815
+- monitor: M3
+  statistic: psi
+  key: ELEVATORS_AVG
+  window: 1
+  direction: upper
+  warn: 0.01168161724
+- monitor: M3
+  statistic: psi
+  key: ENTRANCES_AVG
+  window: 1
+  direction: upper
+  warn: 0.01274253894
+- monitor: M3
+  statistic: psi
+  key: FLOORSMAX_AVG
+  window: 1
+  direction: upper
+  warn: 0.01069888845
+- monitor: M3
+  statistic: psi
+  key: FLOORSMIN_AVG
+  window: 1
+  direction: upper
+  warn: 0.01195304561
+- monitor: M3
+  statistic: psi
+  key: LANDAREA_AVG
+  window: 1
+  direction: upper
+  warn: 0.01485665143
+- monitor: M3
+  statistic: psi
+  key: LIVINGAPARTMENTS_AVG
+  window: 1
+  direction: upper
+  warn: 0.01479142345
+- monitor: M3
+  statistic: psi
+  key: LIVINGAREA_AVG
+  window: 1
+  direction: upper
+  warn: 0.01463426277
+- monitor: M3
+  statistic: psi
+  key: NONLIVINGAPARTMENTS_AVG
+  window: 1
+  direction: upper
+  warn: 0.01110452134
+- monitor: M3
+  statistic: psi
+  key: NONLIVINGAREA_AVG
+  window: 1
+  direction: upper
+  warn: 0.01175042894
+- monitor: M3
+  statistic: psi
+  key: FONDKAPREMONT_MODE
+  window: 1
+  direction: upper
+  warn: 0.00880832132
+- monitor: M3
+  statistic: psi
+  key: HOUSETYPE_MODE
+  window: 1
+  direction: upper
+  warn: 0.006360030733
+- monitor: M3
+  statistic: psi
+  key: TOTALAREA_MODE
+  window: 1
+  direction: upper
+  warn: 0.01461981237
+- monitor: M3
+  statistic: psi
+  key: WALLSMATERIAL_MODE
+  window: 1
+  direction: upper
+  warn: 0.009725529701
+- monitor: M3
+  statistic: psi
+  key: EMERGENCYSTATE_MODE
+  window: 1
+  direction: upper
+  warn: 0.006368124858
+- monitor: M3
+  statistic: psi
+  key: OBS_30_CNT_SOCIAL_CIRCLE
+  window: 1
+  direction: upper
+  warn: 0.01128481701
+- monitor: M3
+  statistic: psi
+  key: DEF_30_CNT_SOCIAL_CIRCLE
+  window: 1
+  direction: upper
+  warn: 0.008102747612
+- monitor: M3
+  statistic: psi
+  key: DEF_60_CNT_SOCIAL_CIRCLE
+  window: 1
+  direction: upper
+  warn: 0.00671807304
+- monitor: M3
+  statistic: psi
+  key: DAYS_LAST_PHONE_CHANGE
+  window: 1
+  direction: upper
+  warn: 0.01459599845
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_3
+  window: 1
+  direction: upper
+  warn: 0.004426816478
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_5
+  window: 1
+  direction: upper
+  warn: 0.004512614105
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_6
+  window: 1
+  direction: upper
+  warn: 0.004541621543
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_8
+  window: 1
+  direction: upper
+  warn: 0.004594314378
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_9
+  window: 1
+  direction: upper
+  warn: 0.005001892801
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_11
+  window: 1
+  direction: upper
+  warn: 0.004715764895
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_13
+  window: 1
+  direction: upper
+  warn: 0.006748750806
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_14
+  window: 1
+  direction: upper
+  warn: 0.00797533989
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_15
+  window: 1
+  direction: upper
+  warn: 0.002989291679
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_16
+  window: 1
+  direction: upper
+  warn: 0.005253806245
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_18
+  window: 1
+  direction: upper
+  warn: 0.00445883302
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_19
+  window: 1
+  direction: upper
+  warn: 0.003382403869
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_20
+  window: 1
+  direction: upper
+  warn: 0.003355648834
+- monitor: M3
+  statistic: psi
+  key: FLAG_DOCUMENT_21
+  window: 1
+  direction: upper
+  warn: 0.002633292228
+- monitor: M3
+  statistic: psi
+  key: EMPLOYED_NA
+  window: 1
+  direction: upper
+  warn: 0.004458944779
+- monitor: M3
+  statistic: psi
+  key: CAR_AGE_CODED
+  window: 1
+  direction: upper
+  warn: 0.005020063836
+- monitor: M3
+  statistic: psi
+  key: PHONE_CHANGE_DAY0
+  window: 1
+  direction: upper
+  warn: 0.004465288948
+- monitor: M3
+  statistic: psi
+  key: CREDIT_INCOME
+  window: 1
+  direction: upper
+  warn: 0.01370714791
+- monitor: M3
+  statistic: psi
+  key: ANNUITY_INCOME
+  window: 1
+  direction: upper
+  warn: 0.01397117693
+- monitor: M3
+  statistic: psi
+  key: INCOME_PER_PERSON
+  window: 1
+  direction: upper
+  warn: 0.01375457551
+- monitor: M3
+  statistic: psi
+  key: EXT_SOURCE_12_MIN
+  window: 1
+  direction: upper
+  warn: 0.01470926777
+- monitor: M3
+  statistic: psi
+  key: DOCUMENT_COUNT
+  window: 1
+  direction: upper
+  warn: 0.004534963984
+- monitor: M3
+  statistic: psi
+  key: AMT_REQ_CREDIT_BUREAU_HOUR
+  window: 1
+  direction: upper
+  warn: 0.006545471959
+- monitor: M3
+  statistic: psi
+  key: AMT_REQ_CREDIT_BUREAU_DAY
+  window: 1
+  direction: upper
+  warn: 0.006501528434
+- monitor: M3
+  statistic: psi
+  key: AMT_REQ_CREDIT_BUREAU_WEEK
+  window: 1
+  direction: upper
+  warn: 0.006169775967
+- monitor: M3
+  statistic: psi
+  key: AMT_REQ_CREDIT_BUREAU_MON
+  window: 1
+  direction: upper
+  warn: 0.007400702685
+- monitor: M3
+  statistic: psi
+  key: AMT_REQ_CREDIT_BUREAU_QRT
+  window: 1
+  direction: upper
+  warn: 0.007390360348
+- monitor: M3
+  statistic: psi
+  key: AMT_REQ_CREDIT_BUREAU_YEAR
+  window: 1
+  direction: upper
+  warn: 0.01071886066
+- monitor: M3
+  statistic: psi
+  key: EXT_SOURCE_COUNT
+  window: 1
+  direction: upper
+  warn: 0.006060903892
+- monitor: M3
+  statistic: psi
+  key: BUR_COUNT
+  window: 1
+  direction: upper
+  warn: 0.0137530202
+- monitor: M3
+  statistic: psi
+  key: BUR_ACTIVE_COUNT
+  window: 1
+  direction: upper
+  warn: 0.009662941098
+- monitor: M3
+  statistic: psi
+  key: BUR_BAD_OR_SOLD_COUNT
+  window: 1
+  direction: upper
+  warn: 0.004553258419
+- monitor: M3
+  statistic: psi
+  key: BUR_OPENED_7D_COUNT
+  window: 1
+  direction: upper
+  warn: 0.007793282159
+- monitor: M3
+  statistic: psi
+  key: BUR_OPENED_90D_COUNT
+  window: 1
+  direction: upper
+  warn: 0.006166224368
+- monitor: M3
+  statistic: psi
+  key: BUR_DAYS_CREDIT_MAX
+  window: 1
+  direction: upper
+  warn: 0.01462487318
+- monitor: M3
+  statistic: psi
+  key: BUR_DAYS_CREDIT_MIN
+  window: 1
+  direction: upper
+  warn: 0.01461324003
+- monitor: M3
+  statistic: psi
+  key: BUR_OVERDUE_NOW_COUNT
+  window: 1
+  direction: upper
+  warn: 0.004521300085
+- monitor: M3
+  statistic: psi
+  key: BUR_DAY_OVERDUE_MAX
+  window: 1
+  direction: upper
+  warn: 0.006235341076
+- monitor: M3
+  statistic: psi
+  key: BUR_AMT_OVERDUE_SUM
+  window: 1
+  direction: upper
+  warn: 0.004381523002
+- monitor: M3
+  statistic: psi
+  key: BUR_MAX_OVERDUE_MAX
+  window: 1
+  direction: upper
+  warn: 0.009722834453
+- monitor: M3
+  statistic: psi
+  key: BUR_PROLONG_SUM
+  window: 1
+  direction: upper
+  warn: 0.004675261676
+- monitor: M3
+  statistic: psi
+  key: BUR_ACTIVE_DEBT_SUM
+  window: 1
+  direction: upper
+  warn: 0.01074922923
+- monitor: M3
+  statistic: psi
+  key: BUR_ACTIVE_CREDIT_SUM
+  window: 1
+  direction: upper
+  warn: 0.01183359791
+- monitor: M3
+  statistic: psi
+  key: BUR_ACTIVE_ANNUITY_SUM
+  window: 1
+  direction: upper
+  warn: 0.006126627326
+- monitor: M3
+  statistic: psi
+  key: BUR_ACTIVE_END_MAX
+  window: 1
+  direction: upper
+  warn: 0.01457911078
+- monitor: M3
+  statistic: psi
+  key: BUR_CARD_COUNT
+  window: 1
+  direction: upper
+  warn: 0.00856188219
+- monitor: M3
+  statistic: psi
+  key: BUR_MICROLOAN_COUNT
+  window: 1
+  direction: upper
+  warn: 0.004681887571
+- monitor: M3
+  statistic: psi
+  key: BB_WORST_DPD_MAX
+  window: 1
+  direction: upper
+  warn: 0.007451936137
+- monitor: M3
+  statistic: psi
+  key: BB_WORST_DPD_12M_MAX
+  window: 1
+  direction: upper
+  warn: 0.007602182683
+- monitor: M3
+  statistic: psi
+  key: BB_LATE_SHARE_MEAN
+  window: 1
+  direction: upper
+  warn: 0.009766411036
+- monitor: M3
+  statistic: psi
+  key: BB_MONTHS_COUNT
+  window: 1
+  direction: upper
+  warn: 0.008855922148
+- monitor: M3
+  statistic: psi
+  key: BUR_NO_RECORD
+  window: 1
+  direction: upper
+  warn: 0.004508668557
+- monitor: M3
+  statistic: psi
+  key: PREV_COUNT
+  window: 1
+  direction: upper
+  warn: 0.0117486855
+- monitor: M3
+  statistic: psi
+  key: PREV_APPROVED_COUNT
+  window: 1
+  direction: upper
+  warn: 0.009682977572
+- monitor: M3
+  statistic: psi
+  key: PREV_REFUSED_COUNT
+  window: 1
+  direction: upper
+  warn: 0.007342159748
+- monitor: M3
+  statistic: psi
+  key: PREV_CANCELED_COUNT
+  window: 1
+  direction: upper
+  warn: 0.007418434136
+- monitor: M3
+  statistic: psi
+  key: PREV_REFUSED_SHARE
+  window: 1
+  direction: upper
+  warn: 0.009603083134
+- monitor: M3
+  statistic: psi
+  key: PREV_DAYS_DECISION_MAX
+  window: 1
+  direction: upper
+  warn: 0.01453010552
+- monitor: M3
+  statistic: psi
+  key: PREV_LAST_REFUSAL_DAYS
+  window: 1
+  direction: upper
+  warn: 0.01470584888
+- monitor: M3
+  statistic: psi
+  key: PREV_APPLIED_30D_COUNT
+  window: 1
+  direction: upper
+  warn: 0.004571336787
+- monitor: M3
+  statistic: psi
+  key: PREV_RUNNING_COUNT
+  window: 1
+  direction: upper
+  warn: 0.007490828633
+- monitor: M3
+  statistic: psi
+  key: PREV_RUNNING_ANNUITY_SUM
+  window: 1
+  direction: upper
+  warn: 0.009727969766
+- monitor: M3
+  statistic: psi
+  key: PREV_REJECT_HC_COUNT
+  window: 1
+  direction: upper
+  warn: 0.007379476912
+- monitor: M3
+  statistic: psi
+  key: PREV_REJECT_LIMIT_COUNT
+  window: 1
+  direction: upper
+  warn: 0.004523506388
+- monitor: M3
+  statistic: psi
+  key: PREV_REJECT_SCO_COUNT
+  window: 1
+  direction: upper
+  warn: 0.004436471034
+- monitor: M3
+  statistic: psi
+  key: INST_LATE_SHARE
+  window: 1
+  direction: upper
+  warn: 0.01177986711
+- monitor: M3
+  statistic: psi
+  key: INST_LATE_DAYS_MEAN
+  window: 1
+  direction: upper
+  warn: 0.01183719002
+- monitor: M3
+  statistic: psi
+  key: INST_LATE_DAYS_MAX
+  window: 1
+  direction: upper
+  warn: 0.01185081154
+- monitor: M3
+  statistic: psi
+  key: INST_UNPAID_COUNT
+  window: 1
+  direction: upper
+  warn: 0.006249012426
+- monitor: M3
+  statistic: psi
+  key: INST_UNDERPAID_SHARE
+  window: 1
+  direction: upper
+  warn: 0.006251583342
+- monitor: M3
+  statistic: psi
+  key: INST_PAID_RATIO_MEAN
+  window: 1
+  direction: upper
+  warn: 0.007473578677
+- monitor: M3
+  statistic: psi
+  key: POS_LOAN_COUNT
+  window: 1
+  direction: upper
+  warn: 0.009662712924
+- monitor: M3
+  statistic: psi
+  key: POS_DPD_MAX
+  window: 1
+  direction: upper
+  warn: 0.007387405727
+- monitor: M3
+  statistic: psi
+  key: POS_DPD_12M_MAX
+  window: 1
+  direction: upper
+  warn: 0.006173226051
+- monitor: M3
+  statistic: psi
+  key: POS_DPD_DEF_SHARE
+  window: 1
+  direction: upper
+  warn: 0.007447862532
+- monitor: M3
+  statistic: psi
+  key: CC_MONTHS_COUNT
+  window: 1
+  direction: upper
+  warn: 0.007372401655
+- monitor: M3
+  statistic: psi
+  key: CC_CARD_COUNT
+  window: 1
+  direction: upper
+  warn: 0.006514949724
+- monitor: M3
+  statistic: psi
+  key: CC_UTIL_MEAN
+  window: 1
+  direction: upper
+  warn: 0.01287305262
+- monitor: M3
+  statistic: psi
+  key: CC_DRAWINGS_MEAN
+  window: 1
+  direction: upper
+  warn: 0.01296740491
+- monitor: M3
+  statistic: psi
+  key: CC_DPD_MAX
+  window: 1
+  direction: upper
+  warn: 0.007489359006
+- monitor: M3
+  statistic: psi
+  key: CC_DPD_DEF_SHARE
+  window: 1
+  direction: upper
+  warn: 0.00746585289
+- monitor: M3
+  statistic: psi
+  key: CC_PAID_BELOW_MIN_SHARE
+  window: 1
+  direction: upper
+  warn: 0.01084094495
+- monitor: M3
+  statistic: psi
+  key: CC_UTIL_LATEST_MEAN
+  window: 1
+  direction: upper
+  warn: 0.01088944823
+- monitor: M3
+  statistic: psi
+  key: CC_BALANCE_LATEST_SUM
+  window: 1
+  direction: upper
+  warn: 0.005920646247
+- monitor: M3
+  statistic: psi
+  key: CC_LIMIT_LATEST_SUM
+  window: 1
+  direction: upper
+  warn: 0.007431042846
+fixed:
+- monitor: M1
+  statistic: p99_server_ms_single
+  key: ''
+  window: 1
+  op: '>'
+  value: 2000.0
+  note: D16 as amended by D173; judged on the container run only (D194)
+- monitor: M1
+  statistic: reasonless
+  key: ''
+  window: 1
+  op: '>'
+  value: 0.0
+  note: D159
+- monitor: M1
+  statistic: out_of_contract_share
+  key: ''
+  window: 1
+  op: '>'
+  value: 0.01
+  note: 'D207: half A has none, so a null level would be 0 and alert on a single value; D145 #6''s 1%'
+- monitor: M5
+  statistic: share
+  key: decline
+  window: 4
+  op: '>'
+  value: 0.105
+  note: D14 cap of 10% judged as at most cap + 0.5 points (D124)
+- monitor: M6
+  statistic: estimated_ratio
+  key: age_band
+  window: 13
+  op: <
+  value: 0.75
+  note: D98 fallback floor
+- monitor: M6
+  statistic: estimated_ratio
+  key: gender
+  window: 13
+  op: <
+  value: 0.8
+  note: D73
+- monitor: M8
+  statistic: e_upper
+  key: band
+  window: 0
+  op: <
+  value: 0.075
+  note: 'E3: the band pays if reviewers catch 7.5% at the cutoff (D193)'
+- monitor: M8
+  statistic: f_lower
+  key: band
+  window: 0
+  op: '>'
+  value: 0.1
+  note: D181
+monthly:
+  statistics:
+  - eval_week: 5
+    key: all
+    alert: 1.074987194
+    warn: 0.9984836747
+  - eval_week: 5
+    key: income_type=Commercial associate
+    alert: 1.205644159
+    warn: 1.040167083
+  - eval_week: 5
+    key: income_type=Pensioner
+    alert: 1.174068259
+    warn: 0.9829436868
+  - eval_week: 5
+    key: income_type=Working
+    alert: 1.063345878
+    warn: 0.9441948602
+  - eval_week: 5
+    key: contract_type=Cash loans
+    alert: 1.054611993
+    warn: 0.9752753833
+  - eval_week: 5
+    key: contract_type=Revolving loans
+    alert: 1.378594578
+    warn: 1.121679126
+  - eval_week: 5
+    key: age_band=25-34
+    alert: 1.10350913
+    warn: 0.9388615992
+  - eval_week: 5
+    key: age_band=35-44
+    alert: 1.17797261
+    warn: 1.03523256
+  - eval_week: 5
+    key: age_band=45-54
+    alert: 1.11446743
+    warn: 0.9501830086
+  - eval_week: 5
+    key: age_band=55-64
+    alert: 1.208890793
+    warn: 1.014229809
+  - eval_week: 5
+    key: gender=F
+    alert: 1.051470793
+    warn: 0.9472458474
+  - eval_week: 5
+    key: gender=M
+    alert: 1.207414727
+    warn: 1.069025176
+  - eval_week: 5
+    key: thin_file=no
+    alert: 1.092299383
+    warn: 1.009544251
+  - eval_week: 5
+    key: thin_file=yes
+    alert: 1.067653467
+    warn: 0.9018071289
+  - eval_week: 9
+    key: all
+    alert: 1.078381786
+    warn: 1.027916784
+  - eval_week: 9
+    key: income_type=Commercial associate
+    alert: 1.221063096
+    warn: 1.112133193
+  - eval_week: 9
+    key: income_type=Pensioner
+    alert: 1.206386052
+    warn: 1.07598984
+  - eval_week: 9
+    key: income_type=State servant
+    alert: 1.43378233
+    warn: 1.215525832
+  - eval_week: 9
+    key: income_type=Working
+    alert: 1.040023913
+    warn: 0.9772103893
+  - eval_week: 9
+    key: contract_type=Cash loans
+    alert: 1.062861112
+    warn: 1.009985923
+  - eval_week: 9
+    key: contract_type=Revolving loans
+    alert: 1.390351014
+    warn: 1.23534307
+  - eval_week: 9
+    key: age_band=25-34
+    alert: 1.083732443
+    warn: 0.9962177727
+  - eval_week: 9
+    key: age_band=35-44
+    alert: 1.189404331
+    warn: 1.092834139
+  - eval_week: 9
+    key: age_band=45-54
+    alert: 1.110285072
+    warn: 1.006712501
+  - eval_week: 9
+    key: age_band=55-64
+    alert: 1.223403639
+    warn: 1.10799745
+  - eval_week: 9
+    key: age_band=<25
+    alert: 1.107923722
+    warn: 0.9070053342
+  - eval_week: 9
+    key: gender=F
+    alert: 1.035417885
+    warn: 0.9847077354
+  - eval_week: 9
+    key: gender=M
+    alert: 1.209464244
+    warn: 1.126366158
+  - eval_week: 9
+    key: thin_file=no
+    alert: 1.094307272
+    warn: 1.045878866
+  - eval_week: 9
+    key: thin_file=yes
+    alert: 1.07784513
+    warn: 0.9624284975
+  - eval_week: 13
+    key: all
+    alert: 1.076761462
+    warn: 1.044237353
+  - eval_week: 13
+    key: income_type=Commercial associate
+    alert: 1.233691485
+    warn: 1.141133573
+  - eval_week: 13
+    key: income_type=Pensioner
+    alert: 1.193551752
+    warn: 1.10889616
+  - eval_week: 13
+    key: income_type=State servant
+    alert: 1.451015966
+    warn: 1.292104512
+  - eval_week: 13
+    key: income_type=Working
+    alert: 1.051112911
+    warn: 0.996637447
+  - eval_week: 13
+    key: contract_type=Cash loans
+    alert: 1.060983036
+    warn: 1.024872327
+  - eval_week: 13
+    key: contract_type=Revolving loans
+    alert: 1.412527357
+    warn: 1.282047023
+  - eval_week: 13
+    key: age_band=25-34
+    alert: 1.108322928
+    warn: 1.031055399
+  - eval_week: 13
+    key: age_band=35-44
+    alert: 1.196231104
+    warn: 1.120827685
+  - eval_week: 13
+    key: age_band=45-54
+    alert: 1.134406255
+    warn: 1.040913868
+  - eval_week: 13
+    key: age_band=55-64
+    alert: 1.227158383
+    warn: 1.126941859
+  - eval_week: 13
+    key: age_band=65+
+    alert: 1.578145747
+    warn: 1.287915674
+  - eval_week: 13
+    key: age_band=<25
+    alert: 1.130852796
+    warn: 0.9745786985
+  - eval_week: 13
+    key: gender=F
+    alert: 1.040144928
+    warn: 0.999418292
+  - eval_week: 13
+    key: gender=M
+    alert: 1.214262066
+    warn: 1.149839923
+  - eval_week: 13
+    key: thin_file=no
+    alert: 1.100131673
+    warn: 1.059902192
+  - eval_week: 13
+    key: thin_file=yes
+    alert: 1.086422903
+    warn: 0.9994885
+  - eval_week: 17
+    key: all
+    alert: 1.082638908
+    warn: 1.048747735
+  - eval_week: 17
+    key: income_type=Commercial associate
+    alert: 1.238908746
+    warn: 1.162555705
+  - eval_week: 17
+    key: income_type=Pensioner
+    alert: 1.208615501
+    warn: 1.121081654
+  - eval_week: 17
+    key: income_type=State servant
+    alert: 1.468866106
+    warn: 1.318482394
+  - eval_week: 17
+    key: income_type=Working
+    alert: 1.054190388
+    warn: 1.006476035
+  - eval_week: 17
+    key: contract_type=Cash loans
+    alert: 1.067035206
+    warn: 1.031625801
+  - eval_week: 17
+    key: contract_type=Revolving loans
+    alert: 1.418669857
+    warn: 1.2958511
+  - eval_week: 17
+    key: age_band=25-34
+    alert: 1.110963838
+    warn: 1.044446277
+  - eval_week: 17
+    key: age_band=35-44
+    alert: 1.204151833
+    warn: 1.139553208
+  - eval_week: 17
+    key: age_band=45-54
+    alert: 1.136438588
+    warn: 1.05618745
+  - eval_week: 17
+    key: age_band=55-64
+    alert: 1.224676077
+    warn: 1.142389159
+  - eval_week: 17
+    key: age_band=65+
+    alert: 1.627985791
+    warn: 1.352188083
+  - eval_week: 17
+    key: age_band=<25
+    alert: 1.156810218
+    warn: 1.011458084
+  - eval_week: 17
+    key: gender=F
+    alert: 1.041952133
+    warn: 1.007065769
+  - eval_week: 17
+    key: gender=M
+    alert: 1.216155072
+    warn: 1.159247171
+  - eval_week: 17
+    key: thin_file=no
+    alert: 1.105794449
+    warn: 1.068751307
+  - eval_week: 17
+    key: thin_file=yes
+    alert: 1.096278792
+    warn: 1.012641753
+  - eval_week: 21
+    key: all
+    alert: 1.087948824
+    warn: 1.055249647
+  - eval_week: 21
+    key: income_type=Commercial associate
+    alert: 1.250982665
+    warn: 1.176129561
+  - eval_week: 21
+    key: income_type=Pensioner
+    alert: 1.225361557
+    warn: 1.137280923
+  - eval_week: 21
+    key: income_type=State servant
+    alert: 1.503860777
+    warn: 1.346028936
+  - eval_week: 21
+    key: income_type=Working
+    alert: 1.057691043
+    warn: 1.012156969
+  - eval_week: 21
+    key: contract_type=Cash loans
+    alert: 1.072527155
+    warn: 1.038693184
+  - eval_week: 21
+    key: contract_type=Revolving loans
+    alert: 1.428466425
+    warn: 1.315319164
+  - eval_week: 21
+    key: age_band=25-34
+    alert: 1.125977107
+    warn: 1.055187754
+  - eval_week: 21
+    key: age_band=35-44
+    alert: 1.219926704
+    warn: 1.150529877
+  - eval_week: 21
+    key: age_band=45-54
+    alert: 1.131914357
+    warn: 1.067029469
+  - eval_week: 21
+    key: age_band=55-64
+    alert: 1.238067441
+    warn: 1.155236169
+  - eval_week: 21
+    key: age_band=65+
+    alert: 1.64651529
+    warn: 1.409341538
+  - eval_week: 21
+    key: age_band=<25
+    alert: 1.190283581
+    warn: 1.043565321
+  - eval_week: 21
+    key: gender=F
+    alert: 1.052495523
+    warn: 1.013862987
+  - eval_week: 21
+    key: gender=M
+    alert: 1.226545783
+    warn: 1.171535095
+  - eval_week: 21
+    key: thin_file=no
+    alert: 1.112907212
+    warn: 1.075467047
+  - eval_week: 21
+    key: thin_file=yes
+    alert: 1.105345181
+    warn: 1.024239205
+  - eval_week: 25
+    key: all
+    alert: 1.090981669
+    warn: 1.059453117
+  - eval_week: 25
+    key: income_type=Commercial associate
+    alert: 1.258557464
+    warn: 1.185397513
+  - eval_week: 25
+    key: income_type=Pensioner
+    alert: 1.228917773
+    warn: 1.14717721
+  - eval_week: 25
+    key: income_type=State servant
+    alert: 1.497435721
+    warn: 1.363429284
+  - eval_week: 25
+    key: income_type=Working
+    alert: 1.061971411
+    warn: 1.020188764
+  - eval_week: 25
+    key: contract_type=Cash loans
+    alert: 1.07441156
+    warn: 1.043695143
+  - eval_week: 25
+    key: contract_type=Revolving loans
+    alert: 1.434175138
+    warn: 1.324641677
+  - eval_week: 25
+    key: age_band=25-34
+    alert: 1.132615224
+    warn: 1.059280484
+  - eval_week: 25
+    key: age_band=35-44
+    alert: 1.216293413
+    warn: 1.159223588
+  - eval_week: 25
+    key: age_band=45-54
+    alert: 1.142165166
+    warn: 1.075776489
+  - eval_week: 25
+    key: age_band=55-64
+    alert: 1.245574479
+    warn: 1.168501702
+  - eval_week: 25
+    key: age_band=65+
+    alert: 1.684295469
+    warn: 1.428479982
+  - eval_week: 25
+    key: age_band=<25
+    alert: 1.197658817
+    warn: 1.059286436
+  - eval_week: 25
+    key: gender=F
+    alert: 1.053402349
+    warn: 1.020491513
+  - eval_week: 25
+    key: gender=M
+    alert: 1.23031772
+    warn: 1.176906381
+  - eval_week: 25
+    key: thin_file=no
+    alert: 1.114083105
+    warn: 1.079801203
+  - eval_week: 25
+    key: thin_file=yes
+    alert: 1.11178819
+    warn: 1.035885748
+  - eval_week: 29
+    key: all
+    alert: 1.090830066
+    warn: 1.060348599
+  - eval_week: 29
+    key: income_type=Commercial associate
+    alert: 1.260108743
+    warn: 1.19236253
+  - eval_week: 29
+    key: income_type=Pensioner
+    alert: 1.240067811
+    warn: 1.155721962
+  - eval_week: 29
+    key: income_type=State servant
+    alert: 1.504383591
+    warn: 1.374206441
+  - eval_week: 29
+    key: income_type=Working
+    alert: 1.061298335
+    warn: 1.021710257
+  - eval_week: 29
+    key: contract_type=Cash loans
+    alert: 1.075456959
+    warn: 1.044881596
+  - eval_week: 29
+    key: contract_type=Revolving loans
+    alert: 1.448990468
+    warn: 1.34229976
+  - eval_week: 29
+    key: age_band=25-34
+    alert: 1.134046818
+    warn: 1.064212681
+  - eval_week: 29
+    key: age_band=35-44
+    alert: 1.217208904
+    warn: 1.162971142
+  - eval_week: 29
+    key: age_band=45-54
+    alert: 1.151004876
+    warn: 1.082404317
+  - eval_week: 29
+    key: age_band=55-64
+    alert: 1.253702386
+    warn: 1.173570177
+  - eval_week: 29
+    key: age_band=65+
+    alert: 1.69012097
+    warn: 1.452939975
+  - eval_week: 29
+    key: age_band=<25
+    alert: 1.216488251
+    warn: 1.077979405
+  - eval_week: 29
+    key: gender=F
+    alert: 1.054384673
+    warn: 1.023340598
+  - eval_week: 29
+    key: gender=M
+    alert: 1.238985461
+    warn: 1.182594894
+  - eval_week: 29
+    key: thin_file=no
+    alert: 1.11466956
+    warn: 1.082139051
+  - eval_week: 29
+    key: thin_file=yes
+    alert: 1.113864684
+    warn: 1.046270765
+  - eval_week: 33
+    key: all
+    alert: 1.093230836
+    warn: 1.062608621
+  - eval_week: 33
+    key: income_type=Commercial associate
+    alert: 1.254901483
+    warn: 1.196211391
+  - eval_week: 33
+    key: income_type=Pensioner
+    alert: 1.24437205
+    warn: 1.160934082
+  - eval_week: 33
+    key: income_type=State servant
+    alert: 1.513356533
+    warn: 1.385411442
+  - eval_week: 33
+    key: income_type=Working
+    alert: 1.065917881
+    warn: 1.026336333
+  - eval_week: 33
+    key: contract_type=Cash loans
+    alert: 1.078883232
+    warn: 1.046837988
+  - eval_week: 33
+    key: contract_type=Revolving loans
+    alert: 1.458028784
+    warn: 1.342257319
+  - eval_week: 33
+    key: age_band=25-34
+    alert: 1.135608093
+    warn: 1.069660938
+  - eval_week: 33
+    key: age_band=35-44
+    alert: 1.222527173
+    warn: 1.165918073
+  - eval_week: 33
+    key: age_band=45-54
+    alert: 1.152145155
+    warn: 1.08574003
+  - eval_week: 33
+    key: age_band=55-64
+    alert: 1.254641835
+    warn: 1.178828437
+  - eval_week: 33
+    key: age_band=65+
+    alert: 1.712590473
+    warn: 1.464808567
+  - eval_week: 33
+    key: age_band=<25
+    alert: 1.222093073
+    warn: 1.085558269
+  - eval_week: 33
+    key: gender=F
+    alert: 1.056677075
+    warn: 1.024208177
+  - eval_week: 33
+    key: gender=M
+    alert: 1.23549996
+    warn: 1.183592467
+  - eval_week: 33
+    key: thin_file=no
+    alert: 1.118539284
+    warn: 1.083200497
+  - eval_week: 33
+    key: thin_file=yes
+    alert: 1.118547518
+    warn: 1.046369596
+  - eval_week: 37
+    key: all
+    alert: 1.092964301
+    warn: 1.063473047
+  - eval_week: 37
+    key: income_type=Commercial associate
+    alert: 1.26294152
+    warn: 1.197974398
+  - eval_week: 37
+    key: income_type=Pensioner
+    alert: 1.250778296
+    warn: 1.164268624
+  - eval_week: 37
+    key: income_type=State servant
+    alert: 1.518480979
+    warn: 1.385053094
+  - eval_week: 37
+    key: income_type=Working
+    alert: 1.066661403
+    warn: 1.026819942
+  - eval_week: 37
+    key: contract_type=Cash loans
+    alert: 1.078813492
+    warn: 1.047415742
+  - eval_week: 37
+    key: contract_type=Revolving loans
+    alert: 1.458562173
+    warn: 1.350998297
+  - eval_week: 37
+    key: age_band=25-34
+    alert: 1.133523766
+    warn: 1.072013169
+  - eval_week: 37
+    key: age_band=35-44
+    alert: 1.223600283
+    warn: 1.168671514
+  - eval_week: 37
+    key: age_band=45-54
+    alert: 1.146008226
+    warn: 1.088760784
+  - eval_week: 37
+    key: age_band=55-64
+    alert: 1.256682903
+    warn: 1.183769907
+  - eval_week: 37
+    key: age_band=65+
+    alert: 1.705527653
+    warn: 1.480407978
+  - eval_week: 37
+    key: age_band=<25
+    alert: 1.233000633
+    warn: 1.089935204
+  - eval_week: 37
+    key: gender=F
+    alert: 1.056112207
+    warn: 1.025526758
+  - eval_week: 37
+    key: gender=M
+    alert: 1.236154892
+    warn: 1.188231383
+  - eval_week: 37
+    key: thin_file=no
+    alert: 1.117388696
+    warn: 1.084141699
+  - eval_week: 37
+    key: thin_file=yes
+    alert: 1.124329928
+    warn: 1.051993344
+  - eval_week: 41
+    key: all
+    alert: 1.093896638
+    warn: 1.064342283
+  - eval_week: 41
+    key: income_type=Commercial associate
+    alert: 1.266485208
+    warn: 1.198077199
+  - eval_week: 41
+    key: income_type=Pensioner
+    alert: 1.253433489
+    warn: 1.167685494
+  - eval_week: 41
+    key: income_type=State servant
+    alert: 1.514200273
+    warn: 1.388060068
+  - eval_week: 41
+    key: income_type=Working
+    alert: 1.067066826
+    warn: 1.028661239
+  - eval_week: 41
+    key: contract_type=Cash loans
+    alert: 1.078157785
+    warn: 1.046790043
+  - eval_week: 41
+    key: contract_type=Revolving loans
+    alert: 1.453795733
+    warn: 1.351066407
+  - eval_week: 41
+    key: age_band=25-34
+    alert: 1.134298013
+    warn: 1.070786431
+  - eval_week: 41
+    key: age_band=35-44
+    alert: 1.224450376
+    warn: 1.169651655
+  - eval_week: 41
+    key: age_band=45-54
+    alert: 1.1517891
+    warn: 1.091852548
+  - eval_week: 41
+    key: age_band=55-64
+    alert: 1.256737715
+    warn: 1.18462351
+  - eval_week: 41
+    key: age_band=65+
+    alert: 1.70802959
+    warn: 1.478474856
+  - eval_week: 41
+    key: age_band=<25
+    alert: 1.237382051
+    warn: 1.089083631
+  - eval_week: 41
+    key: gender=F
+    alert: 1.056807265
+    warn: 1.026151952
+  - eval_week: 41
+    key: gender=M
+    alert: 1.238108066
+    warn: 1.187570514
+  - eval_week: 41
+    key: thin_file=no
+    alert: 1.116963083
+    warn: 1.084605273
+  - eval_week: 41
+    key: thin_file=yes
+    alert: 1.122145153
+    warn: 1.052756466
+  - eval_week: 45
+    key: all
+    alert: 1.094974802
+    warn: 1.065141754
+  - eval_week: 45
+    key: income_type=Commercial associate
+    alert: 1.263066391
+    warn: 1.199040504
+  - eval_week: 45
+    key: income_type=Pensioner
+    alert: 1.257482833
+    warn: 1.171625603
+  - eval_week: 45
+    key: income_type=State servant
+    alert: 1.527589021
+    warn: 1.393375325
+  - eval_week: 45
+    key: income_type=Working
+    alert: 1.067496345
+    warn: 1.029598306
+  - eval_week: 45
+    key: contract_type=Cash loans
+    alert: 1.077832702
+    warn: 1.048215328
+  - eval_week: 45
+    key: contract_type=Revolving loans
+    alert: 1.452200558
+    warn: 1.349004154
+  - eval_week: 45
+    key: age_band=25-34
+    alert: 1.133382661
+    warn: 1.072765136
+  - eval_week: 45
+    key: age_band=35-44
+    alert: 1.228170895
+    warn: 1.170383695
+  - eval_week: 45
+    key: age_band=45-54
+    alert: 1.15475093
+    warn: 1.091220394
+  - eval_week: 45
+    key: age_band=55-64
+    alert: 1.255042642
+    warn: 1.186915101
+  - eval_week: 45
+    key: age_band=65+
+    alert: 1.695631381
+    warn: 1.487370702
+  - eval_week: 45
+    key: age_band=<25
+    alert: 1.236242414
+    warn: 1.095223172
+  - eval_week: 45
+    key: gender=F
+    alert: 1.056780397
+    warn: 1.026721453
+  - eval_week: 45
+    key: gender=M
+    alert: 1.236497149
+    warn: 1.189114274
+  - eval_week: 45
+    key: thin_file=no
+    alert: 1.118529659
+    warn: 1.086328356
+  - eval_week: 45
+    key: thin_file=yes
+    alert: 1.122679124
+    warn: 1.052812624
+  - eval_week: 49
+    key: all
+    alert: 1.093746328
+    warn: 1.065526765
+  - eval_week: 49
+    key: income_type=Commercial associate
+    alert: 1.262743826
+    warn: 1.199019282
+  - eval_week: 49
+    key: income_type=Pensioner
+    alert: 1.256080114
+    warn: 1.170941367
+  - eval_week: 49
+    key: income_type=State servant
+    alert: 1.533976959
+    warn: 1.393039543
+  - eval_week: 49
+    key: income_type=Working
+    alert: 1.068783935
+    warn: 1.029826525
+  - eval_week: 49
+    key: contract_type=Cash loans
+    alert: 1.077922028
+    warn: 1.04856747
+  - eval_week: 49
+    key: contract_type=Revolving loans
+    alert: 1.450716313
+    warn: 1.350401471
+  - eval_week: 49
+    key: age_band=25-34
+    alert: 1.132478863
+    warn: 1.074810369
+  - eval_week: 49
+    key: age_band=35-44
+    alert: 1.226904205
+    warn: 1.171147489
+  - eval_week: 49
+    key: age_band=45-54
+    alert: 1.154866312
+    warn: 1.091857642
+  - eval_week: 49
+    key: age_band=55-64
+    alert: 1.258957863
+    warn: 1.188470543
+  - eval_week: 49
+    key: age_band=65+
+    alert: 1.711400024
+    warn: 1.494984363
+  - eval_week: 49
+    key: age_band=<25
+    alert: 1.230487733
+    warn: 1.095919497
+  - eval_week: 49
+    key: gender=F
+    alert: 1.056166178
+    warn: 1.026703423
+  - eval_week: 49
+    key: gender=M
+    alert: 1.236898011
+    warn: 1.188983157
+  - eval_week: 49
+    key: thin_file=no
+    alert: 1.120426832
+    warn: 1.087326985
+  - eval_week: 49
+    key: thin_file=yes
+    alert: 1.12136839
+    warn: 1.056424607
+  - eval_week: 53
+    key: all
+    alert: 1.095555001
+    warn: 1.064976798
+  - eval_week: 53
+    key: income_type=Commercial associate
+    alert: 1.262426676
+    warn: 1.199353937
+  - eval_week: 53
+    key: income_type=Pensioner
+    alert: 1.25337805
+    warn: 1.171231297
+  - eval_week: 53
+    key: income_type=State servant
+    alert: 1.525605877
+    warn: 1.396146795
+  - eval_week: 53
+    key: income_type=Working
+    alert: 1.070337962
+    warn: 1.030336602
+  - eval_week: 53
+    key: contract_type=Cash loans
+    alert: 1.078651046
+    warn: 1.048882145
+  - eval_week: 53
+    key: contract_type=Revolving loans
+    alert: 1.449117865
+    warn: 1.351592353
+  - eval_week: 53
+    key: age_band=25-34
+    alert: 1.132210777
+    warn: 1.073785949
+  - eval_week: 53
+    key: age_band=35-44
+    alert: 1.228142418
+    warn: 1.171045842
+  - eval_week: 53
+    key: age_band=45-54
+    alert: 1.153586241
+    warn: 1.092167631
+  - eval_week: 53
+    key: age_band=55-64
+    alert: 1.254966211
+    warn: 1.191015499
+  - eval_week: 53
+    key: age_band=65+
+    alert: 1.703444284
+    warn: 1.496468345
+  - eval_week: 53
+    key: age_band=<25
+    alert: 1.227320782
+    warn: 1.095733587
+  - eval_week: 53
+    key: gender=F
+    alert: 1.055501824
+    warn: 1.026817221
+  - eval_week: 53
+    key: gender=M
+    alert: 1.236845761
+    warn: 1.190505153
+  - eval_week: 53
+    key: thin_file=no
+    alert: 1.119423767
+    warn: 1.08649697
+  - eval_week: 53
+    key: thin_file=yes
+    alert: 1.123134178
+    warn: 1.056999725
+  - eval_week: 57
+    key: all
+    alert: 1.096131135
+    warn: 1.066013288
+  - eval_week: 57
+    key: income_type=Commercial associate
+    alert: 1.264619592
+    warn: 1.200883136
+  - eval_week: 57
+    key: income_type=Pensioner
+    alert: 1.253849066
+    warn: 1.171406075
+  - eval_week: 57
+    key: income_type=State servant
+    alert: 1.528853007
+    warn: 1.396861192
+  - eval_week: 57
+    key: income_type=Working
+    alert: 1.069967907
+    warn: 1.030167578
+  - eval_week: 57
+    key: contract_type=Cash loans
+    alert: 1.078342194
+    warn: 1.048969841
+  - eval_week: 57
+    key: contract_type=Revolving loans
+    alert: 1.450518021
+    warn: 1.353389027
+  - eval_week: 57
+    key: age_band=25-34
+    alert: 1.134512477
+    warn: 1.074675438
+  - eval_week: 57
+    key: age_band=35-44
+    alert: 1.226761971
+    warn: 1.171495734
+  - eval_week: 57
+    key: age_band=45-54
+    alert: 1.1581986
+    warn: 1.092235729
+  - eval_week: 57
+    key: age_band=55-64
+    alert: 1.258400548
+    warn: 1.189360577
+  - eval_week: 57
+    key: age_band=65+
+    alert: 1.715336376
+    warn: 1.50252304
+  - eval_week: 57
+    key: age_band=<25
+    alert: 1.225135634
+    warn: 1.097664327
+  - eval_week: 57
+    key: gender=F
+    alert: 1.055320363
+    warn: 1.027970124
+  - eval_week: 57
+    key: gender=M
+    alert: 1.23766566
+    warn: 1.191059229
+  - eval_week: 57
+    key: thin_file=no
+    alert: 1.120235657
+    warn: 1.086097588
+  - eval_week: 57
+    key: thin_file=yes
+    alert: 1.125779436
+    warn: 1.057295452
+  - eval_week: 61
+    key: all
+    alert: 1.096039827
+    warn: 1.065935158
+  - eval_week: 61
+    key: income_type=Commercial associate
+    alert: 1.264211541
+    warn: 1.200878618
+  - eval_week: 61
+    key: income_type=Pensioner
+    alert: 1.251379012
+    warn: 1.171407249
+  - eval_week: 61
+    key: income_type=State servant
+    alert: 1.537409137
+    warn: 1.39893298
+  - eval_week: 61
+    key: income_type=Working
+    alert: 1.069840413
+    warn: 1.02974656
+  - eval_week: 61
+    key: contract_type=Cash loans
+    alert: 1.080136274
+    warn: 1.049526244
+  - eval_week: 61
+    key: contract_type=Revolving loans
+    alert: 1.450196167
+    warn: 1.355049073
+  - eval_week: 61
+    key: age_band=25-34
+    alert: 1.135753741
+    warn: 1.074538495
+  - eval_week: 61
+    key: age_band=35-44
+    alert: 1.227281616
+    warn: 1.170262579
+  - eval_week: 61
+    key: age_band=45-54
+    alert: 1.156327605
+    warn: 1.094049614
+  - eval_week: 61
+    key: age_band=55-64
+    alert: 1.2572195
+    warn: 1.189279602
+  - eval_week: 61
+    key: age_band=65+
+    alert: 1.716058217
+    warn: 1.508453229
+  - eval_week: 61
+    key: age_band=<25
+    alert: 1.223957909
+    warn: 1.101441213
+  - eval_week: 61
+    key: gender=F
+    alert: 1.056658371
+    warn: 1.027905543
+  - eval_week: 61
+    key: gender=M
+    alert: 1.238796809
+    warn: 1.191231482
+  - eval_week: 61
+    key: thin_file=no
+    alert: 1.12036755
+    warn: 1.086908463
+  - eval_week: 61
+    key: thin_file=yes
+    alert: 1.127654413
+    warn: 1.058669113
+  - eval_week: 65
+    key: all
+    alert: 1.096822259
+    warn: 1.066183928
+  - eval_week: 65
+    key: income_type=Commercial associate
+    alert: 1.263321751
+    warn: 1.200713806
+  - eval_week: 65
+    key: income_type=Pensioner
+    alert: 1.254602928
+    warn: 1.171873237
+  - eval_week: 65
+    key: income_type=State servant
+    alert: 1.530755621
+    warn: 1.400283181
+  - eval_week: 65
+    key: income_type=Working
+    alert: 1.069149366
+    warn: 1.030340362
+  - eval_week: 65
+    key: contract_type=Cash loans
+    alert: 1.077746213
+    warn: 1.049309719
+  - eval_week: 65
+    key: contract_type=Revolving loans
+    alert: 1.449673281
+    warn: 1.355400461
+  - eval_week: 65
+    key: age_band=25-34
+    alert: 1.134436036
+    warn: 1.076233685
+  - eval_week: 65
+    key: age_band=35-44
+    alert: 1.226304481
+    warn: 1.17134431
+  - eval_week: 65
+    key: age_band=45-54
+    alert: 1.157198076
+    warn: 1.094370594
+  - eval_week: 65
+    key: age_band=55-64
+    alert: 1.257154355
+    warn: 1.189687798
+  - eval_week: 65
+    key: age_band=65+
+    alert: 1.714604115
+    warn: 1.502573961
+  - eval_week: 65
+    key: age_band=<25
+    alert: 1.2256903
+    warn: 1.100578044
+  - eval_week: 65
+    key: gender=F
+    alert: 1.055755915
+    warn: 1.028669077
+  - eval_week: 65
+    key: gender=M
+    alert: 1.238133456
+    warn: 1.191390793
+  - eval_week: 65
+    key: thin_file=no
+    alert: 1.120058174
+    warn: 1.087169556
+  - eval_week: 65
+    key: thin_file=yes
+    alert: 1.125377724
+    warn: 1.059066137
+  - eval_week: 69
+    key: all
+    alert: 1.097078458
+    warn: 1.066435162
+  - eval_week: 69
+    key: income_type=Commercial associate
+    alert: 1.261987227
+    warn: 1.201003995
+  - eval_week: 69
+    key: income_type=Pensioner
+    alert: 1.257269487
+    warn: 1.171459709
+  - eval_week: 69
+    key: income_type=State servant
+    alert: 1.536445407
+    warn: 1.40079308
+  - eval_week: 69
+    key: income_type=Working
+    alert: 1.068750973
+    warn: 1.030632262
+  - eval_week: 69
+    key: contract_type=Cash loans
+    alert: 1.078743937
+    warn: 1.04959706
+  - eval_week: 69
+    key: contract_type=Revolving loans
+    alert: 1.451799521
+    warn: 1.356367881
+  - eval_week: 69
+    key: age_band=25-34
+    alert: 1.133828266
+    warn: 1.076737638
+  - eval_week: 69
+    key: age_band=35-44
+    alert: 1.226044459
+    warn: 1.171316502
+  - eval_week: 69
+    key: age_band=45-54
+    alert: 1.158148091
+    warn: 1.094810463
+  - eval_week: 69
+    key: age_band=55-64
+    alert: 1.257349445
+    warn: 1.188962115
+  - eval_week: 69
+    key: age_band=65+
+    alert: 1.719568494
+    warn: 1.499627942
+  - eval_week: 69
+    key: age_band=<25
+    alert: 1.22911915
+    warn: 1.099939048
+  - eval_week: 69
+    key: gender=F
+    alert: 1.055896263
+    warn: 1.028697738
+  - eval_week: 69
+    key: gender=M
+    alert: 1.239053474
+    warn: 1.192367991
+  - eval_week: 69
+    key: thin_file=no
+    alert: 1.121331353
+    warn: 1.087126538
+  - eval_week: 69
+    key: thin_file=yes
+    alert: 1.124647414
+    warn: 1.059324617
+  - eval_week: 73
+    key: all
+    alert: 1.096850643
+    warn: 1.066394777
+  - eval_week: 73
+    key: income_type=Commercial associate
+    alert: 1.263349629
+    warn: 1.201448657
+  - eval_week: 73
+    key: income_type=Pensioner
+    alert: 1.25649999
+    warn: 1.172098284
+  - eval_week: 73
+    key: income_type=State servant
+    alert: 1.529305305
+    warn: 1.400708294
+  - eval_week: 73
+    key: income_type=Working
+    alert: 1.069090287
+    warn: 1.030758455
+  - eval_week: 73
+    key: contract_type=Cash loans
+    alert: 1.078365482
+    warn: 1.049425284
+  - eval_week: 73
+    key: contract_type=Revolving loans
+    alert: 1.450784499
+    warn: 1.357431188
+  - eval_week: 73
+    key: age_band=25-34
+    alert: 1.132400602
+    warn: 1.07686668
+  - eval_week: 73
+    key: age_band=35-44
+    alert: 1.22670523
+    warn: 1.171234298
+  - eval_week: 73
+    key: age_band=45-54
+    alert: 1.158506349
+    warn: 1.095283044
+  - eval_week: 73
+    key: age_band=55-64
+    alert: 1.257220377
+    warn: 1.190146135
+  - eval_week: 73
+    key: age_band=65+
+    alert: 1.71944792
+    warn: 1.502075747
+  - eval_week: 73
+    key: age_band=<25
+    alert: 1.229065651
+    warn: 1.101296587
+  - eval_week: 73
+    key: gender=F
+    alert: 1.056387408
+    warn: 1.028030466
+  - eval_week: 73
+    key: gender=M
+    alert: 1.239869034
+    warn: 1.191979193
+  - eval_week: 73
+    key: thin_file=no
+    alert: 1.121454323
+    warn: 1.087200273
+  - eval_week: 73
+    key: thin_file=yes
+    alert: 1.126567697
+    warn: 1.059282273
+  - eval_week: 77
+    key: all
+    alert: 1.09641485
+    warn: 1.066427273
+  - eval_week: 77
+    key: income_type=Commercial associate
+    alert: 1.263843921
+    warn: 1.201423326
+  - eval_week: 77
+    key: income_type=Pensioner
+    alert: 1.257063726
+    warn: 1.172046049
+  - eval_week: 77
+    key: income_type=State servant
+    alert: 1.531059175
+    warn: 1.40008346
+  - eval_week: 77
+    key: income_type=Working
+    alert: 1.068936476
+    warn: 1.031139751
+  - eval_week: 77
+    key: contract_type=Cash loans
+    alert: 1.078575873
+    warn: 1.049572618
+  - eval_week: 77
+    key: contract_type=Revolving loans
+    alert: 1.449317164
+    warn: 1.355739841
+  - eval_week: 77
+    key: age_band=25-34
+    alert: 1.134604347
+    warn: 1.076190621
+  - eval_week: 77
+    key: age_band=35-44
+    alert: 1.226689806
+    warn: 1.171261955
+  - eval_week: 77
+    key: age_band=45-54
+    alert: 1.157909545
+    warn: 1.096308657
+  - eval_week: 77
+    key: age_band=55-64
+    alert: 1.256886683
+    warn: 1.189564508
+  - eval_week: 77
+    key: age_band=65+
+    alert: 1.718145472
+    warn: 1.501067976
+  - eval_week: 77
+    key: age_band=<25
+    alert: 1.230504104
+    warn: 1.102132985
+  - eval_week: 77
+    key: gender=F
+    alert: 1.05621094
+    warn: 1.028325581
+  - eval_week: 77
+    key: gender=M
+    alert: 1.239117177
+    warn: 1.191934163
+  - eval_week: 77
+    key: thin_file=no
+    alert: 1.121100738
+    warn: 1.087196697
+  - eval_week: 77
+    key: thin_file=yes
+    alert: 1.124301441
+    warn: 1.059433409
+  - eval_week: 81
+    key: all
+    alert: 1.097168933
+    warn: 1.066345955
+  - eval_week: 81
+    key: income_type=Commercial associate
+    alert: 1.263694946
+    warn: 1.202524456
+  - eval_week: 81
+    key: income_type=Pensioner
+    alert: 1.257068997
+    warn: 1.172144415
+  - eval_week: 81
+    key: income_type=State servant
+    alert: 1.534576852
+    warn: 1.401794369
+  - eval_week: 81
+    key: income_type=Working
+    alert: 1.06916237
+    warn: 1.031059831
+  - eval_week: 81
+    key: contract_type=Cash loans
+    alert: 1.07869369
+    warn: 1.049606198
+  - eval_week: 81
+    key: contract_type=Revolving loans
+    alert: 1.449696723
+    warn: 1.356252942
+  - eval_week: 81
+    key: age_band=25-34
+    alert: 1.134661993
+    warn: 1.076086609
+  - eval_week: 81
+    key: age_band=35-44
+    alert: 1.227458946
+    warn: 1.171446621
+  - eval_week: 81
+    key: age_band=45-54
+    alert: 1.158948955
+    warn: 1.096318737
+  - eval_week: 81
+    key: age_band=55-64
+    alert: 1.257335076
+    warn: 1.189836298
+  - eval_week: 81
+    key: age_band=65+
+    alert: 1.721016155
+    warn: 1.501160931
+  - eval_week: 81
+    key: age_band=<25
+    alert: 1.232169503
+    warn: 1.102372367
+  - eval_week: 81
+    key: gender=F
+    alert: 1.056129141
+    warn: 1.028340295
+  - eval_week: 81
+    key: gender=M
+    alert: 1.24078162
+    warn: 1.191993307
+  - eval_week: 81
+    key: thin_file=no
+    alert: 1.122180243
+    warn: 1.087383669
+  - eval_week: 81
+    key: thin_file=yes
+    alert: 1.125170422
+    warn: 1.059836617
+  min_expected_mature: 30.0
+  min_expected_eval: 5.0
+  eval_weeks:
+  - 5
+  - 9
+  - 13
+  - 17
+  - 21
+  - 25
+  - 29
+  - 33
+  - 37
+  - 41
+  - 45
+  - 49
+  - 53
+  - 57
+  - 61
+  - 65
+  - 69
+  - 73
+  - 77
+  - 81
+m8:
+  matured_only: true
+  c_point:
+    band: 1.187854953
+    missing_bureau_history: 0.8417576655
+  c_draws:
+    band:
+    - 1.199210163
+    - 1.28287295
+    - 1.115942727
+    - 1.180098493
+    - 1.132849448
+    - 1.220255903
+    - 1.206758582
+    - 1.227384427
+    - 1.118335447
+    - 1.145542343
+    - 1.248035859
+    - 1.273007809
+    - 1.293719241
+    - 1.113723165
+    - 1.366333931
+    - 1.209295901
+    - 1.219315
+    - 1.12771677
+    - 1.216829157
+    - 1.245329506
+    - 1.223848743
+    - 1.277766063
+    - 1.029517309
+    - 1.115699238
+    - 1.247307265
+    - 1.230869334
+    - 1.169450067
+    - 1.147153246
+    - 1.20128006
+    - 1.175068378
+    - 1.286293068
+    - 1.030540298
+    - 1.08334183
+    - 1.164331449
+    - 1.189615676
+    - 1.316118218
+    - 1.247012732
+    - 1.197164108
+    - 1.180912909
+    - 1.186902748
+    - 1.21548437
+    - 1.122936801
+    - 1.108358406
+    - 1.224645002
+    - 1.280731234
+    - 1.148190155
+    - 1.154119861
+    - 1.172559395
+    - 1.203599698
+    - 1.188540029
+    - 1.077499867
+    - 1.095921491
+    - 1.331826868
+    - 1.201308819
+    - 1.195046599
+    - 1.133825618
+    - 1.300183444
+    - 1.203780262
+    - 1.245811083
+    - 1.163668705
+    - 1.187340171
+    - 1.068683637
+    - 1.344084059
+    - 1.206640511
+    - 1.233824425
+    - 1.015092314
+    - 1.242444115
+    - 1.05412374
+    - 1.162397578
+    - 1.338090842
+    - 1.142165552
+    - 1.132852026
+    - 1.209509238
+    - 1.091818961
+    - 1.057846232
+    - 1.162926499
+    - 1.300611914
+    - 1.218726166
+    - 1.093749106
+    - 1.091646672
+    - 1.064357271
+    - 1.145047607
+    - 1.147862988
+    - 1.145063478
+    - 1.084115733
+    - 1.206937538
+    - 1.252237997
+    - 1.140734652
+    - 1.116542012
+    - 1.096368893
+    - 1.307327342
+    - 1.235968084
+    - 1.273680736
+    - 1.257182067
+    - 1.165068327
+    - 1.208528401
+    - 1.18026632
+    - 1.160162104
+    - 1.230755521
+    - 1.231509232
+    - 1.079535976
+    - 1.203164796
+    - 1.229082731
+    - 1.075901383
+    - 1.211775353
+    - 1.115127168
+    - 1.110870177
+    - 1.088199115
+    - 1.360280422
+    - 1.164540355
+    - 1.243831826
+    - 1.272800418
+    - 1.075107591
+    - 1.144442938
+    - 1.157063082
+    - 1.210214369
+    - 1.122810782
+    - 1.245317663
+    - 1.231964234
+    - 1.151509061
+    - 1.041802925
+    - 1.018475472
+    - 1.243480075
+    - 1.088091448
+    - 1.094589303
+    - 0.9998111065
+    - 1.102188043
+    - 1.247501261
+    - 1.150365179
+    - 1.279427073
+    - 1.320559649
+    - 1.181739465
+    - 1.11012827
+    - 1.167798502
+    - 1.159059418
+    - 1.204316592
+    - 1.237478437
+    - 1.078056426
+    - 1.16828629
+    - 1.389076597
+    - 1.305574489
+    - 1.201457658
+    - 1.257377274
+    - 1.177558688
+    - 1.259367215
+    - 1.207620314
+    - 1.30847556
+    - 1.112897901
+    - 1.247794322
+    - 1.188149011
+    - 1.26899988
+    - 1.229345469
+    - 1.215962116
+    - 1.116938556
+    - 1.099514605
+    - 1.161261818
+    - 1.060973696
+    - 1.250560415
+    - 1.225548085
+    - 1.149473404
+    - 1.106719339
+    - 1.328578506
+    - 1.082314497
+    - 1.2810587
+    - 1.315568391
+    - 1.275688957
+    - 1.295666453
+    - 1.197995286
+    - 1.116044536
+    - 1.264246375
+    - 1.269022044
+    - 1.088027801
+    - 1.325651678
+    - 1.26534932
+    - 1.237287585
+    - 1.137467131
+    - 1.225141959
+    - 1.225882112
+    - 1.150026779
+    - 1.311829364
+    - 1.244650699
+    - 1.194478181
+    - 1.058020003
+    - 1.295693454
+    - 1.1353902
+    - 1.277091483
+    - 1.297514951
+    - 1.218818813
+    - 1.174731283
+    - 1.24247671
+    - 1.369308298
+    - 1.1675468
+    - 1.173952511
+    - 1.166171647
+    - 1.134855649
+    - 1.083504473
+    - 1.171729738
+    - 1.154049584
+    - 1.320629078
+    - 1.237884726
+    - 1.204143957
+    - 1.250194572
+    - 1.210308242
+    - 1.200737098
+    - 1.203688568
+    - 1.284605073
+    - 1.14335591
+    - 1.031453543
+    - 1.164178008
+    - 1.141539201
+    - 1.270235368
+    - 1.202780408
+    - 1.301254224
+    - 1.190619721
+    - 1.231819675
+    - 1.242531143
+    - 1.226581712
+    - 1.188554506
+    - 1.190431733
+    - 1.263979879
+    - 1.185172155
+    - 1.161133128
+    - 1.181385284
+    - 1.138132619
+    - 1.353230467
+    - 1.106744267
+    - 1.156836794
+    - 1.0996837
+    - 1.136857085
+    - 1.247370708
+    - 1.113050124
+    - 1.164326854
+    - 1.126597041
+    - 1.185330834
+    - 1.077976475
+    - 1.252954987
+    - 1.102152396
+    - 1.330921701
+    - 1.211343799
+    - 1.216149743
+    - 1.262826836
+    - 1.21817431
+    - 1.237693506
+    - 1.325747404
+    - 1.189268498
+    - 1.174685013
+    - 1.127795855
+    - 1.066456081
+    - 1.13045232
+    - 1.091834935
+    - 1.27334662
+    - 1.107265615
+    - 1.229492509
+    - 1.118753355
+    - 1.225174023
+    - 1.185721513
+    - 1.100839732
+    - 1.129030027
+    - 1.119312542
+    - 1.288613637
+    - 1.24256195
+    - 1.224194282
+    - 1.098430456
+    - 1.008751484
+    - 1.265619167
+    - 1.119129586
+    - 1.143194698
+    - 1.159471519
+    - 1.164837539
+    - 1.228561078
+    - 1.262463566
+    - 1.293611452
+    - 1.213333894
+    - 1.308124271
+    - 1.194236436
+    - 1.219547569
+    - 1.259317261
+    - 1.198062622
+    - 1.127913259
+    - 1.14875335
+    - 1.130913739
+    - 1.188520931
+    - 1.324965121
+    - 1.250788425
+    - 1.19684721
+    - 1.14457525
+    - 1.351497433
+    - 1.216690214
+    - 1.210918984
+    - 1.196994528
+    - 1.144126088
+    - 1.06998481
+    - 1.183588922
+    - 1.129255912
+    - 1.278392941
+    - 1.255964897
+    - 1.151545209
+    - 1.163991265
+    - 1.058421161
+    - 1.153179175
+    - 1.125784915
+    - 1.225796903
+    - 1.249945461
+    - 1.188138117
+    - 1.297883551
+    - 1.120469518
+    - 1.220067514
+    - 1.186854569
+    - 1.200416045
+    - 1.02884778
+    - 1.129178811
+    - 1.274997398
+    - 1.1310768
+    - 1.141496675
+    - 1.095295437
+    - 1.091025466
+    - 1.152307641
+    - 1.027705195
+    - 1.074771596
+    - 1.251494407
+    - 1.189943797
+    - 1.23321276
+    - 1.26620971
+    - 1.109025038
+    - 1.285570971
+    - 1.133587403
+    - 1.113035204
+    - 1.041424348
+    - 1.21006032
+    - 1.062769826
+    - 1.240765989
+    - 1.331545317
+    - 1.251953983
+    - 1.296207522
+    - 1.369980646
+    - 1.32790095
+    - 1.239175574
+    - 1.113404617
+    - 1.360473866
+    - 1.1545523
+    - 1.169049256
+    - 1.07774724
+    - 1.207964929
+    - 1.187350791
+    - 1.156864681
+    - 1.224798961
+    - 1.365825403
+    - 1.244239379
+    - 1.20806601
+    - 1.125312562
+    - 1.078035329
+    - 1.223304218
+    - 1.265161919
+    - 1.108893513
+    - 1.250635795
+    - 1.122126819
+    - 1.060988762
+    - 1.297356137
+    - 1.174196327
+    - 1.115748129
+    - 1.199523898
+    - 1.119067081
+    - 1.231660344
+    - 1.193324934
+    - 1.125214192
+    - 1.027087819
+    - 1.2134309
+    - 1.218815742
+    - 1.238305029
+    - 1.14715458
+    - 1.158399921
+    - 1.203532137
+    - 1.149124735
+    - 1.207186127
+    - 1.292032883
+    - 1.146783152
+    - 1.184010085
+    - 1.104528204
+    - 1.180436422
+    - 1.253919829
+    - 1.2314834
+    - 1.249617926
+    - 1.271351712
+    - 1.23547512
+    - 1.191389357
+    - 1.152447521
+    - 1.157058775
+    - 1.181335693
+    - 1.310403047
+    - 1.257686158
+    - 1.207848702
+    - 1.278929467
+    - 1.148019086
+    - 1.288578932
+    - 1.266937041
+    - 1.074542691
+    - 1.276684548
+    - 1.166519282
+    - 1.135384523
+    - 1.141489344
+    - 1.023648319
+    - 1.237081655
+    - 1.171801372
+    - 1.229080547
+    - 1.175571927
+    - 1.158906696
+    - 1.157122369
+    - 1.240057625
+    - 1.204735822
+    - 1.156226819
+    - 1.214154571
+    - 1.210487121
+    - 1.348366006
+    - 1.064650772
+    - 1.275789494
+    - 1.2111927
+    - 1.150314478
+    - 1.225614977
+    - 1.226634656
+    - 1.233723713
+    - 1.122051703
+    - 1.27328979
+    - 1.20211785
+    - 1.332281638
+    - 1.138596567
+    - 1.180345284
+    - 1.171947781
+    - 1.123068602
+    - 1.079277617
+    - 1.417794705
+    - 1.170584138
+    - 1.133048302
+    - 1.232116414
+    - 1.191917172
+    - 1.300946723
+    - 1.335509294
+    - 1.217511181
+    - 1.161099545
+    - 1.043738314
+    - 1.160383474
+    - 1.317707898
+    - 1.114377587
+    - 1.204217095
+    - 1.081265687
+    - 1.192319168
+    - 1.315219764
+    - 1.173434776
+    - 1.223165125
+    - 1.275460787
+    - 1.077488394
+    - 1.107302548
+    - 1.27855422
+    - 1.027699304
+    - 1.184049015
+    - 1.123440299
+    - 1.097495473
+    - 1.291073857
+    - 1.190951973
+    - 1.27225874
+    - 1.221195892
+    - 1.282018344
+    - 1.267494747
+    - 1.289224067
+    - 1.158720928
+    - 1.251248305
+    - 1.328961053
+    - 1.328468337
+    - 1.158540506
+    - 1.147463069
+    - 1.141472338
+    - 1.258110049
+    - 1.186574478
+    - 1.350827805
+    - 1.208942701
+    - 1.242958104
+    - 1.219746907
+    - 1.26576004
+    - 1.23469907
+    - 1.152209326
+    - 1.219601892
+    - 1.103553054
+    - 0.974678804
+    - 1.170725782
+    - 1.097034215
+    - 1.323068564
+    - 1.223692829
+    - 1.118557502
+    - 1.012991998
+    - 1.272093468
+    - 1.125889217
+    - 1.132315505
+    - 1.266452931
+    - 1.295938472
+    - 1.012803501
+    - 1.216789093
+    - 1.217246578
+    - 1.226394483
+    - 1.159532475
+    - 1.185569866
+    - 1.261609101
+    - 1.119822547
+    - 1.236267378
+    - 1.081787686
+    - 1.246775951
+    - 1.111472189
+    - 1.12367008
+    - 1.147734296
+    - 1.209066455
+    - 1.029848136
+    - 1.200410203
+    - 1.160324462
+    - 1.332452955
+    - 1.155171783
+    - 1.141164251
+    - 1.230850652
+    - 1.27316251
+    - 1.188652046
+    - 1.043150482
+    - 1.160127003
+    - 1.199163758
+    - 1.220512692
+    - 1.188038499
+    - 1.215923754
+    - 1.174661918
+    - 1.137002067
+    - 1.220278364
+    - 1.257201001
+    - 1.344584005
+    - 1.260596705
+    - 1.290237094
+    - 1.30471742
+    - 1.103013497
+    - 1.190743694
+    - 1.067570612
+    - 1.048462735
+    - 1.137531303
+    - 1.315020737
+    - 1.181237269
+    - 1.26687294
+    - 1.157007376
+    - 1.274177957
+    - 1.290988278
+    - 1.24127394
+    - 1.112411826
+    - 1.148757332
+    - 1.04836735
+    - 1.091220699
+    - 1.153747388
+    - 1.256499507
+    - 1.37989162
+    - 1.174544574
+    - 1.283510889
+    - 1.106252954
+    - 1.393052822
+    - 1.23814572
+    - 1.125068266
+    - 1.111873889
+    - 1.162127522
+    - 1.171260648
+    - 1.138407775
+    - 1.193590459
+    - 1.20264795
+    - 1.141100059
+    - 1.241573249
+    - 1.18560419
+    - 1.129316213
+    - 1.213824944
+    - 1.10386475
+    - 1.142852328
+    - 1.305142435
+    - 1.276026654
+    - 1.185765242
+    - 1.21293668
+    - 1.313445068
+    - 1.06703731
+    - 1.297939316
+    - 1.27861572
+    - 1.147421762
+    - 1.130432408
+    - 1.086979957
+    - 1.240171508
+    - 1.147726463
+    - 1.133384852
+    - 1.233072499
+    - 1.228192129
+    - 1.244427404
+    - 1.243337064
+    - 1.098663995
+    - 1.121785525
+    - 1.279888584
+    - 1.090559828
+    - 1.160115352
+    - 1.297496886
+    - 1.286324983
+    - 1.158531577
+    - 1.227397513
+    - 1.036275233
+    - 1.232959931
+    - 1.135397407
+    - 1.212774164
+    - 1.137572532
+    - 1.145287116
+    - 1.150072496
+    - 1.148299863
+    - 1.239229406
+    - 1.12122976
+    - 1.269336454
+    - 1.281937049
+    - 1.234992969
+    - 1.272162704
+    - 1.306350649
+    - 1.200856043
+    - 1.131388624
+    - 1.159777294
+    - 1.266038858
+    - 1.197937527
+    - 1.182712562
+    - 1.116039113
+    - 1.195012556
+    - 1.244107436
+    - 1.196741881
+    - 1.289132826
+    - 1.246879708
+    - 1.277336634
+    - 1.202854909
+    - 1.125060722
+    - 1.124876878
+    - 1.120258484
+    - 1.141194675
+    - 1.248195911
+    - 1.032766356
+    - 1.230067901
+    - 1.233956882
+    - 1.208518594
+    - 1.119956501
+    - 1.075644384
+    - 1.216233841
+    - 1.164196019
+    - 1.051306736
+    - 1.174814946
+    - 1.271511235
+    - 1.221026838
+    - 1.434470322
+    - 1.225373016
+    - 1.171118214
+    - 1.174281585
+    - 1.1398893
+    - 1.211700138
+    - 1.129647693
+    - 1.272373943
+    - 1.126462409
+    - 1.200430252
+    - 1.160143092
+    - 1.146762028
+    - 1.197868102
+    - 1.042156638
+    - 1.173087392
+    - 1.023775131
+    - 1.144696921
+    - 1.163368497
+    - 1.341119538
+    - 1.29479122
+    - 1.17920249
+    - 1.169321767
+    - 1.250641991
+    - 1.182752551
+    - 1.218446465
+    - 1.118424912
+    - 1.189866615
+    - 1.234322695
+    - 1.145048581
+    - 1.25365411
+    - 1.170507349
+    - 1.203451262
+    - 1.342458889
+    - 1.167073314
+    - 1.151602152
+    - 1.29801978
+    - 1.17134693
+    - 1.146871537
+    - 1.251030449
+    - 1.113175352
+    - 1.198576892
+    - 1.293056494
+    - 1.296862856
+    - 1.287960257
+    - 1.250847829
+    - 1.139978535
+    - 1.108061903
+    - 1.212754417
+    - 1.20113092
+    - 1.135485174
+    - 1.130457823
+    - 1.150907375
+    - 1.121538177
+    - 1.12393153
+    - 1.302306067
+    - 1.254442677
+    - 1.356100551
+    - 1.243641273
+    - 1.144043717
+    - 1.236120674
+    - 1.232998832
+    - 1.263135756
+    - 1.183143067
+    - 1.222657715
+    - 1.140543784
+    - 1.1423111
+    - 1.111092447
+    - 1.263008321
+    - 1.177612882
+    - 1.15598547
+    - 1.105888611
+    - 1.240171203
+    - 1.059903499
+    - 1.219261279
+    - 1.174266089
+    - 1.236353304
+    - 1.356557981
+    - 1.190270118
+    - 1.13786408
+    - 1.130742314
+    - 1.173631115
+    - 1.247920963
+    - 1.098918855
+    - 1.183501606
+    - 1.165021265
+    - 1.121148804
+    - 1.282917817
+    - 1.118772414
+    - 1.101725771
+    - 1.21112363
+    - 1.188835792
+    - 1.258030331
+    - 1.253678669
+    - 1.242851855
+    - 1.195334731
+    - 1.125966787
+    - 1.256183023
+    - 1.178440083
+    - 1.135199272
+    - 1.250107145
+    - 1.082444557
+    - 1.250646785
+    - 1.219595837
+    - 1.062067972
+    - 1.256164665
+    - 1.20680559
+    - 1.33583805
+    - 1.188513276
+    - 1.229079231
+    - 1.08607107
+    - 1.090135635
+    - 1.175987487
+    - 1.334144431
+    - 1.230776901
+    - 1.093098208
+    - 1.188521405
+    - 1.211616458
+    - 1.204845096
+    - 1.21682607
+    - 1.253217419
+    - 1.262788878
+    - 1.179387122
+    - 1.230487501
+    - 1.217436454
+    - 1.224523774
+    - 1.198358437
+    - 1.161700897
+    - 1.139064452
+    - 1.162450838
+    - 1.153007286
+    - 1.136075791
+    - 1.159252916
+    - 1.176245455
+    - 1.2017113
+    - 1.163190447
+    - 1.191813267
+    - 1.076912638
+    - 1.238267419
+    - 1.129383391
+    - 1.187743377
+    - 1.067764691
+    - 1.175029006
+    - 1.157161422
+    - 1.14974521
+    - 1.071727076
+    - 1.25435129
+    - 1.172411418
+    - 1.264433846
+    - 1.192040867
+    - 1.2035403
+    - 1.129405557
+    - 1.26198819
+    - 1.186814133
+    - 1.181714619
+    - 1.174447946
+    - 1.230020645
+    - 1.091224543
+    - 1.225688292
+    - 1.238662675
+    - 1.095810361
+    - 1.266856917
+    - 1.240220947
+    - 1.137945234
+    - 1.156815079
+    - 1.214677817
+    - 1.022146615
+    - 1.219438295
+    - 1.150148944
+    - 1.337079425
+    - 1.208267749
+    - 1.120615711
+    - 1.343257537
+    - 1.290874087
+    - 1.214708107
+    - 1.141417315
+    - 1.202785542
+    - 1.100100507
+    - 1.147857339
+    - 1.137530813
+    - 1.073761989
+    - 1.245702754
+    - 1.135058771
+    - 1.120767913
+    - 1.047855126
+    - 1.099562084
+    - 1.246681684
+    - 1.285523133
+    - 1.185414667
+    - 1.265702914
+    - 1.149766753
+    - 1.194199129
+    - 1.164967052
+    - 1.30531943
+    - 1.289974987
+    - 1.086365542
+    - 1.061012814
+    - 1.097707448
+    - 1.102465648
+    - 1.283899074
+    - 1.131016093
+    - 1.218550575
+    - 1.148775546
+    - 1.105660532
+    - 1.048933527
+    - 1.253931984
+    - 1.201544923
+    - 1.050908444
+    - 1.047868753
+    - 1.179549018
+    - 1.04681466
+    - 1.344251083
+    - 1.280783657
+    - 1.225601897
+    - 1.055178519
+    - 1.288245551
+    - 1.158821545
+    - 1.249813612
+    - 1.154721277
+    - 1.188028783
+    - 1.096689984
+    - 1.250216774
+    - 1.13372812
+    - 1.281710502
+    - 1.081623795
+    - 1.034830006
+    - 1.331744156
+    - 1.146848645
+    - 1.217722033
+    - 1.08513452
+    - 1.164085145
+    - 1.131241681
+    - 1.165275934
+    - 1.098849278
+    - 1.048226138
+    - 1.146090099
+    - 1.312905192
+    - 1.148175478
+    - 1.124933004
+    - 1.195904745
+    - 1.251072764
+    - 1.11670025
+    - 1.118485444
+    - 1.333383203
+    - 1.170474615
+    - 1.034731955
+    - 1.081589475
+    - 1.10080785
+    - 1.250337938
+    - 1.20479361
+    - 1.320948148
+    - 1.195998341
+    - 1.239563413
+    - 1.132580325
+    - 0.9900805442
+    - 1.291067161
+    - 1.308351425
+    - 1.254558307
+    - 1.127411173
+    - 1.206369496
+    - 1.193248171
+    - 1.180863177
+    - 1.11338919
+    - 1.153911109
+    - 1.156080851
+    - 1.239686779
+    - 1.240660471
+    - 1.137250821
+    - 1.227028034
+    - 1.19816983
+    - 1.125229394
+    - 1.02499803
+    - 1.172922561
+    - 1.290034696
+    - 1.313244029
+    - 1.179991687
+    - 1.231134495
+    - 1.082660814
+    - 1.188977678
+    - 1.141344795
+    - 1.222669908
+    - 1.166787461
+    - 1.208411803
+    - 1.23739731
+    - 1.076657351
+    - 1.099418494
+    - 1.274891717
+    - 1.186317364
+    - 1.136190876
+    - 1.156321679
+    - 1.097344013
+    - 1.301139461
+    - 1.23339959
+    - 1.144898819
+    - 0.9900460041
+    - 1.216548568
+    - 1.287053505
+    - 1.148616291
+    - 1.250774982
+    - 1.129566259
+    - 1.247016064
+    - 1.210836751
+    - 1.27148223
+    - 1.142381993
+    - 1.172657968
+    - 1.094970182
+    - 0.9513460297
+    - 1.251164668
+    - 1.232668107
+    - 1.185579141
+    - 1.131323242
+    - 1.223105506
+    - 1.10459829
+    - 1.134071365
+    - 1.181987827
+    - 1.182246712
+    - 1.094513854
+    - 1.191105798
+    - 1.124662817
+    - 1.166344574
+    - 1.280192502
+    - 1.206475878
+    - 1.228882811
+    - 1.22251682
+    - 1.086214901
+    - 1.122541806
+    - 1.253891654
+    - 1.21959372
+    - 1.299614677
+    - 1.215059176
+    - 1.096802454
+    - 1.245764716
+    - 1.282392266
+    - 1.051012133
+    - 1.171543622
+    - 0.9809536296
+    - 1.16912256
+    - 1.190676404
+    - 1.320700246
+    - 1.186106466
+    - 1.265107477
+    - 1.190812318
+    - 1.173209951
+    - 1.110676832
+    - 1.257851712
+    - 1.180803095
+    - 1.197663425
+    - 1.141235583
+    - 1.180408397
+    - 1.148237486
+    - 1.074574078
+    - 1.272222623
+    - 1.176064594
+    - 1.128777627
+    - 1.191394273
+    - 1.164743949
+    - 1.248655622
+    - 1.189317377
+    - 1.344146365
+    missing_bureau_history:
+    - 0.9011347987
+    - 0.8697306838
+    - 0.8773455711
+    - 0.7162175353
+    - 0.8723879433
+    - 0.7953374008
+    - 0.7736895486
+    - 0.9995641381
+    - 0.8496568246
+    - 0.8398002502
+    - 0.9351880834
+    - 1.059497902
+    - 0.7314591357
+    - 0.7746311872
+    - 0.9086188902
+    - 0.7463265733
+    - 0.8033195899
+    - 1.107844622
+    - 0.8561864284
+    - 0.9142995042
+    - 0.9783351355
+    - 0.6727313697
+    - 0.8092716826
+    - 1.058386302
+    - 0.7880833333
+    - 0.7070016302
+    - 1.060631643
+    - 0.6688137668
+    - 0.7423963561
+    - 0.9067101274
+    - 0.5948306858
+    - 0.7943531133
+    - 0.9108618323
+    - 0.6784696503
+    - 1.026385243
+    - 0.7940028739
+    - 0.7658599676
+    - 0.7154665709
+    - 0.781212487
+    - 0.9118231975
+    - 0.8827556962
+    - 0.7526003702
+    - 1.10799872
+    - 0.9317548126
+    - 0.8252317854
+    - 0.8990043322
+    - 0.9849185577
+    - 0.9502681196
+    - 1.006568568
+    - 0.807305517
+    - 0.9276230389
+    - 0.969610619
+    - 0.9294115729
+    - 0.9571367961
+    - 1.128076845
+    - 0.7700369631
+    - 0.6969191594
+    - 0.7108534257
+    - 0.788332615
+    - 0.9746521787
+    - 0.9402561351
+    - 0.7348906849
+    - 0.6525341198
+    - 0.8692001402
+    - 0.7586119726
+    - 0.9640180988
+    - 0.7624233136
+    - 0.8421140631
+    - 0.9544831794
+    - 0.8460391693
+    - 0.7559739501
+    - 0.846713324
+    - 1.064060391
+    - 0.9159159988
+    - 0.6309800262
+    - 0.7727770123
+    - 0.7059786941
+    - 0.6627761513
+    - 0.7463777186
+    - 0.9129002466
+    - 0.6251732817
+    - 0.7851211589
+    - 0.8033431476
+    - 1.048777084
+    - 0.9862553089
+    - 1.044632735
+    - 0.8434778524
+    - 0.850108754
+    - 0.918210037
+    - 0.9555921742
+    - 0.7941344626
+    - 0.8374463279
+    - 1.007404919
+    - 0.7236709815
+    - 0.7301922938
+    - 0.8497576368
+    - 0.7325733022
+    - 0.813046475
+    - 0.9231721549
+    - 0.8578004251
+    - 0.9613459142
+    - 1.052862921
+    - 0.6117564899
+    - 0.7299599423
+    - 1.025245999
+    - 0.83091041
+    - 0.7811488954
+    - 0.8938449215
+    - 0.8355000313
+    - 0.9224156885
+    - 0.9800324821
+    - 0.943201279
+    - 0.7922077749
+    - 0.8343871541
+    - 0.7930046073
+    - 0.9112417332
+    - 0.8432648532
+    - 0.8775306797
+    - 0.7772237466
+    - 0.7092461082
+    - 0.9385951591
+    - 0.7636977556
+    - 0.7787189746
+    - 0.9006220714
+    - 0.8058302186
+    - 0.7389754796
+    - 0.748604354
+    - 0.8738560467
+    - 0.7347704283
+    - 0.5591875241
+    - 0.8430919449
+    - 0.685910826
+    - 0.7304037326
+    - 0.8467113947
+    - 0.8186984353
+    - 0.9542362346
+    - 0.8113175211
+    - 0.8410584564
+    - 0.8960300159
+    - 0.9088062056
+    - 0.8936354489
+    - 0.8392163766
+    - 0.9377371096
+    - 0.7790714304
+    - 0.8462567685
+    - 0.909910421
+    - 0.7970785578
+    - 0.8007693764
+    - 0.8208219479
+    - 0.9336491549
+    - 0.5745752059
+    - 0.8324156295
+    - 0.8283870042
+    - 0.8558706878
+    - 0.7233878146
+    - 0.9255480099
+    - 0.7582093067
+    - 1.113777424
+    - 1.023200535
+    - 0.7405203597
+    - 1.292192188
+    - 0.781681407
+    - 0.8426300317
+    - 0.9294123747
+    - 1.071639388
+    - 0.8041883745
+    - 0.791358696
+    - 0.724217606
+    - 0.9114888401
+    - 0.9037883053
+    - 0.9180553461
+    - 0.6776279787
+    - 0.692906797
+    - 0.6887000346
+    - 0.6703441447
+    - 0.8320501877
+    - 1.065212122
+    - 0.8945482271
+    - 0.7899162426
+    - 0.7640151011
+    - 1.164170073
+    - 0.8672302723
+    - 0.9005036359
+    - 0.8020320093
+    - 0.5695398567
+    - 0.8744101791
+    - 0.7516185745
+    - 0.9149910629
+    - 1.03705371
+    - 0.9478023525
+    - 1.020217912
+    - 0.805271606
+    - 0.8426160504
+    - 0.7220332918
+    - 0.8046700343
+    - 0.8170092971
+    - 0.5823497779
+    - 0.7875085741
+    - 0.7289776049
+    - 0.7667105987
+    - 1.01065202
+    - 0.7928816641
+    - 0.8096589716
+    - 0.8935951604
+    - 0.8764431264
+    - 0.8513943567
+    - 0.8299633736
+    - 0.8391742705
+    - 0.8613256803
+    - 0.7907887047
+    - 0.7725814817
+    - 0.7722148689
+    - 0.7810752039
+    - 0.7661771068
+    - 0.9536125794
+    - 0.8296504913
+    - 0.7945091363
+    - 0.8376160272
+    - 0.7789888861
+    - 0.9619902162
+    - 0.9156107983
+    - 0.9196713131
+    - 0.8376599528
+    - 0.8015688782
+    - 0.9922683867
+    - 0.7436500093
+    - 0.7642571072
+    - 0.8455434696
+    - 0.9524477813
+    - 1.099375895
+    - 0.8854269895
+    - 0.6998822554
+    - 1.006337408
+    - 0.8943702206
+    - 0.6817666115
+    - 0.8607131631
+    - 0.7900690675
+    - 0.8606729198
+    - 0.7906381809
+    - 0.8839183417
+    - 1.022566323
+    - 0.7779605835
+    - 0.9325783343
+    - 0.8624774316
+    - 0.8435941813
+    - 0.6365204745
+    - 0.7697841736
+    - 0.9711998929
+    - 0.7225102655
+    - 0.9901507636
+    - 0.7263765669
+    - 0.9872869548
+    - 0.9337835154
+    - 0.8069509273
+    - 0.7666706108
+    - 0.7929707241
+    - 0.9048833283
+    - 0.9081742397
+    - 0.7377302966
+    - 0.7409758819
+    - 0.9741622365
+    - 0.7973660532
+    - 0.7522063607
+    - 0.7119474427
+    - 0.8030037327
+    - 0.9631851728
+    - 1.03805022
+    - 0.8379740403
+    - 0.8132807502
+    - 0.8664021943
+    - 1.181909932
+    - 0.8778929311
+    - 1.061509345
+    - 1.002356469
+    - 0.8844544752
+    - 0.6997985538
+    - 0.7376153695
+    - 0.7584238784
+    - 0.9113620195
+    - 1.025223123
+    - 0.7377567147
+    - 0.7086989016
+    - 0.8369536207
+    - 0.602398608
+    - 0.9936243734
+    - 0.7498482491
+    - 0.7747233473
+    - 0.9703617322
+    - 0.8267291249
+    - 0.6632511888
+    - 0.7793201211
+    - 0.8103331404
+    - 0.8936736155
+    - 0.8671053738
+    - 0.6019148113
+    - 0.513624944
+    - 0.9910200944
+    - 0.8180949464
+    - 0.9287438993
+    - 0.9009190023
+    - 0.7166532411
+    - 0.9020827334
+    - 0.8466225347
+    - 0.978752258
+    - 0.8250972103
+    - 0.8367367178
+    - 0.8676937832
+    - 0.8384000946
+    - 0.9986210164
+    - 0.8135653989
+    - 0.8785490442
+    - 0.8988422372
+    - 0.8389178022
+    - 0.7866153278
+    - 0.869567484
+    - 0.9693312616
+    - 0.8627745991
+    - 0.7877597596
+    - 0.7275893559
+    - 0.6619719245
+    - 0.9115148263
+    - 0.944640851
+    - 0.7426694513
+    - 1.203910468
+    - 0.8953637193
+    - 0.9276410081
+    - 1.040688374
+    - 0.9529874428
+    - 0.6917038234
+    - 1.098800436
+    - 0.9187035647
+    - 0.8527389491
+    - 0.779550179
+    - 0.7936146072
+    - 0.95999785
+    - 1.089654962
+    - 0.8092286663
+    - 0.8708860236
+    - 1.072579831
+    - 0.8678229581
+    - 0.9467113569
+    - 0.703036584
+    - 0.8801051776
+    - 0.8040782072
+    - 0.9814605831
+    - 0.6278895831
+    - 0.8903403503
+    - 0.938181937
+    - 0.6413122199
+    - 0.6424825981
+    - 0.9660195024
+    - 0.831392367
+    - 0.8077809441
+    - 0.9216938102
+    - 0.7467481034
+    - 1.036119574
+    - 0.7602211129
+    - 1.030748941
+    - 0.9434594472
+    - 0.766839816
+    - 0.7418542272
+    - 0.8683373612
+    - 0.9955865014
+    - 0.6751229692
+    - 0.8728955768
+    - 0.9139517933
+    - 0.5276178903
+    - 0.8686853627
+    - 0.9923779967
+    - 0.82742289
+    - 0.6988985423
+    - 0.986018979
+    - 0.8790833961
+    - 0.5635104839
+    - 0.9488580551
+    - 0.8680478008
+    - 0.7026695147
+    - 1.029272539
+    - 0.9378055448
+    - 0.8465030994
+    - 0.7288405066
+    - 0.7847789206
+    - 0.6938157536
+    - 0.9957276477
+    - 0.8706691184
+    - 0.7134741779
+    - 0.9359441008
+    - 0.8493348509
+    - 0.905145584
+    - 0.804046404
+    - 0.8996844477
+    - 0.7387548892
+    - 1.22034472
+    - 0.7116982363
+    - 0.7693233056
+    - 0.937132956
+    - 0.6964361472
+    - 0.7100351817
+    - 0.6951651352
+    - 0.6327552544
+    - 0.8571603835
+    - 0.8102040675
+    - 0.8966519201
+    - 1.004577471
+    - 0.8773980947
+    - 1.131946071
+    - 0.852515612
+    - 0.5409543131
+    - 0.7669418935
+    - 0.8913745256
+    - 0.8197790546
+    - 0.7450286621
+    - 1.044514006
+    - 0.776493287
+    - 0.7640470486
+    - 0.8900634791
+    - 0.939174647
+    - 1.135246927
+    - 0.6931791865
+    - 0.9715415325
+    - 0.9578607428
+    - 0.9538360539
+    - 0.6558714693
+    - 0.978183508
+    - 0.862863718
+    - 0.8808811469
+    - 0.7183176419
+    - 0.9915959264
+    - 1.019147536
+    - 0.8099275627
+    - 0.7472154223
+    - 0.6681365927
+    - 0.7487428933
+    - 0.8222048239
+    - 0.8160583746
+    - 0.8708261723
+    - 0.8442848444
+    - 0.9813016374
+    - 0.7132109837
+    - 0.7901209762
+    - 0.4909308658
+    - 0.9917806703
+    - 1.035657147
+    - 0.6997257825
+    - 0.8105309357
+    - 0.8697444574
+    - 0.7689532324
+    - 0.7517088616
+    - 0.7720589854
+    - 0.6440249837
+    - 0.7946035094
+    - 0.9084652165
+    - 0.7842031623
+    - 0.7764032705
+    - 0.9137783434
+    - 0.7177621144
+    - 0.835085976
+    - 0.7126174607
+    - 0.7671171281
+    - 0.961074295
+    - 0.640582407
+    - 0.8391293114
+    - 1.10795417
+    - 0.7850153943
+    - 0.8335542297
+    - 0.8092934169
+    - 0.7684809698
+    - 1.005173152
+    - 0.7407845972
+    - 0.8950656405
+    - 0.9483609563
+    - 0.9131531482
+    - 0.7578021869
+    - 0.8350201297
+    - 0.7854279686
+    - 0.8192983509
+    - 1.079559505
+    - 0.9445604144
+    - 0.7415672248
+    - 0.7342634719
+    - 0.6618544098
+    - 1.019799311
+    - 0.749149982
+    - 0.8151160349
+    - 0.8070939904
+    - 0.7657151635
+    - 0.7258096484
+    - 0.9259498187
+    - 0.9981365843
+    - 0.9648661821
+    - 0.9095235485
+    - 0.6475527574
+    - 0.7704016712
+    - 0.9254495735
+    - 0.7396626547
+    - 0.7986936863
+    - 0.9595899365
+    - 0.8379608585
+    - 0.8486625495
+    - 1.107641684
+    - 0.7990144908
+    - 0.8634123551
+    - 1.070755984
+    - 0.8297302647
+    - 0.695421973
+    - 1.122336524
+    - 0.9402968184
+    - 0.7428486548
+    - 0.7912849003
+    - 0.6834215633
+    - 0.6150475649
+    - 0.7607785697
+    - 0.7608507788
+    - 0.8874371112
+    - 0.8707841985
+    - 0.9041766613
+    - 0.8593326007
+    - 0.7589989782
+    - 0.8697277059
+    - 0.5913655443
+    - 0.9356241085
+    - 0.8775092739
+    - 0.8719570073
+    - 0.7157485558
+    - 0.9961080076
+    - 0.9445627421
+    - 0.7735023137
+    - 0.9621470595
+    - 0.9224769646
+    - 0.7636772595
+    - 0.8213954706
+    - 0.7071479844
+    - 0.7108590238
+    - 0.8538716816
+    - 0.9185357553
+    - 0.7572098297
+    - 0.9423289889
+    - 0.7651186642
+    - 0.7552063644
+    - 1.084168477
+    - 0.677708081
+    - 0.8910542135
+    - 0.9096811341
+    - 0.6063538599
+    - 0.6647526793
+    - 0.8512397489
+    - 0.8900088448
+    - 0.8758649321
+    - 0.7780504644
+    - 0.9483225405
+    - 0.74423298
+    - 0.8783354704
+    - 0.5596383368
+    - 0.9054540585
+    - 0.9392890349
+    - 0.7514104299
+    - 0.9041197426
+    - 0.8235009309
+    - 0.8443528681
+    - 0.912487192
+    - 0.7798595708
+    - 0.8811605611
+    - 0.8115251144
+    - 0.7452882347
+    - 0.6650435104
+    - 0.9382029193
+    - 0.8328870143
+    - 1.009266153
+    - 0.7193598798
+    - 0.7635644108
+    - 0.8801547133
+    - 0.6939675161
+    - 0.6400382663
+    - 0.6860758392
+    - 0.7744844345
+    - 0.8375419946
+    - 0.8473558314
+    - 0.8711099475
+    - 0.7848222443
+    - 0.6169830978
+    - 0.8296424666
+    - 0.8241007812
+    - 0.9306003649
+    - 0.7756680303
+    - 0.8607839132
+    - 0.7724046798
+    - 1.039279883
+    - 1.045104381
+    - 0.7528706294
+    - 0.598825476
+    - 0.7557367006
+    - 0.9561763601
+    - 0.8519506671
+    - 0.7170748191
+    - 1.042313417
+    - 0.692135268
+    - 0.7419574181
+    - 0.6915382307
+    - 0.6969103755
+    - 1.080922753
+    - 0.8885540454
+    - 0.9029896048
+    - 1.038820017
+    - 0.8565052072
+    - 0.8210820474
+    - 0.5537958717
+    - 1.009484711
+    - 0.7330841728
+    - 0.9503131357
+    - 0.8267910052
+    - 0.8703953524
+    - 0.7660183889
+    - 0.6167268575
+    - 1.001680668
+    - 0.9225036154
+    - 0.8348783963
+    - 0.981117521
+    - 0.8079019696
+    - 0.6806154527
+    - 0.9814231726
+    - 0.9906288484
+    - 0.9570400584
+    - 0.9130498709
+    - 0.8908747688
+    - 0.6667122472
+    - 0.9880095777
+    - 0.7777901528
+    - 0.8836913713
+    - 0.7285233538
+    - 0.8430387664
+    - 0.8045372728
+    - 0.823986877
+    - 1.066265452
+    - 0.7974306491
+    - 1.069578641
+    - 0.7850513037
+    - 0.6185649283
+    - 0.6346623879
+    - 0.9679660197
+    - 0.8069367999
+    - 0.8135221554
+    - 0.9670277834
+    - 0.7454371522
+    - 0.8313019192
+    - 0.8650307259
+    - 1.013966775
+    - 1.097655102
+    - 0.7408513566
+    - 0.7676225582
+    - 0.8453104938
+    - 0.8397610126
+    - 0.8661679813
+    - 0.8842123497
+    - 0.8625771837
+    - 1.110886086
+    - 0.815471745
+    - 0.9675335715
+    - 0.9471254673
+    - 0.9590162362
+    - 0.8233790312
+    - 0.7937316794
+    - 0.8103394745
+    - 0.9555857681
+    - 0.9242133684
+    - 0.8880572564
+    - 0.6642742997
+    - 0.8957654699
+    - 0.8587509276
+    - 0.9493083993
+    - 0.7051297237
+    - 0.9468210582
+    - 0.9597725925
+    - 0.6747503091
+    - 0.8292276729
+    - 0.8198067801
+    - 0.7373729871
+    - 0.9995721154
+    - 0.9972538015
+    - 0.7710044657
+    - 0.8056468057
+    - 1.118737479
+    - 0.9738390935
+    - 0.8552396661
+    - 0.965772397
+    - 0.8165382734
+    - 0.564389723
+    - 0.7484335495
+    - 0.7809359129
+    - 0.8862530832
+    - 0.9513507841
+    - 0.7719520106
+    - 0.8781640445
+    - 0.9163885796
+    - 0.9422348835
+    - 0.7244248204
+    - 0.8310176384
+    - 0.8688736378
+    - 0.7844889779
+    - 0.9466171751
+    - 0.7120917814
+    - 1.11648189
+    - 0.7702429102
+    - 0.6440555521
+    - 0.6891211995
+    - 0.7493031655
+    - 0.6534246406
+    - 0.7557699989
+    - 0.8992910374
+    - 0.6986989034
+    - 0.8902832375
+    - 0.8744538225
+    - 0.7130542252
+    - 0.9409997803
+    - 0.7076304046
+    - 0.8004284206
+    - 0.6735550843
+    - 1.004948451
+    - 1.00075264
+    - 0.9022373499
+    - 0.7295851058
+    - 0.9698649905
+    - 0.9872330148
+    - 0.9059979813
+    - 0.796402053
+    - 0.7303488036
+    - 0.9798260848
+    - 0.9439347523
+    - 0.7909056644
+    - 0.7377574347
+    - 0.911382904
+    - 0.9212993509
+    - 0.7736947715
+    - 1.071798678
+    - 1.062650838
+    - 1.139046168
+    - 0.693774338
+    - 0.8088837003
+    - 0.8247075774
+    - 0.9706718493
+    - 0.8691398487
+    - 0.7952486599
+    - 0.8131745025
+    - 0.7230036305
+    - 0.8548902965
+    - 0.7271672461
+    - 1.026973288
+    - 0.5527700682
+    - 0.9078542908
+    - 0.8732292841
+    - 0.9731813764
+    - 0.6182702591
+    - 1.026938219
+    - 0.6134473475
+    - 0.7547491574
+    - 0.9291688127
+    - 1.062445492
+    - 1.082064389
+    - 0.8217242055
+    - 0.8290032194
+    - 1.261476298
+    - 0.9270318372
+    - 0.7701029772
+    - 0.775129609
+    - 0.9371417172
+    - 1.025462845
+    - 1.091877615
+    - 0.6560578426
+    - 0.8984377534
+    - 0.7662480388
+    - 0.7392573532
+    - 0.645130293
+    - 0.8783763665
+    - 0.9318910987
+    - 0.6298914913
+    - 0.8330965175
+    - 0.7335246691
+    - 0.6866697589
+    - 0.8445263269
+    - 0.7904606758
+    - 0.8636827575
+    - 1.008917319
+    - 0.6381401293
+    - 0.8796495518
+    - 0.8991660754
+    - 1.192755173
+    - 0.9687275187
+    - 0.9042426133
+    - 0.7462656472
+    - 0.7422213174
+    - 0.8269698996
+    - 0.5061269388
+    - 0.8097469486
+    - 0.8294512674
+    - 1.014756724
+    - 0.767106979
+    - 0.9681130024
+    - 0.9277726137
+    - 0.6127070021
+    - 0.8113199638
+    - 0.8507173408
+    - 0.9192955578
+    - 1.029720831
+    - 0.9568852445
+    - 0.7120078323
+    - 0.7217618925
+    - 0.8585608675
+    - 0.928487524
+    - 0.8204530559
+    - 0.944479439
+    - 0.7242960444
+    - 0.9744351945
+    - 0.7510744675
+    - 0.8813723916
+    - 0.6219305439
+    - 0.8273336411
+    - 0.9747724707
+    - 0.6250773672
+    - 0.6547285165
+    - 0.7805801622
+    - 0.8272664876
+    - 0.9254628234
+    - 0.9988400442
+    - 1.046712513
+    - 0.6872027921
+    - 0.6824842585
+    - 0.8918985451
+    - 0.762956022
+    - 0.5863583199
+    - 0.8451398492
+    - 0.7863265707
+    - 0.7616510484
+    - 0.9262352598
+    - 1.076476165
+    - 0.6487294829
+    - 0.8313561324
+    - 0.9517556715
+    - 0.9149872755
+    - 0.7049334657
+    - 0.8523700522
+    - 0.830679676
+    - 0.8811150331
+    - 0.9272143043
+    - 0.7920545132
+    - 0.8277037098
+    - 0.8805301576
+    - 0.8526847465
+    - 0.8063069256
+    - 0.9325580706
+    - 1.02108449
+    - 0.768126977
+    - 0.8098585528
+    - 0.6631467291
+    - 0.8340867685
+    - 0.9047756467
+    - 0.8607190505
+    - 0.8133855628
+    - 0.7169419864
+    - 0.7221173457
+    - 0.7919939543
+    - 0.7861435107
+    - 0.8162636386
+    - 0.706815175
+    - 0.5757022085
+    - 0.7504461682
+    - 1.068704959
+    - 0.7979789218
+    - 1.023746791
+    - 1.032934023
+    - 0.6933978889
+    - 0.7989534306
+    - 0.8451998493
+    - 0.8426851499
+    - 0.822295921
+    - 0.8912934668
+    - 0.9812453518
+    - 0.6623979852
+    - 0.7591369648
+    - 0.8530815979
+    - 0.7868873313
+    - 0.9326207758
+    - 0.6795931365
+    - 0.833173723
+    - 0.7852842997
+    - 0.7777386542
+    - 0.8547716406
+    - 0.6994076989
+    - 0.9482854543
+    - 0.9139004508
+    - 0.9034104591
+    - 0.9575622366
+    - 0.7198728536
+    - 0.9132473767
+    - 0.8297012716
+    - 0.6154999459
+    - 0.78164701
+    - 0.717949223
+    - 1.021974467
+    - 0.896925056
+    - 1.024946966
+    - 0.7022615781
+    - 0.7940132578
+    - 1.032259531
+    - 0.8917742163
+    - 0.9134859184
+    - 0.7853759708
+    - 1.019901686
+    - 0.8535421528
+    - 0.473300038
+    - 0.8729896417
+    - 0.775381896
+    - 0.8722375698
+    - 0.9136146226
+    - 1.004244977
+    - 0.8155179654
+    - 0.8701447488
+    - 0.6418752041
+    - 0.6333753571
+    - 0.734855491
+    - 0.8821155209
+    - 0.8320303462
+    - 0.645062373
+    - 0.8980601113
+    - 0.6879999277
+    - 0.8217148836
+    - 0.5760563034
+    - 1.115733273
+    - 0.8356988253
+    - 1.020265419
+    - 0.5417711207
+    - 0.5848704366
+    - 0.881654569
+    - 0.7169558946
+    - 0.8429801595
+    - 0.9692773991
+    - 1.05609271
+    - 0.7516250811
+    - 0.9059392776
+    - 0.8631606655
+    - 0.8850430123
+    - 1.071726877
+    - 0.8308894917
+    - 1.000508187
+    - 0.9326179254
+    - 0.8577066554
+    - 0.8779648681
+    - 0.7503647099
+    - 0.7556151379
+    - 0.8549674983
+    - 0.7935326603
+    - 0.8620959622
+    - 0.8008416681
+    - 0.7252064556
+    - 1.025107758
+    - 0.6208707186
+    - 0.8028320425
+    - 0.6857251796
+    - 0.8567076649
+    - 0.8982070702
+    - 0.8479002511
+    - 0.9311819835
+    - 1.17848511
+    - 0.7685090319
+    - 0.788505294
+    - 0.8488437325
+    - 0.796900326
+    - 0.9606349317
+    - 0.8235785825
+    - 0.8230612572
+    - 0.6410137457
+    - 1.116492429
+    - 0.9040968362
+    - 0.9757232788
+    - 1.037075219
+    - 1.016925836
+    - 0.9268885116
+    - 0.8996754889
+    - 0.6352414465
+    - 0.8535122335
+    - 0.8523099024
+    - 0.6224526216
+    - 0.8622432176
+    - 0.7950085776
+    - 0.9762543775
+    - 0.7353332419
+    - 0.6271962548
+    - 0.8985678457
+    - 0.9485824958
+    - 0.845259147
+    - 0.7052273829
+    - 0.7846247908
+    - 0.7218989367
+    - 0.803143921
+    - 0.7229197823
+    - 0.8922810619
+    - 1.019662836
+    - 0.8810149781
+    - 0.8113027128
+    - 0.8247416536
+    - 0.8189446146
+    - 0.9928075489
+  c_draws_from: the A* of the first 1,000 fit series (D201, D232)
+validation:
+  series: 5000
+  alert_week_share:
+    weeks_13_26: 0.05588571429
+    weeks_4_12: 0.05764444444
+    weeks_1_3: 0.05126666667
+  warn_week_share_13_26: 0.2409857143
+  episodes_per_13_weeks: 0.6351
+  series_with_no_episode: 0.2382
+  fixed_rule_week_share:
+    M1 out_of_contract_share: 0.0
+    M5 share decline: 0.004947826087
+    M6 estimated_ratio age_band: 0.003157142857
+    M6 estimated_ratio gender: 0.0
+  reported_warn_share:
+    mean: 0.005288302277
+    max: 0.006714285714
+  m7_alert_share_per_evaluation:
+    mean: 0.0696
+    max: 0.0774
+  false_alerts_per_13_weeks_all_monitors: 0.8613
+fingerprint: 559a1adafd1fa8e61561543a8b87d924a42a99cab62d3ff3d2a25b6d64fc6cfc

@@ -1,0 +1,1936 @@
+{
+ "code_commit": "4a8b44d1afb75156da46c3754ca0ac87096eac97",
+ "comparison": [
+  "Row 3 (S2): record **FAIL**, second reading **FAIL**; nothing changed.",
+  "Row 6 (S2): record **FAIL**, second reading **FAIL**; nothing changed."
+ ],
+ "config_fingerprint": "559a1adafd1fa8e61561543a8b87d924a42a99cab62d3ff3d2a25b6d64fc6cfc",
+ "d187": [
+  {
+   "expected": "M5 alerts within 2 weeks of week 5 (declines and reviews up); M6's estimated age ratio crosses its threshold within 13 weeks; the plain ratio moves further than the estimated one",
+   "how": "any M5 alert (budget or fixed) in week 5 or 6; the weekly decline and review shares of weeks 5-6 above their mean over weeks 1-4; an M6 budget alert on the 13-week estimated age ratio in weeks 5-17 (the 13-week windows exist from week 13); the plain and estimated age ratios pooled over weeks 1-4 and over weeks 5-17 from the log (no 13-week window ends in week 4), the plain one changing more in absolute value",
+   "observed": {
+    "age_ratio_weeks_1_4": {
+     "estimated": 0.7908,
+     "plain": 0.7402
+    },
+    "age_ratio_weeks_5_17": {
+     "estimated": 0.7936,
+     "plain": 0.7433
+    },
+    "m5_alerts_weeks_5_6": [
+     "share_change decline"
+    ],
+    "m6_first_age_alert_week": null,
+    "moves": {
+     "estimated": 0.0029,
+     "plain": 0.0031
+    },
+    "parts": {
+     "declines_and_reviews_up": false,
+     "m5_alerts_weeks_5_6": true,
+     "m6_age_alert_by_week_17": false,
+     "plain_moves_further": true
+    },
+    "share_change_vs_weeks_1_4": {
+     "decline": 0.0104,
+     "review": -0.0091
+    }
+   },
+   "pass": false,
+   "row": 3,
+   "scenario": "S2"
+  },
+  {
+   "expected": "the estimated age ratio over the whole scenario within 0.01 of the true ratio",
+   "how": "D182 measures over all decisions of weeks 1-26 from the log; true = approval rate among repayers by the scenario's outcomes (targets.parquet, so S4's changed outcomes); age band ratio",
+   "observed": {
+    "estimate_minus_true": 0.0146,
+    "estimated": 0.7955,
+    "plain": 0.7465,
+    "true": 0.7809
+   },
+   "pass": false,
+   "row": 6,
+   "scenario": "S2"
+  }
+ ],
+ "d187_record_summary": "0 of 2 pass, 2 fail, 0 open",
+ "d187_summary": "0 of 2 pass, 2 fail, 0 open",
+ "episodes": [
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "",
+   "last_week": 26,
+   "monitor": "any",
+   "statistic": ""
+  },
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "AMT_REQ_CREDIT_BUREAU_DAY",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "AMT_REQ_CREDIT_BUREAU_HOUR",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "AMT_REQ_CREDIT_BUREAU_MON",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "AMT_REQ_CREDIT_BUREAU_QRT",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "AMT_REQ_CREDIT_BUREAU_WEEK",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "AMT_REQ_CREDIT_BUREAU_YEAR",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 3,
+   "first_week": 5,
+   "key": "BUR_ACTIVE_DEBT_RATIO",
+   "last_week": 8,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 11,
+   "key": "BUR_ACTIVE_DEBT_RATIO",
+   "last_week": 11,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 7,
+   "first_week": 14,
+   "key": "BUR_ACTIVE_DEBT_RATIO",
+   "last_week": 23,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 3,
+   "first_week": 5,
+   "key": "BUR_ACTIVE_END_MAX",
+   "last_week": 8,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 11,
+   "key": "BUR_ACTIVE_END_MAX",
+   "last_week": 11,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 7,
+   "first_week": 16,
+   "key": "BUR_ACTIVE_END_MAX",
+   "last_week": 24,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "BUR_DAYS_CREDIT_MAX",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "BUR_DAYS_CREDIT_MIN",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 22,
+   "first_week": 5,
+   "key": "BUR_DAY_OVERDUE_MAX",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 8,
+   "key": "BUR_MAX_OVERDUE_MAX",
+   "last_week": 8,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 2,
+   "first_week": 11,
+   "key": "BUR_MAX_OVERDUE_MAX",
+   "last_week": 12,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 2,
+   "first_week": 20,
+   "key": "BUR_MAX_OVERDUE_MAX",
+   "last_week": 22,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 17,
+   "key": "CC_DPD_DEF_SHARE",
+   "last_week": 17,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_DPD_DEF_SHARE",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 17,
+   "key": "CC_DPD_MAX",
+   "last_week": 17,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_DPD_MAX",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 17,
+   "key": "CC_DRAWINGS_MEAN",
+   "last_week": 17,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_DRAWINGS_MEAN",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 17,
+   "key": "CC_PAID_BELOW_MIN_SHARE",
+   "last_week": 17,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_PAID_BELOW_MIN_SHARE",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_UTIL_LATEST_MEAN",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 17,
+   "key": "CC_UTIL_MEAN",
+   "last_week": 17,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "CC_UTIL_MEAN",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 19,
+   "first_week": 5,
+   "key": "EXT_SOURCE_3",
+   "last_week": 26,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 25,
+   "key": "NAME_TYPE_SUITE",
+   "last_week": 25,
+   "monitor": "M2",
+   "statistic": "missing_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 8,
+   "key": "AMT_GOODS_PRICE",
+   "last_week": 8,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 11,
+   "key": "BUR_ACTIVE_DEBT_RATIO",
+   "last_week": 11,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 20,
+   "key": "BUR_ACTIVE_DEBT_RATIO",
+   "last_week": 20,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 10,
+   "key": "DAYS_EMPLOYED",
+   "last_week": 10,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 13,
+   "key": "DAYS_EMPLOYED",
+   "last_week": 13,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 17,
+   "key": "DAYS_EMPLOYED",
+   "last_week": 17,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 3,
+   "first_week": 20,
+   "key": "DAYS_EMPLOYED",
+   "last_week": 23,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 8,
+   "key": "EXT_SOURCE_1",
+   "last_week": 8,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 17,
+   "key": "EXT_SOURCE_1",
+   "last_week": 17,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 3,
+   "first_week": 21,
+   "key": "EXT_SOURCE_1",
+   "last_week": 23,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 8,
+   "key": "EXT_SOURCE_12_MEAN",
+   "last_week": 8,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 2,
+   "first_week": 16,
+   "key": "EXT_SOURCE_12_MEAN",
+   "last_week": 17,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 22,
+   "key": "EXT_SOURCE_12_MEAN",
+   "last_week": 22,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 4,
+   "first_week": 7,
+   "key": "EXT_SOURCE_3",
+   "last_week": 11,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 2,
+   "first_week": 22,
+   "key": "EXT_SOURCE_3",
+   "last_week": 23,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 8,
+   "key": "EXT_SOURCE_MEAN",
+   "last_week": 8,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 13,
+   "key": "EXT_SOURCE_MEAN",
+   "last_week": 13,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 2,
+   "first_week": 17,
+   "key": "EXT_SOURCE_MEAN",
+   "last_week": 18,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 2,
+   "first_week": 21,
+   "key": "EXT_SOURCE_MEAN",
+   "last_week": 22,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 8,
+   "key": "EXT_SOURCE_MIN",
+   "last_week": 8,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 13,
+   "key": "EXT_SOURCE_MIN",
+   "last_week": 13,
+   "monitor": "M3",
+   "statistic": "psi"
+  },
+  {
+   "alert_weeks": 15,
+   "first_week": 8,
+   "key": "",
+   "last_week": 24,
+   "monitor": "M4",
+   "statistic": "mean_pd_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 13,
+   "key": "",
+   "last_week": 13,
+   "monitor": "M4",
+   "statistic": "psi_pd"
+  },
+  {
+   "alert_weeks": 2,
+   "first_week": 16,
+   "key": "",
+   "last_week": 18,
+   "monitor": "M4",
+   "statistic": "psi_pd"
+  },
+  {
+   "alert_weeks": 2,
+   "first_week": 22,
+   "key": "",
+   "last_week": 24,
+   "monitor": "M4",
+   "statistic": "psi_pd"
+  },
+  {
+   "alert_weeks": 3,
+   "first_week": 14,
+   "key": "approve",
+   "last_week": 18,
+   "monitor": "M5",
+   "statistic": "share_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 22,
+   "key": "approve",
+   "last_week": 22,
+   "monitor": "M5",
+   "statistic": "share_change"
+  },
+  {
+   "alert_weeks": 1,
+   "first_week": 6,
+   "key": "decline",
+   "last_week": 6,
+   "monitor": "M5",
+   "statistic": "share_change"
+  },
+  {
+   "alert_weeks": 10,
+   "first_week": 10,
+   "key": "decline",
+   "last_week": 24,
+   "monitor": "M5",
+   "statistic": "share_change"
+  }
+ ],
+ "evaluations": [
+  {
+   "eval_week": 5,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 58.4869,
+    "observed": 60.0,
+    "oe": 1.0259,
+    "oe_lower": 0.7828
+   },
+   "m7_working": {
+    "expected": 33.0183,
+    "observed": 36.0,
+    "oe_lower": 0.7636
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 9,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 204.7132,
+    "observed": 210.0,
+    "oe": 1.0258,
+    "oe_lower": 0.8918
+   },
+   "m7_working": {
+    "expected": 115.653,
+    "observed": 122.0,
+    "oe_lower": 0.876
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 13,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 417.5712,
+    "observed": 419.0,
+    "oe": 1.0034,
+    "oe_lower": 0.9096
+   },
+   "m7_working": {
+    "expected": 236.3078,
+    "observed": 245.0,
+    "oe_lower": 0.911
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 17,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 667.8333,
+    "observed": 679.0,
+    "oe": 1.0167,
+    "oe_lower": 0.9417
+   },
+   "m7_working": {
+    "expected": 378.2194,
+    "observed": 399.0,
+    "oe_lower": 0.954
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 21,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 938.3445,
+    "observed": 978.0,
+    "oe": 1.0423,
+    "oe_lower": 0.978
+   },
+   "m7_working": {
+    "expected": 531.1475,
+    "observed": 570.0,
+    "oe_lower": 0.9868
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 25,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1228.2645,
+    "observed": 1296.0,
+    "oe": 1.0551,
+    "oe_lower": 0.9985
+   },
+   "m7_working": {
+    "expected": 694.0046,
+    "observed": 757.0,
+    "oe_lower": 1.0144
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 29,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1519.1391,
+    "observed": 1594.0,
+    "oe": 1.0493,
+    "oe_lower": 0.9984
+   },
+   "m7_working": {
+    "expected": 857.1013,
+    "observed": 939.0,
+    "oe_lower": 1.0266
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 33,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1729.7347,
+    "observed": 1803.0,
+    "oe": 1.0424,
+    "oe_lower": 0.9948
+   },
+   "m7_working": {
+    "expected": 975.2232,
+    "observed": 1060.0,
+    "oe_lower": 1.0225
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 37,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1867.9288,
+    "observed": 1969.0,
+    "oe": 1.0541,
+    "oe_lower": 1.0081
+   },
+   "m7_working": {
+    "expected": 1052.7632,
+    "observed": 1156.0,
+    "oe_lower": 1.0357
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 41,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 1960.5665,
+    "observed": 2090.0,
+    "oe": 1.066,
+    "oe_lower": 1.0208
+   },
+   "m7_working": {
+    "expected": 1104.7729,
+    "observed": 1226.0,
+    "oe_lower": 1.0485
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 45,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2032.4695,
+    "observed": 2178.0,
+    "oe": 1.0716,
+    "oe_lower": 1.0271
+   },
+   "m7_working": {
+    "expected": 1145.0911,
+    "observed": 1281.0,
+    "oe_lower": 1.0583
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 49,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2088.666,
+    "observed": 2247.0,
+    "oe": 1.0758,
+    "oe_lower": 1.0318
+   },
+   "m7_working": {
+    "expected": 1176.6066,
+    "observed": 1319.0,
+    "oe_lower": 1.0613
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": null,
+    "e_lower": null,
+    "e_upper": null,
+    "f_hat": null,
+    "files": null
+   }
+  },
+  {
+   "eval_week": 53,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2128.9967,
+    "observed": 2287.0,
+    "oe": 1.0742,
+    "oe_lower": 1.0306
+   },
+   "m7_working": {
+    "expected": 1199.3115,
+    "observed": 1341.0,
+    "oe_lower": 1.0591
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3541,
+    "e_lower": -0.1338,
+    "e_upper": 0.7471,
+    "f_hat": -0.0403,
+    "files": 92.0
+   }
+  },
+  {
+   "eval_week": 57,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2160.1231,
+    "observed": 2311.0,
+    "oe": 1.0698,
+    "oe_lower": 1.0267
+   },
+   "m7_working": {
+    "expected": 1216.8384,
+    "observed": 1358.0,
+    "oe_lower": 1.0574
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4533,
+    "e_lower": 0.2408,
+    "e_upper": 0.626,
+    "f_hat": -0.045,
+    "files": 456.0
+   }
+  },
+  {
+   "eval_week": 61,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2185.9045,
+    "observed": 2337.0,
+    "oe": 1.0691,
+    "oe_lower": 1.0262
+   },
+   "m7_working": {
+    "expected": 1231.3429,
+    "observed": 1371.0,
+    "oe_lower": 1.0553
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4747,
+    "e_lower": 0.3115,
+    "e_upper": 0.6114,
+    "f_hat": -0.036,
+    "files": 801.0
+   }
+  },
+  {
+   "eval_week": 65,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2206.299,
+    "observed": 2361.0,
+    "oe": 1.0701,
+    "oe_lower": 1.0274
+   },
+   "m7_working": {
+    "expected": 1242.7839,
+    "observed": 1387.0,
+    "oe_lower": 1.0581
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.4165,
+    "e_lower": 0.2628,
+    "e_upper": 0.5481,
+    "f_hat": -0.033,
+    "files": 1146.0
+   }
+  },
+  {
+   "eval_week": 69,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2221.4033,
+    "observed": 2378.0,
+    "oe": 1.0705,
+    "oe_lower": 1.0279
+   },
+   "m7_working": {
+    "expected": 1251.2267,
+    "observed": 1397.0,
+    "oe_lower": 1.0587
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3585,
+    "e_lower": 0.2225,
+    "e_upper": 0.484,
+    "f_hat": -0.0159,
+    "files": 1536.0
+   }
+  },
+  {
+   "eval_week": 73,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2231.2329,
+    "observed": 2393.0,
+    "oe": 1.0725,
+    "oe_lower": 1.03
+   },
+   "m7_working": {
+    "expected": 1256.7033,
+    "observed": 1405.0,
+    "oe_lower": 1.0603
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3903,
+    "e_lower": 0.2514,
+    "e_upper": 0.5025,
+    "f_hat": -0.0191,
+    "files": 1887.0
+   }
+  },
+  {
+   "eval_week": 77,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2235.8359,
+    "observed": 2400.0,
+    "oe": 1.0734,
+    "oe_lower": 1.0309
+   },
+   "m7_working": {
+    "expected": 1259.277,
+    "observed": 1409.0,
+    "oe_lower": 1.0612
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3962,
+    "e_lower": 0.26,
+    "e_upper": 0.5171,
+    "f_hat": -0.0259,
+    "files": 2265.0
+   }
+  },
+  {
+   "eval_week": 81,
+   "m7_alert_keys": [],
+   "m7_all": {
+    "expected": 2236.1501,
+    "observed": 2401.0,
+    "oe": 1.0737,
+    "oe_lower": 1.0312
+   },
+   "m7_working": {
+    "expected": 1259.454,
+    "observed": 1410.0,
+    "oe_lower": 1.0619
+   },
+   "m8_alert": false,
+   "m8_band": {
+    "e_hat": 0.3811,
+    "e_lower": 0.2418,
+    "e_upper": 0.4868,
+    "f_hat": -0.0228,
+    "files": 2337.0
+   }
+  }
+ ],
+ "fairness": {
+  "age_band": {
+   "estimated": 0.7955,
+   "plain": 0.7465,
+   "true": 0.7809
+  },
+  "gender": {
+   "estimated": 0.9548,
+   "plain": 0.9414,
+   "true": 0.9657
+  }
+ },
+ "post_hoc": true,
+ "row6_context": {
+  "applicants": 20418,
+  "decisions": 52000,
+  "difference_95": [
+   -0.0031,
+   0.0328
+  ],
+  "estimated": 0.7955,
+  "reps": 2000,
+  "sd_difference": 0.0093,
+  "sd_estimated": 0.0161,
+  "sd_true": 0.0191,
+  "tolerance_in_sd": 1.08,
+  "true": 0.7809
+ },
+ "scenario": {
+  "about": "young thin-file campaign from week 5 (D186, D222)",
+  "has_outcomes": true,
+  "name": "S2",
+  "params": {
+   "start_week": 5,
+   "thin_factor": 2.0,
+   "young_share": 0.12
+  },
+  "per_week": 2000,
+  "seed": 1862,
+  "select": "young_thin_campaign",
+  "singles": 100,
+  "source": "half_b",
+  "transform_outcomes": "same_outcomes",
+  "transform_records": "same_records",
+  "weeks": 26
+ },
+ "timeline": [
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 1
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 2
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 3
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 4
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 12,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 22
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 5
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 12
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M5": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 6
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 12,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 15
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 7
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 13,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 6,
+    "fixed": 0,
+    "warn": 26
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 8
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 10,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 14
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 9
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 10,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 16
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M5": {
+    "alert": 1,
+    "fixed": 1,
+    "warn": 1
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 10
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 13,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 34
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 11
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 11,
+    "fixed": 0,
+    "warn": 4
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 23
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M5": {
+    "alert": 1,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 12
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 10,
+    "fixed": 0,
+    "warn": 3
+   },
+   "M3": {
+    "alert": 3,
+    "fixed": 0,
+    "warn": 18
+   },
+   "M4": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 1,
+    "fixed": 1,
+    "warn": 1
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 13
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 11,
+    "fixed": 0,
+    "warn": 2
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 18
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M5": {
+    "alert": 2,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 14
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 10,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 16
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 1
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 15
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 12,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 25
+   },
+   "M4": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 2,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 16
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 15,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 4,
+    "fixed": 0,
+    "warn": 18
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 17
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 12,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 34
+   },
+   "M4": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 2,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 18
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 9,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 15
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 19
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 13,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 23
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 1,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 20
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 12,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 15
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M5": {
+    "alert": 1,
+    "fixed": 1,
+    "warn": 1
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 21
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 13,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 5,
+    "fixed": 0,
+    "warn": 20
+   },
+   "M4": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 2,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 22
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 12,
+    "fixed": 0,
+    "warn": 3
+   },
+   "M3": {
+    "alert": 3,
+    "fixed": 0,
+    "warn": 25
+   },
+   "M4": {
+    "alert": 1,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 23
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 11,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 14
+   },
+   "M4": {
+    "alert": 2,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 1,
+    "fixed": 1,
+    "warn": 1
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 24
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 16,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 17
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 25
+  },
+  {
+   "M1": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M2": {
+    "alert": 10,
+    "fixed": 0,
+    "warn": 1
+   },
+   "M3": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 16
+   },
+   "M4": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "M5": {
+    "alert": 0,
+    "fixed": 1,
+    "warn": 0
+   },
+   "M6": {
+    "alert": 0,
+    "fixed": 0,
+    "warn": 0
+   },
+   "week": 26
+  }
+ ],
+ "version": "v2",
+ "volume": {
+  "decision_mix": {
+   "approve": 0.8364,
+   "decline": 0.1122,
+   "review": 0.0514
+  },
+  "decisions": 52000,
+  "rejected_requests": 0,
+  "requests": 3101,
+  "reviews": {
+   "e0.3-f0": {
+    "declined": 130,
+    "posted": 2673
+   }
+  },
+  "weeks": 26
+ }
+}

@@ -7,6 +7,20 @@
     decision_policy -> reports/decision_policy.md and .json   (python -m credit_risk.policy.run --no-cache)
     serving_parity  -> reports/serving_parity.md and .json    (python -m credit_risk.serve.parity --no-cache; Phase 8,
                        machine-independent by design, so it also checks the serving platform: D135, D110)
+    monitoring_reference -> reports/monitoring_reference.md and .json (python -m credit_risk.monitor.reference --only
+                       profile; Phase 9, from the stored half-A log; also fingerprints configs/monitoring_reference.json)
+    monitoring_thresholds -> reports/monitoring_thresholds.md and .json (python -m credit_risk.monitor.thresholds
+                       --only report; Phase 9, from the stored null series, which are measured: about 25 minutes)
+    monitoring_S0 .. monitoring_S4 -> reports/monitoring_S<k>.md and .json (python -m credit_risk.monitor.report S<k>;
+                       Phase 9 step 6b, from the stored scenario logs and monitor outputs, D225)
+    monitoring_thresholds_v2 -> reports/monitoring_thresholds_v2.md and .json (python -m
+                       credit_risk.monitor.thresholds_v2 --only report; Phase 9 step 6c, the three-level nulls, D232)
+    monitoring_S0_v2 .. monitoring_S4_v2 -> the second reading under thresholds v2 (python -m credit_risk.monitor.report
+                       S<k> --version v2; D234), beside the unchanged record
+    incident_001 -> reports/incident_001.md and .json (python -m credit_risk.monitor.incident; Phase 9 step 7, S3's
+                       impact and alert attribution from the stored logs, no rescoring, D247)
+    monitoring_container -> reports/monitoring_container.md and .json (python -m credit_risk.monitor.container report;
+                       Phase 9 step 8b, from the stored per-scenario check files and the owner's checks, D257, D260)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -30,7 +44,14 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "screening": ["credit_risk.models.screen", "--only", "report"],
            "evaluation": ["credit_risk.evaluate.phase6", "--no-mlflow"],    # D108; reads cached SHAP values
            "decision_policy": ["credit_risk.policy.run", "--no-cache"],      # D120; reads the cached D53 SHAP values
-           "serving_parity": ["credit_risk.serve.parity", "--no-cache"]}     # D135, D150; needs make bundle first
+           "serving_parity": ["credit_risk.serve.parity", "--no-cache"],     # D135, D150; needs make bundle first
+           "monitoring_reference": ["credit_risk.monitor.reference", "--only", "profile", "--no-config"],  # D180
+           "monitoring_thresholds": ["credit_risk.monitor.thresholds", "--only", "report", "--no-config"],  # D184
+           **{f"monitoring_S{k}": ["credit_risk.monitor.report", f"S{k}"] for k in range(5)},  # D225
+           "monitoring_thresholds_v2": ["credit_risk.monitor.thresholds_v2", "--only", "report", "--no-config"],  # D232
+           **{f"monitoring_S{k}_v2": ["credit_risk.monitor.report", f"S{k}", "--version", "v2"] for k in range(5)},  # D234
+           "incident_001": ["credit_risk.monitor.incident"],  # D247
+           "monitoring_container": ["credit_risk.monitor.container", "report"]}  # D257, D270
 RTOL = 1e-9
 
 
@@ -61,6 +82,9 @@ def check(name: str, extra: list[str]) -> list[str]:
         md_new, md_old = Path(tmp, f"{name}.md").read_text(), (REPORTS / f"{name}.md").read_text()
         if md_new != md_old:
             problems.append(f"{name}.md differs from the committed report")
+            changed = [f"    committed: {a!r}\n    now:       {b!r}"
+                       for a, b in zip(md_old.splitlines(), md_new.splitlines(), strict=False) if a != b]
+            problems += changed[:5] or ["    (the files differ in length only)"]
         problems += [f"{name}.json{d}" for d in diff(json.loads(Path(tmp, f"{name}.json").read_text()),
                                                        json.loads((REPORTS / f"{name}.json").read_text()))]
         return problems

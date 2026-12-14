@@ -2,6 +2,8 @@
 *
 !requirements-serve.txt
 !src/credit_risk
+# Phase 9 monitoring is never in the image (ADR 0014, D176); a pattern line takes no trailing comment
+src/credit_risk/monitor
 !configs/feature_availability.csv
 !configs/serving_limits.json
 !docker/serving.yaml
