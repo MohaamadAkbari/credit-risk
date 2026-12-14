@@ -513,6 +513,7 @@ run at review time.
 | D266 | **D258's 95% labelled as set after the scenarios** in the runbook (D256) | Same rule as the other post-scenario numbers | — | Accepted (manager, 11 Dec) |
 | D267 | **The record logs hashed before and after 8b** against the SHA-256 table in `docs/43`; any difference stops 8b and is reported, never restored or rerun | "Never written" (D257) proved, not inferred: reading touches the WAL and `-shm` files' times | Trust file times and counts | Accepted (manager, 11 Dec) |
 | D268 | **S0 first, alone, under `caffeinate -i`; then S1–S4** | S0 tests the container path end to end and times a scenario; a sleeping Mac costs a torn-row check | One loop of five | Accepted (manager, 11 Dec) |
+| D269 | **8b's run script: scoring is complete when the plan's 26 weeks are all logged or rejected (and, with outcomes, `targets.parquet` exists)**, not when `targets.parquet` exists. Fixed in the working tree during 8b and committed with 8b's results; its test follows 8b, since `tests` is locked (D228). S0 is not rerun: the change only decides when scoring is finished, and S0's scoring and comparison were complete | S1 has no outcomes, so it never writes `targets.parquet`; the 8a script took its finished scoring for unfinished and stopped (three times, nothing re-sent). The dry run (smoke, with outcomes) and the tests did not cover a scenario without outcomes | Run S1's last stages by hand (not reproducible from the script); commit first (moves HEAD off the locked commit mid-8b) | Accepted (manager, 14 Dec) |
 
 ## Open items
 

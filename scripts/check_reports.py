@@ -19,6 +19,8 @@
                        S<k> --version v2; D234), beside the unchanged record
     incident_001 -> reports/incident_001.md and .json (python -m credit_risk.monitor.incident; Phase 9 step 7, S3's
                        impact and alert attribution from the stored logs, no rescoring, D247)
+    monitoring_container -> reports/monitoring_container.md and .json (python -m credit_risk.monitor.container report;
+                       Phase 9 step 8b, from the stored per-scenario check files and the owner's checks, D257, D260)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -48,7 +50,8 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            **{f"monitoring_S{k}": ["credit_risk.monitor.report", f"S{k}"] for k in range(5)},  # D225
            "monitoring_thresholds_v2": ["credit_risk.monitor.thresholds_v2", "--only", "report", "--no-config"],  # D232
            **{f"monitoring_S{k}_v2": ["credit_risk.monitor.report", f"S{k}", "--version", "v2"] for k in range(5)},  # D234
-           "incident_001": ["credit_risk.monitor.incident"]}  # D247
+           "incident_001": ["credit_risk.monitor.incident"],  # D247
+           "monitoring_container": ["credit_risk.monitor.container", "report"]}  # D257, D270
 RTOL = 1e-9
 
 

@@ -44,6 +44,26 @@ mkdir -p "$OUT"
 GUARD=(--require-commit "$COMMIT"); [ "$COMMIT" = "dry-run" ] && GUARD=()
 log() { echo "[$(date -u +%H:%M:%S)] $S: $*"; }
 
+# Scoring is complete when every planned request of all the scenario's weeks is logged or rejected. S1 has no outcomes,
+# so no targets.parquet: the plan and the log decide, not that file (D269; the 8a script waited for it and S1 looped).
+scored() {
+  "$PY" - "$S" "$OUT" <<'PYEOF'
+import json, sys
+from pathlib import Path
+from credit_risk.monitor import replay as rp, scenarios as scn
+s, out = sys.argv[1], Path(sys.argv[2])
+sc = scn.get(s)
+p = out / rp.PLAN
+if not p.exists():
+    sys.exit(1)
+plans = json.loads(p.read_text())
+want = {r["request_id"] for w in plans.values() for r in w}
+got = set(rp.logged_requests(out / rp.SQLITE, s)) | set(rp.rejected_requests(out / rp.REJECTED))
+ok = len(plans) == sc.weeks and want <= got and (not sc.has_outcomes or (out / rp.TARGETS).exists())
+sys.exit(0 if ok else 1)
+PYEOF
+}
+
 # ------------------------------------------------------------------------------------------------ 1. the server
 SERVER_PID=""
 start_server() {
@@ -83,7 +103,7 @@ stop_server() {
 trap stop_server EXIT
 
 need_server=1
-[ -f "$OUT/targets.parquet" ] && { [ "$S" = S1 ] || [ -f "$OUT/reviews.json" ]; } && need_server=0
+scored && { [ "$S" = S1 ] || [ -f "$OUT/reviews.json" ]; } && need_server=0
 if [ "$need_server" = 1 ]; then
   start_server
   # ---------------------------------------------------------------------------------------- 2. health and version
@@ -114,7 +134,7 @@ EOF
   # ------------------------------------------------------------------------------------------------ 3. score
   log "scoring through $URL (resumable)"
   "$PY" -m credit_risk.monitor.replay "$S" --url "$URL" --out "$OUT" --phase score ${GUARD[@]+"${GUARD[@]}"}
-  [ -f "$OUT/targets.parquet" ] || { log "scoring not complete: run this script again to resume"; exit 1; }
+  scored || { log "scoring not complete: run this script again to resume"; exit 1; }
   # ------------------------------------------------------------------------------------------------ 4. reviews
   if [ "$S" != S1 ]; then
     log "reviews (e0.3-f0)"

@@ -270,7 +270,7 @@ applicants *within* a band, so a pure income mix would test the wrong thing. S3 
 | 6c | Corrections (torn reviews, M8 on matured cohorts, the three-level null) and the second reading under thresholds v2 (D229, D232–D234) | Done: v2 frozen (`559a1ada…`); second reading 2 of 11, post hoc (D243, `docs/40`) |
 | 7 | Runbook against v2 (actions as D195; false-alert patterns and reading rules, D246–D247); incident write-up for S3 with impact numbers from stored data, including that the service cannot tell a lost bureau feed from no credit history; model card monitoring section | Done: runbook, incident 001, model card section (D254, `docs/41`) |
 | 8a | Engineer: the container-comparison tool, the owner's run script and checklist, a dry run; D255 and D256 into the runbook (D257) | Done: accepted (D263, `docs/43`); 8b's reading fixed before the run (D264–D268) |
-| 8b | Owner runs S0–S4 against the container on the Mac; the officer-page screenshot; row 8's checks | Same answers as step 6; latency judged on the container; reports reproduce |
+| 8b | Owner runs S0–S4 against the container on the Mac; the officer-page screenshot; row 8's checks | Done: identical to step 6 in all five scenarios (260,000 PDs bit-identical), p99 106–111 ms, row 8 pass (D270, `docs/44`); the officer screenshot closes it |
 | 9 | Phase 9 report, model card section, README, closing review, pull request | `test` and `image` green; owner actions done before the merge |
 
 ## What Phase 9 does not do
@@ -401,3 +401,14 @@ pass (post hoc) beside the record's 1 of 11.
 | D266 | D258 | The 95% total-loss rule labelled as set after the scenarios (D256) |
 | D267 | D257 | The step 6 logs hashed before and after 8b; any change stops 8b |
 | D268 | Step 8b | S0 first and alone, then S1–S4 |
+
+## Amendment — manager's review of step 8b, 14 December 2026
+
+`docs/44_manager_review_phase9_step8b.md`. The container runs and D187 row 8 accepted (D270).
+
+| ID | Amends | Change |
+| --- | --- | --- |
+| D269 | Step 8b | The run script decides "scored" from the plan and the log, not from `targets.parquet` (S1 has none) |
+| D270 | Step 8b | Accepted; `monitoring_container` joins `make check-reports`; 8b closes with the officer screenshot |
+| D271 | D187 | Row 8 pass: the record reads 2 of 11 pass, 9 fail, none open; the second reading 3 of 11, post hoc |
+| D272 | Step 9 | The engineer's brief in `docs/44`; then the manager's closing review; then the owner's pull request |
