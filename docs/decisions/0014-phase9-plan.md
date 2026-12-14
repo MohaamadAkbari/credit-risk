@@ -271,7 +271,7 @@ applicants *within* a band, so a pure income mix would test the wrong thing. S3 
 | 7 | Runbook against v2 (actions as D195; false-alert patterns and reading rules, D246–D247); incident write-up for S3 with impact numbers from stored data, including that the service cannot tell a lost bureau feed from no credit history; model card monitoring section | Done: runbook, incident 001, model card section (D254, `docs/41`) |
 | 8a | Engineer: the container-comparison tool, the owner's run script and checklist, a dry run; D255 and D256 into the runbook (D257) | Done: accepted (D263, `docs/43`); 8b's reading fixed before the run (D264–D268) |
 | 8b | Owner runs S0–S4 against the container on the Mac; the officer-page screenshot; row 8's checks | Done: identical to step 6 in all five scenarios (260,000 PDs bit-identical), p99 106–111 ms, row 8 pass (D270, `docs/44`); the officer screenshot closes it |
-| 9 | Phase 9 report, model card section, README, closing review, pull request | `test` and `image` green; owner actions done before the merge |
+| 9 | Phase 9 report, model card section, README, closing review, pull request | Done: report `docs/45`, closing review `docs/46` (D275–D278); Phase 9 closes on the pull request's green `test` and `image` and the owner's Mac checks (D277) |
 
 ## What Phase 9 does not do
 
@@ -412,3 +412,13 @@ pass (post hoc) beside the record's 1 of 11.
 | D270 | Step 8b | Accepted; `monitoring_container` joins `make check-reports`; 8b closes with the officer screenshot |
 | D271 | D187 | Row 8 pass: the record reads 2 of 11 pass, 9 fail, none open; the second reading 3 of 11, post hoc |
 | D272 | Step 9 | The engineer's brief in `docs/44`; then the manager's closing review; then the owner's pull request |
+
+## Amendment — Phase 9 closing review, 14 December 2026
+
+`docs/46_phase9_closing_review.md`. Step 9 accepted (D275); D273 and D274 accepted.
+
+| ID | Amends | Change |
+| --- | --- | --- |
+| D276 | `docs/45` | Headline worded "caught the faults that mattered, early"; S1's M4 listed as missed. Wording only |
+| D277 | Step 9 | Phase 9 closes on the pull request's green `test` and `image` (CI runs on pull requests only) and the owner's Mac checks; merge commit; branch deleted |
+| D278 | Phase 10 | Plan first (ADR 0015); every pre-registered expectation states its null pass probability before it is committed (D245) |

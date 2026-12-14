@@ -142,7 +142,9 @@ mean PD 0.0786.
   requests share one time, so they are not used (D179 gap 2).
 - **Limit:** above 2,000 ms (D16 as amended by D173). It is judged only on the container: in-process runs make the
   number meaningless (D194).
-- **Scenarios:** in-process only so far; not judged. Step 8 runs the container.
+- **Scenarios:** judged on the container in step 8b: p99 106–111 ms per scenario, at most 228 ms in any week, with one
+  client sending requests one after another (`reports/monitoring_container.md`). Under 10 concurrent clients, Phase 8
+  measured 727 ms in the Mac container and 1,581 ms on AWS (`docs/31_phase8_report.md`).
 - **First checks:**
   1. `single_requests` for the week in `statistics.parquet`: under about 20 and the percentile is a few slow calls.
   2. The host: CPU, memory, other containers.

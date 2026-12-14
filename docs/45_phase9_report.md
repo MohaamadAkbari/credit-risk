@@ -39,9 +39,11 @@ half B and Kaggle's unlabelled applications, judged against expectations written
   - In two, true readings of business limits, which the rules counted as failures.
 
   Re-read after the fix, post hoc, the record is 3 of 11 (D234).
-- **The monitors caught every real fault they were built for.** M2 caught the lost bureau feed in its first week, on
-  exactly the bureau inputs. M7 caught the segment's decay four simulated weeks after it began, on the right segment.
-  On Kaggle's applications, the 13-week age-ratio estimate crossed the age floor in weeks 18–21.
+- **The monitors caught the faults that mattered, early** (wording amended in the closing review, `docs/46`):
+  - M2 caught the lost bureau feed in its first week, on exactly the bureau inputs.
+  - M7 caught the segment's decay four simulated weeks after it began, on the right segment.
+  - M3 caught Kaggle's shifted population in week 1. On the same applications, the 13-week age-ratio estimate
+    crossed the age floor in weeks 18–21.
 - **They missed the review-capacity alert**, which never fired, because the lost feed lowered reviews instead of raising
   them.
 - **The served image, run on the Mac, gave exactly the in-process answers in all five scenarios:** 260,000 PDs
@@ -151,6 +153,8 @@ in their counts. With row 8: **3 of 11, post hoc** (D234, D271). It is not a tes
 
 **Missed:**
 - The review-capacity alert never fired: in S3, reviews fell instead of rising.
+- S1's score shift was small: PSI of PD about 0.01 in weeks 1–3. M4 alerted only in weeks 7 and 10, not in week 1 as
+  D187 #2 predicted (`monitoring_S1.md`, timeline).
 - No scenario stressed fairness on labelled data enough to test the fairness alert there (D236).
 
 ## Incident 001: the lost bureau feed (S3)
