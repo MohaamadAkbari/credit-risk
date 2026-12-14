@@ -143,7 +143,7 @@ def rescore(L: mlog.Log, names: list[str]) -> dict:
 def build(halves: pd.DataFrame, sqlite: Path = SQLITE, jsonl: Path = JSONL) -> tuple[dict, dict]:
     """(profile, checks) from the two forms of the half-A log."""
     names, cats = mlog.feature_spec()
-    L = mlog.read(sqlite, (names, cats))
+    L = mlog.read(sqlite, (names, cats), immutable=True)
     J = mlog.read(jsonl, (names, cats))
     form_diffs = mlog.same(L, J)
     wk = mlog.replay_weeks(L.decisions)

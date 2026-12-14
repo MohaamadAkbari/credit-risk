@@ -183,7 +183,7 @@ def check(scenario: str, container_root: Path = CONTAINER, reference_root: Path 
     res["latency"] = latency(box)
     del ref
     spec = mlog.feature_spec()
-    sq = mlog.read(box_dir / rp.SQLITE, spec)
+    sq = mlog.read(box_dir / rp.SQLITE, spec, immutable=True)
     js = mlog.read(box_dir / rp.JSONL, spec)
     diffs = mlog.same(sq, js)
     res["forms_identical"], res["forms_differences"] = not diffs, diffs[:5]

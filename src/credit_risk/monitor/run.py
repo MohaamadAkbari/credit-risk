@@ -122,7 +122,8 @@ def main(argv: list[str] | None = None) -> None:
     profile = json.loads(a.profile.read_text())
     spec = mlog.feature_spec(features_json=a.features_json)
     try:
-        L = mlog.read(a.log, spec, expect_version=None if a.statistics_only else profile["model_version"])
+        L = mlog.read(a.log, spec, expect_version=None if a.statistics_only else profile["model_version"],
+                      immutable=True)                                   # a stored log, only read (item 50)
     except ValueError as err:
         if "was written by" not in str(err):
             raise

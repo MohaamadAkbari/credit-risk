@@ -58,10 +58,19 @@ def feature_spec(manifest: Path = FEATURE_MANIFEST, features_json: Path = BUNDLE
     return names, list(json.loads(Path(features_json).read_text())["categorical"])
 
 
-def _read_sqlite(path: Path) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
+def _read_sqlite(path: Path, immutable: bool = False) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
     if not Path(path).exists():
         raise FileNotFoundError(path)
-    c = sqlite3.connect(path, timeout=30)            # read only by use; WAL readers need the -shm file, so not mode=ro
+    if immutable:
+        # A closed log (D257, item 50): SQLite opens it without locks or the -shm file and writes nothing. It also
+        # ignores the WAL, so a log whose WAL still holds rows is refused rather than read without them.
+        wal = Path(f"{path}-wal")
+        if wal.exists() and wal.stat().st_size > 0:
+            raise ValueError(f"{path} has rows in its WAL ({wal.stat().st_size:,} bytes): not a closed log; read it "
+                             "without immutable, or after the service has stopped and checkpointed it")
+        c = sqlite3.connect(f"{Path(path).resolve().as_uri()}?immutable=1", uri=True)
+    else:
+        c = sqlite3.connect(path, timeout=30)        # a live log: read only by use; WAL readers need the -shm file
     try:
         c.row_factory = sqlite3.Row
         rows = [dict(r) for r in c.execute("SELECT * FROM decisions ORDER BY rowid")]
@@ -95,13 +104,15 @@ def _read_jsonl(path: Path, names: list[str]) -> tuple[list[dict], list[dict], l
     return rows, feats, contrib, revs
 
 
-def read(path: Path, spec: tuple[list[str], list[str]] | None = None, expect_version: str | None = None) -> Log:
+def read(path: Path, spec: tuple[list[str], list[str]] | None = None, expect_version: str | None = None,
+         immutable: bool = False) -> Log:
     """The decision log at `path` (*.sqlite / *.db, or JSON lines) as a `Log`; `spec` = (names, categorical), by
-    default `feature_spec()`."""
+    default `feature_spec()`. `immutable=True` for a closed log that is only read (the stored runs): SQLite then
+    writes nothing, not even the -shm file, and a log with rows still in its WAL is refused (item 50)."""
     path = Path(path)
     names, cats = spec or feature_spec()
     if path.suffix in (".sqlite", ".db"):
-        rows, feats, contrib, revs = _read_sqlite(path)
+        rows, feats, contrib, revs = _read_sqlite(path, immutable)
     else:
         rows, feats, contrib, revs = _read_jsonl(path, names)
     dec = pd.DataFrame(rows, columns=DECISION_FIELDS)

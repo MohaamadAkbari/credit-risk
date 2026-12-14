@@ -36,9 +36,12 @@ error rate from the access log or the load balancer (D179 gap 1).
 **Replay** (weeks from the request ids `p9/<scenario>/<week>/<seq>`; outcomes simulated on the D178 schedule):
 
 ```bash
-make monitor ARGS="--log data/models/phase9/S3/decisions.sqlite --name S3/v2 --outcomes scenario --config v2"
-make monitor-report SCENARIO=S3 ARGS="--version v2"
+make monitor-report SCENARIO=S3 ARGS="--version v2"     # the report from the stored outputs in data/models/phase9/S3/v2
+make monitor ARGS="--log data/models/phase9/S3/decisions.sqlite --name _checks/S3_v2 --outcomes scenario --config v2"
 ```
+
+The stored outputs under `data/models/phase9/S0` … `S4` are the record and are never rewritten: rerun the monitors
+into a scratch name, as above. The stored log is only read (`immutable=1`, D273).
 
 **Outputs**, in `data/models/phase9/<name>/`:
 

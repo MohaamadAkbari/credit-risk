@@ -107,7 +107,7 @@ def inputs():
     profile = json.loads(REFERENCE.read_text())
     policy = json.loads(POLICY.read_text())
     halves = load_halves()
-    L = mlog.read(LOG, expect_version=profile["model_version"])
+    L = mlog.read(LOG, expect_version=profile["model_version"], immutable=True)
     check_half_a(L.decisions["applicant_id"], halves)
     target = pd.Series(halves["TARGET"].reindex(L.decisions["applicant_id"]).to_numpy(), index=L.decisions.index)
     return profile, policy, nulls.build_codes(L, profile, target, policy)

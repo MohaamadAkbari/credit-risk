@@ -149,7 +149,7 @@ fi
 REL=${OUT#data/models/phase9/}
 OUTC=(--outcomes scenario); [ "$S" = S1 ] && OUTC=()
 log "monitors under thresholds v2"
-"$PY" -m credit_risk.monitor.run --log "$OUT/decisions.sqlite" --name "$REL/v2" ${OUTC[@]+"${OUTC[@]}"} --config v2 2>&1 | tail -2
+"$PY" -m credit_risk.monitor.run --log "$OUT/decisions.sqlite" --name "$REL/v2" ${OUTC[@]+"${OUTC[@]}"} --config v2 2>&1 | grep -E '^alerts:|\.parquet \(' 
 # ---------------------------------------------------------------------------------------------- 7. comparison
 log "comparison with step 6"
 "$PY" -m credit_risk.monitor.container check "$S" --container-root "$CONTAINER_ROOT" --reference-root "$REFERENCE_ROOT"

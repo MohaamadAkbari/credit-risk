@@ -228,7 +228,7 @@ def full_record_alerts(root: Path, aff_ids: pd.Index) -> dict:
     spec = mlog.feature_spec()
     profile = json.loads(PROFILE.read_text())
     cfg = yaml.safe_load(CONFIG_V2.read_text())
-    L = mlog.read(root / SCENARIO / mlog_name(), spec, expect_version=profile["model_version"])
+    L = mlog.read(root / SCENARIO / mlog_name(), spec, expect_version=profile["model_version"], immutable=True)
     week = mon.week_index(L.decisions, "replay")
     sent = mon.weekly(L, profile, week)
     stored = pd.read_parquet(root / SCENARIO / "v2" / "statistics.parquet")
@@ -253,7 +253,7 @@ def full_record_alerts(root: Path, aff_ids: pd.Index) -> dict:
     take(L, ~L.decisions.index.isin(aff_ids))
     for s in BASELINE_LOGS:
         if (root / s / mlog_name()).exists() and len(have) < need.nunique():
-            Lx = mlog.read(root / s / mlog_name(), spec, expect_version=profile["model_version"])
+            Lx = mlog.read(root / s / mlog_name(), spec, expect_version=profile["model_version"], immutable=True)
             take(Lx, np.ones(len(Lx.decisions), bool))
             del Lx
     D = pd.concat(found_d).set_index("applicant_id")

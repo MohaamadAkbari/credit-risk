@@ -1,6 +1,6 @@
 # P01 Credit Default Risk — Phase 9 progress (engineer)
 
-*Plan: ADR 0014 as amended (D176–D195, D207–D257; engineer's D258–D262 proposed). Reviews: `docs/33`, `docs/34`, `docs/36`–`docs/41`. Branch `feature/phase9-monitoring`.*
+*Plan: ADR 0014 as amended (D176–D195, D207–D272). Reviews: `docs/33`, `docs/34`, `docs/36`–`docs/41`, `docs/43`, `docs/44`. Branch `feature/phase9-monitoring`. **Phase 9 is complete, pending the manager's closing review (`docs/46`); the Phase 9 report is [`docs/45_phase9_report.md`](45_phase9_report.md).***
 
 ## Step 2 — halves, log reader, reference (9 December 2026)
 
@@ -717,3 +717,97 @@ standard output appended to the log folder as in the container) on `smoke-http` 
 ### Next
 
 The manager's review of step 8a. Then 8b on the Mac (`docs/42`), from the owner's 8a commit.
+
+
+## Step 8b — S0–S4 through the served image (owner, 14 December 2026)
+
+**Done when (ADR 0014, `docs/43`):** same answers as step 6; latency judged on the container; reports reproduce; D187
+row 8's checks. **Met; accepted by the manager (D270, `docs/44`).** The owner ran it on the Mac from commit `79c5ce3`,
+following `docs/42` and `docs/43`.
+
+| Check | Result (`reports/monitoring_container.md`) |
+| --- | --- |
+| Decisions | 52,000 per scenario, 0 missing, 0 extra |
+| PD | 260,000 of 260,000 bit-identical to step 6 |
+| Inputs, contributions (D264) | 0 rows differ in every scenario; largest difference 0.0 |
+| Decisions, routes, reasons, reviews | identical (reviews 2,580 / 0 / 2,673 / 2,627 / 2,564) |
+| Both log forms, torn | identical; none |
+| Monitors under v2 | identical apart from summation order (at most 4.5e-13) |
+| p99, one-applicant requests | 111 / 110 / 107 / 106 / 108 ms; worst week 228 ms; limit 2,000 ms |
+| D187 #8 | digest `9516e7a99a36` (with the ECR entry); `make test` 356 passed, 1 skipped; serving parity reproduces |
+| The record (D267) | the ten step 6 log files hash identically before and after |
+| Time | about 14 minutes a scenario (scoring about 650 s at 4.8 requests a second, reviews about 2.5 minutes) |
+
+**Findings:**
+
+- **The 8a script stopped on S1** (D269): it took `targets.parquet` as the sign that scoring was finished, and S1 has no
+  outcomes. The manager fixed the check in the working tree, during 8b. Three restarts of S1 sent nothing.
+- **The first officer screenshot showed a refused key.** The page and the container had different keys. It was retaken
+  with the container's own key: applicant 102590, review, PD 11.7%, four reasons, a reviewer's outcome recorded
+  (`docs/img/officer_phase9.png`). This is the same decision, PD and reasons as in S0's log.
+
+## Step 9 — Phase 9 closed in writing (14 December 2026)
+
+**Done when (`docs/44`, D272):**
+
+- the Phase 9 report, model card, README and this file are written;
+- lint is clean, the tests are green on the VM, and every report reproduces;
+- the record checksums are unchanged;
+- the decision log is updated.
+
+**Met.** D270–D272 are recorded as accepted (decision log, section AG).
+
+### What was written
+
+| Document | What changed |
+| --- | --- |
+| [`docs/45_phase9_report.md`](45_phase9_report.md) | The Phase 9 report. It leads with the missing outcome feed (D253), then covers: the record (2 of 11, each failed row with its cause); the second reading (3 of 11, post hoc); thresholds v1 and v2; what was caught and missed; incident 001; the container run; and what Phase 10 inherits. Every number names its report |
+| `docs/model_card.md` | Monitoring section: the outcome-feed limitation first, the record at 2 of 11 (D271), and the container result; plus a limitation line. Version line: Phase 9 step 9 |
+| `README.md` | Phase 9 status, the monitoring commands, the layout (`monitor/`, the runbook, the incident, the configs), the roadmap (Phase 8 complete, Phase 9 complete pending review), and a limitation |
+
+### What was fixed
+
+| Fix | Where | Test |
+| --- | --- | --- |
+| Stored logs are read with SQLite `immutable=1` wherever they are only read (item 50) | `monitor.log.read(…, immutable=True)`, used by `run`, `incident`, `thresholds`, `reference` and `container`. A log whose WAL still holds rows is refused, because `immutable` ignores the WAL. The replay harness's reads of a live log are unchanged | `test_a_closed_log_is_read_immutably_and_a_log_with_rows_in_its_wal_is_refused`: the same frame as a normal read, no `-wal` or `-shm` created, the file's bytes unchanged, and a writer's unmerged row refused |
+| The run script's completion check (D269) | `scripts/phase9_container_run.sh`, `scored()` | `tests/test_phase9_run_script.py` (8 tests). Complete with and without outcomes, and with a rejected request. Not complete for an empty folder, a missing request, missing targets when outcomes exist, a plan short of the scenario's weeks, or another scenario's log |
+| The review line printed "original unchanged: None" | `monitor.replay`. It now reads "n/a (the reviews go into this log)". The stored value stays `null` | — |
+| A stray monitor table row after "monitors under thresholds v2" | The run script now prints the alert counts and the output line | — |
+
+### Findings
+
+1. **"None" was not about URL mode.** The before-and-after hash compares the scenario's own log, and the default reviewer
+   variant posts into that log, so the check cannot apply in-process either. The printed line now says so; the stored
+   `reviews.json` values are unchanged.
+2. **The Evidently drift page for S1 (D188, D195) was never built.** D195 put it in as an illustration outside every
+   record, in its own environment. No step brief scheduled it, and nothing depends on it. The report lists it for
+   Phase 10, to build or drop (D274, proposed).
+3. **`immutable=1` is safe only for a closed log**, so it is an explicit option, not automatic. Every stored log
+   qualifies: their WAL files are empty, and `replay.checkpoint` truncates the WAL after an in-process run. The
+   rerun of S1's monitors from its stored log under v2 gave identical statistics, alerts and episodes, and left the
+   log's `-shm` time unchanged.
+4. **The runbook's replay example wrote into the record.** Its `make monitor … --name S3/v2` would have rewritten
+   S3's stored v2 outputs, which the second reading and the incident read. The outputs would come out identical, but
+   the stored runs are never written (D257). The example now uses a scratch name (`_checks/S3_v2`) and says why; so
+   do the new commands in the README and the report. `tests/test_runbook.py` still passes.
+5. **The report reads at most what the committed reports say.** Each row's cause is D245's table in `docs/40`, and each
+   number cites its report. One reading needed care: S1's age floor was crossed in weeks 18–21 (`S1/alerts.parquet`);
+   the model card's "after 18 weeks" is the same fact.
+
+### Checks
+
+- `make lint` clean (`ruff check src scripts tests app`).
+- Tests on the VM: 309 passed and 9 skipped (packages the VM lacks: lightgbm, streamlit, mlflow), with the lock-file
+  test deselected as in 8a (it needs the full model environment; the owner's). 8a's 300 plus the 9 new tests.
+- `check-reports`: all 15 Phase 9 reports reproduce:
+  - `monitoring_container`, `incident_001`, `monitoring_reference`;
+  - `monitoring_S0`–`S4` and `monitoring_S0_v2`–`S4_v2`;
+  - `monitoring_thresholds_v2`, `monitoring_thresholds`.
+
+  The Phase 4–8 reports import no monitoring code; the owner runs them on the Mac.
+- The record: the ten step 6 log files hash as in `docs/43`.
+- `git diff` is empty for `configs`, `src/credit_risk/serve`, `expected.py`, the Dockerfile and `reports`.
+
+### Next
+
+The manager's closing review (`docs/46`). Then the owner opens the pull request from `feature/phase9-monitoring`.

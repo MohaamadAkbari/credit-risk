@@ -2,6 +2,7 @@
 the log tests use the synthetic bundle of tests/test_serve.py."""
 import json
 import sqlite3
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -123,6 +124,41 @@ def test_reader_refuses_a_mixed_log_and_unknown_reviews(tmp_path):
                                                        "reviewer": "u", "created_utc": "t"}) + "\n")
     with pytest.raises(ValueError, match="not in the log"):
         mlog.read(tmp_path / "orphan.jsonl", SPEC)
+
+
+def test_a_closed_log_is_read_immutably_and_a_log_with_rows_in_its_wal_is_refused(tmp_path):
+    """Item 50 (docs/44): the stored runs are read with SQLite's immutable=1, which writes nothing (no -shm, no -wal)
+    and ignores the WAL, so a log whose WAL still holds rows must be refused, not read without them."""
+    from credit_risk.serve.decision_log import DecisionLog
+    path = tmp_path / "closed.sqlite"
+    DecisionLog(path).record([_row("a"), _row("b")])
+    for side in ("-wal", "-shm"):
+        Path(f"{path}{side}").unlink(missing_ok=True)
+    before = path.read_bytes()
+    a = mlog.read(path, SPEC, immutable=True)
+    b = mlog.read(path, SPEC)
+    pd.testing.assert_frame_equal(a.decisions, b.decisions)
+    pd.testing.assert_frame_equal(a.contributions, b.contributions)
+    for side in ("-wal", "-shm"):
+        Path(f"{path}{side}").unlink(missing_ok=True)
+    mlog.read(path, SPEC, immutable=True)
+    assert path.read_bytes() == before
+    assert not Path(f"{path}-wal").exists() and not Path(f"{path}-shm").exists()
+
+    live = sqlite3.connect(path)                       # a writer that has not checkpointed: rows only in the WAL
+    try:
+        live.execute("PRAGMA wal_autocheckpoint=0")
+        row = _row("c")
+        cols = list(row)
+        vals = [json.dumps(v) if isinstance(v, (list, dict)) else v for v in row.values()]
+        live.execute(f"INSERT INTO decisions ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", vals)
+        live.commit()
+        assert Path(f"{path}-wal").stat().st_size > 0
+        with pytest.raises(ValueError, match="rows in its WAL"):
+            mlog.read(path, SPEC, immutable=True)
+        assert len(mlog.read(path, SPEC).decisions) == 3                # the live reader sees the WAL's row
+    finally:
+        live.close()
 
 
 def test_replay_and_live_weeks():

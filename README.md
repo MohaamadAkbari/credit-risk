@@ -32,6 +32,16 @@ gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c
 > ([load on AWS](reports/load_aws-graviton.md), D170). The AWS deployment
 > had no inbound port and was torn down the same day.
 >
+> **Phase 9 complete, pending its closing review** ([Phase 9 report](docs/45_phase9_report.md),
+> [runbook](docs/runbook.md), [incident 001](docs/incident_001.md), [ADR 0014](docs/decisions/0014-phase9-plan.md),
+> D172–D272): the served system is monitored from its own decision log by nine monitors, with alert levels fitted on
+> validation half A for at most one false alert a quarter. Five simulated 26-week scenarios tested them against
+> expectations written before any run: **2 of 11 met** (3 of 11 re-read under the corrected thresholds, post hoc), each
+> failure with a stated cause. The monitors caught a lost bureau feed in its first week and silent decay in one segment
+> four simulated weeks after it began; the served image gave the in-process answers exactly in all five scenarios
+> ([container run](reports/monitoring_container.md)). **Model performance is not monitored in production yet:** live
+> use has no outcome feed (D253). The weeks are simulated: the data has no dates.
+>
 > Earlier Phase 5 documents:
 > [Phase 5 report](docs/09_phase5_report.md), [Phase 5 review](docs/10_manager_review_phase5.md),
 > [ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md) (D76–D84), [model screening](reports/screening.md)
@@ -133,6 +143,8 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── phase7.yaml                Phase 7 experiment grids, D53 rule, age fallback, frozen policy (ADR 0012)
 │   ├── serving.yaml               Phase 8 service settings: bundle, decision log, key variable, limits, workers (ADR 0013)
 │   ├── serving_limits.json        request size limits per table, from the training fold (generated, D148)
+│   ├── monitoring.yaml, monitoring_v2.yaml   Phase 9 frozen alert thresholds: v1 (the record) and v2 (the runbook's)
+│   ├── monitoring_reference.json, monitor_halves.json   Phase 9 reference profile (half A) and the validation halves
 │   ├── gbm_params.json            LightGBM settings chosen by `make tune` (generated)
 │   ├── xgboost_params.json        XGBoost settings chosen by `make tune-boost` (generated)
 │   ├── catboost_params.json       CatBoost settings chosen by `make tune-boost` (generated)
@@ -147,16 +159,18 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ├── data/README.md                 data card; the data itself is not committed
 ├── docs/
 │   ├── 01_problem_brief.md, 02_ml_formulation.md
-│   ├── 04–32_*.md                 phase reports, manager reviews, progress notes, the Phase 7 and Phase 8 records, in order
+│   ├── 04–45_*.md                 phase reports, manager reviews, progress notes, the Phase 7, 8 and 9 records, in order
 │   ├── deployment.md              Phase 8: how the service is built, run, deployed to AWS and taken down
+│   ├── runbook.md                 Phase 9: every alert, its first checks, who decides, the allowed actions
+│   ├── incident_001.md            Phase 9: postmortem of the simulated lost bureau feed (S3)
 │   ├── model_card.md              the chosen model: data, performance, fairness, limitations
-│   ├── decision_log.md            D01–D171
-│   └── decisions/                 architecture decision records 0001–0013
+│   ├── decision_log.md            D01–D272
+│   └── decisions/                 architecture decision records 0001–0014
 ├── Dockerfile, docker/           Phase 8: the service image and its settings (requirements-serve.txt: its packages)
 ├── deploy/aws/                    Phase 8: the one-session AWS demo (up, tunnel, down) and the operator's IAM policy
 ├── app/                           Phase 8: the loan-officer page (Streamlit; requirements-officer.txt, not in the image)
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
-├── reports/                       EDA summary, leakage table, features, baselines, experiments, screening, evaluation, decision policy, serving parity, figures
+├── reports/                       EDA summary, leakage table, features, baselines, experiments, screening, evaluation, decision policy, serving parity, monitoring, figures
 ├── scripts/                       report-reproduction check, lock writer and lock environment, platform check; preliminary and Phase 2 checks
 ├── src/credit_risk/               the package
 │   ├── data/                      interim conversion, data checks, cleaning rules, split, leakage table
@@ -164,9 +178,9 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── evaluate/                  profit with paired bootstrap intervals; Phase 6: calibration, reason codes, fairness audit, evaluation
 │   ├── models/                    baselines (rule, WoE scorecard); Phase 5: gbm, sk, tune, experiments; zoo, screen; Phase 6: boost, tune_boost, fit_boost, oof
 │   ├── policy/                    Phase 7: three-way rules, review economics, conformal zone, metrics, E1–E7, test-fold guard
-│   └── serve/                     Phase 8: raw records -> features, release bundle, scorer, parity gate, API, decision log, batch, registry
-├── tests/                         260 unit tests (run without the data)
-└── monitoring/                    (Phase 9)
+│   ├── serve/                     Phase 8: raw records -> features, release bundle, scorer, parity gate, API, decision log, batch, registry
+│   └── monitor/                   Phase 9: log reader, reference, M1-M9, nulls and thresholds, replay harness, scenarios, reports, incident, container check
+└── tests/                         about 365 unit tests (run without the data)
 ```
 
 ## Getting started
@@ -206,6 +220,13 @@ make score-batch   # Phase 8: score a folder offline on the API's code path (def
 make register      # Phase 8: register the release bundle in MLflow; ARGS=--check compares it byte for byte (reports/registry.md)
 make image         # Phase 8: the service image from the registry's production version (needs Docker); make image-amd64 for linux/amd64
 make serve-load    # Phase 8: latency under concurrent load against a running service (ARGS="--url ... --label ... --server ...")
+make monitor-halves     # Phase 9: validation halves A (reference, thresholds) and B (scenarios), split by person
+make monitor-reference  # Phase 9: half A through the API, then the reference profile (reports/monitoring_reference.md)
+make monitor-thresholds # Phase 9: null series on half A and the frozen v1 thresholds (make monitor-thresholds-v2: v2)
+make monitor-replay SCENARIO=S0 ARGS="--out data/models/phase9/_checks/S0"   # Phase 9: a simulated scenario through the service (--url for a running one)
+make monitor ARGS="--log data/models/phase9/S0/decisions.sqlite --name _checks/S0_v2 --outcomes scenario --config v2"   # Phase 9: M1-M9 and alerts on a stored log (outputs to a scratch name, never S0..S4)
+make monitor-report SCENARIO=S0 ARGS="--version v2"   # Phase 9: a scenario's report; the runbook says what each alert means
+make monitor-container-check   # Phase 9: the container runs against the in-process ones (after scripts/phase9_container_run.sh)
 make check-reports ARGS="baselines experiments evaluation decision_policy serving_parity"   # regenerate and compare with the committed reports
 make test lint     # unit tests and static checks (no data needed)
 make lock          # rewrite requirements-lock.txt from the installed environment
@@ -225,8 +246,8 @@ make lock          # rewrite requirements-lock.txt from the installed environmen
 | 5 Models | ✅ complete | [Experiments](reports/experiments.md): LightGBM stage C +12.9% [+11.0%, +14.8%]; logistic regression and MLP on all features +10.8%; table ablation, reduced-proxy and monotone variants ([ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md), [Phase 5 report](docs/09_phase5_report.md), [review](docs/10_manager_review_phase5.md)) |
 | 6 Evaluation | ✅ complete | [Evaluation](reports/evaluation.md): eight stage C candidates level on profit; **CatBoost C** chosen by the fairness rule and frozen, +12.5% [+10.7%, +14.4%]; calibration, SHAP reason codes, fairness audit, slices, error analysis ([ADR 0009](docs/decisions/0009-phase6-plan.md)–[0011](docs/decisions/0011-phase6-results-and-close-out.md), [Phase 6 report](docs/14_phase6_report.md), [model card](docs/model_card.md)) |
 | 7 Decision policy | ✅ complete | [Test result](reports/test_result.md): **+14.8% [+13.2%, +16.5%]** on the test fold, read once; every gate passes, age by the 0.75 fallback. [Decision policy](reports/decision_policy.md) (E1–E4, E6, E7, E3b, validation), [Phase 7 report](docs/22_phase7_report.md), [ADR 0012](docs/decisions/0012-phase7-plan.md) |
-| 8 Deployment | 🚧 step 5 of 8 | [Serving parity](reports/serving_parity.md): scoring core, release bundle, parity gate passed on 261,384 applicants; FastAPI service with decision log and review endpoint ([API check](reports/api_check_local.md), [latency](reports/serving_latency.md)); batch scoring ([application_test](reports/batch_application_test.md)); MLflow registry ([version 1](reports/registry.md)); Docker image; next one AWS deployment ([ADR 0013](docs/decisions/0013-phase8-plan.md), [progress](docs/24_phase8_progress.md)) |
-| 9 Monitoring | | PSI drift, approval-rate and fairness alerts, runbook |
+| 8 Deployment | ✅ complete | [Serving parity](reports/serving_parity.md) on 261,384 applicants; FastAPI service with decision log and review endpoint; batch scoring; MLflow registry; Docker image; one AWS session ([Phase 8 report](docs/31_phase8_report.md), [ADR 0013](docs/decisions/0013-phase8-plan.md)) |
+| 9 Monitoring | ✅ complete, closing review pending | M1–M9 from the decision log; thresholds fitted on half A; five simulated scenarios, the record 2 of 11 with causes; runbook; incident 001; container run identical to in-process ([Phase 9 report](docs/45_phase9_report.md), [ADR 0014](docs/decisions/0014-phase9-plan.md)) |
 | 10 Iteration | | Challenger model, reject-inference discussion, model-risk pack |
 
 ## Limitations
@@ -235,6 +256,7 @@ make lock          # rewrite requirements-lock.txt from the installed environmen
 - Only granted loans have outcomes; applicants the lender rejected in the past are missing (reject inference).
 - The economic values are placeholders with ranges, tested by sensitivity experiments ([ADR 0002](docs/decisions/0002-economic-assumptions.md)); the flat margin ignores loan length, tested in E6 ([ADR 0003](docs/decisions/0003-unit-of-profit.md)).
 - There are no calendar dates, so the split is random and ageing over time cannot be measured directly.
+- Monitoring was tested on simulated weeks with an assumed outcome schedule, and live use has no outcome feed, so model performance (observed against expected defaults) is not monitored in production yet ([Phase 9 report](docs/45_phase9_report.md)).
 
 ## Data and licence
 

@@ -576,7 +576,7 @@ def main(argv: list[str] | None = None) -> None:
         for r in res:
             _err(f"  reviews {r['variant']}: {r['posted']} posted of {r['reviews_planned']}; declined {r['declined']} "
                  f"({r['declined_defaulters']} of {r['defaulters']} defaulters); original unchanged: "
-                 f"{r['original_unchanged']}")
+                 f"{'n/a (the reviews go into this log)' if r['original_unchanged'] is None else r['original_unchanged']}")
 
 
 if __name__ == "__main__":
