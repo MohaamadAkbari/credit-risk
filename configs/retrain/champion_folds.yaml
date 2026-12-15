@@ -1,0 +1,8 @@
+# ADR 0015 D292's diagnostic (step 5a; D327, proposed): the champion refit exactly as configs/retrain/champion.yaml, keeping
+# its five CV fold models (Phase 6 dropped them). The record must reproduce the stored champion bit for bit (as R4.1),
+# so the fold models are the ones behind the stored out-of-fold predictions. Mac only (D89, D104).
+name: champion_folds
+candidate: cat_C
+seed: 42
+keep_fold_models: true
+compare_to_champion: true

@@ -214,6 +214,53 @@ The old unkeyed files in `data/models/phase10/retrain/*/` (`d53_shap_oof.parquet
 longer read. You can delete them, along with `data/models/phase10/retrain_vm_check/` and
 `_to_delete/retrain_cap12_breakeven_floor`.
 
+## Step 5a: fixed before the challenger is read (D285, D292, D297; D327–D331)
+
+| Command | What it does |
+| --- | --- |
+| `make challenger-policy` | `retrain --stop-after policy` on `configs/retrain/challenger.yaml` (XGBoost C, the stored fit): D128's rule on its out-of-fold PDs, validation not read. Writes `configs/challenger.yaml` once; afterwards it must reproduce it (exit 1 if not) |
+| `make challenger-folds` | the champion refit keeping its five CV fold models (`configs/retrain/champion_folds.yaml`, D327 proposed); about 16 minutes on the Mac, resumable |
+| `make challenger-5a-report` | `reports/challenger_5a.md/.json`: the committed policy, R5.2's thin-file SD and recomputed probability, the D202 diagnostic; in `make check-reports` |
+
+**On the VM:**
+
+- **The challenger's policy:** cutoff 0.18997 (champion 0.18017), band threshold 11,440 (champion 10,936),
+  fingerprint `1f5cf5e7`. Out of fold: 10.00% declined, 5.00% reviewed, lift +14.3%, age ratio 0.806, and 2,697
+  bureau-led review flags of 215,251. The Mac commits it (D328): XGBoost's predictions differ between Linux and the
+  Mac by up to 6e-8, and the flags depend on SHAP values computed on the machine.
+- **R5.2's thin-file SD (D329):** 0.0050, measured on Phase 7's own 1,000 resamples (its lift, age and gender
+  intervals reproduce exactly). R5.2's null pass probability goes from 0.9995 to 0.9999.
+- **The D202 diagnostic (D330):** the final model's O/E in (0.14, 0.18] is 1.161 [1.068, 1.254] on 2,369 files. The
+  1.157 carried since D202 was 18.4% / 15.9%, a ratio of rounded percentages. The other three bands include 1.
+- **Finding (D327): the fold models were never kept.** Phase 6 dropped them once the out-of-fold predictions existed,
+  so D292's fold-model half cannot run on stored files. `make challenger-folds` refits the champion, keeping them. They
+  count only if the refit reproduces the stored champion bit for bit, as R4.1 did. Until then the report says "open".
+- Tests: `tests/test_challenger.py` (6) and a `fit_all` test that the kept fold models reproduce the out-of-fold
+  predictions (`tests/test_boost.py`). Whole suite with `-rs`: 362 passed, 7 skipped (6 LightGBM tests and 1 Streamlit
+  test, libraries not on the VM), 1 failed (the lock-file test, which needs every library). `test_boost.py` now runs on
+  the VM (D331).
+
+## For the owner: step 5a on the Mac
+
+```bash
+cd ~/Documents/Claude/Projects/ML_projects/credit-risk
+source .venv-lock/bin/activate
+make lint
+make test                     # expect 406 passed, 1 skipped
+make challenger-policy        # writes configs/challenger.yaml; note the fingerprint (the VM's was 1f5cf5e7)
+make challenger-policy        # again: must print "reproduces"
+make challenger-folds         # about 16 minutes; if it stops, run it again
+make challenger-5a-report
+make check-reports ARGS="challenger_5a retraining"
+git add Makefile configs/ docs/ reports/challenger_5a.* scripts/ src/ tests/
+git status --short
+git commit -m "Phase 10 step 5a: challenger policy committed; thin-file SD; D202 diagnostic (D327-D331)"
+git push
+```
+
+Send me `reports/challenger_5a.md`. **Do not run step 5b**: the manager reviews D327–D331 first, and 5b reads the
+challenger on validation once.
+
 ## Step 0 (D279)
 
 Recorded:

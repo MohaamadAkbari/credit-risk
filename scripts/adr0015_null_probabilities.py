@@ -6,8 +6,9 @@ Reads no fold and no model. Every input is a number committed before Phase 10, c
 `data/models/phase7/valid_results.json` (validation gates and D118's paired intervals), `reports/incident_001.md`
 (S3's hook), `docs/runbook.md` (the usual BUR_NO_RECORD share). Normal approximations throughout; each row states what it assumes.
 
-R5.1 has no probability: it is a reported reading, not a test (D292). R5.2's thin-file SD is assumed (0.006) until step
-5a measures it from the champion's validation bootstrap and recomputes the row (D297).
+R5.1 has no probability: it is a reported reading, not a test (D292). R5.2's thin-file SD was assumed (0.006) until step
+5a measured it from the champion's validation bootstrap (D297): `rows(thin_sd=...)` takes the measured value, and run
+as a script it reads it from reports/challenger_5a.json when that exists (`make challenger-5a-report`).
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ def se_from_ci(low: float, high: float) -> float:
     return (high - low) / (2 * 1.96)
 
 
-def rows() -> dict[str, float]:
+def rows(thin_sd: float = 0.006) -> dict[str, float]:
     out: dict[str, float] = {}
 
     # R5.2: the system gates (D119 table) for the challenger on validation. Champion's validation values and CIs;
@@ -36,7 +37,7 @@ def rows() -> dict[str, float]:
         "lift >= 10% (D12)": phi((0.1396 - 0.10) / se_from_ci(0.1228, 0.1567)),
         "declined <= 10.5% (D14, D124)": phi((0.105 - 0.0993) / se_from_ci(0.09659, 0.10204)),
         "default among auto-approved <= 6.5% (D13)": phi((0.065 - 0.0506) / se_from_ci(0.04845, 0.05278)),
-        "thin-file ratio >= 0.92 (D72; sd 0.006 assumed until 5a, D297)": phi((0.940 - 0.92) / 0.006),
+        "thin-file ratio >= 0.92 (D72)": phi((0.940 - 0.92) / thin_sd),
         "gender ratio >= 0.8 (D73)": phi((0.967 - 0.8) / se_from_ci(0.961, 0.973)),
         "age ratio >= 0.75 (D98)": phi((age - 0.75) / age_se),
     }
@@ -63,5 +64,10 @@ def rows() -> dict[str, float]:
 
 
 if __name__ == "__main__":
-    for name, value in rows().items():
+    import json
+    from pathlib import Path
+    measured = Path("reports/challenger_5a.json")
+    sd = json.loads(measured.read_text())["thin"]["thin_sd"] if measured.exists() else 0.006
+    print(f"R5.2 thin-file SD: {sd:.4f} ({'measured in 5a, D297' if measured.exists() else 'assumed'})")
+    for name, value in rows(thin_sd=sd).items():
         print(f"{name:68s} {value:.4f}")

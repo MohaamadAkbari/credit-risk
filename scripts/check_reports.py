@@ -29,6 +29,8 @@
                        applicants with their full records, about a minute)
     retraining -> reports/retraining.md and .json (python -m credit_risk.models.retrain_report; Phase 10 step 4,
                        R4.1-R4.3 from the stored results of `make retrain` and `make retrain-registry-test`, D284)
+    challenger_5a -> reports/challenger_5a.md and .json (python -m credit_risk.models.challenger report; Phase 10 step 5a:
+                       the committed challenger policy, R5.2's thin-file SD on Phase 7's resamples, D292's diagnostic)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -62,7 +64,8 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "monitoring_container": ["credit_risk.monitor.container", "report"],  # D257, D270
            "outcome_feed": ["credit_risk.monitor.feed", "report"],  # Phase 10, R2.1 (ADR 0015, D282)
            "feed_loss": ["credit_risk.monitor.feedcheck", "report"],  # Phase 10, R3.2-R3.4 (ADR 0015, D283)
-           "retraining": ["credit_risk.models.retrain_report"]}  # Phase 10, R4.1-R4.3 (ADR 0015, D284)
+           "retraining": ["credit_risk.models.retrain_report"],  # Phase 10, R4.1-R4.3 (ADR 0015, D284)
+           "challenger_5a": ["credit_risk.models.challenger", "report"]}  # Phase 10 step 5a (ADR 0015, D285, D292, D297)
 RTOL = 1e-9
 
 

@@ -303,3 +303,12 @@ D284 as written, with three choices recorded as D314–D316: `make retrain` call
 R4.2 takes its cutoff without D128's break-even floor (`retrain.rate_cutoff`), so that it fails the cap gate by a
 clear margin; R4.3 copies the database and the artefact folder and rewrites the copy's URIs, so MLflow never opens a
 real file. On the stored fit the wrapping reproduces Phase 7 exactly (D317); R4.1 and R4.3 run on the Mac.
+
+## Note — step 5a as built, 15 December 2026
+
+D285's step 5a, with four findings for the manager (D327–D330). The challenger's policy is set by `make retrain` with
+`--stop-after policy` (validation not read) and committed from the Mac to `configs/challenger.yaml` (D328). R5.2's
+thin-file SD is 0.0050 on Phase 7's own resamples, so R5.2's null pass probability is 0.9999 (D329). The champion's
+D202 band reads 1.161, not 1.157, which was a ratio of rounded percentages (D330). **D292 and D293 assumed stored fold
+models; there are none** (D327): the champion's are recovered by a refit that must reproduce the stored champion bit for
+bit, and the challenger needs none.

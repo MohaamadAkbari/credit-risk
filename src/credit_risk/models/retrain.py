@@ -66,12 +66,13 @@ def load_config(path: Path) -> dict:
     c.setdefault("fit_from", None)
     c.setdefault("decline_rate", D14_CAP)
     c.setdefault("compare_to_champion", False)
+    c.setdefault("keep_fold_models", False)
     if c["labels"] not in ("as_is", "shuffled"):
         raise SystemExit(f"labels must be as_is or shuffled, not {c['labels']!r}")
     if c["fit_from"] not in (None, "phase6"):
         raise SystemExit(f"fit_from must be empty or phase6, not {c['fit_from']!r}")
-    if c["fit_from"] and (c["labels"] != "as_is" or c["boosting"]):
-        raise SystemExit("fit_from takes the stored fit: labels and boosting overrides cannot apply")
+    if c["fit_from"] and (c["labels"] != "as_is" or c["boosting"] or c["keep_fold_models"]):
+        raise SystemExit("fit_from takes the stored fit: labels, boosting overrides and kept fold models cannot apply")
     return c
 
 
@@ -131,7 +132,8 @@ def fit(cfg: dict, out: Path, budget: float | None) -> dict | None:
     from credit_risk.models import boost
     boost.SNAPSHOTS = out / "snapshots"        # this run's own CatBoost snapshots (D100): never another run's, whose
     #                                            names hash the settings but not the labels
-    done = fit_all(c6, p5, data, [cid], Economics.load(), models=out, time_budget=budget)
+    done = fit_all(c6, p5, data, [cid], Economics.load(), models=out, time_budget=budget,
+                   keep_fold_models=cfg["keep_fold_models"])
     return done.get(cid)
 
 
@@ -329,7 +331,9 @@ def store(out: Path, stage: str, key: str, obj) -> None:
     write_json(keys, {**k, stage: key})
 
 
-def run(cfg: dict, out: Path, budget: float | None = None) -> dict | None:
+def run(cfg: dict, out: Path, budget: float | None = None, stop_after: str | None = None) -> dict | None:
+    """Fit, policy, gates, export. `stop_after="policy"` stops once the policy is set out of fold, before validation
+    is read (ADR 0015 D285: step 5a commits the challenger's policy before 5b reads it)."""
     start = time.time()
 
     def budget_ok(need: float = 30.0) -> bool:
@@ -354,6 +358,10 @@ def run(cfg: dict, out: Path, budget: float | None = None) -> dict | None:
             return None
         pol = derive_policy(*got, e, cfg, cfg7)
         store(out, "policy", pkey, pol)
+    if stop_after == "policy":
+        return {"name": cfg["name"], "candidate": cfg["candidate"], "seed": cfg["seed"], "policy": pol,
+                "record": str(rec_path), "record_sha256": rec_sha,
+                "machine": f"{platform.system()} {platform.machine()}"}
     gkey = stage_key(rec_sha, cfg, pol["fingerprint"])
     block = cached(out, "gates", gkey)
     if block is None:
@@ -396,9 +404,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--config", required=True, type=Path)
     ap.add_argument("--time-budget", type=float, default=None, help="seconds; stop before a step would overrun")
     ap.add_argument("--out", type=Path, default=OUT, help="results go to OUT/<config name>/")
+    ap.add_argument("--stop-after", choices=["policy"], default=None,
+                    help="stop once the policy is set out of fold (validation not read)")
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
-    res = run(cfg, a.out / cfg["name"], a.time_budget)
+    res = run(cfg, a.out / cfg["name"], a.time_budget, a.stop_after)
+    if res is not None and a.stop_after:
+        print(json.dumps(res, indent=1, default=_dump), file=sys.stderr)
+        return
     if res is not None:
         keep = ("passed", "failed_gates", "summary", "champion")
         print(json.dumps({k: res[k] for k in keep if k in res}, indent=1, default=_dump), file=sys.stderr)

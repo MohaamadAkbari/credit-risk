@@ -1,0 +1,8 @@
+# ADR 0015 D285 (amended by D292, D293): the challenger. XGBoost C, seed 42, as stored in data/models/phase6/xgb_C.pkl
+# (not refit), its policy by D128's rule on its stored out-of-fold predictions. Step 5a runs it with
+# --stop-after policy (validation not read) and commits the policy to configs/challenger.yaml; step 5b reads it on
+# validation once.
+name: challenger
+candidate: xgb_C
+seed: 42
+fit_from: phase6

@@ -1,0 +1,29 @@
+# ADR 0015 step 5a (D285, D292, D293): the challenger's policy, committed before step 5b reads the
+# challenger on validation. Written by `make challenger-policy` (credit_risk.models.challenger commit);
+# do not edit. D128's rule on XGBoost C's stored out-of-fold predictions; validation was not read.
+challenger_policy:
+  model: xgb_C
+  seed: 42
+  cutoff: 0.18996880948567801
+  review_capacity: 0.05
+  band_gain_threshold: 11439.773529109936
+  catch_model: risk_scaled
+  false_decline: 0.0
+  d53_rule: review
+  decline_cap: 0.1
+  economics:
+    margin: 0.12
+    lgd: 0.6
+    review_cost: 0.003
+    catch_rate: 0.3
+  fingerprint: 1f5cf5e7fbdd775429bbe61e34d7e1e05f37a017220fc70d551cdba43e801227
+record: data/models/phase6/xgb_C.pkl
+record_sha256: dd10c1d38e118b37c6ffb2d9ab96d9f72d3bb95fac5b836a7c95316eea82acbf
+made_on: Darwin arm64
+out_of_fold:
+  rows: 215251
+  flagged: 2697
+  declined: 0.09999700889976648
+  reviewed: 0.049997444843461816
+  lift: 0.14299195729429526
+  age_ratio: 0.8064919477216453

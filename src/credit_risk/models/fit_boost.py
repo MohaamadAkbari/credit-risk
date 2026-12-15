@@ -37,9 +37,10 @@ def tuned_settings(lib_name: str) -> dict:
 
 def fit_all(cfg: dict, p5: dict, data: TrainingData, ids: list[str], econ: Economics, models: Path = MODELS6,
             time_budget: float | None = None, tuned: dict | None = None, log=print,
-            max_steps: int | None = None) -> dict:
+            max_steps: int | None = None, keep_fold_models: bool = False) -> dict:
     """Advance every candidate in `ids` as far as the time budget (or `max_steps` steps) allows. Returns the finished
-    candidates."""
+    candidates. `keep_fold_models` keeps the five CV fold models in `cv_state.models` (ADR 0015 D292's diagnostic);
+    by default they are dropped once the out-of-fold predictions exist, as Phase 6 did."""
     bc, seeds = cfg["boosting"], p5["seeds"]
     folds = gbm.fold_indices(data.cv_fold)
     tr, va = data.train, data.valid
@@ -83,7 +84,8 @@ def fit_all(cfg: dict, p5: dict, data: TrainingData, ids: list[str], econ: Econo
             res.update(rounds=cv.rounds, cv_logloss=cv.logloss, cv_fold_logloss=cv.fold_logloss,
                        cv_auc=float(roc_auc_score(tr.y, cv.oof)), cv_lift=float(oof_lift(cv.oof, tr.y, tr.amount, econ)),
                        cv_seconds=cv.seconds, oof=cv.oof)
-            st.models = [None] * len(st.models)                # fold models are no longer needed
+            if not keep_fold_models:
+                st.models = [None] * len(st.models)            # fold models are no longer needed
             save_pickle(path, res)
             log(f"{cid:>14}: {cv.rounds} rounds, CV log-loss {cv.logloss:.5f}, CV AUC {res['cv_auc']:.4f}, "
                 f"{cv.seconds:.0f}s", flush=True)

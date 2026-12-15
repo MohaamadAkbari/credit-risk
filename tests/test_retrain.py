@@ -22,8 +22,11 @@ STORED = [Path("data/models/phase6/cat_C.pkl"), Path("data/processed/features_C.
 
 def test_configs_load_and_bad_ones_are_refused(tmp_path):
     names = {p.stem: rn.load_config(p) for p in sorted((CONFIGS / "retrain").glob("*.yaml"))}
-    assert set(names) == {"champion", "shuffled", "cap12"}
-    assert all(c["name"] == n and c["candidate"] == "cat_C" and c["seed"] == 42 for n, c in names.items())
+    assert set(names) == {"champion", "shuffled", "cap12", "challenger", "champion_folds"}
+    assert all(c["name"] == n and c["seed"] == 42 for n, c in names.items())
+    assert {n for n, c in names.items() if c["candidate"] != "cat_C"} == {"challenger"}
+    assert names["challenger"]["candidate"] == "xgb_C" and names["challenger"]["fit_from"] == "phase6"   # D293
+    assert names["champion_folds"]["keep_fold_models"] and names["champion_folds"]["boosting"] == {}
     assert names["champion"]["compare_to_champion"] and not names["champion"]["fit_from"]
     assert names["champion"]["boosting"] == {} and names["champion"]["labels"] == "as_is"   # exactly Phase 6's fit
     assert names["shuffled"]["labels"] == "shuffled" and names["cap12"]["decline_rate"] == 0.12
@@ -61,9 +64,9 @@ def test_snapshots_are_the_runs_own(monkeypatch, tmp_path):
     from credit_risk.models import boost
     seen = {}
 
-    def fake_fit_all(c6, p5, data, ids, econ, models, time_budget):
+    def fake_fit_all(c6, p5, data, ids, econ, models, time_budget, keep_fold_models=False):
         seen["snap"], seen["seeds"], seen["models"] = boost.SNAPSHOTS, p5["seeds"], models
-        seen["boosting"] = c6["boosting"]
+        seen["boosting"], seen["keep"] = c6["boosting"], keep_fold_models
         return {}
     import credit_risk.models.fit_boost as fb
     import credit_risk.models.training as tr
@@ -72,7 +75,7 @@ def test_snapshots_are_the_runs_own(monkeypatch, tmp_path):
     monkeypatch.setattr(boost, "SNAPSHOTS", boost.SNAPSHOTS)
     cfg = rn.load_config(CONFIGS / "retrain" / "champion.yaml")
     assert rn.fit(cfg, tmp_path / "champion", None) is None
-    assert seen["snap"] == tmp_path / "champion" / "snapshots" and seen["seeds"] == [42]
+    assert seen["snap"] == tmp_path / "champion" / "snapshots" and seen["seeds"] == [42] and seen["keep"] is False
     p6 = yaml.safe_load((CONFIGS / "phase6.yaml").read_text())["boosting"]
     assert seen["boosting"] == p6 and seen["models"] == tmp_path / "champion"   # Phase 6's settings, unchanged
 
