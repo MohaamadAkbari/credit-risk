@@ -287,3 +287,11 @@ Steps 2–4 proceed as written. The engineer folds D292–D297 into D285–D290 
 
 *Folded in on 15 December by the engineer: D283 (O5), D285, D286, D287, D288, D289 (R5.1, R5.2, the reported list),
 D290, the steps table and the alternatives; the owner's O5 and O6 recorded as D298.*
+
+## Amendment — manager's review of steps 2 and 3, 15 December 2026
+
+Steps 2 and 3 accepted on the owner's Mac checks and R3.1's image run (D305; `docs/50`). R2.1 restated (D301, accepted
+as D306); the per-request 503 (D302, D307); R3.2's number 9,295 (D303, D308); Phase 9's row 8 pinned to `4637b8b`
+(D304, D309). Two fixes open step 4 (D310): a failed `rejected` write never changes the answer; the runbook and
+limitations say that an incomplete outcome feed biases M7 low. Step 4 wraps the champion's own fitting and Phase 7's
+gate code, and touches only a copy of the registry.
