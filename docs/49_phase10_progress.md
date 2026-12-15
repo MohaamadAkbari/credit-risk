@@ -261,6 +261,53 @@ git push
 Send me `reports/challenger_5a.md`. **Do not run step 5b**: the manager reviews D327–D331 first, and 5b reads the
 challenger on validation once.
 
+## Step 5b: the challenger on validation (D335–D339)
+
+| Command | What it does |
+| --- | --- |
+| `make challenger-5b` | **The one read.** Refuses unless the tree is clean, `configs/challenger.yaml` is in HEAD's history and the policy reproduces `1f5cf5e7`. Measures both systems with Phase 7's `confirm.measure`; stores the first reading with its commit; later runs must reproduce it exactly |
+| `make check-reports ARGS=challenger_5b` | regenerates `reports/challenger_5b.md`; refuses before the read, then requires the stored reading back exactly |
+
+Reported: R5.1 (the challenger's O/E by band, (0.14, 0.18] beside 1.161), R5.2 (every gate), R5.3 (paired profit and
+age ratio, challenger minus champion, with Phase 7's resamples), D290's conditions 1–2, the two systems side by side
+and how many applicants they route differently.
+
+**From the 5a review:** the 5a report now carries the paired difference (D334: final minus fold mean, +0.059
+[−0.013, +0.136] in (0.14, 0.18], −0.007 in (0.14, 0.22], −0.002 in (0.10, 0.30]) and reads "not the refit". The
+champion's out-of-fold column is filled in (D336): 10.00% declined, 5.00% reviewed, lift +14.11%, age ratio 0.7942,
+3,031 flags, equal to Phase 7's stored shares. The ADR's R5.1 row names 1.161 (D333).
+
+**On the VM** (the challenger's validation predictions not read): the champion as its own challenger gives every
+difference 0, Phase 7's gates, no routing difference and R5.1's band at 1.161; the guard refuses a dirty tree, a
+missing commitment and a policy that does not reproduce; a second read reproduces or exits 1 without replacing the
+first. Whole suite with `-rs`: 368 passed, 7 skipped (6 LightGBM tests and 1 Streamlit test), 1 failed (the lock-file
+test).
+
+## For the owner: step 5b on the Mac
+
+The guard refuses a dirty tree, so the code goes in first (D339):
+
+```bash
+cd ~/Documents/Claude/Projects/ML_projects/credit-risk
+source .venv-lock/bin/activate
+make lint
+make test                     # expect 412 passed, 1 skipped
+make challenger-5a-report     # the 5a report gains the paired difference and the champion's column
+make check-reports ARGS="challenger_5a retraining"
+git add Makefile docs/ reports/challenger_5a.* scripts/ src/ tests/
+git status --short            # must be empty after the commit below
+git commit -m "Phase 10 step 5b code; 5a review (D332-D337): paired D202 difference, champion OOF column; read guard (D338-D339)"
+git push
+
+make challenger-5b            # THE ONE READ of the challenger on validation
+make check-reports ARGS="challenger_5b"
+git add reports/challenger_5b.*
+git commit -m "Phase 10 step 5b: the challenger on validation (R5.1-R5.3)"
+git push
+```
+
+Send me `reports/challenger_5b.md`. If `make challenger-5b` refuses, send its message and change nothing.
+
 ## Step 0 (D279)
 
 Recorded:

@@ -219,6 +219,7 @@ def d202(folds_record: Path | None = None) -> dict:
         if preds is not None:
             mean = preds.mean(axis=0)
             out["fold_mean"] = [oe(mean, v.y, lo, hi) for lo, hi in BANDS]
+            out["paired_final_minus_fold"] = paired_oe_difference(v.p, mean, v.y)
             out["fold_each_014_018"] = [oe(p, v.y, 0.14, 0.18) for p in preds]
     else:
         out["folds_check"] = {"status": "not run (configs/retrain/champion_folds.yaml, D327 proposed)"}
@@ -226,8 +227,44 @@ def d202(folds_record: Path | None = None) -> dict:
     return out
 
 
+PAIRED_BANDS = [(0.14, 0.18), (0.14, 0.22), (0.10, 0.30)]
+
+
+def paired_oe_difference(final, fold, y, reps: int = 1000, seed: int = 42) -> list[dict]:
+    """D334: O/E of the final model minus O/E of the fold models' mean, each with its own band membership, over paired
+    resamples of the validation applicants (one generator, the band sets in turn, as the manager's check)."""
+    final, fold, y = np.asarray(final, float), np.asarray(fold, float), np.asarray(y, float)
+    rng = np.random.default_rng(seed)
+    n = len(y)
+
+    def ratio(p, idx, lo, hi):
+        pp, yy = p[idx], y[idx]
+        m = (pp > lo) & (pp <= hi)
+        return yy[m].sum() / pp[m].sum()
+    out, every = [], np.arange(n)
+    for lo, hi in PAIRED_BANDS:
+        diffs = []
+        for _ in range(reps):
+            idx = rng.integers(0, n, n)
+            diffs.append(ratio(final, idx, lo, hi) - ratio(fold, idx, lo, hi))
+        out.append({"band": [lo, hi], "final": ratio(final, every, lo, hi), "fold_mean": ratio(fold, every, lo, hi),
+                    "difference": ratio(final, every, lo, hi) - ratio(fold, every, lo, hi),
+                    "ci": [float(np.quantile(diffs, 0.025)), float(np.quantile(diffs, 0.975))]})
+    return out
+
+
 def reading(out: dict) -> str:
-    """D292's two readings, applied to (0.14, 0.18], the band D202 found."""
+    """D292's two readings, applied to (0.14, 0.18], the band D202 found; with D334's paired difference when it
+    exists (the manager's reading: the refit is not the cause when the difference's interval includes 0)."""
+    pf = {tuple(r["band"]): r for r in out.get("paired_final_minus_fold") or []}
+    if pf and out.get("folds_check", {}).get("oof_identical") and out["folds_check"].get("valid_identical"):
+        r = pf[(0.14, 0.18)]
+        if r["ci"][0] <= 0 <= r["ci"][1]:
+            return ("the final model and the fold mean do not differ in this band (paired difference "
+                    f"{r['difference']:+.3f} [{r['ci'][0]:+.3f}, {r['ci'][1]:+.3f}]): not the refit; the band's excess "
+                    "is offset in (0.18, 0.22], as an interval chosen after looking would be (D334)")
+        if r["ci"][0] > 0:
+            return "the final model reads higher than its fold models in this band: the final refit contributes"
     if "fold_mean" not in out:
         return "open: the fold models are needed to tell the final refit from selection"
     if not (out["folds_check"].get("oof_identical") and out["folds_check"].get("valid_identical")):
@@ -242,10 +279,22 @@ def reading(out: dict) -> str:
 
 
 # ---------------------------------------------------------------------------------------------------------- report
+def champion_out_of_fold() -> dict:
+    """D336: the frozen policy out of fold, by the same function as the challenger's column (Phase 7's SHAP cache, read
+    only), checked against Phase 7's stored shares."""
+    cfg7 = yaml.safe_load(rn.P7.read_text())
+    cfg = {**rn.load_config(CONFIG), "name": "champion", "candidate": "cat_C"}
+    s = out_of_fold_summary(cfg, cfg7["frozen_policy"], OUT / "champion")
+    stored = json.loads((P7 / "oof_results.json").read_text())["policies"]["three_way_decline_10_d53"]["summary"]
+    s["as_phase7"] = all(s[k] == stored[k] for k in ("declined", "reviewed", "lift"))
+    return s
+
+
 def build() -> dict:
     pol = yaml.safe_load(COMMITTED.read_text()) if COMMITTED.exists() else None
     t = thin_sd()
-    return {"policy": pol, "thin": t, "r52": null_rows(t["thin_sd"]), "r52_assumed": null_rows(0.006), "d202": d202()}
+    return {"policy": pol, "champion_out_of_fold": champion_out_of_fold(), "thin": t, "r52": null_rows(t["thin_sd"]),
+            "r52_assumed": null_rows(0.006), "d202": d202()}
 
 
 def _f(x, k=3):
@@ -261,15 +310,21 @@ def markdown(s: dict) -> str:
     if p is None:
         L += ["Not committed yet (`make challenger-policy` on the Mac).", ""]
     else:
-        c, o = p["challenger_policy"], p["out_of_fold"]
+        c, o, k = p["challenger_policy"], p["out_of_fold"], s["champion_out_of_fold"]
         L += [f"XGBoost C, seed 42, as stored (`{p['record']}`, sha256 `{p['record_sha256'][:12]}`); D128's rule on its "
               f"out-of-fold predictions; made on {p['made_on']}.", "",
               "| | Challenger | Champion (frozen) |", "|---|---|---|",
               f"| Fingerprint | `{c['fingerprint'][:8]}` | `a524b440` |",
               f"| Cutoff | {c['cutoff']:.5f} | 0.18017 |",
               f"| Band gain threshold | {c['band_gain_threshold']:,.0f} | 10,936 |",
-              f"| Out of fold: declined / reviewed | {o['declined']:.2%} / {o['reviewed']:.2%} | - |",
-              f"| Out of fold: D53 flags (PD >= 0.10) | {o['flagged']:,} of {o['rows']:,} | - |", ""]
+              f"| Out of fold: declined / reviewed | {o['declined']:.2%} / {o['reviewed']:.2%} | "
+              f"{k['declined']:.2%} / {k['reviewed']:.2%} |",
+              f"| Out of fold: lift / age ratio | {o['lift']:+.2%} / {o['age_ratio']:.4f} | "
+              f"{k['lift']:+.2%} / {k['age_ratio']:.4f} |",
+              f"| Out of fold: D53 flags (PD >= 0.10) | {o['flagged']:,} of {o['rows']:,} | "
+              f"{k['flagged']:,} of {k['rows']:,} |", "",
+              f"The champion's column is computed by the same function; its shares equal Phase 7's stored "
+              f"`oof_results.json` {_yn(k['as_phase7'])}.", ""]
     t = s["thin"]
     L += ["## R5.2's thin-file SD (D297)", "",
           f"The champion's thin-file approval ratio on validation, {t['thin_ratio']:.4f}, over Phase 7's bootstrap "
@@ -301,6 +356,13 @@ def markdown(s: dict) -> str:
         folds = (f"refit keeping the fold models; out-of-fold PDs bit-identical to the stored champion "
                  f"{_yn(fc['oof_identical'])}, validation PDs {_yn(fc['valid_identical'])}, rounds {fc['rounds']} "
                  f"(stored {fc['champion_rounds']})")
+    pf = d.get("paired_final_minus_fold")
+    if pf:
+        L += ["", "**Paired difference, final model minus fold mean (D334)**, over 1,000 paired resamples of the "
+              "validation applicants (seed 42); each model's own band membership:", "",
+              "| PD band | O/E final | O/E fold mean | Difference [95%] |", "|---|---|---|---|"]
+        L += [f"| ({r['band'][0]:.2f}, {r['band'][1]:.2f}] | {r['final']:.3f} | {r['fold_mean']:.3f} | "
+              f"{r['difference']:+.3f} [{r['ci'][0]:+.3f}, {r['ci'][1]:+.3f}] |" for r in pf]
     L += ["", f"Fold models: {folds}.",
           "", f"**Reading (0.14, 0.18]:** {d['reading']}.", "",
           f"Checks: the final model's (0.14, 0.18] has {d['final'][1]['files']:,} files, {d['final'][1]['observed']:.1%} "

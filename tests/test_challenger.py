@@ -43,6 +43,21 @@ def test_readings_follow_d292():
     assert "does not reproduce" in ch.reading(bad)
 
 
+def test_the_paired_difference_decides_when_present():
+    ok = {"oof_identical": True, "valid_identical": True}
+
+    def pf(lo, hi):
+        return [{"band": [0.14, 0.18], "difference": 0.059, "ci": [lo, hi]}]
+    base = {"final": [None, {"ci": [1.07, 1.25]}], "folds_check": ok, "fold_mean": [None, {"ci": [1.01, 1.2]}]}
+    assert "not the refit" in ch.reading({**base, "paired_final_minus_fold": pf(-0.013, 0.136)})
+    assert "contributes" in ch.reading({**base, "paired_final_minus_fold": pf(0.01, 0.136)})
+    y = np.array([1, 0, 0, 1] * 50, float)
+    p = np.full(200, 0.16)
+    r = ch.paired_oe_difference(p, p, y, reps=20)
+    assert [x["band"] for x in r] == [[0.14, 0.18], [0.14, 0.22], [0.10, 0.30]]
+    assert all(x["difference"] == 0 and x["ci"] == [0.0, 0.0] for x in r)
+
+
 def test_r52_rows_take_the_measured_sd():
     a, b = ch.null_rows(0.006), ch.null_rows(0.005)
     key = "R5.2 thin-file ratio >= 0.92 (D72)"

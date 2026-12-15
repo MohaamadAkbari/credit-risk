@@ -7,7 +7,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report retrain retrain-all retrain-registry-test retraining-report challenger-policy challenger-folds challenger-5a-report
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report retrain retrain-all retrain-registry-test retraining-report challenger-policy challenger-folds challenger-5a-report challenger-5b
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -217,6 +217,9 @@ challenger-folds:  ## Phase 10 step 5a: refit the champion keeping its five CV f
 
 challenger-5a-report:  ## Phase 10 step 5a: the committed policy, R5.2's thin-file SD, the D202 diagnostic -> reports/challenger_5a.md
 	$(PY) -m credit_risk.models.challenger report $(ARGS)
+
+challenger-5b:  ## Phase 10 step 5b: the challenger read on validation ONCE (clean committed tree only; later runs must reproduce) -> reports/challenger_5b.md (ADR 0015 D335; Mac)
+	$(PY) -m credit_risk.models.challenger_5b read
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

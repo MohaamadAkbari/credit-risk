@@ -229,6 +229,18 @@ class ShapCache:
 
 def gates(rec: dict, pol: dict, cfg: dict, cfg7: dict, e, out: Path, budget_ok, rec_sha: str) -> dict | None:
     """Phase 7's `measure` on validation with the candidate's predictions, policy and SHAP values."""
+    got = measure_validation(rec, pol, cfg, cfg7, e, out, budget_ok, rec_sha)
+    if got is None:
+        return None
+    block = got[1]
+    block["passed"] = all(v in (True, "pass", "fallback") for v in block["gates"].values())
+    block["failed_gates"] = sorted(k for k, v in block["gates"].items() if v not in (True, "pass", "fallback"))
+    return block
+
+
+def measure_validation(rec: dict, pol: dict, cfg: dict, cfg7: dict, e, out: Path, budget_ok, rec_sha: str):
+    """`confirm.measure` on validation for a candidate: (its fold, the result block, the decisions with their profit
+    and approval arrays), or None if the time budget ran out. Step 5b reads the challenger through this (D335)."""
     from credit_risk.features.build import load_stage
     from credit_risk.policy.confirm import apply_frozen, flags_from_shap, group_map, measure
     from credit_risk.policy.data import load_fold
@@ -251,10 +263,8 @@ def gates(rec: dict, pol: dict, cfg: dict, cfg7: dict, e, out: Path, budget_ok, 
     if not shap.fill(d.ids[(code == DECLINE) | (code == REVIEW)], budget_ok):
         return None
     d.flagged = None                                 # `measure` sets the flags again, from the same values
-    block, _ = measure(d, e, pol, {**cfg7, "d53": {**cfg7["d53"], "shap_min_pd": min_pd}}, X, gm, shap)
-    block["passed"] = all(v in (True, "pass", "fallback") for v in block["gates"].values())
-    block["failed_gates"] = sorted(k for k, v in block["gates"].items() if v not in (True, "pass", "fallback"))
-    return block
+    block, dec = measure(d, e, pol, {**cfg7, "d53": {**cfg7["d53"], "shap_min_pd": min_pd}}, X, gm, shap)
+    return d, block, dec
 
 
 # ------------------------------------------------------------------------------------------------------ champion

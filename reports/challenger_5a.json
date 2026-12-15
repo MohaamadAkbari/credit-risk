@@ -1,4 +1,13 @@
 {
+ "champion_out_of_fold": {
+  "age_ratio": 0.7941512017046481,
+  "as_phase7": true,
+  "declined": 0.09999922809057071,
+  "flagged": 3031,
+  "lift": 0.14112301654156445,
+  "reviewed": 0.049997444843461816,
+  "rows": 215251
+ },
  "d202": {
   "bands": [
    [
@@ -261,7 +270,48 @@
     "predicted": 0.15846962069064302
    }
   },
-  "reading": "both show the gap: the interval's selection on validation (D202) is the likelier cause"
+  "paired_final_minus_fold": [
+   {
+    "band": [
+     0.14,
+     0.18
+    ],
+    "ci": [
+     -0.012827924567478935,
+     0.13602360028012708
+    ],
+    "difference": 0.05929082448993772,
+    "final": 1.1611583075403715,
+    "fold_mean": 1.1018674830504338
+   },
+   {
+    "band": [
+     0.14,
+     0.22
+    ],
+    "ci": [
+     -0.04814329944843235,
+     0.03241949055796397
+    ],
+    "difference": -0.006961413733850508,
+    "final": 1.0625884564117616,
+    "fold_mean": 1.069549870145612
+   },
+   {
+    "band": [
+     0.1,
+     0.3
+    ],
+    "ci": [
+     -0.01781566630819115,
+     0.0138227294070508
+    ],
+    "difference": -0.0022015056015762813,
+    "final": 1.040595344665138,
+    "fold_mean": 1.0427968502667142
+   }
+  ],
+  "reading": "the final model and the fold mean do not differ in this band (paired difference +0.059 [-0.013, +0.136]): not the refit; the band's excess is offset in (0.18, 0.22], as an interval chosen after looking would be (D334)"
  },
  "policy": {
   "challenger_policy": {
