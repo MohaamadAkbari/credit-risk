@@ -132,3 +132,37 @@ stops long jobs.
 - D310's two fixes, as one commit with a test.
 - Then step 4 under the brief above.
 - Send the commit, `make lint && make test`, R4.1–R4.3 and the new decision-log rows.
+
+## Addendum — R3.1 on the Mac, 15 December 2026
+
+The owner ran steps 2–4 of the instructions on commit `79fa583`. Results:
+
+- `check-reports`: all eight reports reproduce, including `outcome_feed` (D306's condition) and `serving_parity`.
+- The image `credit-risk-service:p10-step3` is 984 MB, under D145's 1 GB.
+- S0 through the image (`data/models/phase10/container/S0`):
+  - answers identical: decisions, routes, reasons and reviews, with PD within 1e-12;
+  - both log forms identical;
+  - p99 108.8 ms, against Phase 9's 106–111 ms.
+- The image ran step 3's code: its log has the `rejected` table (0 rows, the harness's count too) and the
+  `bureau_status` column.
+
+**The run printed "monitors False". That was a defect in the run script, not a difference (D311).** The script names
+the monitor output by stripping `data/models/phase9/` from the output folder. Under
+`CONTAINER_ROOT=data/models/phase10/container` there was nothing to strip, so `make monitor` wrote to
+`data/models/phase9/data/models/phase10/container/S0/v2`, and the comparison found no files.
+
+I moved the outputs to `data/models/phase10/container/S0/v2` and ran the check's own `compare_monitors` against Phase
+9's S0:
+
+| Table | Rows | Only one side | Values differ | Largest difference | Pass |
+| --- | ---: | ---: | ---: | ---: | --- |
+| statistics | 13,103 | 0 | 5 | 1.7e-18 | yes |
+| alerts | 52 | 0 | 0 | 0 | yes |
+| performance | 4,564 | 0 | 138 | 2.3e-13 | yes |
+
+The script now builds the name with `os.path.relpath`, so a folder outside Phase 9 lands where it should; Phase 9's
+own path is unchanged, and `tests/test_phase9_run_script.py` passes.
+
+**R3.1 passes.** `check.json` still reads FAIL because it was written before the fix. The owner reruns the script; it
+skips scoring and reviews and rewrites the monitors and `check.json`. D305's conditions are then met, once the
+`make test` line confirms 385 passed (it was not in the output sent).
