@@ -76,3 +76,37 @@ There is one defect to fix before R4.1 is judged, one to fix before the step 4 c
 
 **Step 4 is done when** R4.1–R4.3 are recorded, findings 1–3 are fixed, `make lint` and `make test` are green on
 the Mac, and `retraining` reproduces in `check-reports`.
+
+## Addendum — the Mac results, 15 December 2026
+
+**R4.1–R4.3 pass (D324, D325).** Read from `reports/retraining.md` and `data/models/phase10/retrain/` (Darwin arm64).
+
+| Row | Result |
+| --- | --- |
+| R4.1 | **Pass.** Validation and out-of-fold PDs bit-identical (max difference 0), 4,146 rounds, policy `a524b440`, every gate passed, 37 of 37 numbers equal to Phase 7's validation reading. The report's "open" is the report's defect (finding 1), not the model's: in CatBoost's JSON export the retrained and served models have identical `oblivious_trees`, `features_info`, `ctr_data` and `scale_and_bias`; only `model_info` differs (`train_finish_time`, `model_guid`, `output_options`, and the snapshot folder in `params`, with the same snapshot file name `792121db…`). A refit's bytes can never match: the GUID and the finish time differ even with one snapshot folder. D319 stands, with this as its evidence |
+| R4.2 | **Pass.** `shuffled` refused by lift (+0.34%) and default; `cap12` refused by the cap alone (11.91% declined). Neither has a bundle. The VM gave the same figures to the reported precision |
+| R4.3 | **Pass.** 4 URIs repointed in the copy; the candidate (bundle `f2844aefa823`) registered there as v2 `challenger`, promoted and checked, rolled back to v1 and downloaded byte-identical to the served bundle; the real registry `f72d4dab…` with `production` = v1 before and after (the same hash the engineer read earlier on the VM) |
+
+**The commit (D326).** `47cbf6d` holds the D310 fixes and all of step 4's code together, under an unfinished message,
+before this review's fixes, and is pushed. D310 asked for its own commit. It is not rewritten: force-pushing a
+shared branch costs more than a clean history gains. Recorded here and in the decision log; the pull request's
+description names D310's fixes.
+
+**Step 4 closes when:**
+1. The engineer has done D319 (content comparison; R4.1's status from the PDs and the model's content, so the
+   report reads "pass"), D320 (keyed caches) and D321 (every skip listed). No new fit is needed.
+2. The owner reruns on the Mac (fit reused; the policy, gates and SHAP values are recomputed once under D320's
+   keys, about 15 minutes):
+   ```bash
+   make lint && make test
+   make retrain-all
+   make retrain-registry-test
+   make retraining-report
+   make check-reports ARGS="retraining"
+   git add docs/ reports/retraining.* src/ tests/
+   git commit -m "Phase 10 step 4: R4.1-R4.3 pass; model compared by content, cached stages keyed (D319-D321, D324-D326)"
+   git push
+   ```
+3. Until then, do not commit `reports/retraining.*`: it says "open" for R4.1.
+
+Then step 5 (the challenger, D285–D290).

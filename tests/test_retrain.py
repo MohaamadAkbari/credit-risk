@@ -87,6 +87,8 @@ def test_the_stored_champion_gives_the_frozen_policy_and_phase7_gates(tmp_path):
     assert res["passed"] and res["policy"]["fingerprint"] == FROZEN
     ch = res["champion"]
     assert ch["bit_identical"] and ch["policy_identical"] and ch["model_cbm_identical"]
+    assert ch["model_content_identical"]
+    assert rr.r41(res, json.loads((tmp_path / "stored" / "gates.json").read_text()), None)["status"] == "pass"
     p7 = json.loads(Path("data/models/phase7/valid_results.json").read_text())
     g = json.loads((tmp_path / "stored" / "gates.json").read_text())
     assert g["gates"] == p7["gates"]
@@ -102,6 +104,70 @@ def test_a_candidate_past_the_cap_is_refused_and_not_exported(tmp_path):
     assert not res["passed"] and res["failed_gates"] == ["decline_cap_d14"]
     assert res["summary"]["declined"] > 0.105 and res["policy"]["decline_cap"] == 0.10
     assert not (tmp_path / "cap12" / "bundle").exists() and "never registered" in res["refused"]
+
+
+def test_model_content_ignores_metadata_only(tmp_path):
+    """D319: a refit with the same trees saved from another snapshot folder differs in bytes, not in content; a
+    different model differs in content."""
+    cb = require("catboost")
+    rng = np.random.default_rng(0)
+    X, y = rng.normal(size=(400, 4)), (rng.random(400) < 0.2).astype(int)
+
+    def fit(folder: str, iterations: int = 40) -> Path:
+        d = tmp_path / folder
+        d.mkdir(parents=True)
+        m = cb.CatBoostClassifier(iterations=iterations, depth=3, random_seed=42, verbose=False, save_snapshot=True,
+                                  snapshot_file=str(d / "s.cbsnap"), train_dir=str(d / "info"))
+        m.fit(X, y)
+        m.save_model(str(d / "model.cbm"))
+        return d / "model.cbm"
+    a, b, c = fit("one"), fit("elsewhere/two"), fit("three", iterations=41)
+    assert rn.sha256_file(a) != rn.sha256_file(b)                                 # bytes differ (folder, GUID, time)
+    assert rn.model_content(a) == rn.model_content(b) and "model_info" not in rn.model_content(a)
+    assert rn.content_sha256(rn.model_content(a)) != rn.content_sha256(rn.model_content(c))
+
+
+def test_r41_status_needs_content_not_bytes():
+    base = {"machine": "m", "passed": True, "failed_gates": [],
+            "champion": {"rounds": 1, "champion_rounds": 1, "valid_identical": True, "valid_max_abs_diff": 0.0,
+                         "oof_identical": True, "oof_max_abs_diff": 0.0, "policy_fingerprint": FROZEN,
+                         "policy_identical": True, "model_cbm_identical": False, "bit_identical": True}}
+    assert rr.r41(base, None, None)["status"].startswith("open: the model's content")            # not compared yet
+    ok = {**base, "champion": {**base["champion"], "model_content_identical": True}}
+    assert rr.r41(ok, None, None)["status"] == "pass"                                          # bytes differ: fine
+    bad = {**base, "champion": {**base["champion"], "model_content_identical": False}}
+    assert rr.r41(bad, None, None)["status"] == "fail"
+    near = {**ok, "champion": {**ok["champion"], "valid_identical": False, "bit_identical": False,
+                               "valid_max_abs_diff": 1e-13}}
+    assert "D322" in rr.r41(near, None, None)["status"]
+
+
+def test_stage_keys_follow_the_record_and_the_config(tmp_path):
+    """D320: a stored stage is reused only under the key it was computed with."""
+    k = rn.stage_key("abc", {"decline_rate": 0.12})
+    assert k == rn.stage_key("abc", {"decline_rate": 0.12})
+    assert k != rn.stage_key("abc", {"decline_rate": 0.10}) and k != rn.stage_key("abd", {"decline_rate": 0.12})
+    assert rn.stage_key("abc", {}, "f1") != rn.stage_key("abc", {}, "f2")
+    assert rn.cached(tmp_path, "policy", k) is None
+    rn.store(tmp_path, "policy", k, {"cutoff": 0.14})
+    assert rn.cached(tmp_path, "policy", k) == {"cutoff": 0.14}
+    assert rn.cached(tmp_path, "policy", rn.stage_key("abc", {"decline_rate": 0.10})) is None
+    rn.write_json(tmp_path / "gates.json", {"passed": True})                     # a stage with no recorded key
+    assert rn.cached(tmp_path, "gates", "anything") is None
+
+
+@pytest.mark.skipif(not all(p.exists() for p in STORED), reason="needs the stored Phase 6-8 models and data")
+def test_a_changed_config_recomputes_and_a_refusal_leaves_no_bundle(tmp_path):
+    """D320 end to end on the stored fit, in one folder: 10% gives the frozen policy and a bundle; changing the config
+    to 12% recomputes the policy (no stale reuse) and removes the earlier bundle."""
+    require("catboost")
+    cfg = rn.load_config(CONFIGS / "retrain" / "cap12.yaml")
+    out = tmp_path / "cap12"
+    first = rn.run({**cfg, "decline_rate": 0.10}, out)
+    assert first["passed"] and first["policy"]["fingerprint"] == FROZEN and (out / "bundle" / "model.cbm").exists()
+    second = rn.run(cfg, out)
+    assert second["policy"]["fingerprint"] != FROZEN and second["policy"]["cutoff"] < first["policy"]["cutoff"]
+    assert not second["passed"] and not (out / "bundle").exists()
 
 
 # ------------------------------------------------------------------------------------------------- registry (R4.3)

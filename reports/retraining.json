@@ -1,0 +1,80 @@
+{
+ "R4.1": {
+  "champion_rounds": 4146,
+  "failed_gates": [],
+  "gates_passed": true,
+  "machine": "Darwin arm64",
+  "model_cbm_identical": false,
+  "model_content_identical": true,
+  "oof_identical": true,
+  "oof_max_abs_diff": 0.0,
+  "phase7_gates_equal": true,
+  "phase7_numbers": 37,
+  "phase7_numbers_differing": 0,
+  "policy_fingerprint": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+  "policy_identical": true,
+  "rounds": 4146,
+  "status": "pass",
+  "valid_identical": true,
+  "valid_max_abs_diff": 0.0
+ },
+ "R4.2": {
+  "cap12": {
+   "bundle": false,
+   "declined": 0.11907944055424502,
+   "expected_gate": "decline_cap_d14",
+   "failed_gates": [
+    "decline_cap_d14"
+   ],
+   "lift": 0.14474729385761842,
+   "machine": "Darwin arm64",
+   "status": "pass"
+  },
+  "shuffled": {
+   "bundle": false,
+   "declined": 0.0003843699021934821,
+   "expected_gate": "lift_d12",
+   "failed_gates": [
+    "default_d13",
+    "lift_d12"
+   ],
+   "lift": 0.003351092955809376,
+   "machine": "Darwin arm64",
+   "status": "pass"
+  }
+ },
+ "R4.3": {
+  "candidate": "champion",
+  "candidate_bundle": "f2844aefa823",
+  "challenger": 2,
+  "copy_versions": [
+   1,
+   2
+  ],
+  "machine": "Darwin arm64",
+  "production_after": 1,
+  "production_before": 1,
+  "promoted": {
+   "bundle_id": "f2844aefa823",
+   "check_pass": true,
+   "is_candidate": true,
+   "version": 2
+  },
+  "real_sha256_after": "f72d4dabef318b7480da81c48294d3a2c603eb22b6dac16ff8fe9a9234cd0dab",
+  "real_sha256_before": "f72d4dabef318b7480da81c48294d3a2c603eb22b6dac16ff8fe9a9234cd0dab",
+  "real_untouched": true,
+  "refused": {
+   "cap12": true,
+   "shuffled": true
+  },
+  "rolled_back": {
+   "bundle_id": "aa8cfa983572",
+   "check_pass": true,
+   "identical_to_served": true,
+   "policy": "a524b440a9fdd01ffeed0f54e418dcb61b03ab821b7bcd2f4024df2da4580323",
+   "version": 1
+  },
+  "status": "pass",
+  "uris_repointed": 4
+ }
+}

@@ -161,47 +161,58 @@ training labels: must fail lift), `cap12` (the stored fit at 12% declines: must 
 - The stored champion through `retrain`'s policy, gate and export code gives `a524b440`, Phase 7's gates and all 37
   numbers, and the served `model.cbm` byte for byte (D317). R4.1 now depends on the refit alone.
 - The registry test's read-only hashing and URI rewriting were checked on the VM against copies; the real store
-  hashed the same before and after. Its MLflow part runs on the Mac (also covered by a test with a temporary
-  registry).
-- `ruff` clean; the full suite passes on the VM except the lock-file test (the VM's venv is minimal) and the
-  MLflow tests, which are skipped there.
+  hashed the same before and after.
+- **Corrected (D321):** this list first said the MLflow part was "covered by a test with a temporary registry". That
+  test had only been skipped on the VM, and it failed on the Mac's first run (`register.check` writes its report into
+  a folder the registry test had not created). Fixed by creating the folder; the VM now has `mlflow-skinny` 3.18.0
+  (the locked version), and the test passes there.
 
-## For the owner: step 4 on the Mac
+**Results on the Mac (`docs/51` addendum; D324–D326):** R4.1–R4.3 pass. The refit's validation and out-of-fold
+PDs are bit-identical (4,146 rounds, `a524b440`, every gate, 37 of 37 numbers); its model differs from the served one
+only in CatBoost's `model_info` (finish time, GUID, snapshot folder). The refit took about 16 minutes. R4.2: `shuffled`
+and `cap12` refused, as on the VM. R4.3: promoted and rolled back on the copy; the real registry `f72d4dab…`, v1
+before and after. `47cbf6d` carries D310's fixes with step 4's code (D326).
 
-**1. Checks, then D310's commit (four files only):**
+## Step 4: the review's fixes (D319–D321)
+
+| Fix | What changed |
+| --- | --- |
+| D319 | `retrain.model_content`: a CatBoost model file's JSON export without `model_info`. R4.1 compares the retrained model with the served one by content (`model_content_identical`); the byte comparison stays in `result.json` as information. The report's R4.1 status now comes from the PDs and the content: "pass" when both are identical, "open" with D322's fallback named when the PDs are within 1e-12 but not equal, "open" when the content was not compared |
+| D320 | SHAP caches named after the record file's SHA-256 (`d53_shap_oof_<sha12>.parquet`, `shap_valid_<sha12>.parquet`); `policy.json` and `gates.json` reused only when `stages.json` holds the same key (the record's SHA-256, the whole config, and for the gates the policy's fingerprint). A refused candidate removes a bundle that an earlier passing config left |
+| D321 | Every hand-over runs the suite with `-rs` and lists the skips |
+
+Tests (4 new, 13 in `tests/test_retrain.py`): the content check ignores a different snapshot folder and catches a
+different model; R4.1's status needs content, not bytes; stage keys follow the record and the config; on the stored
+fit, one folder run at 10% (frozen policy, bundle) then at 12% recomputes the policy and leaves no bundle.
+
+**Checks on the VM:** `ruff` clean. Whole suite with `-rs`: 344 passed, 8 skipped, 1 failed. The failure is the
+lock-file test, which needs every model library. The skips: 6 LightGBM tests, 1 XGBoost test and 1 Streamlit test,
+whose libraries are not installed on the VM. None of them bears on step 4; every step 4 test runs, MLflow's included.
+The retrained champion's model file from the Mac, compared by content with the served one on the VM: equal.
+
+## For the owner: close step 4 on the Mac
+
+The fit is reused. The policy, gates and SHAP values are recomputed once under the new keys, which takes about a
+minute:
 
 ```bash
 cd ~/Documents/Claude/Projects/ML_projects/credit-risk
 source .venv-lock/bin/activate
 make lint
-make test                     # expect 395 passed, 1 skipped (385, plus 1 for D310 and 9 for step 4)
-git add src/credit_risk/serve/api.py tests/test_feed_loss_service.py docs/runbook.md docs/decision_log.md
-git commit -m "Phase 10 step 4: a failed refusal log never changes the answer; M7 trusts the feed (D310, D313)"
-cp build/decision_log.step4.md docs/decision_log.md     # now add step 4's rows (D314-D317) back
-```
-
-`docs/decision_log.md` holds only D312 and D313 for that commit; the copy in `build/` adds step 4's rows.
-
-**2. The retraining run (R4.1, R4.2):**
-
-```bash
+make test                     # expect 399 passed, 1 skipped
 make retrain-all
-```
-
-`champion` is a real refit: a 5-fold CV and one fit of about 4,100 rounds, plus its SHAP values (D100 measured
-15–20 minutes for a CatBoost CV on the Mac, so expect roughly an hour in all). If it stops, run the same command
-again; it resumes. `shuffled` takes about a minute, `cap12` seconds. Each prints its verdict: `champion` must pass
-every gate, the other two must be refused.
-
-**3. R4.3 and the report:**
-
-```bash
-make retrain-registry-test    # ends with "pass": true; the real registry is only read
-make retraining-report
+make retrain-registry-test
+make retraining-report        # R4.1 must now read "pass"
 make check-reports ARGS="retraining"
+git add docs/ reports/retraining.* src/ tests/
+git status --short            # only the files you meant to add
+git commit -m "Phase 10 step 4: R4.1-R4.3 pass; model compared by content, cached stages keyed (D319-D321, D324-D326)"
+git push
 ```
 
-Send me `reports/retraining.md`. Do not commit step 4 yet: R4.1's result goes into the decision log first.
+The old unkeyed files in `data/models/phase10/retrain/*/` (`d53_shap_oof.parquet`, `shap_valid.parquet`) are no
+longer read. You can delete them, along with `data/models/phase10/retrain_vm_check/` and
+`_to_delete/retrain_cap12_breakeven_floor`.
 
 ## Step 0 (D279)
 

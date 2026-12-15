@@ -21,6 +21,12 @@ The test fold is never read. Validation is read, as every Phase 7 gate reading d
 data/models/phase10/retrain/<name>/ (models, out of git): the fit, policy.json, gates.json, the SHAP caches, bundle/ and
 result.json. Registration and rollback are in `models.registry_test` (R4.3).
 
+Caches (D320): the SHAP caches are named after the record file's SHA-256 (as D125 names Phase 7's), and policy.json and
+gates.json are reused only when stages.json records the same key: the record's SHA-256 and the config (and, for the
+gates, the policy's fingerprint). Anything else is recomputed. A candidate that fails leaves no bundle behind, even one
+an earlier passing config exported. The model is compared with the served one by content, not by bytes (D319): CatBoost
+writes the snapshot folder, the finish time and a GUID into the saved file.
+
     python -m credit_risk.models.retrain --config configs/retrain/champion.yaml [--time-budget 150] [--out DIR]
     (make retrain ARGS="--config configs/retrain/champion.yaml --time-budget 150")
 """
@@ -137,10 +143,10 @@ def economics(cfg7: dict):
         catch_model=pol["catch_model"], false_decline=pol["false_decline"])
 
 
-def oof_flags(rec: dict, cfg: dict, cfg7: dict, out: Path, budget_ok) -> tuple[object, np.ndarray] | None:
+def oof_flags(rec: dict, cfg: dict, cfg7: dict, out: Path, budget_ok, rec_sha: str) -> tuple[object, np.ndarray] | None:
     from credit_risk.policy.data import MODELS7, d53_flags, load_fold
     d = load_fold("oof", cfg["candidate"], seed=cfg["seed"], record=rec)
-    cache = out / "d53_shap_oof.parquet"
+    cache = out / f"d53_shap_oof_{rec_sha[:12]}.parquet"        # named after the model it explains (D320, as D125)
     if cfg["fit_from"] == "phase6":             # the very model Phase 7 cached its SHAP values for (D125's key)
         from credit_risk.policy.run import file_sha
         phase7 = MODELS7 / f"d53_shap_oof_{file_sha(CHAMPION)[:12]}.parquet"
@@ -219,7 +225,7 @@ class ShapCache:
         return self.table.loc[np.asarray(ids)]
 
 
-def gates(rec: dict, pol: dict, cfg: dict, cfg7: dict, e, out: Path, budget_ok) -> dict | None:
+def gates(rec: dict, pol: dict, cfg: dict, cfg7: dict, e, out: Path, budget_ok, rec_sha: str) -> dict | None:
     """Phase 7's `measure` on validation with the candidate's predictions, policy and SHAP values."""
     from credit_risk.features.build import load_stage
     from credit_risk.policy.confirm import apply_frozen, flags_from_shap, group_map, measure
@@ -229,7 +235,7 @@ def gates(rec: dict, pol: dict, cfg: dict, cfg7: dict, e, out: Path, budget_ok) 
     X = load_stage("C")
     gm = group_map()
     min_pd = cfg7["d53"]["shap_min_pd"]
-    cache = out / "shap_valid.parquet"
+    cache = out / f"shap_valid_{rec_sha[:12]}.parquet"            # named after the model it explains (D320)
     stored = Path("data/models/phase6/eval") / f"shap_valid_{cfg['candidate']}_{cfg['seed']}.parquet"
     if cfg["fit_from"] == "phase6" and stored.exists() and not cache.exists():
         import shutil  # the stored fit's own values, Phase 6's cache (as `confirm`)
@@ -250,6 +256,24 @@ def gates(rec: dict, pol: dict, cfg: dict, cfg7: dict, e, out: Path, budget_ok) 
 
 
 # ------------------------------------------------------------------------------------------------------ champion
+def model_content(path: Path) -> dict:
+    """A CatBoost model file's content (D319): its JSON export without `model_info`, which holds the training's finish
+    time, a GUID, the output options and the snapshot folder. What is left (trees, leaf values, borders, features, CTR
+    data, scale and bias) is what scores."""
+    import catboost as cb
+    m = cb.CatBoost()
+    m.load_model(str(path))
+    with tempfile.TemporaryDirectory() as tmp:
+        m.save_model(str(Path(tmp) / "model.json"), format="json")
+        content = json.loads((Path(tmp) / "model.json").read_text())
+    content.pop("model_info", None)
+    return content
+
+
+def content_sha256(content: dict) -> str:
+    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+
+
 def compare_to_champion(rec: dict, pol: dict, cfg7: dict, bundle_dir: Path | None) -> dict:
     """R4.1: the retrained candidate against the stored champion and the served bundle."""
     from credit_risk.models.tune_boost import load_pickle
@@ -266,7 +290,10 @@ def compare_to_champion(rec: dict, pol: dict, cfg7: dict, bundle_dir: Path | Non
     if bundle_dir is not None and (bundle_dir / "model.cbm").exists():
         out["model_cbm_sha256"] = sha256_file(bundle_dir / "model.cbm")
         out["served_model_cbm_sha256"] = sha256_file(SERVED_MODEL)
-        out["model_cbm_identical"] = out["model_cbm_sha256"] == out["served_model_cbm_sha256"]
+        out["model_cbm_identical"] = out["model_cbm_sha256"] == out["served_model_cbm_sha256"]   # information only
+        out["model_content_sha256"] = content_sha256(model_content(bundle_dir / "model.cbm"))
+        out["served_model_content_sha256"] = content_sha256(model_content(SERVED_MODEL))
+        out["model_content_identical"] = out["model_content_sha256"] == out["served_model_content_sha256"]
     out["bit_identical"] = out["valid_identical"] and out["oof_identical"] and out["rounds"] == out["champion_rounds"]
     return out
 
@@ -281,6 +308,27 @@ def export_bundle(rec_path: Path, pol: dict, out: Path) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------------- run
+def stage_key(rec_sha: str, cfg: dict, *extra) -> str:
+    """What a cached stage was computed from (D320): the record file, the whole config, and anything else it read."""
+    return hashlib.sha256(json.dumps({"record": rec_sha, "config": cfg, "extra": list(extra)}, sort_keys=True,
+                                     default=_dump).encode()).hexdigest()
+
+
+def cached(out: Path, stage: str, key: str) -> dict | None:
+    """The stage's stored result if stages.json says it was computed under `key`, else None (recompute)."""
+    path, keys = out / f"{stage}.json", out / "stages.json"
+    if not (path.exists() and keys.exists()):
+        return None
+    return json.loads(path.read_text()) if json.loads(keys.read_text()).get(stage) == key else None
+
+
+def store(out: Path, stage: str, key: str, obj) -> None:
+    write_json(out / f"{stage}.json", obj)
+    keys = out / "stages.json"
+    k = json.loads(keys.read_text()) if keys.exists() else {}
+    write_json(keys, {**k, stage: key})
+
+
 def run(cfg: dict, out: Path, budget: float | None = None) -> dict | None:
     start = time.time()
 
@@ -296,29 +344,28 @@ def run(cfg: dict, out: Path, budget: float | None = None) -> dict | None:
         print(f"{cfg['name']}: fitting; run again to continue", file=sys.stderr)
         return None
     rec_path = (Path("data/models/phase6") if cfg["fit_from"] == "phase6" else out) / f"{cfg['candidate']}.pkl"
-    pol_path = out / "policy.json"
-    if pol_path.exists():
-        pol = json.loads(pol_path.read_text())
-    else:
-        got = oof_flags(rec, cfg, cfg7, out, budget_ok)
+    rec_sha = sha256_file(rec_path)
+    pkey = stage_key(rec_sha, cfg)
+    pol = cached(out, "policy", pkey)
+    if pol is None:
+        got = oof_flags(rec, cfg, cfg7, out, budget_ok, rec_sha)
         if got is None:
             print(f"{cfg['name']}: out-of-fold SHAP values; run again to continue", file=sys.stderr)
             return None
         pol = derive_policy(*got, e, cfg, cfg7)
-        write_json(pol_path, pol)
-    gpath = out / "gates.json"
-    if gpath.exists():
-        block = json.loads(gpath.read_text())
-    else:
-        block = gates(rec, pol, cfg, cfg7, e, out, budget_ok)
+        store(out, "policy", pkey, pol)
+    gkey = stage_key(rec_sha, cfg, pol["fingerprint"])
+    block = cached(out, "gates", gkey)
+    if block is None:
+        block = gates(rec, pol, cfg, cfg7, e, out, budget_ok, rec_sha)
         if block is None:
             print(f"{cfg['name']}: validation SHAP values; run again to continue", file=sys.stderr)
             return None
-        write_json(gpath, block)
+        store(out, "gates", gkey, block)
     res = {"name": cfg["name"], "candidate": cfg["candidate"], "seed": cfg["seed"], "labels": cfg["labels"],
            "fit_from": cfg["fit_from"], "decline_rate": cfg["decline_rate"], "boosting": cfg["boosting"],
            "machine": f"{platform.system()} {platform.machine()}", "record": str(rec_path),
-           "record_sha256": sha256_file(rec_path), "policy": pol, "passed": block["passed"],
+           "record_sha256": rec_sha, "policy": pol, "passed": block["passed"],
            "failed_gates": block["failed_gates"], "gates": block["gates"],
            "summary": {k: block["summary"][k] for k in ("lift", "declined", "reviewed", "default_auto_approved",
                                                         "thin_approval_ratio")}
@@ -333,6 +380,9 @@ def run(cfg: dict, out: Path, budget: float | None = None) -> dict | None:
         res["bundle"] = None                   # the served bundle is CatBoost's native format (D133)
     else:
         res["refused"] = f"failed gate(s): {', '.join(block['failed_gates'])}; not exported, never registered"
+        if (out / "bundle").exists():          # an earlier, passing config's export: never left beside a refusal
+            import shutil
+            shutil.rmtree(out / "bundle")
     if cfg["compare_to_champion"]:
         res["champion"] = compare_to_champion(rec, pol, cfg7, bundle)
     write_json(out / "result.json", res)

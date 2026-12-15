@@ -47,7 +47,8 @@ def r41(res: dict | None, gates: dict | None, phase7: dict | None) -> dict:
            "valid_identical": ch["valid_identical"], "valid_max_abs_diff": ch["valid_max_abs_diff"],
            "oof_identical": ch["oof_identical"], "oof_max_abs_diff": ch["oof_max_abs_diff"],
            "policy_fingerprint": ch["policy_fingerprint"], "policy_identical": ch["policy_identical"],
-           "model_cbm_identical": ch.get("model_cbm_identical"), "gates_passed": res["passed"],
+           "model_cbm_identical": ch.get("model_cbm_identical"),
+           "model_content_identical": ch.get("model_content_identical"), "gates_passed": res["passed"],
            "failed_gates": res["failed_gates"]}
     if gates is not None and phase7 is not None:
         a, b = dict(_numbers(phase7["summary"])), dict(_numbers(gates["summary"]))
@@ -55,12 +56,15 @@ def r41(res: dict | None, gates: dict | None, phase7: dict | None) -> dict:
         out["phase7_gates_equal"] = phase7["gates"] == gates["gates"]
         out["phase7_numbers"] = len(common)
         out["phase7_numbers_differing"] = sum(a[k] != b[k] for k in common)
-    exact = (ch["bit_identical"] and ch["policy_identical"] and res["passed"]
-             and out.get("model_cbm_identical") is True)
-    if exact:
+    content = out["model_content_identical"]           # D319: by content; the bytes carry a GUID and a time
+    if not (ch["policy_identical"] and res["passed"]):
+        out["status"] = "fail"
+    elif ch["bit_identical"] and content is True:
         out["status"] = "pass"
-    elif ch["valid_max_abs_diff"] <= 1e-12 and ch["policy_identical"] and res["passed"]:
-        out["status"] = "open: within 1e-12, not bit-identical; the fallback needs every decision and reason equal"
+    elif ch["bit_identical"] and content is None:
+        out["status"] = "open: the model's content was not compared (run `make retrain-all` again)"
+    elif not ch["bit_identical"] and ch["valid_max_abs_diff"] <= 1e-12:
+        out["status"] = "open: within 1e-12, not bit-identical; the fallback needs every decision and reason equal (D322)"
     else:
         out["status"] = "fail"
     return out
@@ -133,7 +137,10 @@ def markdown(s: dict) -> str:
               f"| Out-of-fold PDs bit-identical (max difference) | {_yn(a['oof_identical'])} "
               f"({a['oof_max_abs_diff']:.3g}) |",
               f"| Policy fingerprint | `{a['policy_fingerprint'][:8]}` ({'the frozen one' if a['policy_identical'] else '**not the frozen one**'}) |",
-              f"| `model.cbm` identical to the served bundle's | {_yn(a['model_cbm_identical'])} |",
+              f"| Model content identical to the served bundle's (CatBoost JSON without `model_info`, D319) | "
+              f"{_yn(a['model_content_identical'])} |",
+              f"| `model.cbm` bytes identical (information only: the file holds a GUID, a time and the snapshot "
+              f"folder) | {'yes' if a['model_cbm_identical'] else 'no'} |",
               f"| Every gate passed | {_yn(a['gates_passed'])} |"]
         if "phase7_gates_equal" in a:
             L += [f"| Gates and numbers as Phase 7's validation reading | gates {_yn(a['phase7_gates_equal'])}; "
