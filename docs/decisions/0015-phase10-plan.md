@@ -22,7 +22,8 @@ Three facts shape this plan:
    Validation was read in Phases 6–9, and D118 already compared XGBoost C with the champion on it. Any challenger
    comparison on validation is a re-reading, not new evidence. The only honest end of a challenger phase here is a
    recommendation and the experiment that would settle it.
-2. **The image has 16 MB of headroom** under D145's 1 GB (D174: 984 MB). XGBoost cannot be added to it.
+2. **The image has 16 MB of headroom** under D145's 1 GB (D174: 984 MB). XGBoost's size in the Linux image is
+   unmeasured (9.1 MB on the Mac, D295), so the plan does not rest on it either way.
 3. **Phase 9's record was 2 of 11 partly because rules were tighter than their own noise** (D245). Every row below
    states its pass probability under the null before it is committed (D278). Rows that are deterministic say so: a
    failure there is a defect, not bad luck.
@@ -52,34 +53,44 @@ Three facts shape this plan:
 ### D282 — The outcome feed (inheritance 1)
 
 - **Contract:** one row per event, keyed by the decision id of the log: `decision_id`, `event` (`default` or
-  `repaid_12m`), `event_utc`, `source`. A decision id that is not in the log, an event before its decision, a second
-  event for one decision and a default after a confirmed repayment are refused and counted.
-- **Ingest:** `make outcomes-ingest ARGS="--log … --feed …"` writes an `outcomes` table beside the log (the log of
-  record is opened read-only, D273). M7–M9 read the log plus this table: `make monitor ARGS="--outcomes feed"`.
-  `--outcomes scenario` stays for the stored Phase 9 runs.
+  `repaid_12m`), the time it became known (`event_week` in replay, the simulated week; `event_utc` in live use, read
+  on the log's live week scale), `source`. Refused and counted, with the reason: an unknown event, a missing time, a
+  decision id that is not in the log, a file that was never granted, an event before its decision, a repayment
+  confirmed before 12 months, a second event for one decision and a default after a confirmed repayment. Per
+  decision the earliest valid event wins (D299).
+- **Ingest:** `make outcomes-ingest ARGS="--log … --events … --out …"` writes the accepted events, the refused ones
+  and `feed.json` (the log's fingerprint, the counts) to its own folder; the log of record is only read (D273). M7–M9
+  read the log plus the feed: `make monitor ARGS="--outcomes feed --feed <folder>"`, refused if the folder was
+  ingested against another log. A granted file with no outcome yet is left out of the matured readings and counted
+  (D299). `--outcomes scenario` stays for the stored Phase 9 runs.
 - **In simulation** the feed is written from the scenario's own outcome draw on the D178 schedule, so the feed path and
   the Phase 9 path must give identical numbers (R2.1).
 
 ### D283 — Feed-loss tooling (inheritance 2–3, D253, D255)
 
-- **`bureau_status`**, optional request field: `ok` (default), `no_record`, `unavailable`. `ok` and `no_record` score as
-  today. **`unavailable` is answered 503 with `Retry-After` for that applicant and logged as a rejected request:** the
-  applicant is not decided on missing data. This is a per-applicant deferral, not a pause, so D255 holds. *This is a
-  policy change: it needs the owner's sign-off in the review of this ADR (O5). Without it, `unavailable` is logged and
-  scored as today.*
+- **`bureau_status`**, optional per-applicant field: `ok` (default), `no_record`, `unavailable`. `ok` and `no_record`
+  score as today; `no_record` may not carry bureau rows (422). The field is logged with each decision, never scored.
+  **A request holding an `unavailable` applicant is answered 503 with `Retry-After: 300`, names those applicants, and
+  decides nobody in it; the refusal is logged** (D302: per request, so no partial answer). Nobody is decided on missing
+  data. This is a deferral, not a pause, so D255 holds. It is a policy change, **signed by the owner on 15 December
+  (O5, D298).**
 - **Upstream record count:** `make feed-check ARGS="--log … --upstream …"` compares, per day, the feed owner's count of
   applications sent with bureau records against the log's count of decisions with `BUR_NO_RECORD = 0`. A shortfall
   confirms a loss (the runbook's check 3 of D250 becomes a command). In simulation the upstream count is the
   scenario's plan before its records hook.
 - **BUR_NO_RECORD share** as a fixed limit (D235's sense: a reading, not a drift test), outside D175's budget as D184
-  allows: alert when a week's share exceeds half A's share plus 5 points.
-- **Pause switch:** a flag file read on each request (`CREDIT_RISK_PAUSE`); when present every scoring call answers
-  503, `/health` reports `paused`, nothing is logged as a decision. The runbook's "stop the service" (D250) becomes
+  allows: alert when a week's share exceeds half A's share plus 5 points (F1; `configs/feed_health.yaml`: 0.1464 +
+  0.05 = 0.1964). The shortfall against the upstream count is F2. Both from `make feed-check` (D302).
+- **Pause switch:** a flag file read on each request (`PAUSED` beside the decision log, or `CREDIT_RISK_PAUSE_FILE`);
+  while it exists every scoring call answers 503 with `Retry-After: 60`, `/health` reports `paused` with the file's
+  text as the reason, nothing is logged as a decision, and reviews go on. The runbook's "stop the service" (D250) becomes
   "set the flag".
 - **Re-decide:** `make redecide ARGS="--log … --ids … --records …"` rescores the given decision ids with full records
   through the bundle's scorer and writes old and new decisions side by side. It contacts nobody and changes no logged
   decision; whether applicants are contacted stays the owner's choice (D255).
-- **Rejected requests** (400, 413, 422, 503) get a log row with the status, the reason and the request hash, no inputs.
+- **Rejected requests** (400, 413, 422, 503) get a row in the log's `rejected` table: time, status, a short reason,
+  the request id and applicant count when readable, the SHA-256 and size of the bytes received, the server time; no
+  inputs. In live mode M1's rejected share reads the 400, 413 and 422 rows (D302).
 
 ### D284 — Retraining with gates and rollback
 
@@ -96,32 +107,37 @@ Three facts shape this plan:
   matured cohorts), on an M7 alert, and on sustained M3/M4 drift (4 weeks at alert). A trigger starts `make retrain`;
   it never moves `production`.
 
-### D285 — The challenger: XGBoost C, recalibrated, with its own policy (amends `docs/47` step 5)
+### D285 — The challenger: XGBoost C as stored, with its own policy (amended by D292, D293)
 
-- **Model:** XGBoost C, seed 42, the Phase 6 parameters (D118, D129).
-- **Recalibration near the cutoff (D202):** an isotonic map fitted on the challenger's **out-of-fold training
-  predictions** (the five person-grouped folds of D77, as D93 and D111 used), not on half A as `docs/47` said.
-  Reasons: D93 already made out of fold the place where this project fits a recalibration; half A already set the
-  thresholds and *c* (D184, D201); out of fold has about 11,000 files in PD (0.14, 0.18] against half A's 1,200, so the
-  map is not noise; and it leaves **all of validation** (about 2,400 files in the interval) to judge it, which doubles
-  the judging sample against half B. It is also how D128 chose the policy. Risk, stated: D93's out-of-fold to
-  validation shift (0.13 points) is carried into the map; R5.1 includes it.
-- **Policy:** D128's rule re-applied to the recalibrated out-of-fold predictions: the cutoff that declines 10.0% of
-  the system's applications, the band threshold that fills 5%, risk-scaled catch rate, bureau-led route to review.
-  Nothing is chosen on validation.
-- **Order:** step 5a commits the out-of-fold fits, the map and the policy with its fingerprint; step 5b reads
-  validation once with them. 5b changes nothing it reads.
-- **Evidence, stated in every summary:** R5.1 is new evidence (fitted out of fold, judged on validation). R5.2 and R5.3
-  re-read the fold D118 already read; they show the challenger is not worse, not that it is better.
+- **Model:** XGBoost C, seed 42, as stored in `data/models/phase6/xgb_C.pkl` with its Phase 6 parameters (D118, D129).
+  **Not refit (D293):** the pickle already holds its 215,251 out-of-fold predictions and its five fold models; a refit
+  could drift from the model D118 compared.
+- **No recalibration (D292).** Out of fold, neither model under-predicts in PD (0.14, 0.18]: CatBoost C O/E 0.999
+  [0.956, 1.042] on 10,983 files, XGBoost C 1.012 [0.968, 1.056] on 10,876 (`docs/48`). A map fitted there would be
+  close to the identity, so it cannot address D202.
+- **Policy:** D128's rule applied to the stored out-of-fold predictions: the cutoff that declines 10.0% of the system's
+  applications, the band threshold that fills 5%, risk-scaled catch rate, bureau-led route to review. Nothing is chosen
+  on validation.
+- **D202 becomes a diagnostic of the champion on validation, which is already read (D292):** observed over expected
+  defaults, with 95% intervals, of the served (final) model and of the mean of its five fold models, in PD (0.10, 0.14],
+  (0.14, 0.18], (0.18, 0.22] and (0.22, 0.30]. If the fold models are calibrated where the final model is not, the
+  cause is the refit on the whole training fold; it goes to `docs/limitations.md` and to D284's retraining notes and is
+  not acted on in Phase 10. If both show the gap, the interval's selection on validation (D202) is the likelier cause,
+  and that is recorded.
+- **Order:** step 5a commits the challenger's policy with its fingerprint and the thin-file SD of R5.2 (D297), measured
+  from the champion's validation bootstrap. Step 5b reads the challenger on validation once. 5b changes nothing it
+  reads.
+- **Evidence, stated in every summary:** R5.2 and R5.3 re-read the fold D118 already read; they show the challenger is
+  not worse, not that it is better. R5.1 is a reported reading, not a test.
 
 ### D286 — Shadow scoring from the log (amends `docs/47` step 6)
 
 `docs/47` asked the service to score the challenger beside the champion. This plan does it **from the decision log
 instead:** `make shadow ARGS="--log … --bundle challenger"` reads each decision's 158 logged inputs (D147), scores the
-challenger and its policy, and writes a `shadow` table keyed by decision id. Reasons: XGBoost does not fit in the
-image's 16 MB of headroom (D174); scoring in the request path adds latency against a target met by 0.42 s (D173); the
-log already holds every input, so the shadow PDs are the ones in-request scoring would give. The champion's code path
-is untouched. Cost: shadow results lag by the batch interval (daily), which is immaterial when outcomes take 12 months.
+challenger and its policy, and writes a `shadow` table keyed by decision id. Reasons (D295): scoring in the request
+path adds latency against a target met by 0.42 s (D173); the champion's code path stays separate from the
+challenger's; and the log already holds every input, so the shadow PDs are the ones in-request scoring would give.
+XGBoost's size in the Linux image was not measured and is not a reason. Cost: shadow results lag by the batch interval (daily), which is immaterial when outcomes take 12 months.
 
 ### D287 — Monitoring carry-overs (D236, D246)
 
@@ -131,7 +147,9 @@ is untouched. Cost: shadow results lag by the batch interval (daily), which is i
   **Its strength** (the share of young draws so restricted) **is chosen in step 7a on half A by simulation**, as the
   smallest that gives M6 at least a 0.95 probability of alerting within 13 weeks of week 5. Step 7a commits the
   strength, the detection probability, the null twin's no-alert probability and the estimator's error tolerance
-  before S5 runs on half B.
+  before S5 runs on half B. **If no strength reaches 0.95 on half A (D296),** S5 runs at full strength and R7.1
+  carries its computed probability: the row is rewritten if that is below 0.9, and labelled a coin-flip if it is near
+  0.5 (D278).
 - **M8's minimum:** no M8 alert on fewer than 1,200 matured band files (D246's line); readings below it are reported
   as provisional. S0–S4 are re-read under it, post hoc, and reported beside the record, never as a test (D234's form).
 
@@ -141,10 +159,16 @@ is untouched. Cost: shadow results lag by the batch interval (daily), which is i
   power calculation; the D214 review holdout and a reject-inference holdout (O2).
   - The A/B is needed because shadow cannot see the outcomes of the files only the challenger would approve: the
     champion declines them, so their outcomes never arrive. That is reject inference again.
+  - **Two designs are computed (D294):** a whole-traffic A/B, and a test that randomises only the applications where
+    the two policies disagree, using step 6's measured disagreement share. The manager's rough estimate (`docs/48`):
+    about 1.9 million applications per arm for the whole-traffic A/B (36 years at 2,000 a week), and 2–5 years of
+    enrolment at a 2–5% disagreement share.
   - The power calculation states its inputs: the effect is D118's paired profit difference (+0.73% of approve-all
     profit, 95% CI [+0.09%, +1.37%]); the per-application profit SD is measured on validation in step 8;
-    α = 0.05 two-sided, power 0.8, the unit is the application, outcomes at 12 months. Cost is counted in profit
-    forgone by the worse arm.
+    α = 0.05 two-sided, power 0.8, the unit is the application, 2,000 applications a week (D175), outcomes at 12
+    months. Each design's duration is set against **the owner's horizon: 2 years of enrolment plus the 12-month
+    outcome wait (O6, D298).** Cost is counted in profit forgone by the worse arm.
+  - If no design fits the horizon, the plan says so plainly.
 - `docs/limitations.md`: every limit carried, including reject inference (labels only for granted loans), simulated
   weeks, no live outcome feed, item 34, and whatever of steps 2–7 is not done (O4).
 - **A governance pack** under OSFI Guideline E-23's headings (model inventory entry, risk rating, lifecycle,
@@ -160,50 +184,60 @@ rebuild with `python scripts/adr0015_null_probabilities.py`.
 
 | Row | Step | Expected result | Null pass probability |
 | --- | --- | --- | --- |
-| R2.1 | 2 | M7–M9 read through the feed equal the stored v2 outputs exactly: S0, S2, S3, S4 on the central schedule, S0 and S4 on the slow one (the stored runs; S1 has no outcomes) | Deterministic |
-| R2.2 | 2 | The feed refuses an unknown id, an event before its decision, a second event and a default after a confirmed repayment, and counts each | Deterministic (tests) |
+| R2.1 | 2 | M7–M9 read through the feed equal the stored v2 outputs exactly: S0, S2, S3, S4 on the central schedule, S0 and S4 on the slow one (the stored runs; S1 has no outcomes). *Restated by D301 after the Mac run (proposed): exact against the scenario path on the same machine; against the stored outputs, identical rows, keys and alerts with floats within 1e-9 (D260)* | Deterministic |
+| R2.2 | 2 | The feed refuses each of D282's eight reasons (an unknown event, a missing time, an unknown id, a file never granted, an event before its decision, a repayment before 12 months, a second event, a default after a confirmed repayment) and counts each | Deterministic (tests) |
 | R3.1 | 3 | Without the new field, the rebuilt image gives Phase 8's answers: `make serve-parity` 0 differences; S0 through the image, PDs bit-identical to the stored log; image under 1 GB | Deterministic |
-| R3.2 | 3 | `feed-check` on incident 001: the weekly shortfall equals the hook's records removed from applications that had them (9,291 over weeks 9–26); 0 in weeks 1–8 and in every S0 week | Deterministic |
+| R3.2 | 3 | `feed-check` on incident 001: the weekly shortfall equals the hook's records removed from applications that had them (9,291 over weeks 9–26); 0 in weeks 1–8 and in every S0 week. *The number is 9,295: 9,291 was incident 001's count over the 10,794 applications its baseline covers (D303)* | Deterministic |
 | R3.3 | 3 | `redecide` on S3's affected ids equals D249's full-record decisions exactly | Deterministic |
 | R3.4 | 3 | BUR_NO_RECORD limit: no alert in S0's 26 weeks; alert in S3's week 9 | 1.000 and 1.000 (weekly SD 0.78 points against a 5-point margin; S3 adds about 26 points) |
-| R3.5 | 3 | Rejected requests in S0's replay log equal the harness's count, by status | Deterministic |
+| R3.5 | 3 | Rejected requests in S0's replay log equal the harness's count, by status. *S0 had none, so 0 = 0 on the record; the planted-rejection replay test holds the comparison (D303)* | Deterministic |
 | R3.6 | 3 | Pause on: every scoring call 503, `/health` paused, no decision logged; off: R3.1 holds | Deterministic (tests) |
 | R4.1 | 4 | `make retrain` of the champion's config on the Mac gives its validation PDs bit-identically | Engineering expectation, about 0.95 (D89: deterministic per machine). If not bit-identical but within 1e-12 with every decision and reason equal, it is recorded as a platform difference and the row passes on decisions, as decided here |
 | R4.2 | 4 | Two deliberately failing candidates are refused: shuffled labels (lift gate), the champion at a 12% decline cutoff (cap gate) | Deterministic |
 | R4.3 | 4 | Scratch registry: `production` moved to a test version and back; `register --check` byte-identical to v1 after; the real registry's `production` is v1 before and after | Deterministic |
-| R5.1 | 5 | The recalibrated challenger's observed over expected defaults in PD (0.14, 0.18], all of validation, within [0.90, 1.10] | 0.934 with D93's shift (0.946 without). Power: if the map did nothing and the gap were D202's (O/E 1.157), it would still pass with probability 0.14 |
-| R5.2 | 5 | The challenger passes every D284 gate on validation | 0.9995 jointly (age ≥ 0.75: 1.000; thin-file ratio, the tightest: 0.9996 with an assumed SD of 0.006) |
+| R5.1 | 5 | The challenger's observed over expected defaults in PD (0.14, 0.18] on all of validation, with its 95% interval, beside the champion's 1.157 (D202) | **Reported, not judged (D292).** Out of fold the challenger reads 1.012; whether it shows the champion's validation gap is the question, not a pass or fail |
+| R5.2 | 5 | The challenger passes every D284 gate on validation | 0.9995 jointly with the thin-file SD assumed at 0.006 (age ≥ 0.75: 1.000; thin-file ratio, the tightest: 0.9996). **5a replaces the assumed SD with the champion's measured one and recomputes this row before 5b (D297)** |
 | R5.3 | 5 | Paired on validation, challenger minus champion: profit ≥ 0 and age ratio among repayers ≥ 0 (point estimates, D124) | 0.988 and 0.991, from D118's intervals. A re-reading of the fold D118 read: no new evidence |
 | R6.1 | 6 | Shadow PDs for every logged decision of S0–S4; a second run identical; the logs' hashes unchanged | Deterministic |
 | R7.1 | 7 | S5: M6 alerts within 13 weeks of week 5 | At least 0.95 by construction: the strength is chosen in 7a for it, on half A, and committed before S5 runs |
 | R7.2 | 7 | S5's null twin (same seed, no restriction): no M6 alert in 26 weeks | Computed in 7a from half A's null; the row is committed only if it is at least 0.9 |
 | R7.3 | 7 | S5: the fairness estimator's error against the true ratio within a tolerance set in 7a | Tolerance set in 7a so that the probability is at least 0.9 |
 
-**Reported, not judged:** the age ratio ≥ 0.80 for the challenger (null probability 0.917, so not a gate); the
-champion recalibrated the same way, in the same interval (that interval was picked on validation by D202, so the
-reading is biased by selection); the shadow's disagreement shares by scenario and the files only the challenger
-approves; S0–S4 under M8's minimum.
+**Reported, not judged:** R5.1; the D202 diagnostic of the champion (final model against fold models, four bands);
+the age ratio ≥ 0.80 for the challenger (null probability 0.917, so not a gate); the shadow's disagreement shares by
+scenario and the files only the challenger approves; S0–S4 under M8's minimum.
 
-### D290 — What the phase concludes about the challenger
+### D290 — What the phase concludes about the challenger (amended by D294)
 
 The Phase 10 report recommends one of two things, by this rule, fixed now:
 
-- **"Run the A/B test of `docs/iteration_plan.md`"** if R5.1 passes, R5.2 passes and both R5.3 point estimates are
-  at least 0.
-- **"Keep the champion; close the challenger"** otherwise, with the failing rows named.
+- **"Run the test of `docs/iteration_plan.md`"** only if all three hold:
+  1. R5.2 passes;
+  2. both R5.3 point estimates are at least 0;
+  3. a design in `docs/iteration_plan.md` reaches 80% power at α = 0.05 within the owner's horizon: **2 years of
+     enrolment at 2,000 applications a week, plus the 12-month outcome wait** (O6, D298).
+- **"Keep the champion"** otherwise. The report names the condition that failed and states the challenger's validation
+  edge as unverified.
 
 Neither moves `production`. The model card records the recommendation and that it rests on validation only.
+
+### D298 — The owner's decisions O5 and O6 (15 December)
+
+| # | Decision | Why |
+| --- | --- | --- |
+| O5 | **`bureau_status = unavailable` is answered 503 with `Retry-After` for that applicant** (D283), as the manager recommended (D297) | The applicant is not decided on data the caller knows is missing; one deferred applicant is not the service-wide pause D255 rejected |
+| O6 | **The longest test the owner would run to settle the challenger: 2 years of enrolment plus the 12-month outcome wait** (D294) | The challenger's edge is +0.73% of approve-all profit and +0.014 in the age ratio, on validation only; a longer test is not worth it |
 
 ## The steps
 
 | Step | Work | Done when |
 | --- | --- | --- |
 | 0 | Owner housekeeping (`docs/47`): branch (done), delete merged remote branches, D279 (the `9908dc2` message, the Mac checks) | D279 written |
-| 1 | This ADR | Accepted by the manager; O5 signed or declined by the owner |
+| 1 | This ADR | Accepted by the manager (D291); O5 and O6 decided (D298) |
 | 2 | D282 | R2.1, R2.2 |
 | 3 | D283; runbook and incident 001 updated; new image built on the Mac | R3.1–R3.6 |
 | 4 | D284 | R4.1–R4.3 |
-| 5 | D285: 5a commits fits, map and policy; 5b reads validation once | R5.1–R5.3 recorded, pass or fail |
+| 5 | D285: 5a commits the challenger's policy and R5.2's measured SD; 5b reads validation once; the D202 diagnostic | R5.2 and R5.3 recorded, pass or fail; R5.1 and the diagnostic reported |
 | 6 | D286 | R6.1; disagreement reported |
 | 7 | D287: 7a commits S5's strength and the R7 probabilities; 7b runs S5 | R7.1–R7.3 recorded, pass or fail |
 | 8 | D288, D290; Phase 10 report; closing review | P01 closed |
@@ -218,15 +252,16 @@ add features; build the Evidently page; change the loan-officer page.
 
 ## What was run before this record
 
-`scripts/adr0015_null_probabilities.py`: normal approximations from committed numbers (D202, D93,
-`data/models/phase7/valid_results.json`, `reports/incident_001.md`, `docs/runbook.md`). No fold, log or model was read.
+`scripts/adr0015_null_probabilities.py`: normal approximations from committed numbers
+(`data/models/phase7/valid_results.json`, `reports/incident_001.md`, `docs/runbook.md`). No fold, log or model was read.
+R5.1's probability was removed with D292. The manager's out-of-fold check behind D292 is in `docs/48`.
 
 ## Alternatives considered
 
 | Alternative | Why not |
 | --- | --- |
-| Fit the recalibration on half A, judge on half B (`docs/47`) | Half A is already the reference and the source of *c*; about 1,200 files per half give an O/E SD of about 0.09, so a tolerance with a null pass probability of 0.9 (±0.16) would also pass D202's whole gap about half the time |
-| Shadow-score inside the service | XGBoost does not fit in the image (D174); adds latency to the request path |
+| Recalibrate the challenger (on half A, or out of fold) | Out of fold neither model under-predicts in the band (D292), so an out-of-fold map does nothing; on half A, about 1,200 files give an O/E SD of about 0.09, so a tolerance with a null pass probability of 0.9 (±0.16) would also pass D202's whole gap about half the time |
+| Shadow-score inside the service | Adds latency to the request path and mixes the challenger's code with the champion's (D295) |
 | Promote the challenger on validation evidence | Validation is not new evidence for it (D118 read it); the test fold is closed |
 | Re-read the test fold once more for the challenger | Breaks D92 and D132 |
 | Retrain automatically on a trigger | A model change is the owner's decision (D195) |
@@ -249,3 +284,6 @@ cannot address D202.
 - **D297:** R5.2's thin-file SD measured in 5a; O5 recommended yes, the owner signs.
 
 Steps 2–4 proceed as written. The engineer folds D292–D297 into D285–D290 before step 5.
+
+*Folded in on 15 December by the engineer: D283 (O5), D285, D286, D287, D288, D289 (R5.1, R5.2, the reported list),
+D290, the steps table and the alternatives; the owner's O5 and O6 recorded as D298.*

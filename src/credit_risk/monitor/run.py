@@ -7,8 +7,11 @@
     outcomes  --outcomes split: each applicant's TARGET from the split, its arrival simulated on --schedule (D178);
               validation applicants only, a test-fold applicant stops the run (D176). --outcomes scenario: the
               eventual outcomes the replay harness fixed (`targets.parquet` beside the log, or beside the scored log for
-              a review variant). Without either, M7-M9 are skipped
-    rejected  in replay mode, the harness's count of rejected requests per week (`rejected.jsonl`, D179 gap 1) for M1
+              a review variant). --outcomes feed --feed DIR: the accepted events of an ingested outcome feed
+              (`credit_risk.monitor.feed`, ADR 0015 D282), refused if DIR was ingested against another log; the only
+              source in live use. Without any of them, M7-M9 are skipped
+    rejected  in replay mode, the harness's count of rejected requests per week (`rejected.jsonl`, D179 gap 1) for M1;
+              in live mode, the log's own `rejected` table (400, 413 and 422 only; ADR 0015, D283)
     version   the log must come from the served system the reference profile describes; otherwise the run stops.
               --statistics-only skips that check and every threshold (for a log of another bundle, e.g. in CI)
 
@@ -85,6 +88,17 @@ def scenario_targets(log: Path, decisions: pd.DataFrame) -> pd.Series:
     return t.reindex(decisions.index)
 
 
+def perf_table(L: mlog.Log, week: pd.Series, o: pd.DataFrame, profile: dict, cfg: dict | None,
+               assumed: str = "central") -> pd.DataFrame:
+    """M7-M9 from an outcome table (simulated, or from the feed), with the reference's review calibration and the
+    config's c draws and M8 setting: the one call `main` and the feed's R2.1 check share."""
+    policy = json.loads(POLICY.read_text())
+    c = {k: v["c"] for k, v in profile.get("review_calibration", {}).items()}
+    draws = cfg["m8"]["c_draws"] if cfg else None
+    matured = bool(cfg.get("m8", {}).get("matured_only", False)) if cfg else False     # D233: v2 only
+    return perf.performance(L, week, o, policy, assumed=assumed, c=c, c_draws=draws, m8_matured_only=matured)
+
+
 def summary(stats: pd.DataFrame, perf_tab: pd.DataFrame | None) -> pd.DataFrame:
     """One row per week: the largest drift numbers and the decision mix (for reading, not for alerting)."""
     s = stats[stats.window == 1]
@@ -107,7 +121,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--name", required=True)
     ap.add_argument("--mode", choices=["replay", "live"], default="replay")
     ap.add_argument("--pseudo-weeks", type=int, default=0)
-    ap.add_argument("--outcomes", choices=["none", "split", "scenario"], default="none")
+    ap.add_argument("--outcomes", choices=["none", "split", "scenario", "feed"], default="none")
+    ap.add_argument("--feed", type=Path, help="with --outcomes feed: the folder `feed ingest` wrote")
     ap.add_argument("--schedule", default="central", help="the schedule outcomes arrive on (simulation)")
     ap.add_argument("--assumed", default="central", help="the schedule the monitors assume (M7, M8)")
     ap.add_argument("--profile", default=PROFILE, type=Path)
@@ -136,6 +151,8 @@ def main(argv: list[str] | None = None) -> None:
     if a.mode == "replay" and not a.pseudo_weeks:
         from credit_risk.monitor.replay import rejected_per_week
         rejected = rejected_per_week(a.log.parent)
+    elif a.mode == "live":
+        rejected = mlog.rejected_live_weeks(a.log)              # the log's own `rejected` table (ADR 0015, D283)
     stats = mon.weekly(L, profile, week, rejected)
     stats.to_parquet(out / "statistics.parquet", index=False)
     cfg_path = CONFIGS.get(a.config, Path(a.config))
@@ -143,14 +160,16 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(f"no config {cfg_path}")
     cfg = al.load_config(cfg_path) if cfg_path.exists() and not a.statistics_only else None   # refuses a mismatch
     ptab = None
-    if a.outcomes != "none":
-        policy = json.loads(POLICY.read_text())
+    if a.outcomes == "feed":
+        from credit_risk.monitor import feed as fd
+        if a.feed is None:
+            raise SystemExit("--outcomes feed needs --feed DIR (the folder `feed ingest` wrote)")
+        o = fd.to_outcomes(fd.load(a.feed, L.decisions), L.decisions, L.reviews, week)
+    elif a.outcomes != "none":
         target = split_targets(L.decisions) if a.outcomes == "split" else scenario_targets(a.log, L.decisions)
         o = oc.simulate(L.decisions, week, target, L.reviews, a.schedule, a.seed, outcome_seed_name(L, a))
-        c = {k: v["c"] for k, v in profile.get("review_calibration", {}).items()}
-        draws = cfg["m8"]["c_draws"] if cfg else None
-        matured = bool(cfg.get("m8", {}).get("matured_only", False)) if cfg else False     # D233: v2 only
-        ptab = perf.performance(L, week, o, policy, assumed=a.assumed, c=c, c_draws=draws, m8_matured_only=matured)
+    if a.outcomes != "none":
+        ptab = perf_table(L, week, o, profile, cfg, a.assumed)
         ptab.to_parquet(out / "performance.parquet", index=False)
     if cfg is not None:
         alerts = al.evaluate(stats, cfg)

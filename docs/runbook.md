@@ -1,11 +1,13 @@
-# Runbook: monitoring the credit-risk service (Phase 9)
+# Runbook: monitoring the credit-risk service (Phase 9; feed-loss tools of Phase 10)
 
 *Written in step 7 of ADR 0014 against thresholds v2 (`configs/monitoring_v2.yaml`, fingerprint `559a1ada…`; D232,
 D233, D237, D248). Actions follow D195 as amended by D255 (a partial feed loss never pauses). The scenario evidence comes from `reports/monitoring_S0_v2.md` …
 `monitoring_S4_v2.md` (the second reading, post hoc) and the record `reports/monitoring_S0.md` … `S4.md` (v1); the S3
 numbers come from `reports/incident_001.md`. The weeks in all of them are simulated: the Home Credit data has no dates,
 so a week is 2,000 applications drawn as each scenario says (C1). A test (`tests/test_runbook.py`) holds every alert
-source of the v2 config to an entry here, by the tag in its heading.*
+source of the v2 config to an entry here, by the tag in its heading. Phase 10 step 3 (ADR 0015, D283) added the pause
+switch, the feed-health readings F1 and F2, `make redecide`, the `bureau_status` request field and the log of refused
+requests; section 3 says how they are used.*
 
 ## 1. Roles and the actions each may take
 
@@ -29,9 +31,10 @@ make monitor ARGS="--log <the service's decisions.sqlite> --name live/<YYYY-Www>
 ```
 
 The service writes its log to its `/data` volume (SQLite, and JSON lines on standard output when
-`CREDIT_RISK_JSON_LOG=1`). Either form gives the same statistics (D179). Live use has no outcome feed yet, so M7,
-M8 and M9 do not run (they need `--outcomes`). Rejected requests (413/422) are not in the log, so in live use take the
-error rate from the access log or the load balancer (D179 gap 1).
+`CREDIT_RISK_JSON_LOG=1`). Either form gives the same statistics (D179). M7, M8 and M9 need outcomes: in live use,
+from the outcome feed (`make outcomes-ingest`, then `make monitor ARGS="... --outcomes feed --feed <folder>"`, ADR 0015
+D282). Refused requests are in the log's `rejected` table since Phase 10 (D283); in live mode M1's rejected share reads
+its 400, 413 and 422 rows (a 503 is a pause or a missing bureau report, read by the feed check below).
 
 **Replay** (weeks from the request ids `p9/<scenario>/<week>/<seq>`; outcomes simulated on the D178 schedule):
 
@@ -72,10 +75,13 @@ python -c "import pandas as pd; a = pd.read_parquet('data/models/phase9/<name>/a
 
 ## 3. Correctness failures: the only reasons to pause without the owner (D195, as amended by D255)
 
-Pausing scoring is the only action the on-call engineer takes alone, and only for one of the three failures below. The
-service has no pause switch of its own (nothing that decides changes in Phase 9, D132). **Pausing means stopping the
-service**: `docker stop <container>`, or stopping `make serve`. Clients then get a connection error, or a 503 from the
-load balancer in front of the service. Tell the owner at once; only the owner resumes.
+Pausing scoring is the only action the on-call engineer takes alone, and only for one of the three failures below.
+**Pausing means setting the pause flag** (Phase 10, D283): create the file `PAUSED` beside the decision log (in the
+container, `/data/PAUSED`; or the path in `CREDIT_RISK_PAUSE_FILE`) and write the reason in it, for example
+`echo "reasonless decision, incident 002" > /data/PAUSED`. While it exists, `/score` answers 503 with `Retry-After: 60`
+and decides nobody, `/health` reports `"status": "paused"` with the reason, reviews go on, and every refused request is
+logged in the `rejected` table. Stopping the service (`docker stop <container>`) remains the fallback if the flag
+cannot be written. Tell the owner at once; only the owner resumes, by deleting the file.
 
 | Correctness failure | Evidence that is enough |
 | --- | --- |
@@ -101,8 +107,27 @@ lending (`docs/incident_001.md`). Instead, the on-call engineer does three thing
    - the evidence below, and whether the upstream feed owner has confirmed.
 2. Keeps monitoring: the episode stays open.
 3. **When the feed is back**, the owner decides whether the declines and reviews among the affected applications are
-   re-decided with full records. Re-deciding is a Phase 10 capability; until it exists, it is done by hand from the
-   log's decision ids and the restored records (D255).
+   re-decided with full records (D255). Put the decision ids in a file (one per line), then:
+
+   ```bash
+   make redecide ARGS="--log <decisions.sqlite> --ids <ids.txt> --records <folder of restored records> --out <folder>"
+   ```
+
+   It rescores each applicant with the records now available, through the served bundle, and writes old and new
+   decisions side by side (`redecided.parquet`, with the transitions in `redecide.json`). It contacts nobody and
+   changes no logged decision; whom to contact is the owner's decision. On incident 001's 10,800 affected decisions it
+   gives exactly the stored full-record decisions (`reports/feed_loss.md`, R3.3).
+
+**Callers that know the bureau is unreachable** send `"bureau_status": "unavailable"` for the applicant (D283). The
+request is answered 503 with `Retry-After: 300` and nobody in it is decided (O5, D298); the refusal is logged with the
+reason `bureau_unavailable`. Their count per day is the caller's own feed-loss signal:
+
+```sql
+SELECT substr(created_utc, 1, 10) AS day, COUNT(*) FROM rejected WHERE reason = 'bureau_unavailable' GROUP BY day;
+```
+
+`"bureau_status": "no_record"` marks a genuine thin file (the bureau answered: no record). It is scored as today, D116's
+route included, and may not carry bureau rows.
 
 **How a feed loss is confirmed.** The service cannot tell a lost bureau feed from applicants with no credit history:
 both arrive as missing bureau records (`docs/incident_001.md`). Three checks:
@@ -112,12 +137,18 @@ both arrive as missing bureau records (`docs/incident_001.md`). Three checks:
    `CC_*`). In S3 this was 9 bureau inputs every week from week 9; missing-rate changes ran +0.25 to +0.26, against v2
    levels of at most 0.0395. *The rule of 3 inputs was set after the scenarios (S3: 9 inputs; S4's false alerts: 1
    each). It decides the order of checks; it is never a threshold (D256).*
-2. **The log:** the share of decisions logged with `BUR_NO_RECORD = 1` jumps against the previous 4 weeks. In S3, every
-   one of the 10,800 applications sent without bureau records was logged with `BUR_NO_RECORD = 1`. The share went from
-   about 14% to about 40%.
-3. **Upstream:** the upstream feed owner reports their own count of records sent per application for the same days,
-   and it has dropped. This is the only evidence that separates a lost feed from a real arrival of thin-file
-   applicants. S2's campaign raised the same M2 inputs: 256 alerts on 20 inputs from week 5.
+2. **The log (F1):** the share of decisions logged with `BUR_NO_RECORD = 1` jumps against the previous 4 weeks. In S3,
+   every one of the 10,800 applications sent without bureau records was logged with `BUR_NO_RECORD = 1`. The share went
+   from about 14% to about 40%. `make feed-check ARGS="--log <decisions.sqlite> --mode live --live-log"` reports it per
+   week against the fixed limit in `configs/feed_health.yaml`: half A's share (0.1464) plus 5 points, **0.1964**. It
+   alerted in every S3 week from week 9 and in no S0 week (`reports/feed_loss.md`, R3.4).
+3. **Upstream (F2):** the upstream feed owner reports their own count of applications sent with bureau records, per
+   day, as a file with columns `window` (YYYY-MM-DD) and `applications_with_bureau_records`. Add
+   `--upstream <file>` to the command above: the shortfall per day is that count minus the decisions logged with
+   `BUR_NO_RECORD = 0`, and **a shortfall above 0 confirms the loss** for that day. This is the only evidence that
+   separates a lost feed from a real arrival of thin-file applicants. S2's campaign raised the same M2 inputs: 256
+   alerts on 20 inputs from week 5. In S3, the shortfall was 9,295, in each of weeks 9–26, and 0 in every other week
+   and in S0 (R3.2).
 
 **Who signs:** the on-call engineer and the upstream feed owner, in writing, in the incident. Without the upstream
 count, a loss is not confirmed. A partial loss goes to the owner either way; for a total loss, an unconfirmed one also

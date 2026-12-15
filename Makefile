@@ -7,7 +7,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -172,6 +172,30 @@ monitor-container-check:  ## Phase 9 step 8b: the container runs against step 6 
 
 monitor-thresholds-v2:  ## Phase 9: three-level nulls on half A, thresholds v2 -> configs/monitoring_v2.yaml, reports/monitoring_thresholds_v2.md (ADR 0014 step 6c, D232; resumable, ARGS="--worker 0 --workers 4 --time-budget 150"; about 21 minutes of compute)
 	$(PY) -m credit_risk.monitor.thresholds_v2 $(ARGS)
+
+outcomes-simulate:  ## Phase 10: the events a stored scenario's outcome draw implies -> <out>/events.parquet (ADR 0015 D282; ARGS="--log ... --out ... [--schedule slow]")
+	$(PY) -m credit_risk.monitor.feed simulate $(ARGS)
+
+outcomes-ingest:  ## Phase 10: check an outcome feed against a decision log -> <out>/outcomes.parquet, refused.parquet, feed.json (ADR 0015 D282; ARGS="--log ... --events ... --out ... [--mode live]"); then make monitor ARGS="... --outcomes feed --feed <out>"
+	$(PY) -m credit_risk.monitor.feed ingest $(ARGS)
+
+outcome-feed-report:  ## Phase 10: R2.1, M7-M9 through the feed against the stored Phase 9 v2 outputs -> reports/outcome_feed.md (ADR 0015 D289)
+	$(PY) -m credit_risk.monitor.feed report $(ARGS)
+
+feed-health-config:  ## Phase 10: F1's limit (half A's BUR_NO_RECORD share + 5 points) -> configs/feed_health.yaml (ADR 0015 D283)
+	$(PY) -m credit_risk.monitor.feedcheck config
+
+feed-upstream:  ## Phase 10: a stored scenario's simulated upstream count of applications with bureau records (ARGS="--scenario-dir data/models/phase9/S3 --out ...csv")
+	$(PY) -m credit_risk.monitor.feedcheck upstream $(ARGS)
+
+feed-check:  ## Phase 10: feed health from a decision log: F1 share limit, F2 shortfall against the upstream count (ADR 0015 D283; ARGS="--log ... [--upstream ...] [--mode live --live-log] [--out ...]")
+	$(PY) -m credit_risk.monitor.feedcheck check $(ARGS)
+
+redecide:  ## Phase 10: rescore logged decisions with full records, old and new side by side; contacts nobody, changes no logged decision (ADR 0015 D283, D255; ARGS="--log ... --ids ... --records data/interim --out ...")
+	$(PY) -m credit_risk.serve.redecide $(ARGS)
+
+feed-loss-report:  ## Phase 10: R3.2-R3.4 on the stored S0 and S3 runs -> reports/feed_loss.md (ADR 0015 D289; about a minute)
+	$(PY) -m credit_risk.monitor.feedcheck report $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

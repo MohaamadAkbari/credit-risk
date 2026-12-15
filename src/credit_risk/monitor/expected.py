@@ -262,11 +262,14 @@ def row7(variants: dict[str, Run]) -> dict:
                 "no M8 alert in any of the four variants; 'about 0.12' read as within 0.15 (the interval half-width)")
 
 
+PHASE9_END = "4637b8b"     # Phase 9's merge commit: row 8 reads Phase 9's code, not Phase 10's (ADR 0015, D304)
+
+
 def row8(runs: dict[str, Run], commit: str | None) -> dict:
     versions = sorted({v for r in runs.values() if r.decisions is not None for v in set(r.decisions.model_version)})
     serve_diff = None
     if commit:
-        serve_diff = subprocess.run(["git", "--no-optional-locks", "diff", "--stat", commit, "--",
+        serve_diff = subprocess.run(["git", "--no-optional-locks", "diff", "--stat", commit, PHASE9_END, "--",
                                      "src/credit_risk/serve", "configs/phase7.yaml", "Dockerfile",
                                      "requirements-serve.txt"], capture_output=True, text=True).stdout.strip()
     vm_ok = versions == [SERVED] and not serve_diff                 # serve_diff None: no commit given, not checked

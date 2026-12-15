@@ -1,0 +1,8 @@
+about: 'Feed health F1 (ADR 0015, D283): alert when a week''s share of decisions logged with BUR_NO_RECORD = 1 exceeds half
+  A''s share plus 5 points. Written by `python -m credit_risk.monitor.feedcheck config` from the half-A reference log.'
+reference_log: data/models/phase9/reference/decisions.sqlite
+half_a_decisions: 23064
+half_a_no_record: 3377
+half_a_share: 0.146419
+margin: 0.05
+limit: 0.196419

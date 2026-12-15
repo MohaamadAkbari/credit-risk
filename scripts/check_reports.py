@@ -21,6 +21,12 @@
                        impact and alert attribution from the stored logs, no rescoring, D247)
     monitoring_container -> reports/monitoring_container.md and .json (python -m credit_risk.monitor.container report;
                        Phase 9 step 8b, from the stored per-scenario check files and the owner's checks, D257, D260)
+    outcome_feed -> reports/outcome_feed.md and .json (python -m credit_risk.monitor.feed report; Phase 10 step 2, R2.1:
+                       M7-M9 through the outcome feed: exact against the scenario path on this machine, within 1e-9 of the stored
+                       Phase 9 v2 outputs, D282, D301)
+    feed_loss -> reports/feed_loss.md and .json (python -m credit_risk.monitor.feedcheck report; Phase 10 step 3, R3.2-R3.4:
+                       the feed check and `redecide` on the stored S0 and S3 runs, D283; rescores S3's affected
+                       applicants with their full records, about a minute)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -51,7 +57,9 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "monitoring_thresholds_v2": ["credit_risk.monitor.thresholds_v2", "--only", "report", "--no-config"],  # D232
            **{f"monitoring_S{k}_v2": ["credit_risk.monitor.report", f"S{k}", "--version", "v2"] for k in range(5)},  # D234
            "incident_001": ["credit_risk.monitor.incident"],  # D247
-           "monitoring_container": ["credit_risk.monitor.container", "report"]}  # D257, D270
+           "monitoring_container": ["credit_risk.monitor.container", "report"],  # D257, D270
+           "outcome_feed": ["credit_risk.monitor.feed", "report"],  # Phase 10, R2.1 (ADR 0015, D282)
+           "feed_loss": ["credit_risk.monitor.feedcheck", "report"]}  # Phase 10, R3.2-R3.4 (ADR 0015, D283)
 RTOL = 1e-9
 
 

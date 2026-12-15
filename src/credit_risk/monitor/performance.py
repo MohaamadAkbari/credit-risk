@@ -1,7 +1,9 @@
 """The monitors that wait for outcomes, M7-M9, as statistics (ADR 0014, D181, D183, D193, D201, D205; steps 3-4).
 
-They read the log and a simulated outcome table (`credit_risk.monitor.outcomes`), at evaluation weeks, using only
-what would be visible by then on the assumed schedule (D178).
+They read the log and an outcome table, simulated (`credit_risk.monitor.outcomes`) or from the outcome feed
+(`credit_risk.monitor.feed`, ADR 0015 D282), at evaluation weeks, using only what would be visible by then on the
+assumed schedule (D178). A granted file whose outcome the feed has not sent (default NaN) is left out of the matured
+readings (M7's AUC, M9) and counted as `granted_matured_no_outcome` (D299); a simulated table never has one.
 
     M7  performance   auto-approved files (D205): observed defaults to date over expected (sum of PD x share
                       visible), with the exact Poisson bounds, pooled and per cohort, overall and by segment (income
@@ -172,6 +174,7 @@ def performance(L: mlog.Log, week: pd.Series, outcomes: pd.DataFrame, policy: di
     s_all = scaling(p, e)
     arrival = o["arrival_week"].to_numpy(dtype="float64")
     granted = o["granted"].to_numpy(dtype=bool)
+    unknown = granted & o["default"].isna().to_numpy()      # a granted file with no outcome yet (feed only, D299)
     evals = eval_weeks or default_eval_weeks(wk)
     keys, Ob, E = m7_arrays(wk, is_auto, p, arrival, segs, evals, assumed)
     st = oe_stats(Ob, E)
@@ -191,7 +194,10 @@ def performance(L: mlog.Log, week: pd.Series, outcomes: pd.DataFrame, policy: di
             _, Oc, Ec = m7_arrays(wk[m], np.ones(int(m.sum()), bool), p[m], arrival[m], one, [t], assumed)
             for stat, v in oe_stats(Oc, Ec).items():
                 rows.append((int(t), str(int(coh)), "M7", stat, "all", float(v[0, 0])))
-        mature = (age >= sch.HORIZON_WEEKS) & granted
+        mature = (age >= sch.HORIZON_WEEKS) & granted & ~unknown
+        if ((age >= sch.HORIZON_WEEKS) & unknown).any():
+            rows.append((int(t), "all", "M7", "files", "granted_matured_no_outcome",
+                         float(((age >= sch.HORIZON_WEEKS) & unknown).sum())))
         if mature.any():
             rows.append((int(t), "all", "M7", "auc", "granted_matured", auc(p[mature], o["default"].to_numpy()[mature])))
             rows.append((int(t), "all", "M7", "files", "granted_matured", float(mature.sum())))
@@ -209,7 +215,7 @@ def performance(L: mlog.Log, week: pd.Series, outcomes: pd.DataFrame, policy: di
                 r |= catch_interval(files, c_draws[route], seed=seed)
             for k, v in r.items():
                 rows.append((int(t), "all", "M8", k, route, float(v)))
-        done = age >= sch.HORIZON_WEEKS
+        done = (age >= sch.HORIZON_WEEKS) & ~unknown       # M9 counts only files whose outcome is known
         if done.any():
             pr = profit_per_1000(d[done], o[done], e)
             for k, v in pr.items():
