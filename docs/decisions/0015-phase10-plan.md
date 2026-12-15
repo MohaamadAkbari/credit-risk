@@ -295,3 +295,11 @@ as D306); the per-request 503 (D302, D307); R3.2's number 9,295 (D303, D308); Ph
 (D304, D309). Two fixes open step 4 (D310): a failed `rejected` write never changes the answer; the runbook and
 limitations say that an incomplete outcome feed biases M7 low. Step 4 wraps the champion's own fitting and Phase 7's
 gate code, and touches only a copy of the registry.
+
+## Note — step 4 as built, 15 December 2026
+
+D284 as written, with three choices recorded as D314–D316: `make retrain` calls `fit_boost.fit_all` and
+`serve.bundle.export`, and judges a candidate with Phase 7's `confirm.measure` on validation; the 12% candidate of
+R4.2 takes its cutoff without D128's break-even floor (`retrain.rate_cutoff`), so that it fails the cap gate by a
+clear margin; R4.3 copies the database and the artefact folder and rewrites the copy's URIs, so MLflow never opens a
+real file. On the stored fit the wrapping reproduces Phase 7 exactly (D317); R4.1 and R4.3 run on the Mac.

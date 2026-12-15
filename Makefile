@@ -7,7 +7,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report retrain retrain-all retrain-registry-test retraining-report
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -196,6 +196,18 @@ redecide:  ## Phase 10: rescore logged decisions with full records, old and new 
 
 feed-loss-report:  ## Phase 10: R3.2-R3.4 on the stored S0 and S3 runs -> reports/feed_loss.md (ADR 0015 D289; about a minute)
 	$(PY) -m credit_risk.monitor.feedcheck report $(ARGS)
+
+retrain:  ## Phase 10: fit, set the policy of, gate and export one candidate (ADR 0015 D284; ARGS="--config configs/retrain/champion.yaml --time-budget 150"; resumable)
+	$(PY) -m credit_risk.models.retrain $(ARGS)
+
+retrain-all:  ## Phase 10: the three step-4 candidates in turn (champion, shuffled, cap12); run again until all three report
+	for c in champion shuffled cap12; do $(PY) -m credit_risk.models.retrain --config configs/retrain/$$c.yaml $(ARGS) || exit 1; done
+
+retrain-registry-test:  ## Phase 10: R4.3, promotion and rollback on a copy of the registry; the real one hashed before and after (Mac, MLflow)
+	$(PY) -m credit_risk.models.registry_test $(ARGS)
+
+retraining-report:  ## Phase 10: R4.1-R4.3 from the stored results -> reports/retraining.md (ADR 0015 D284)
+	$(PY) -m credit_risk.models.retrain_report $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

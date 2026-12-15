@@ -27,6 +27,8 @@
     feed_loss -> reports/feed_loss.md and .json (python -m credit_risk.monitor.feedcheck report; Phase 10 step 3, R3.2-R3.4:
                        the feed check and `redecide` on the stored S0 and S3 runs, D283; rescores S3's affected
                        applicants with their full records, about a minute)
+    retraining -> reports/retraining.md and .json (python -m credit_risk.models.retrain_report; Phase 10 step 4,
+                       R4.1-R4.3 from the stored results of `make retrain` and `make retrain-registry-test`, D284)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -59,7 +61,8 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "incident_001": ["credit_risk.monitor.incident"],  # D247
            "monitoring_container": ["credit_risk.monitor.container", "report"],  # D257, D270
            "outcome_feed": ["credit_risk.monitor.feed", "report"],  # Phase 10, R2.1 (ADR 0015, D282)
-           "feed_loss": ["credit_risk.monitor.feedcheck", "report"]}  # Phase 10, R3.2-R3.4 (ADR 0015, D283)
+           "feed_loss": ["credit_risk.monitor.feedcheck", "report"],  # Phase 10, R3.2-R3.4 (ADR 0015, D283)
+           "retraining": ["credit_risk.models.retrain_report"]}  # Phase 10, R4.1-R4.3 (ADR 0015, D284)
 RTOL = 1e-9
 
 

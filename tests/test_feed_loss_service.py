@@ -118,3 +118,21 @@ def test_m1_counts_the_log_s_client_errors_by_live_week(tmp_path):
     with sqlite3.connect(tmp_path / "bare.sqlite") as c:
         c.execute("CREATE TABLE decisions (decision_id TEXT)")
     assert mlog.rejected_live_weeks(tmp_path / "bare.sqlite") is None
+
+
+def test_a_failed_refusal_log_never_changes_the_answer(service, caplog):  # noqa: F811
+    """D310: if the `rejected` table cannot be written, the client still gets its 422 or 503, and a warning is logged."""
+    client, app, _ = service
+    from fastapi.testclient import TestClient
+
+    def broken(row):
+        raise OSError("database or disk is full")
+
+    app.state.log.record_rejected = broken
+    raw = TestClient(app, headers={"X-API-Key": KEY}, raise_server_exceptions=False)
+    with caplog.at_level("WARNING", logger="credit_risk.serve"):
+        bad = raw.post("/score", content=b"{not json", headers={"Content-Type": "application/json"})
+        gone = raw.post("/score", json={"applicants": [{**applicant(9), "bureau_status": "unavailable"}]})
+    assert bad.status_code == 422 and gone.status_code == 503
+    assert sum("could not log a refused request" in r.getMessage() for r in caplog.records) == 2
+    assert raw.post("/score", json={"applicants": [applicant(9)]}).status_code == 200    # scoring is untouched

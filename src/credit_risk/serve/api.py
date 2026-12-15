@@ -151,9 +151,15 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
                "applicants": len(apps) if isinstance(apps, list) else None,
                "body_sha256": hashlib.sha256(seen["body"]).hexdigest(), "body_bytes": len(seen["body"]),
                "server_ms": 1e3 * (time.perf_counter() - t0)}
-        log.record_rejected(row)
+        try:                                                # D310: logging a refusal never changes the answer
+            log.record_rejected(row)
+        except Exception as exc:  # noqa: BLE001 - any failure to log (locked, full or broken store) is only warned
+            log_.warning("could not log a refused request (%s %s): %s", row["status"], row["reason"], exc)
         if json_log:
-            emit([json_line("rejected", row)])
+            try:
+                emit([json_line("rejected", row)])
+            except Exception as exc:  # noqa: BLE001
+                log_.warning("could not write a refused request to standard output: %s", exc)
 
     @app.post("/score", dependencies=[Depends(require_key)])
     async def score(request: Request) -> JSONResponse:

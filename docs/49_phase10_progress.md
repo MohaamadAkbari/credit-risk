@@ -133,6 +133,76 @@ COMMIT=$(git rev-parse HEAD) IMAGE=credit-risk-service:p10-step3 CONTAINER_ROOT=
 It ends with the comparison against Phase 9's S0 and exits 1 if anything differs. A different image digest is
 expected (D265). Send me `data/models/phase10/container/S0/check.json` and the image size.
 
+## Step 4: retraining with gates and rollback (D284, D313–D317)
+
+**First, D310's two fixes (D313), as their own commit.** A failed write of a refused request is logged as a warning
+and the client still gets its 422 or 503 (`serve/api.py`; test in `tests/test_feed_loss_service.py`). The runbook's
+section 2 now says that M7 trusts the feed: `granted_matured_no_outcome` above 0 for a cohort means M7 and M9 are not
+trusted for it, and the feed owner reconciles granted loans monthly.
+
+**Then step 4 (D314–D316).**
+
+| Command | What it does |
+| --- | --- |
+| `make retrain ARGS="--config configs/retrain/<name>.yaml"` | fit (`fit_boost.fit_all`), policy (D128 on the candidate's own out-of-fold PDs), gates (Phase 7's `confirm.measure` on validation), export if it passes (`serve.bundle.export`). Resumable with `--time-budget`. Never registers |
+| `make retrain-all` | `champion`, `shuffled`, `cap12` in turn |
+| `make retrain-registry-test` | R4.3: promotion and rollback on a copy of the registry, the real one hashed before and after (MLflow: Mac) |
+| `make retraining-report` | `reports/retraining.md` and `.json` from the stored results; in `make check-reports` |
+
+Configs: `champion` (CatBoost C, seed 42, Phase 6's settings, compared with the stored champion), `shuffled` (permuted
+training labels: must fail lift), `cap12` (the stored fit at 12% declines: must fail the cap).
+
+**On the VM:**
+
+- R4.2 passes: `shuffled` refused by lift (+0.34%) and default; `cap12` refused by the cap alone (11.91% declined).
+  Both needed a fix first (D315): the shuffled model has no PD at D53's 0.10, and `_cap_cutoff` stops at break-even,
+  which left `cap12` at 10.58%, failing the 10.5% gate by only 0.08 points. The VM results are kept in
+  `data/models/phase10/retrain_vm_check/`; the Mac reruns both.
+- The stored champion through `retrain`'s policy, gate and export code gives `a524b440`, Phase 7's gates and all 37
+  numbers, and the served `model.cbm` byte for byte (D317). R4.1 now depends on the refit alone.
+- The registry test's read-only hashing and URI rewriting were checked on the VM against copies; the real store
+  hashed the same before and after. Its MLflow part runs on the Mac (also covered by a test with a temporary
+  registry).
+- `ruff` clean; the full suite passes on the VM except the lock-file test (the VM's venv is minimal) and the
+  MLflow tests, which are skipped there.
+
+## For the owner: step 4 on the Mac
+
+**1. Checks, then D310's commit (four files only):**
+
+```bash
+cd ~/Documents/Claude/Projects/ML_projects/credit-risk
+source .venv-lock/bin/activate
+make lint
+make test                     # expect 395 passed, 1 skipped (385, plus 1 for D310 and 9 for step 4)
+git add src/credit_risk/serve/api.py tests/test_feed_loss_service.py docs/runbook.md docs/decision_log.md
+git commit -m "Phase 10 step 4: a failed refusal log never changes the answer; M7 trusts the feed (D310, D313)"
+cp build/decision_log.step4.md docs/decision_log.md     # now add step 4's rows (D314-D317) back
+```
+
+`docs/decision_log.md` holds only D312 and D313 for that commit; the copy in `build/` adds step 4's rows.
+
+**2. The retraining run (R4.1, R4.2):**
+
+```bash
+make retrain-all
+```
+
+`champion` is a real refit: a 5-fold CV and one fit of about 4,100 rounds, plus its SHAP values (D100 measured
+15–20 minutes for a CatBoost CV on the Mac, so expect roughly an hour in all). If it stops, run the same command
+again; it resumes. `shuffled` takes about a minute, `cap12` seconds. Each prints its verdict: `champion` must pass
+every gate, the other two must be refused.
+
+**3. R4.3 and the report:**
+
+```bash
+make retrain-registry-test    # ends with "pass": true; the real registry is only read
+make retraining-report
+make check-reports ARGS="retraining"
+```
+
+Send me `reports/retraining.md`. Do not commit step 4 yet: R4.1's result goes into the decision log first.
+
 ## Step 0 (D279)
 
 Recorded:

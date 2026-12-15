@@ -1,0 +1,9 @@
+# ADR 0015 D284, R4.2 (b): a candidate that must be refused. The champion itself (the stored Phase 6 fit) with its
+# cutoff set out of fold for 12% declines instead of 10%, below the break-even PD (so not by D128's rule, whose
+# `_cap_cutoff` stops at break-even: `retrain.rate_cutoff`). Its policy still carries the binding cap of D14 (10%),
+# so the decline-cap gate (<= 10.5% on validation, D124) must fail.
+name: cap12
+candidate: cat_C
+seed: 42
+fit_from: phase6
+decline_rate: 0.12

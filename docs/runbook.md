@@ -36,6 +36,21 @@ from the outcome feed (`make outcomes-ingest`, then `make monitor ARGS="... --ou
 D282). Refused requests are in the log's `rejected` table since Phase 10 (D283); in live mode M1's rejected share reads
 its 400, 413 and 422 rows (a 503 is a pause or a missing bureau report, read by the feed check below).
 
+**M7 trusts the feed (D310).** M7 counts the defaults the outcome feed has sent. If the feed loses default events,
+observed defaults fall while expected defaults do not, so M7's observed-over-expected reads low and the model looks
+better than it is: the direction that would hide a decay like S4's. Nothing in M7 can see this until a cohort is
+12 months old. Then every granted loan should have an outcome, and `performance.parquet` counts the ones that do not
+as `granted_matured_no_outcome`:
+
+- **Above 0 for a cohort:** M7 and M9 are not trusted for that cohort. Tell the owner and the outcome feed owner the
+  same week, with the count and the cohort; do not act on that cohort's M7 or M9 readings until the feed is complete.
+- **Every month:** reconcile with the outcome feed owner: granted loans per cohort in the log (approved, plus reviewed
+  and approved) against the loans the feed reports on. A shortfall is a feed problem before it is a model result.
+
+```bash
+python -c "import pandas as pd; t = pd.read_parquet('data/models/phase9/live/<YYYY-Www>/performance.parquet'); print(t[t.key == 'granted_matured_no_outcome'])"
+```
+
 **Replay** (weeks from the request ids `p9/<scenario>/<week>/<seq>`; outcomes simulated on the D178 schedule):
 
 ```bash

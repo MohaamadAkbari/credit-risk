@@ -1,0 +1,8 @@
+# ADR 0015 D284, R4.1: the champion retrained from its own settings, with the code that made it (`make retrain`).
+# Same candidate, seed and data as Phase 6's CatBoost C; the policy by D128's rule on its own out-of-fold predictions.
+# On the Mac (D104): the validation and out-of-fold predictions must equal the stored champion's bit for bit, and the
+# policy must reproduce the frozen fingerprint a524b440.
+name: champion
+candidate: cat_C
+seed: 42
+compare_to_champion: true
