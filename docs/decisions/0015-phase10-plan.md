@@ -1,6 +1,6 @@
 # ADR 0015 — Phase 10 plan: close the loop, challenge the champion, finish the project
 
-**Date:** 2026-12-14 · **Status:** Proposed (Claude as engineer, on the owner's instruction of 14 December to write the
+**Date:** 2026-12-14 · **Status:** Accepted with amendments D291–D297 (manager, 15 December; `docs/48`). Proposed by Claude as engineer, on the owner's instruction of 14 December to write the
 Phase 10 plan after the manager's brief `docs/47_manager_review_phase10_kickoff.md`, with the manager's recommendations
 taken for O1–O4). Written before any Phase 10 code exists. No fold and no model was read for it: the null pass
 probabilities below come from numbers already in the record (`scripts/adr0015_null_probabilities.py`). ·
@@ -231,3 +231,21 @@ add features; build the Evidently page; change the loan-officer page.
 | Re-read the test fold once more for the challenger | Breaks D92 and D132 |
 | Retrain automatically on a trigger | A model change is the owner's decision (D195) |
 | A fairness scenario of a fixed strength | Its detection probability would be a guess, which is what D245 forbids |
+
+## Amendment — manager's review, 15 December 2026
+
+**Accepted with D291–D297** (`docs/48_manager_review_phase10_plan.md`). Out of fold, neither model under-predicts in
+PD (0.14, 0.18]: CatBoost C O/E 0.999 [0.956, 1.042], XGBoost C 1.012 [0.968, 1.056]. So the recalibration of D285
+cannot address D202.
+
+- **D292:** no recalibration. The challenger is XGBoost C as stored. D202 becomes a diagnostic of the champion's final
+  model against its fold models on validation. R5.1 becomes a reported reading of the challenger's validation O/E in
+  the band.
+- **D293:** 5a uses the stored out-of-fold predictions and fold models; no refit.
+- **D294:** D290 recommends a test only if a design reaches 80% power within the owner's horizon (O6). A whole-traffic
+  A/B needs about 36 years at 2,000 applications a week (rough, `docs/48`).
+- **D295:** D286's image-size reason is unmeasured; the decision rests on latency, separation and the log.
+- **D296:** S5's fallback when no strength reaches 0.95.
+- **D297:** R5.2's thin-file SD measured in 5a; O5 recommended yes, the owner signs.
+
+Steps 2–4 proceed as written. The engineer folds D292–D297 into D285–D290 before step 5.
