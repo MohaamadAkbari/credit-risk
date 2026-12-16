@@ -33,13 +33,13 @@ Lift difference: +0.60% points of approve-all profit. The challenger's age ratio
 | Gate | Challenger |
 |---|---|
 | age_d73 | pass |
-| decline_cap_d14 | True |
-| default_d13 | True |
-| gender_d73 | True |
-| lift_d12 | True |
-| reasons_d126 | True |
-| thin_profit_d72 | True |
-| thin_ratio_d72 | True |
+| decline_cap_d14 | pass |
+| default_d13 | pass |
+| gender_d73 | pass |
+| lift_d12 | pass |
+| reasons_d126 | pass |
+| thin_profit_d72 | pass |
+| thin_ratio_d72 | pass |
 
 ## R5.1: observed over expected defaults by PD band
 

@@ -33,6 +33,8 @@
                        the committed challenger policy, R5.2's thin-file SD on Phase 7's resamples, D292's diagnostic)
     challenger_5b -> reports/challenger_5b.md and .json (python -m credit_risk.models.challenger_5b report; Phase 10 step 5b:
                        refuses before `make challenger-5b` has stored its one reading, then must reproduce it exactly)
+    shadow -> reports/shadow.md and .json (python -m credit_risk.models.shadow report; Phase 10 step 6: every shadow
+                       table recomputed twice from the S0-S4 logs and required back exactly; a few minutes)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -68,7 +70,8 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "feed_loss": ["credit_risk.monitor.feedcheck", "report"],  # Phase 10, R3.2-R3.4 (ADR 0015, D283)
            "retraining": ["credit_risk.models.retrain_report"],  # Phase 10, R4.1-R4.3 (ADR 0015, D284)
            "challenger_5a": ["credit_risk.models.challenger", "report"],  # Phase 10 step 5a (ADR 0015, D285, D292, D297)
-           "challenger_5b": ["credit_risk.models.challenger_5b", "report"]}  # Phase 10 step 5b (ADR 0015, D335)
+           "challenger_5b": ["credit_risk.models.challenger_5b", "report"],  # Phase 10 step 5b (ADR 0015, D335)
+           "shadow": ["credit_risk.models.shadow", "report"]}  # Phase 10 step 6, R6.1 (ADR 0015, D286, D345)
 RTOL = 1e-9
 
 

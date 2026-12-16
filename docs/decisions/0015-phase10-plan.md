@@ -312,3 +312,12 @@ thin-file SD is 0.0050 on Phase 7's own resamples, so R5.2's null pass probabili
 D202 band reads 1.161, not 1.157, which was a ratio of rounded percentages (D330). **D292 and D293 assumed stored fold
 models; there are none** (D327): the champion's are recovered by a refit that must reproduce the stored champion bit for
 bit, and the challenger needs none.
+
+## Note — step 6 as built, 15 December 2026
+
+D286 as written: shadow scoring from the decision log, the service and image unchanged. Asked whether to score the
+challenger in the service instead (`docs/47`'s first wording), the owner kept the offline job (D347). The challenger
+is packaged for shadow only (D346) and scored through the served `Scorer` with XGBoost's model calls, so its decisions
+come from the champion's decision code (D348). On the VM, R6.1 passes for S0–S4 and S0's shadow PDs equal the
+challenger's stored validation PDs within 3.0e-8; the two systems decide 4.9–5.7% of logged decisions differently
+(D349).

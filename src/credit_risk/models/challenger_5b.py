@@ -160,6 +160,11 @@ def _yn(v) -> str:
     return {True: "yes", False: "**no**", None: "-"}.get(v, str(v))
 
 
+def _gate(v) -> str:
+    """D344: every gate as pass, fallback or fail (the gate code returns booleans, and "pass"/"fallback" for age)."""
+    return {True: "pass", False: "**fail**", "pass": "pass", "fallback": "fallback"}.get(v, "**fail**")
+
+
 def markdown(rec: dict) -> str:
     s = rec["results"]
     r1, r2, r3, sy, dg, d290 = s["R5.1"], s["R5.2"], s["R5.3"], s["systems"], s["disagreement"], s["d290"]
@@ -190,7 +195,7 @@ def markdown(rec: dict) -> str:
     L += ["", f"Lift difference: {r3['profit']['lift_points']:+.2%} points of approve-all profit. The challenger's age "
           f"ratio is at least 0.80: {_yn(r2['age_ratio_080_reported'])} (reported, not a gate; null 0.917).", "",
           "## R5.2: the gates", "", "| Gate | Challenger |", "|---|---|"]
-    L += [f"| {k} | {v} |" for k, v in sorted(r2["gates"].items())]
+    L += [f"| {k} | {_gate(v)} |" for k, v in sorted(r2["gates"].items())]
     L += ["", "## R5.1: observed over expected defaults by PD band", "",
           "| PD band | Files | O/E [95%] |", "|---|---|---|"]
     L += [f"| ({r['band'][0]:.2f}, {r['band'][1]:.2f}] | {r['files']:,} | {r['oe']:.3f} [{r['ci'][0]:.3f}, "

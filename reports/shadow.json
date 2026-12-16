@@ -1,0 +1,244 @@
+{
+ "package": {
+  "files": {
+   "categories.json": "af7336d61588c7a9635f56ef78ad30a09198634d6bff0cf042980e0ddad3c838",
+   "features.json": "d72e0a6f1d64d7bf6801d3dc29c3d04ffa3a830369075679ca13ccba3ed676ce",
+   "model.ubj": "43b4464d4e929956a52810a99ed16c4d8f56701cdd1658e7b1068d363f8638c1",
+   "policy.json": "14650f15cc13c5a8462f5eaac47a8325f0e197c622c58d79e05fc8d63649c0ba",
+   "reason_codes.yaml": "6a3c97b29530852e5c90c875f33e7f3eb77dbec2b8ac2825d379b263ddfc54e9",
+   "schema.json": "e858288f718cf911073bd64a3b72ba33158de0b697d89ef799d870b37d65d67d"
+  },
+  "note": "offline shadow scoring only (ADR 0015 D286, D346); never served, never registered",
+  "package_id": "0d7049b7790f",
+  "policy_fingerprint": "1f5cf5e7fbdd775429bbe61e34d7e1e05f37a017220fc70d551cdba43e801227",
+  "release_bundle_id": "aa8cfa983572",
+  "source_record": "data/models/phase6/xgb_C.pkl",
+  "source_record_sha256": "dd10c1d38e118b37c6ffb2d9ab96d9f72d3bb95fac5b836a7c95316eea82acbf"
+ },
+ "r61": true,
+ "runs": {
+  "S0": {
+   "applicants": 20739,
+   "challenger_routes": {
+    "above_cutoff": 5263,
+    "band": 2172,
+    "below_cutoff": 44320,
+    "missing_bureau_history": 245
+   },
+   "champion_routes": {
+    "above_cutoff": 5259,
+    "band": 2268,
+    "below_cutoff": 44161,
+    "missing_bureau_history": 312
+   },
+   "champion_to_challenger": {
+    "approve->decline": 318,
+    "approve->review": 601,
+    "decline->approve": 437,
+    "decline->review": 350,
+    "review->approve": 641,
+    "review->decline": 473
+   },
+   "decisions": 52000,
+   "differ": 2820,
+   "every_decision_scored": true,
+   "log": "data/models/phase9/S0/decisions.sqlite",
+   "log_sha256": {
+    "decisions.jsonl": "6c761915ba6e9970eb7c256e26701fd3775461ff0b61e1c8398a3ba0d1e90cf1",
+    "decisions.sqlite": "63e370b3058e8c6cd243e37256596980299fc8988bd991aec239f00ecd13bb99",
+    "decisions.sqlite-shm": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+    "decisions.sqlite-wal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "log_unchanged": true,
+   "model_version": "xgb_C-s42/policy-1f5cf5e7/bundle-0d7049b7790f",
+   "only_challenger_approves": 1078,
+   "only_champion_approves": 919,
+   "package_id": "0d7049b7790f",
+   "r61": true,
+   "second_run_identical": true,
+   "share": 0.05423076923076923,
+   "stored_reproduced": true,
+   "unknown_category_values": 0
+  },
+  "S1": {
+   "applicants": 31999,
+   "challenger_routes": {
+    "above_cutoff": 4300,
+    "band": 1730,
+    "below_cutoff": 45752,
+    "missing_bureau_history": 218
+   },
+   "champion_routes": {
+    "above_cutoff": 4423,
+    "band": 1675,
+    "below_cutoff": 45563,
+    "missing_bureau_history": 339
+   },
+   "champion_to_challenger": {
+    "approve->decline": 288,
+    "approve->review": 516,
+    "decline->approve": 469,
+    "decline->review": 336,
+    "review->approve": 524,
+    "review->decline": 394
+   },
+   "decisions": 52000,
+   "differ": 2527,
+   "every_decision_scored": true,
+   "log": "data/models/phase9/S1/decisions.sqlite",
+   "log_sha256": {
+    "decisions.jsonl": "1d1190ed05b80cf5b298ef745ac888f22a1e45813d5eae38a001ecfe9e45dc97",
+    "decisions.sqlite": "553b5bd7964f129ba3fdc66d8ff49171a237e82d21f68dcb144d57a6f031c572",
+    "decisions.sqlite-shm": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+    "decisions.sqlite-wal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "log_unchanged": true,
+   "model_version": "xgb_C-s42/policy-1f5cf5e7/bundle-0d7049b7790f",
+   "only_challenger_approves": 993,
+   "only_champion_approves": 804,
+   "package_id": "0d7049b7790f",
+   "r61": true,
+   "second_run_identical": true,
+   "share": 0.048596153846153844,
+   "stored_reproduced": true,
+   "unknown_category_values": 0
+  },
+  "S2": {
+   "applicants": 20418,
+   "challenger_routes": {
+    "above_cutoff": 5802,
+    "band": 2314,
+    "below_cutoff": 43631,
+    "missing_bureau_history": 253
+   },
+   "champion_routes": {
+    "above_cutoff": 5835,
+    "band": 2337,
+    "below_cutoff": 43492,
+    "missing_bureau_history": 336
+   },
+   "champion_to_challenger": {
+    "approve->decline": 401,
+    "approve->review": 594,
+    "decline->approve": 510,
+    "decline->review": 381,
+    "review->approve": 624,
+    "review->decline": 457
+   },
+   "decisions": 52000,
+   "differ": 2967,
+   "every_decision_scored": true,
+   "log": "data/models/phase9/S2/decisions.sqlite",
+   "log_sha256": {
+    "decisions.jsonl": "3da2b0148306e61ccd4c706d4b35c60d0be0bd335a1ab0f2892e1c7a619d7fc0",
+    "decisions.sqlite": "cc4374d7f66841b369fdf54bac32690357b08d122549f8cf5adf619d77e6fe1a",
+    "decisions.sqlite-shm": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+    "decisions.sqlite-wal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "log_unchanged": true,
+   "model_version": "xgb_C-s42/policy-1f5cf5e7/bundle-0d7049b7790f",
+   "only_challenger_approves": 1134,
+   "only_champion_approves": 995,
+   "package_id": "0d7049b7790f",
+   "r61": true,
+   "second_run_identical": true,
+   "share": 0.05705769230769231,
+   "stored_reproduced": true,
+   "unknown_category_values": 0
+  },
+  "S3": {
+   "applicants": 20611,
+   "challenger_routes": {
+    "above_cutoff": 5428,
+    "band": 2389,
+    "below_cutoff": 43991,
+    "missing_bureau_history": 192
+   },
+   "champion_routes": {
+    "above_cutoff": 5301,
+    "band": 2362,
+    "below_cutoff": 44072,
+    "missing_bureau_history": 265
+   },
+   "champion_to_challenger": {
+    "approve->decline": 375,
+    "approve->review": 704,
+    "decline->approve": 415,
+    "decline->review": 331,
+    "review->approve": 583,
+    "review->decline": 498
+   },
+   "decisions": 52000,
+   "differ": 2906,
+   "every_decision_scored": true,
+   "log": "data/models/phase9/S3/decisions.sqlite",
+   "log_sha256": {
+    "decisions.jsonl": "4c0f3230dad0c1fe5c88d61eb85da8b3fa0f89d1bcb18f7404a1ff9889ab7a57",
+    "decisions.sqlite": "31c59dcefb9858dcbcd0c588e295f00190e4b762deeed158ca67ad5dbd74a9b8",
+    "decisions.sqlite-shm": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+    "decisions.sqlite-wal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "log_unchanged": true,
+   "model_version": "xgb_C-s42/policy-1f5cf5e7/bundle-0d7049b7790f",
+   "only_challenger_approves": 998,
+   "only_champion_approves": 1079,
+   "package_id": "0d7049b7790f",
+   "r61": true,
+   "second_run_identical": true,
+   "share": 0.05588461538461539,
+   "stored_reproduced": true,
+   "unknown_category_values": 0
+  },
+  "S4": {
+   "applicants": 20608,
+   "challenger_routes": {
+    "above_cutoff": 5227,
+    "band": 2268,
+    "below_cutoff": 44280,
+    "missing_bureau_history": 225
+   },
+   "champion_routes": {
+    "above_cutoff": 5213,
+    "band": 2271,
+    "below_cutoff": 44223,
+    "missing_bureau_history": 293
+   },
+   "champion_to_challenger": {
+    "approve->decline": 342,
+    "approve->review": 662,
+    "decline->approve": 424,
+    "decline->review": 347,
+    "review->approve": 637,
+    "review->decline": 443
+   },
+   "decisions": 52000,
+   "differ": 2855,
+   "every_decision_scored": true,
+   "log": "data/models/phase9/S4/decisions.sqlite",
+   "log_sha256": {
+    "decisions.jsonl": "b27d0008e004fb84a62b16c15dda594a468d4959e5b956f8d6e15168b6cf3425",
+    "decisions.sqlite": "4948e0bf6a3be58dd404159431c16b1e0265be25767885c5abef2accf31d578f",
+    "decisions.sqlite-shm": "fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb",
+    "decisions.sqlite-wal": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "log_unchanged": true,
+   "model_version": "xgb_C-s42/policy-1f5cf5e7/bundle-0d7049b7790f",
+   "only_challenger_approves": 1061,
+   "only_champion_approves": 1004,
+   "package_id": "0d7049b7790f",
+   "r61": true,
+   "second_run_identical": true,
+   "share": 0.05490384615384616,
+   "stored_reproduced": true,
+   "unknown_category_values": 0
+  }
+ },
+ "s0_consistency": {
+  "decisions": 52000,
+  "identical": 52000,
+  "matched": 52000,
+  "max_abs_diff": 0.0,
+  "tolerance": 1e-07,
+  "within_tolerance": true
+ }
+}

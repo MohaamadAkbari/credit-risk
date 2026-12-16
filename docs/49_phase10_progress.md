@@ -308,6 +308,53 @@ git push
 
 Send me `reports/challenger_5b.md`. If `make challenger-5b` refuses, send its message and change nothing.
 
+## Step 6: the challenger in shadow, from the log (D286, D345–D349)
+
+**Offline, as D286 has it (D347).** You chose this over scoring the challenger inside the service. The service and its
+image are unchanged.
+
+| Command | What it does |
+| --- | --- |
+| `make shadow-package` | the challenger's shadow package (XGBoost C, policy `1f5cf5e7`, the release bundle's reasons and schema, training categories, hashes); never served, never registered |
+| `make shadow` | scores every logged decision of S0–S4 twice through the served decision code; logs hashed before and after; tables stored once, then required back exactly (`ARGS="--log PATH"` for one log) |
+| `make shadow-report` | R6.1, S0 against the stored validation PDs, disagreement shares → `reports/shadow.md`; in `make check-reports` |
+| `make challenger-5b-report` | rewrites `reports/challenger_5b.md` from the stored reading, gates as pass, fallback or fail (D344) |
+
+**On the VM** (Linux, so the Mac's run is the reference):
+
+| Run | Decisions | R6.1 | Decided differently | Only the challenger approves |
+| --- | ---: | --- | ---: | ---: |
+| S0 | 52,000 | pass | 5.42% | 1,078 |
+| S1 | 52,000 | pass | 4.86% | 993 |
+| S2 | 52,000 | pass | 5.71% | 1,134 |
+| S3 | 52,000 | pass | 5.59% | 998 |
+| S4 | 52,000 | pass | 5.49% | 1,061 |
+
+In S0, only the champion approves 919. The report gives every run's full route table. S0's shadow PDs match the challenger's stored validation PDs to within 3.0e-8, and 51,742 of 52,000 are identical; the
+tolerance is 1e-7. No logged category fell outside the training categories. Tests: `tests/test_shadow.py` (6). The
+champion fed through the same shadow path gives back its own logged decisions on the smoke log. Whole suite with
+`-rs`: 374 passed, 7 skipped (6 LightGBM tests and 1 Streamlit test), 1 failed (the lock-file test).
+
+## For the owner: step 6 on the Mac
+
+```bash
+cd ~/Documents/Claude/Projects/ML_projects/credit-risk
+source .venv-lock/bin/activate
+make lint
+make test                     # expect 418 passed, 1 skipped
+make challenger-5b-report     # gate table as pass / fallback / fail (D344); the reading itself is unchanged
+make shadow-package
+make shadow                   # S0-S4, each scored twice; a few minutes
+make shadow-report
+make check-reports ARGS="shadow challenger_5b"
+git add Makefile docs/ reports/shadow.* reports/challenger_5b.* scripts/ src/ tests/
+git status --short
+git commit -m "Phase 10 step 6: the challenger in shadow from the log, R6.1 (D347-D349); gate tables (D344); step 5b review (D340-D346)"
+git push
+```
+
+Send me `reports/shadow.md`.
+
 ## Step 0 (D279)
 
 Recorded:
