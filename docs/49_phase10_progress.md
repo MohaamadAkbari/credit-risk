@@ -355,6 +355,54 @@ git push
 
 Send me `reports/shadow.md`.
 
+## Step 7a: S5's strength, chosen on half A (D287, D354–D358)
+
+| Command | What it does |
+| --- | --- |
+| `make s5-simulate` | 2,000 series built as v2's three-level null from half A, at 21 strengths (0 = the null twin), with common random numbers → `data/models/phase10/s5/` (done on the VM; resumable) |
+| `make s5-commit` | `configs/s5.yaml`: the strength and R7.1–R7.3, with a fingerprint; written once (D355) |
+| `make s5-report` | `reports/s5_strength.md`; recomputes the first 100 series on the machine that runs it and requires them identical; in `make check-reports` |
+
+**S5** (D287): from week 5, an under-25 draw is, with probability *s*, replaced by one of the pool's riskier
+under-25s (champion PD above their median). The young share does not change, only their mix. The 7b hook and the
+simulation use the same function.
+
+**Result (D357):**
+
+| Row | Definition | Result |
+| --- | --- | --- |
+| R7.1 | an M6 age-band alert (budget < 0.7437 or fixed < 0.75) in weeks 13–17 | strength **0.5**: probability 0.954 (SE 0.0047) |
+| R7.2 | the twin (strength 0): no M6 alert (four lines) in weeks 13–26 | 0.989: committed |
+| R7.3 | the absolute estimated-minus-true age-band ratio, pooled weeks 5–17 | tolerance 0.027 (coverage 0.905) |
+
+**One flag for the manager:** R7.1's 0.954 has a 95% interval of [0.945, 0.963], which straddles 0.95. The rule
+written beforehand picks the smallest grid strength whose estimate reaches 0.95, and that is 0.5. The next step, 0.55,
+gives 0.981. I kept the rule.
+
+At strength 0.5 the age-band ratio averages 0.697 estimated and 0.699 true over weeks 5–17 (the twin: 0.810 and 0.812).
+
+**Checks on the VM:** M6 from the simulation equals `stat_matrix` on half A; the base draws equal
+`nulls.three_level_rows`; the first chunk recomputes identically. `tests/test_s5.py` (6 tests). Whole suite with `-rs`:
+380 passed, 7 skipped (6 LightGBM tests and 1 Streamlit test), 1 failed (the lock-file test).
+
+## For the owner: step 7a on the Mac
+
+```bash
+cd ~/Documents/Claude/Projects/ML_projects/credit-risk
+source .venv-lock/bin/activate
+make lint
+make test                     # expect 424 passed, 1 skipped
+make s5-commit                # writes configs/s5.yaml: strength 0.5
+make s5-report                # must say the first chunk recomputes identically on the Mac
+make check-reports ARGS="s5_strength"
+git add Makefile configs/s5.yaml docs/ reports/s5_strength.* scripts/ src/ tests/
+git status --short
+git commit -m "Phase 10 step 7a: S5 strength 0.5 committed on half A (D356-D358)"
+git push
+```
+
+Send me `reports/s5_strength.md`. **Do not run S5 on half B:** the manager reviews 7a first.
+
 ## Step 0 (D279)
 
 Recorded:

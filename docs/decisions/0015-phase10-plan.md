@@ -321,3 +321,10 @@ is packaged for shadow only (D346) and scored through the served `Scorer` with X
 come from the champion's decision code (D348). On the VM, R6.1 passes for S0–S4 and S0's shadow PDs equal the
 challenger's stored validation PDs within 3.0e-8; the two systems decide 4.9–5.7% of logged decisions differently
 (D349).
+
+## Note — step 7a as built, 15 December 2026
+
+D287's step 7a on half A (D356–D358). S5's restriction and the 7b hook share one function; the strength search runs
+v2's three-level null with common random numbers across a grid of strengths, and M6 comes from the monitors' own
+formula against the frozen v2 thresholds. The rule picks **strength 0.5**: R7.1 0.954 (its Monte Carlo interval
+straddles 0.95, flagged), R7.2 0.989, R7.3 tolerance 0.027. Half B is not read before `configs/s5.yaml` is committed.

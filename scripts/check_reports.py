@@ -35,6 +35,8 @@
                        refuses before `make challenger-5b` has stored its one reading, then must reproduce it exactly)
     shadow -> reports/shadow.md and .json (python -m credit_risk.models.shadow report; Phase 10 step 6: every shadow
                        table recomputed twice from the S0-S4 logs and required back exactly; a few minutes)
+    s5_strength -> reports/s5_strength.md and .json (python -m credit_risk.monitor.s5 report; Phase 10 step 7a: S5's
+                       strength from the stored half-A series, the first chunk recomputed on this machine)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -71,7 +73,8 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "retraining": ["credit_risk.models.retrain_report"],  # Phase 10, R4.1-R4.3 (ADR 0015, D284)
            "challenger_5a": ["credit_risk.models.challenger", "report"],  # Phase 10 step 5a (ADR 0015, D285, D292, D297)
            "challenger_5b": ["credit_risk.models.challenger_5b", "report"],  # Phase 10 step 5b (ADR 0015, D335)
-           "shadow": ["credit_risk.models.shadow", "report"]}  # Phase 10 step 6, R6.1 (ADR 0015, D286, D345)
+           "shadow": ["credit_risk.models.shadow", "report"],  # Phase 10 step 6, R6.1 (ADR 0015, D286, D345)
+           "s5_strength": ["credit_risk.monitor.s5", "report"]}  # Phase 10 step 7a (ADR 0015, D287, D354)
 RTOL = 1e-9
 
 
