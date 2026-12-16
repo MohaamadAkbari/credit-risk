@@ -453,6 +453,55 @@ git push
 
 Send me `reports/s5.md`. If `make s5-run` refuses, send its message and change nothing.
 
+## Step 8a: the test design and the iteration plan (D372–D377)
+
+| Command | What it does |
+| --- | --- |
+| `make test-design` | Both A/B designs on D373's fixed inputs and O2's two holdouts, from 5b's reading recomputed (its profit point checked) → `reports/test_design.md`; D290's verdict by D374's rule; in `make check-reports` |
+
+**Verdict (D377): keep the champion.** No primary design fits 2 years of enrolment:
+
+| Design (D118's effect) | Per arm | Enrolment | Power within 2 years |
+| --- | ---: | ---: | ---: |
+| Whole traffic | 1,957,210 | 37.6 years | 0.09 |
+| Disagreement-only, routes differ (5.42%) | 10,749 | 3.8 years | 0.53 |
+
+The primary disagreement-only design would fit at about 3,800 applications a week. **Flagged:** randomising only
+outright swaps would reach 80% power in 1.4 years. But it tests only the 36% of the profit difference those
+applications carry, and as a sensitivity row it does not change the verdict.
+
+**Two findings for the manager:**
+- **D375:** D118's +0.73% is the challenger's profit over the *champion's*, not over approve-all profit as D288 and
+  D373 word it. I used it as what it is.
+- **D376:** the holdouts needed precision targets the brief did not fix: ±0.15 for the review holdout's *c* and ±0.10
+  for O/E above the cutoff.
+
+**Holdouts (design only):**
+- Review holdout: 959 matured files, 16.5 million of review gain forgone.
+- Reject-inference holdout: 859 files, a loss of 39.0 million.
+
+`docs/iteration_plan.md` sets out the systems, retraining, the test and the holdouts, and what would change the plan.
+
+**Checks on the VM:** `tests/test_test_design.py` (5, including the record: verdict and 5b's point). Whole suite with
+`-rs`: 394 passed, 7 skipped (6 LightGBM tests and 1 Streamlit test), 1 failed (the lock-file test).
+
+## For the owner: step 8a on the Mac
+
+```bash
+cd ~/Documents/Claude/Projects/ML_projects/credit-risk
+source .venv-lock/bin/activate
+make lint
+make test                     # expect 438 passed, 1 skipped
+make test-design              # D290: keep the champion
+make check-reports ARGS="test_design"
+git add Makefile docs/ reports/test_design.* scripts/ src/ tests/
+git status --short
+git commit -m "Phase 10 step 8a: test design and iteration plan; D290 verdict keep the champion (D375-D377)"
+git push
+```
+
+Send me `reports/test_design.md`.
+
 ## Step 0 (D279)
 
 Recorded:

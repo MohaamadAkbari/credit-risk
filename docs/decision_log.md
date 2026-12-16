@@ -774,6 +774,16 @@ The manager's review of the run at `c1d28ab` and its report `fac5925` (`docs/56_
 | D373 | **The test-design inputs, fixed before any calculation:** effect D118's +0.73% of approve-all profit (as D288), sensitivity 5b's +0.53% (D342); design share S0's 5.42%, sensitivity 3.84% and 1.45% (D352); α 0.05 two-sided, power 0.8, 2,000 a week, outcomes at 12 months; horizon 2 years plus the 12-month wait (O6); per-application profit SD measured on validation | Inputs chosen after seeing durations would be chosen on the result | — | Accepted (manager, 16 Dec) |
 | D374 | **D290 applied mechanically:** conditions 1–2 hold (D340); condition 3 is the primary row; "run the test" only if a design reaches 80% power within the horizon on the primary inputs, otherwise "keep the champion"; sensitivity rows never change the verdict | The rule was fixed in the ADR | Judge on the most favourable row | Accepted (manager, 16 Dec) |
 
+## BB. Phase 10 step 8a: the test design and the iteration plan (16 December 2026)
+
+Step 8a under the brief in `docs/56` (D372–D374).
+
+| ID | Decision | Rationale | Alternatives considered | Status |
+| --- | --- | --- | --- | --- |
+| D375 | **The effect is D118's number as it is: the challenger's profit over the champion's, minus 1** (Phase 7's `paired_difference`). D288 and D373 call +0.73% "of approve-all profit"; the number is relative to the champion's profit. The effect per application is 0.73% of the champion's mean realised profit on validation (44,498) | A number used under the wrong name would size the test wrongly | Reinterpret as approve-all profit | Proposed (engineer, 16 Dec) |
+| D376 | **O2's holdouts are sized on proposed precision targets:** the review holdout measures the band's *c* to ±0.15 at 95% (D213's "about"); the reject-inference holdout measures O/E above the cutoff to ±0.10 at 95%. Sizes, costs and durations follow; they never touch D290 | D373 fixed the A/B inputs, not the holdouts' | — | Proposed (engineer, 16 Dec) |
+| D377 | **D290's verdict: keep the champion** (`make test-design`, `reports/test_design.md`; 5b's profit point reproduced exactly). Primary rows: whole traffic 1,957,210 per arm, 37.6 years of enrolment, power within 2 years 0.09; disagreement-only (routes differ, 5.42%) 10,749 per arm, 3.8 years, power 0.53; it would fit at about 3,812 applications a week (1.9 times today). **Flagged:** randomising only outright swaps (1.45%) reaches 80% in 1.4 years but tests only the 36% of the profit difference those files carry; a sensitivity row, so by D374 it does not change the verdict. Holdouts: review 959 files (16.5 million forgone; 2.1–5.2 years for 20%–5% held out); reject inference 859 files (39.0 million lost; 2.6–9.2 years for 5%–1% approved). `docs/iteration_plan.md` written | D374's rule applied to the primary rows | Judge on the swaps row | Proposed (engineer, 16 Dec) |
+
 ## Open items
 
 1. ~~Decline cap~~ **Decided (D128): 10%, binding.** Was: decline cap (D14): **E4 and E6 are done** (`reports/decision_policy.md`); the owner decides now (D122). On out-of-fold
@@ -936,3 +946,4 @@ The manager's review of the run at `c1d28ab` and its report `fac5925` (`docs/56_
 74. **Step 7a closed (16 Dec, manager, `docs/55`):** strength 0.5 accepted, R7.1 0.954 not revisited (D359, D360); S5 is a favourable test of the estimator, a limitation (D361); M6's week-13 floor stated (D362). Next: step 7b (D363).
 75. **Phase 10 step 7b built (16 Dec, engineer, `docs/49`):** S5 and S5-null from the commitment, rules R7.1–R7.3, the guarded run (D364); the whole path tried on the VM with a stand-in, one bug fixed (D365); M8 provisional until week 69 in every Phase 9 run (D366); S2's estimator moved against the truth (D367). Owner: commit the code, then `make s5-run` once on the Mac.
 76. **Step 7 closed (16 Dec, manager, `docs/56`):** R7.1–R7.3 pass (D368); S2 and S5 as the fairness estimator's two cases (D370); M8 provisional until week 69 (D371). Next: step 8, starting with 8a, the test design on inputs fixed now (D372–D374).
+77. **Phase 10 step 8a done (16 Dec, engineer, `docs/49`):** D290's verdict is keep the champion; the primary disagreement-only test needs 3.8 years of enrolment (D377); the effect read as D118's measure (D375); the holdouts sized (D376); `docs/iteration_plan.md`. Next: the manager, then 8b–8d.

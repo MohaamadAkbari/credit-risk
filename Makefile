@@ -7,7 +7,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report retrain retrain-all retrain-registry-test retraining-report challenger-policy challenger-folds challenger-5a-report challenger-5b challenger-5b-report shadow-package shadow shadow-report s5-simulate s5-commit s5-report s5-run s5-run-report
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report retrain retrain-all retrain-registry-test retraining-report challenger-policy challenger-folds challenger-5a-report challenger-5b challenger-5b-report shadow-package shadow shadow-report s5-simulate s5-commit s5-report s5-run s5-run-report test-design
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -247,6 +247,9 @@ s5-run:  ## Phase 10 step 7b: S5 and S5-null on half B through the replay harnes
 
 s5-run-report:  ## Phase 10 step 7b: R7.1-R7.3, the S2 and S5 contrast, M8's minimum re-read -> reports/s5.md
 	$(PY) -m credit_risk.monitor.s5_run report $(ARGS)
+
+test-design:  ## Phase 10 step 8a: the A/B designs and O2's holdouts, sized on validation; D290's verdict -> reports/test_design.md (ADR 0015 D373, D374)
+	$(PY) -m credit_risk.models.test_design $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

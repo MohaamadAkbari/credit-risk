@@ -39,6 +39,8 @@
                        strength from the stored half-A series, the first chunk recomputed on this machine)
     s5 -> reports/s5.md and .json (python -m credit_risk.monitor.s5_run report; Phase 10 step 7b: refuses before
                        `make s5-run`; the rows recomputed from the stored outputs must equal the stored reading)
+    test_design -> reports/test_design.md and .json (python -m credit_risk.models.test_design; Phase 10 step 8a: the A/B
+                       designs and O2's holdouts from 5b's reading recomputed; D290's verdict)
 
 The markdown must match byte for byte; the JSON must match in structure and in every number to a relative 1e-9
 (the last digits of a sum depend on the machine's floating-point order). Experiments reuse the fitted models in
@@ -77,7 +79,8 @@ MODULES = {"baselines": ["credit_risk.models.baselines"],
            "challenger_5b": ["credit_risk.models.challenger_5b", "report"],  # Phase 10 step 5b (ADR 0015, D335)
            "shadow": ["credit_risk.models.shadow", "report"],  # Phase 10 step 6, R6.1 (ADR 0015, D286, D345)
            "s5_strength": ["credit_risk.monitor.s5", "report"],  # Phase 10 step 7a (ADR 0015, D287, D354)
-           "s5": ["credit_risk.monitor.s5_run", "report"]}  # Phase 10 step 7b (ADR 0015, D287, D363)
+           "s5": ["credit_risk.monitor.s5_run", "report"],  # Phase 10 step 7b (ADR 0015, D287, D363)
+           "test_design": ["credit_risk.models.test_design"]}  # Phase 10 step 8a (ADR 0015, D373, D374)
 RTOL = 1e-9
 
 

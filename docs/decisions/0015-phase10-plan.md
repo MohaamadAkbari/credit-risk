@@ -335,3 +335,10 @@ S5 and its null twin are built from `configs/s5.yaml` and run through Phase 9's 
 R7.1–R7.3 written as tested rules first (D364). The whole path was tried on the VM with a stand-in, never judged (D365).
 Re-read under M8's 1,200-file minimum, every Phase 9 run gets its first counted M8 evaluation at week 69 (D366). S2's
 stored log shows the estimated age ratio moving against the true one, evidence for D361's limit (D367).
+
+## Note — step 8a as built, 16 December 2026
+
+`make test-design` sizes D294's two designs on D373's inputs and O2's two holdouts on validation. D290's verdict is
+**keep the champion**: the primary disagreement-only design needs 3.8 years of enrolment (power 0.53 within 2 years),
+the whole-traffic one 37.6 years (D377). D118's +0.73% is read as what it is, relative to the champion's profit (D375).
+`docs/iteration_plan.md` holds the plan.

@@ -1,0 +1,244 @@
+{
+ "check_5b": {
+  "equal": true,
+  "recomputed": 0.0052941867784439545,
+  "stored": 0.0052941867784439545
+ },
+ "d290": {
+  "condition_1_r52": true,
+  "condition_2_r53": true,
+  "condition_3_design_within_horizon": false,
+  "reason": "no primary design reaches 80% power within 2 years of enrolment",
+  "verdict": "keep the champion"
+ },
+ "designs": [
+  {
+   "applications_per_week_for_horizon": 37638.65265871465,
+   "delta_per_unit": 324.83658915187567,
+   "design": "whole traffic",
+   "effect": "D118 (primary)",
+   "effect_value": 0.0073,
+   "enrolment_share": 1.0,
+   "enrolment_weeks": 1957.209938253162,
+   "n_per_arm": 1957209.938253162,
+   "power_within_horizon": 0.0943964534224559,
+   "primary": true,
+   "profit_forgone": 635773400.5963104,
+   "sd_challenger": 114349.21432641879,
+   "sd_champion": 115050.45065058924,
+   "share_of_difference": 1.0,
+   "total_months": 463.6638319045759,
+   "validation_share": 1.0,
+   "within_horizon": false
+  },
+  {
+   "applications_per_week_for_horizon": 3811.766777444063,
+   "delta_per_unit": 5884.435828938829,
+   "design": "disagreement-only (routes differ)",
+   "effect": "D118 (primary)",
+   "effect_value": 0.0073,
+   "enrolment_share": 0.05423076923076923,
+   "enrolment_weeks": 198.21187242709127,
+   "n_per_arm": 10749.182312392257,
+   "power_within_horizon": 0.5276564377525484,
+   "primary": true,
+   "profit_forgone": 63252873.53083653,
+   "sd_challenger": 149825.01482920244,
+   "sd_champion": 158032.26709860575,
+   "share_of_difference": 0.9655765741162815,
+   "total_months": 57.74120132932875,
+   "validation_share": 0.053302408254394903,
+   "within_horizon": false
+  },
+  {
+   "applications_per_week_for_horizon": 33150.1569175561,
+   "delta_per_unit": 2531.1807266022934,
+   "design": "disagreement-only (approval differs)",
+   "effect": "D118 (primary)",
+   "effect_value": 0.0073,
+   "enrolment_share": 0.038403846153846156,
+   "enrolment_weeks": 1723.8081597129174,
+   "n_per_arm": 66200.86336435954,
+   "power_within_horizon": 0.10171761796562695,
+   "primary": false,
+   "profit_forgone": 167566349.43229872,
+   "sd_challenger": 164026.47519203555,
+   "sd_champion": 164723.074936491,
+   "share_of_difference": 0.3013293022132678,
+   "total_months": 409.80188301067324,
+   "validation_share": 0.0386707996445061,
+   "within_horizon": false
+  },
+  {
+   "applications_per_week_for_horizon": 1423.2061765496755,
+   "delta_per_unit": 8295.141516213513,
+   "design": "disagreement-only (outright swaps)",
+   "effect": "D118 (primary)",
+   "effect_value": 0.0073,
+   "enrolment_share": 0.014519230769230769,
+   "enrolment_weeks": 74.00672118058314,
+   "n_per_arm": 1074.520663295005,
+   "power_within_horizon": 0.9132682361466357,
+   "primary": false,
+   "profit_forgone": 8913300.964127678,
+   "sd_challenger": 66698.15215913238,
+   "sd_champion": 70508.43052300658,
+   "share_of_difference": 0.3625671564140053,
+   "total_months": 29.07847411859611,
+   "validation_share": 0.014198079465892095,
+   "within_horizon": true
+  },
+  {
+   "applications_per_week_for_horizon": 71561.80244746314,
+   "delta_per_unit": 235.58158567708097,
+   "design": "whole traffic",
+   "effect": "5b (sensitivity)",
+   "effect_value": 0.0052941867784439545,
+   "enrolment_share": 1.0,
+   "enrolment_weeks": 3721.213727268083,
+   "n_per_arm": 3721213.727268083,
+   "power_within_horizon": 0.06790127055189638,
+   "primary": false,
+   "profit_forgone": 876649430.5131357,
+   "sd_challenger": 114349.21432641879,
+   "sd_champion": 115050.45065058924,
+   "share_of_difference": 1.0,
+   "total_months": 870.7416293695576,
+   "validation_share": 1.0,
+   "within_horizon": false
+  },
+  {
+   "applications_per_week_for_horizon": 7247.254666011481,
+   "delta_per_unit": 4267.575666324636,
+   "design": "disagreement-only (routes differ)",
+   "effect": "5b (sensitivity)",
+   "effect_value": 0.0052941867784439545,
+   "enrolment_share": 0.05423076923076923,
+   "enrolment_weeks": 376.85724263259704,
+   "n_per_arm": 20437.258158152377,
+   "power_within_horizon": 0.3126967751760715,
+   "primary": false,
+   "profit_forgone": 87217545.60212573,
+   "sd_challenger": 149825.01482920244,
+   "sd_champion": 158032.26709860575,
+   "share_of_difference": 0.9655765741162815,
+   "total_months": 98.96705599213777,
+   "validation_share": 0.053302408254394903,
+   "within_horizon": false
+  },
+  {
+   "applications_per_week_for_horizon": 63027.89321251881,
+   "delta_per_unit": 1835.69089542877,
+   "design": "disagreement-only (approval differs)",
+   "effect": "5b (sensitivity)",
+   "effect_value": 0.0052941867784439545,
+   "enrolment_share": 0.038403846153846156,
+   "enrolment_weeks": 3277.4504470509783,
+   "n_per_arm": 125866.70274540006,
+   "power_within_horizon": 0.07202084565313954,
+   "primary": false,
+   "profit_forgone": 231052360.26737028,
+   "sd_challenger": 164026.47519203555,
+   "sd_champion": 164723.074936491,
+   "share_of_difference": 0.3013293022132678,
+   "total_months": 768.3347185502257,
+   "validation_share": 0.0386707996445061,
+   "within_horizon": false
+  },
+  {
+   "applications_per_week_for_horizon": 2705.9204316304367,
+   "delta_per_unit": 6015.894320610837,
+   "design": "disagreement-only (outright swaps)",
+   "effect": "5b (sensitivity)",
+   "effect_value": 0.0052941867784439545,
+   "enrolment_share": 0.014519230769230769,
+   "enrolment_weeks": 140.70786244478273,
+   "n_per_arm": 2042.9699258809799,
+   "power_within_horizon": 0.6731461576508595,
+   "primary": false,
+   "profit_forgone": 12290291.174286129,
+   "sd_challenger": 66698.15215913238,
+   "sd_champion": 70508.43052300658,
+   "share_of_difference": 0.3625671564140053,
+   "total_months": 44.47104517956525,
+   "validation_share": 0.014198079465892095,
+   "within_horizon": false
+  }
+ ],
+ "holdouts": {
+  "reject_inference": {
+   "by_share": [
+    {
+     "share": 0.01,
+     "total_months": 109.98586713337201,
+     "weeks": 424.60542424461204
+    },
+    {
+     "share": 0.02,
+     "total_months": 60.99293356668601,
+     "weeks": 212.30271212230602
+    },
+    {
+     "share": 0.05,
+     "total_months": 31.597173426674406,
+     "weeks": 84.9210848489224
+    }
+   ],
+   "cost": 38955717.78852073,
+   "declines_per_week": 202.26923076923075,
+   "declines_validation": 4465,
+   "files": 858.8461254240055,
+   "loss_per_approved_decline": 45358.20403135498,
+   "mean_pd": 0.2963641845416278,
+   "observed_default_rate": 0.29384098544232923,
+   "target": "O/E above the cutoff to +-0.1 at 95%"
+  },
+  "review": {
+   "band_files_validation": 2097,
+   "band_per_week": 87.23076923076924,
+   "by_share": [
+    {
+     "share": 0.05,
+     "total_months": 62.71943577638425,
+     "weeks": 219.78422169766506
+    },
+    {
+     "share": 0.1,
+     "total_months": 37.35971788819212,
+     "weeks": 109.89211084883253
+    },
+    {
+     "share": 0.2,
+     "total_months": 24.67985894409606,
+     "weeks": 54.946055424416265
+    }
+   ],
+   "cost": 16469678.67586405,
+   "files": 958.5973361736624,
+   "gain_forgone_per_file": 17181.018613722033,
+   "mean_pd": 0.15067107813701572,
+   "target": "to +-0.15 at 95%"
+  }
+ },
+ "inputs": {
+  "alpha": 0.05,
+  "applications_validation": 46133,
+  "effects": {
+   "5b (sensitivity)": 0.0052941867784439545,
+   "D118 (primary)": 0.0073
+  },
+  "horizon_enrolment_weeks": 104,
+  "mean_profit_challenger": 44733.74448319429,
+  "mean_profit_champion": 44498.16289751721,
+  "per_week": 2000,
+  "power": 0.8,
+  "shadow_shares": {
+   "approval differs": 0.038403846153846156,
+   "champion_band": 0.04361538461538462,
+   "champion_declines": 0.10113461538461538,
+   "outright swaps": 0.014519230769230769,
+   "routes differ": 0.05423076923076923
+  },
+  "wait_weeks": 52
+ }
+}
