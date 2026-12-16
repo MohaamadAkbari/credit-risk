@@ -403,6 +403,56 @@ git push
 
 Send me `reports/s5_strength.md`. **Do not run S5 on half B:** the manager reviews 7a first.
 
+## Step 7b: S5 and its twin on half B (D287, D363–D367)
+
+| Command | What it does |
+| --- | --- |
+| `make s5-run` | **The one run.** Refuses unless the tree is clean, `configs/s5.yaml` is in HEAD's history, its fingerprint holds and the stored series still choose 0.5. Runs S5, then S5-null, through Phase 9's replay harness (scoring and the planning reviewer) and `make monitor` (v2, the scenario's outcomes); judges R7.1–R7.3; stores the reading. Resumable while running; once stored, later runs only recompute and compare |
+| `make s5-run-report` | `reports/s5.md`: the rows against 7a's numbers, M6's weekly path, S2 against S5, M8's minimum; in `make check-reports` |
+
+**Built (D364):** S5 and S5-null come from the committed config, with the strength read, never typed. The twin uses
+S5's random streams, so the two differ only where the restriction swaps a young applicant. R7.1–R7.3 are rules in
+`monitor/expected.py`, each tested passing and failing, before any run. `make monitor` gained `--root`, so S5's outputs
+go to `data/models/phase10/s5/`, never into Phase 9's folders.
+
+**Tried on the VM (D365):** a stand-in (6 weeks of 40 applicants, into a scratch folder, never judged) went through
+the whole path: replay with reviews, monitors, judging, storing, and a second run that reproduced. It caught one bug,
+now fixed. Phase 9's reports still reproduce (`monitoring_S0`, `S2`, `S2_v2`, `S4_v2` checked).
+
+**Found along the way:**
+- **M8's minimum (D366):** in every Phase 9 run, the first M8 evaluation with 1,200 matured band files is week 69;
+  everything before is provisional. The record's one M8 alert would not count.
+- **S2's estimator (D367):** in S2's stored log, the true age ratio among repayers fell from 0.802 to 0.778 over weeks
+  5–17 while the estimated one rose slightly (0.791 → 0.794). It is a real case of D361's limit.
+
+**Checks on the VM:** `tests/test_s5_run.py` (9). Whole suite with `-rs`: 389 passed, 7 skipped (6 LightGBM tests
+and 1 Streamlit test), 1 failed (the lock-file test).
+
+## For the owner: step 7b on the Mac
+
+The guard refuses a dirty tree, so the code is committed first:
+
+```bash
+cd ~/Documents/Claude/Projects/ML_projects/credit-risk
+source .venv-lock/bin/activate
+make lint
+make test                     # expect 433 passed, 1 skipped
+make check-reports ARGS="monitoring_S0 monitoring_S2 monitoring_S2_v2 s5_strength"
+git add Makefile docs/ scripts/ src/ tests/
+git status --short            # must be empty after the commit below
+git commit -m "Phase 10 step 7b code: S5 scenarios, rules R7.1-R7.3, run guard, M8 re-reading (D364-D367)"
+git push
+
+make s5-run                   # THE ONE RUN: S5, then S5-null; about as long as two Phase 9 scenarios; if it stops, run it again
+make s5-run-report
+make check-reports ARGS="s5"
+git add reports/s5.*
+git commit -m "Phase 10 step 7b: S5 and S5-null on half B (R7.1-R7.3)"
+git push
+```
+
+Send me `reports/s5.md`. If `make s5-run` refuses, send its message and change nothing.
+
 ## Step 0 (D279)
 
 Recorded:

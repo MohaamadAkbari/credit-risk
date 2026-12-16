@@ -314,3 +314,53 @@ def summary(rows: list[dict]) -> str:
     failed = sum(r["pass"] is False for r in rows)
     return f"{passed} of {n} pass, {failed} fail, {n - passed - failed} open"
 
+
+
+# ----------------------------------------------------------------------------- ADR 0015 step 7b: S5 (D287, D363)
+# Written and tested before S5 runs on half B. The weeks come from `monitor.s5`, the definitions 7a simulated with;
+# the tolerance from the committed configs/s5.yaml.
+
+def row_r71(s5run: Run) -> dict:
+    from credit_risk.monitor import s5
+    lo, hi = s5.DETECT
+    hits = _alerts(s5run.alerts, monitor="M6", statistic="estimated_ratio", key="age_band", kind=("budget", "fixed"))
+    weeks = sorted({int(w) for w in hits.week})
+    first = weeks[0] if weeks else None
+    kinds = sorted(set(hits[hits.week == first].kind)) if first is not None else []
+    return _out("R7.1", "S5", f"an M6 alert (budget or fixed) on the 13-week estimated age ratio in weeks {lo}-{hi}",
+                {"first_alert_week": first, "first_alert_kinds": kinds, "alert_weeks": weeks},
+                first is not None and lo <= first <= hi,
+                "the first alert-level row of alerts.parquet for M6 estimated_ratio, key age_band, kind budget or "
+                f"fixed (configs/monitoring_v2.yaml); pass when it falls in weeks {lo}-{hi}: 13-week windows exist "
+                "from week 13 (D362), and week 17 is 13 weeks after week 5")
+
+
+def row_r72(null: Run) -> dict:
+    from credit_risk.monitor import s5
+    lo, hi = s5.NULL_WEEKS
+    hits = _alerts(null.alerts, monitor="M6", statistic="estimated_ratio", kind=("budget", "fixed"),
+                   weeks=range(lo, hi + 1))
+    seen = sorted({(int(r.week), str(r.key), str(r.kind)) for r in hits.itertuples()})
+    return _out("R7.2", "S5-null", f"no M6 alert in weeks {lo}-{hi} (the four lines: age band and gender, budget and "
+                "fixed)", {"alerts": seen}, not seen,
+                "alert-level rows of alerts.parquet for M6 estimated_ratio, any key, kind budget or fixed, weeks "
+                f"{lo}-{hi}; pass when there is none")
+
+
+def row_r73(s5run: Run, tolerance: float) -> dict:
+    from credit_risk.monitor import s5
+    lo, hi = s5.ERR_WEEKS
+    r = age_ratios(s5run.decisions, s5run.target, range(lo, hi + 1))
+    err = abs(r["estimated"] - r["true"])
+    return _out("R7.3", "S5", f"the estimated age ratio within {tolerance} of the true ratio among repayers, pooled over "
+                f"weeks {lo}-{hi}", {"estimated": round(r["estimated"], 4), "true": round(r["true"], 4),
+                                     "plain": round(r["plain"], 4), "abs_error": round(err, 4), "tolerance": tolerance},
+                err <= tolerance,
+                "D182's ratios from the logged decisions of weeks 5-17 and the scenario's outcomes (targets.parquet), "
+                "as row 6; the tolerance committed in configs/s5.yaml (7a: the 0.9 quantile of the simulated error)")
+
+
+def judge_s5(root: Path, tolerance: float) -> list[dict]:
+    root = Path(root)
+    s5run = Run.load(root / "S5", with_log=True)
+    return [row_r71(s5run), row_r72(Run.load(root / "S5-null")), row_r73(s5run, tolerance)]

@@ -131,6 +131,7 @@ def main(argv: list[str] | None = None) -> None:
                     help="the bundle's features.json (which logged inputs are text)")
     ap.add_argument("--statistics-only", action="store_true",
                     help="no model-version check against the reference and no thresholds (a log of another bundle)")
+    ap.add_argument("--root", type=Path, default=OUT, help="outputs go to ROOT/<name> (default data/models/phase9)")
     ap.add_argument("--config", default="v1",
                     help="frozen thresholds: v1 (the record, default), v2 (D232, D233) or a path")
     a = ap.parse_args(argv)
@@ -145,7 +146,7 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(f"{err}: the reference profile and the frozen thresholds belong to "
                          f"{profile['model_version']} (D184). Use --statistics-only for statistics without them.") from None
     week = pseudo_weeks(L.decisions, a.pseudo_weeks) if a.pseudo_weeks else mon.week_index(L.decisions, a.mode)
-    out = OUT / a.name
+    out = Path(a.root) / a.name
     out.mkdir(parents=True, exist_ok=True)
     rejected = None
     if a.mode == "replay" and not a.pseudo_weeks:

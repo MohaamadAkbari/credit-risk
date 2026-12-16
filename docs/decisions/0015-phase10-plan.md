@@ -328,3 +328,10 @@ D287's step 7a on half A (D356–D358). S5's restriction and the 7b hook share o
 v2's three-level null with common random numbers across a grid of strengths, and M6 comes from the monitors' own
 formula against the frozen v2 thresholds. The rule picks **strength 0.5**: R7.1 0.954 (its Monte Carlo interval
 straddles 0.95, flagged), R7.2 0.989, R7.3 tolerance 0.027. Half B is not read before `configs/s5.yaml` is committed.
+
+## Note — step 7b as built, 16 December 2026
+
+S5 and its null twin are built from `configs/s5.yaml` and run through Phase 9's replay harness and monitors, with
+R7.1–R7.3 written as tested rules first (D364). The whole path was tried on the VM with a stand-in, never judged (D365).
+Re-read under M8's 1,200-file minimum, every Phase 9 run gets its first counted M8 evaluation at week 69 (D366). S2's
+stored log shows the estimated age ratio moving against the true one, evidence for D361's limit (D367).
