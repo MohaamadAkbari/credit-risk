@@ -7,7 +7,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report retrain retrain-all retrain-registry-test retraining-report challenger-policy challenger-folds challenger-5a-report challenger-5b challenger-5b-report shadow-package shadow shadow-report s5-simulate s5-commit s5-report s5-run s5-run-report test-design train
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -96,6 +96,9 @@ fit-boost:  ## Phase 6: fit the XGBoost and CatBoost candidates, five seeds each
 oof:  ## Phase 6: out-of-fold training predictions of the four LightGBM candidates, checked against Phase 5 (D93)
 	$(PY) -m credit_risk.models.oof $(ARGS)
 
+train: interim phase3 experiments fit-boost oof  ## Every candidate the chosen model was picked from, with the committed tuned settings (hours on 2 cores; each step resumable). Then make evaluate
+	@echo "train: done; next make evaluate (reports/evaluation.md)"
+
 evaluate:  ## Phase 6: calibration, the D73 choice of eight candidates, reason codes, audit -> reports/evaluation.md (ARGS="--rehearse" for a training-only dry run)
 	$(PY) -m credit_risk.evaluate.phase6 $(ARGS)
 
@@ -172,6 +175,84 @@ monitor-container-check:  ## Phase 9 step 8b: the container runs against step 6 
 
 monitor-thresholds-v2:  ## Phase 9: three-level nulls on half A, thresholds v2 -> configs/monitoring_v2.yaml, reports/monitoring_thresholds_v2.md (ADR 0014 step 6c, D232; resumable, ARGS="--worker 0 --workers 4 --time-budget 150"; about 21 minutes of compute)
 	$(PY) -m credit_risk.monitor.thresholds_v2 $(ARGS)
+
+outcomes-simulate:  ## Phase 10: the events a stored scenario's outcome draw implies -> <out>/events.parquet (ADR 0015 D282; ARGS="--log ... --out ... [--schedule slow]")
+	$(PY) -m credit_risk.monitor.feed simulate $(ARGS)
+
+outcomes-ingest:  ## Phase 10: check an outcome feed against a decision log -> <out>/outcomes.parquet, refused.parquet, feed.json (ADR 0015 D282; ARGS="--log ... --events ... --out ... [--mode live]"); then make monitor ARGS="... --outcomes feed --feed <out>"
+	$(PY) -m credit_risk.monitor.feed ingest $(ARGS)
+
+outcome-feed-report:  ## Phase 10: R2.1, M7-M9 through the feed against the stored Phase 9 v2 outputs -> reports/outcome_feed.md (ADR 0015 D289)
+	$(PY) -m credit_risk.monitor.feed report $(ARGS)
+
+feed-health-config:  ## Phase 10: F1's limit (half A's BUR_NO_RECORD share + 5 points) -> configs/feed_health.yaml (ADR 0015 D283)
+	$(PY) -m credit_risk.monitor.feedcheck config
+
+feed-upstream:  ## Phase 10: a stored scenario's simulated upstream count of applications with bureau records (ARGS="--scenario-dir data/models/phase9/S3 --out ...csv")
+	$(PY) -m credit_risk.monitor.feedcheck upstream $(ARGS)
+
+feed-check:  ## Phase 10: feed health from a decision log: F1 share limit, F2 shortfall against the upstream count (ADR 0015 D283; ARGS="--log ... [--upstream ...] [--mode live --live-log] [--out ...]")
+	$(PY) -m credit_risk.monitor.feedcheck check $(ARGS)
+
+redecide:  ## Phase 10: rescore logged decisions with full records, old and new side by side; contacts nobody, changes no logged decision (ADR 0015 D283, D255; ARGS="--log ... --ids ... --records data/interim --out ...")
+	$(PY) -m credit_risk.serve.redecide $(ARGS)
+
+feed-loss-report:  ## Phase 10: R3.2-R3.4 on the stored S0 and S3 runs -> reports/feed_loss.md (ADR 0015 D289; about a minute)
+	$(PY) -m credit_risk.monitor.feedcheck report $(ARGS)
+
+retrain:  ## Phase 10: fit, set the policy of, gate and export one candidate (ADR 0015 D284; ARGS="--config configs/retrain/champion.yaml --time-budget 150"; resumable)
+	$(PY) -m credit_risk.models.retrain $(ARGS)
+
+retrain-all:  ## Phase 10: the three step-4 candidates in turn (champion, shuffled, cap12); run again until all three report
+	for c in champion shuffled cap12; do $(PY) -m credit_risk.models.retrain --config configs/retrain/$$c.yaml $(ARGS) || exit 1; done
+
+retrain-registry-test:  ## Phase 10: R4.3, promotion and rollback on a copy of the registry; the real one hashed before and after (Mac, MLflow)
+	$(PY) -m credit_risk.models.registry_test $(ARGS)
+
+retraining-report:  ## Phase 10: R4.1-R4.3 from the stored results -> reports/retraining.md (ADR 0015 D284)
+	$(PY) -m credit_risk.models.retrain_report $(ARGS)
+
+challenger-policy:  ## Phase 10 step 5a: the challenger's policy out of fold -> configs/challenger.yaml once; later runs must reproduce it (ADR 0015 D285; Mac)
+	$(PY) -m credit_risk.models.challenger commit $(ARGS)
+
+challenger-folds:  ## Phase 10 step 5a: refit the champion keeping its five CV fold models, for D292's diagnostic (D327; Mac, about 16 minutes, resumable)
+	$(PY) -m credit_risk.models.retrain --config configs/retrain/champion_folds.yaml $(ARGS)
+
+challenger-5a-report:  ## Phase 10 step 5a: the committed policy, R5.2's thin-file SD, the D202 diagnostic -> reports/challenger_5a.md
+	$(PY) -m credit_risk.models.challenger report $(ARGS)
+
+challenger-5b:  ## Phase 10 step 5b: the challenger read on validation ONCE (clean committed tree only; later runs must reproduce) -> reports/challenger_5b.md (ADR 0015 D335; Mac)
+	$(PY) -m credit_risk.models.challenger_5b read
+
+challenger-5b-report:  ## Phase 10 step 5b: rewrite reports/challenger_5b.md from the stored reading (refused before the read; must reproduce it)
+	$(PY) -m credit_risk.models.challenger_5b report $(ARGS)
+
+shadow-package:  ## Phase 10 step 6: the challenger's shadow package (XGBoost C, policy 1f5cf5e7, hashes) -> data/models/phase10/shadow/package (ADR 0015 D346; never served or registered)
+	$(PY) -m credit_risk.models.shadow package
+
+shadow:  ## Phase 10 step 6: shadow-score the challenger from the decision logs S0-S4, twice, logs hashed before and after (R6.1; ARGS="--log PATH" for one log)
+	$(PY) -m credit_risk.models.shadow run $(ARGS)
+
+shadow-report:  ## Phase 10 step 6: R6.1, S0 against the stored validation PDs, disagreement shares -> reports/shadow.md
+	$(PY) -m credit_risk.models.shadow report $(ARGS)
+
+s5-simulate:  ## Phase 10 step 7a: S5's strength search on half A, 2,000 three-level series x 21 strengths -> data/models/phase10/s5/ (ADR 0015 D287; resumable, ARGS="--time-budget 150")
+	$(PY) -m credit_risk.monitor.s5 simulate $(ARGS)
+
+s5-commit:  ## Phase 10 step 7a: configs/s5.yaml (strength, R7.1-R7.3) from the stored series, once (D355)
+	$(PY) -m credit_risk.monitor.s5 commit
+
+s5-report:  ## Phase 10 step 7a: reports/s5_strength.md from the stored series (recomputes the first chunk on this machine)
+	$(PY) -m credit_risk.monitor.s5 report $(ARGS)
+
+s5-run:  ## Phase 10 step 7b: S5 and S5-null on half B through the replay harness, ONCE (clean committed tree; later runs must reproduce) -> data/models/phase10/s5/ (ADR 0015 D363; Mac; resumable)
+	$(PY) -m credit_risk.monitor.s5_run run
+
+s5-run-report:  ## Phase 10 step 7b: R7.1-R7.3, the S2 and S5 contrast, M8's minimum re-read -> reports/s5.md
+	$(PY) -m credit_risk.monitor.s5_run report $(ARGS)
+
+test-design:  ## Phase 10 step 8a: the A/B designs and O2's holdouts, sized on validation; D290's verdict -> reports/test_design.md (ADR 0015 D373, D374)
+	$(PY) -m credit_risk.models.test_design $(ARGS)
 
 check-reports:  ## Regenerate a report in a temp folder and compare with the committed one (ARGS="baselines experiments evaluation decision_policy"; default experiments)
 	$(PY) scripts/check_reports.py $(ARGS)

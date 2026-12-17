@@ -146,7 +146,9 @@ EOF
 fi
 
 # ---------------------------------------------------------------------------------------------- 6. monitors (v2)
-REL=${OUT#data/models/phase9/}
+# `make monitor` writes under data/models/phase9/<name>: the name is OUT relative to that folder, so a CONTAINER_ROOT
+# outside it (Phase 10, D311) lands in OUT and not in data/models/phase9/data/models/...
+REL=$("$PY" -c 'import os, sys; print(os.path.relpath(sys.argv[1], "data/models/phase9"))' "$OUT")
 OUTC=(--outcomes scenario); [ "$S" = S1 ] && OUTC=()
 log "monitors under thresholds v2"
 "$PY" -m credit_risk.monitor.run --log "$OUT/decisions.sqlite" --name "$REL/v2" ${OUTC[@]+"${OUTC[@]}"} --config v2 2>&1 | grep -E '^alerts:|\.parquet \(' 

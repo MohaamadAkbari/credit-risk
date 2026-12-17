@@ -163,3 +163,20 @@ def test_fit_candidates_split_equals_whole(data, tmp_path):
     assert "CREDIT_TERM" not in whole["cat_C_reduced"]["features"]
     cat = whole["cat_C_reduced"]["valid_pred"]
     assert not np.array_equal(cat[42], cat[7])                                                     # seeds matter
+
+
+def test_fold_models_kept_only_when_asked(data, tmp_path):
+    """ADR 0015 D292's diagnostic (D327): `keep_fold_models` keeps the five CV fold models, and each, at the chosen
+    rounds, gives exactly the stored out-of-fold predictions of its held-out rows; by default they are dropped."""
+    cfg = {"boosting": BC, "candidates": {"cat_C": {"stage": "C", "variant": "full", "family": "catboost"}}}
+    p5 = {"seeds": [42], "reduced_proxy_drop": ["CREDIT_TERM"], "cv": {"n_splits": 3, "seed": 42}}
+    tuned, econ = {"catboost": {"depth": 3}}, Economics(0.12, 0.6)
+    kept = fit_boost.fit_all(cfg, p5, data, ["cat_C"], econ, models=tmp_path / "k", tuned=tuned,
+                             keep_fold_models=True, **QUIET)["cat_C"]
+    dropped = fit_boost.fit_all(cfg, p5, data, ["cat_C"], econ, models=tmp_path / "d", tuned=tuned, **QUIET)["cat_C"]
+    assert all(m is None for m in dropped["cv_state"].models)
+    st = kept["cv_state"]
+    assert all(m is not None for m in st.models) and np.array_equal(kept["oof"], dropped["oof"])
+    L = boost.lib("catboost")
+    for blob, (_, held) in zip(st.models, gbm.fold_indices(data.cv_fold), strict=True):
+        assert np.array_equal(L.predict(blob, data.train.X[kept["features"]].iloc[held], st.rounds), kept["oof"][held])

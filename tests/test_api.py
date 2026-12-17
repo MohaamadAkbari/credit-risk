@@ -70,7 +70,7 @@ def test_score_returns_decisions_and_logs_inputs_not_records(service):
     assert row["features"]["BUR_COUNT"] == 1.0 and row["group_contributions"]
     assert (row["gender"], row["age_band"]) == ("F", "25-34")                    # D137: logged apart
     assert not {"application", "bureau", "CODE_GENDER", "DAYS_BIRTH"} & set(row) and "DAYS_BIRTH" not in row["features"]
-    assert app.state.log.count() == {"decisions": 2, "reviews": 0}
+    assert app.state.log.count() == {"decisions": 2, "reviews": 0, "rejected": 0}
 
 
 def test_audit_block_changes_nothing(service):

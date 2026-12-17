@@ -368,6 +368,10 @@ def test_a_rejected_request_is_kept_out_counted_and_reaches_m1(synthetic):
     st = mon.weekly(L, profile, mlog.weeks(L.decisions, "replay"), rp.rejected_per_week(out))
     share = st[(st.monitor == "M1") & (st.statistic == "rejected_share")].set_index("week")["value"]
     assert share.loc[1] > 0 and share.loc[2] == 0
+    # ADR 0015 R3.5 (D283): the service logs the refusal itself, and its count equals the harness's, by status
+    with sqlite3.connect(out / rp.SQLITE) as c:
+        own = c.execute("SELECT request_id, status FROM rejected").fetchall()
+    assert own == [(bad, 422)] and [(k, v["status"]) for k, v in rej.items()] == own
 
 
 def test_the_scenario_report_builds_from_stored_outputs(synthetic, tmp_path):

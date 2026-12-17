@@ -1,0 +1,182 @@
+{
+ "decisions": [
+  "D283",
+  "D289",
+  "D302",
+  "D303"
+ ],
+ "result": {
+  "R3.2": "pass",
+  "R3.3": "pass",
+  "R3.4": "pass"
+ },
+ "rows": {
+  "R3.2": {
+   "S0": {
+    "equal_to_the_hook_every_week": true,
+    "expected_total": 0,
+    "logged_with_records": 44511,
+    "negative_shortfall_weeks": 0,
+    "shortfall_total": 0,
+    "upstream_with_records": 44511,
+    "weeks": 26,
+    "weeks_confirmed": []
+   },
+   "S3": {
+    "equal_to_the_hook_every_week": true,
+    "expected_total": 9295,
+    "logged_with_records": 35345,
+    "negative_shortfall_weeks": 0,
+    "shortfall_total": 9295,
+    "upstream_with_records": 44640,
+    "weeks": 26,
+    "weeks_confirmed": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "zero_before_week_9": true
+   },
+   "pass": true
+  },
+  "R3.3": {
+   "applicants": 8606,
+   "baseline_check": {
+    "applicants_with_more_than_one_decision": 0,
+    "largest_pd_difference_within_applicant": 0.0
+   },
+   "changed_by_full_records": 605,
+   "covered_by_baseline": 10794,
+   "decision_changed": 595,
+   "decision_equal": 10794,
+   "decisions": 10800,
+   "largest_pd_difference": 0.0,
+   "not_covered": 6,
+   "pass": true,
+   "pd_within_tolerance": true,
+   "route_equal": 10794,
+   "transitions": {
+    "approve -> approve": 8925,
+    "approve -> decline": 45,
+    "approve -> review": 127,
+    "decline -> approve": 119,
+    "decline -> decline": 965,
+    "decline -> review": 103,
+    "review -> approve": 154,
+    "review -> decline": 47,
+    "review -> review": 315
+   }
+  },
+  "R3.4": {
+   "S0": {
+    "alert_weeks": [],
+    "share_by_week": {
+     "1": 0.1395,
+     "2": 0.141,
+     "3": 0.142,
+     "4": 0.1415,
+     "5": 0.141,
+     "6": 0.149,
+     "7": 0.147,
+     "8": 0.139,
+     "9": 0.1375,
+     "10": 0.154,
+     "11": 0.1515,
+     "12": 0.147,
+     "13": 0.1515,
+     "14": 0.1435,
+     "15": 0.152,
+     "16": 0.1485,
+     "17": 0.143,
+     "18": 0.1535,
+     "19": 0.14,
+     "20": 0.158,
+     "21": 0.1305,
+     "22": 0.1365,
+     "23": 0.1485,
+     "24": 0.1265,
+     "25": 0.145,
+     "26": 0.1375
+    },
+    "share_max": 0.158,
+    "share_min": 0.1265
+   },
+   "S3": {
+    "alert_weeks": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "share_by_week": {
+     "1": 0.153,
+     "2": 0.1475,
+     "3": 0.1315,
+     "4": 0.1395,
+     "5": 0.1315,
+     "6": 0.1395,
+     "7": 0.1475,
+     "8": 0.1515,
+     "9": 0.3975,
+     "10": 0.41,
+     "11": 0.395,
+     "12": 0.398,
+     "13": 0.3915,
+     "14": 0.394,
+     "15": 0.402,
+     "16": 0.3975,
+     "17": 0.406,
+     "18": 0.413,
+     "19": 0.3955,
+     "20": 0.3895,
+     "21": 0.401,
+     "22": 0.405,
+     "23": 0.4025,
+     "24": 0.4015,
+     "25": 0.3935,
+     "26": 0.393
+    },
+    "share_max": 0.413,
+    "share_min": 0.1315
+   },
+   "config": {
+    "half_a_decisions": 23064,
+    "half_a_no_record": 3377,
+    "half_a_share": 0.146419,
+    "limit": 0.196419,
+    "margin": 0.05
+   },
+   "config_reproduces": true,
+   "pass": true
+  }
+ }
+}

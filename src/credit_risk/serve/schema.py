@@ -8,8 +8,15 @@ A request is JSON:
          "bureau": [{...}], "bureau_balance": [{...}],              the credit-bureau report
          "previous_application": [...], "installments_payments": [...],
          "POS_CASH_balance": [...], "credit_card_balance": [...],   the applicant's history with the lender
-         "audit": {"gender": "F", "age_band": "25-34"}}            optional; logged only, never scored (D137)
+         "audit": {"gender": "F", "age_band": "25-34"},            optional; logged only, never scored (D137)
+         "bureau_status": "ok"}                                     optional (ADR 0015, D283): "ok", "no_record" or
+                                                                    "unavailable"; logged, never scored
      ]}
+
+`bureau_status` says what the caller knows about the credit-bureau report: "ok" (the report is attached, or the bureau
+answered with no record and the caller did not say so), "no_record" (the bureau answered: no record; no bureau rows may
+be sent with it), "unavailable" (the bureau could not be reached). The API answers a request holding an "unavailable"
+applicant with 503 and decides nobody in it (`unavailable_applicants`, O5, D298).
 
 Column names and their kinds come from the bundle's schema.json (the recorded data release, D134).
 
@@ -39,7 +46,8 @@ from credit_risk.serve.records import APPLICATION, FLOAT32_MAX, ID_MAX, IDS, TAB
 
 APPLICATION_KEY = "application"
 CHILD_TABLES = [t for t in TABLES if t != APPLICATION]
-KEYS = {APPLICATION_KEY, "audit", *CHILD_TABLES}
+KEYS = {APPLICATION_KEY, "audit", "bureau_status", *CHILD_TABLES}
+BUREAU_STATUS = ("ok", "no_record", "unavailable")
 ROW_KEY = {"bureau": "SK_ID_BUREAU", "bureau_balance": "SK_ID_BUREAU", "installments_payments": "SK_ID_PREV",
            "POS_CASH_balance": "SK_ID_PREV", "credit_card_balance": "SK_ID_PREV"}
 PROTECTED = {"CODE_GENDER", "DAYS_BIRTH"}
@@ -121,6 +129,11 @@ def check_applicant(obj, i: int, schema: dict, limits: dict, audit_cfg: dict) ->
                 bureau_ids.add(row[key])
             elif table == "bureau_balance" and row[key] not in bureau_ids:
                 errors.append({"loc": f"{loc}[{j}].{key}", "msg": "not one of this applicant's bureau credits"})
+    status = obj.get("bureau_status")
+    if status is not None and status not in BUREAU_STATUS:
+        errors.append({"loc": f"{where}.bureau_status", "msg": f"one of {list(BUREAU_STATUS)}, or absent (D283)"})
+    elif status == "no_record" and (obj.get("bureau") or obj.get("bureau_balance")):
+        errors.append({"loc": f"{where}.bureau_status", "msg": "'no_record' with bureau rows attached (D283)"})
     audit = obj.get("audit", {})
     if audit is None:
         audit = {}
@@ -155,6 +168,11 @@ def check_request(payload, schema: dict, limits: dict, audit_cfg: dict, max_appl
     if len(ids) != len(set(ids)):
         errors.append({"loc": "applicants", "msg": "an applicant (SK_ID_CURR) appears twice"})
     return errors
+
+
+def unavailable_applicants(applicants: list[dict]) -> list[int]:
+    """SK_ID_CURR of the checked applicants whose bureau report the caller could not get (D283)."""
+    return [a[APPLICATION_KEY]["SK_ID_CURR"] for a in applicants if a.get("bureau_status") == "unavailable"]
 
 
 def to_tables(applicants: list[dict]) -> dict[str, list[dict]]:

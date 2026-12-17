@@ -142,9 +142,9 @@ alone. That is the honest limit of the runbook: our own log shows "more applican
 
 | # | Action | Owner | When |
 | --- | --- | --- | --- |
-| 1 | Add a `bureau_status` field (sent, not found, feed unavailable) to the request, so a feed loss is visible in the log (ADR 0014, carried) | Owner (a schema change) | Phase 10 |
-| 2 | Agree with the upstream feed owner on a daily count of bureau records sent per application, the evidence the runbook needs to confirm a loss | Owner and upstream feed owner | Before go-live |
-| 3 | Alert on BUR_NO_RECORD's share (or add it to the alerted inputs) as a feed-health statistic, outside the drift budget | Owner (a new decision; thresholds are frozen) | Phase 10 |
+| 1 | Add a `bureau_status` field (sent, not found, feed unavailable) to the request, so a feed loss is visible in the log (ADR 0014, carried) | Owner (a schema change) | Done in Phase 10 (D283): `ok`, `no_record`, `unavailable`; logged with each decision; `unavailable` answered 503 (O5, D298) |
+| 2 | Agree with the upstream feed owner on a daily count of bureau records sent per application, the evidence the runbook needs to confirm a loss | Owner and upstream feed owner | Before go-live. The check exists (Phase 10, D283: `make feed-check --upstream`, F2); on S3 it finds 9,295 applications that lost their records, each week from week 9, and none in S0 (`reports/feed_loss.md`). The agreement with a real feed owner remains |
+| 3 | Alert on BUR_NO_RECORD's share (or add it to the alerted inputs) as a feed-health statistic, outside the drift budget | Owner (a new decision; thresholds are frozen) | Done in Phase 10 (D283): F1, a fixed limit of half A's share plus 5 points (0.1964), outside the budget; alerts in S3 weeks 9–26, none in S0 |
 | 4 | Revisit D195's pause on a partial feed loss, with this incident's numbers | Manager, on the owner's delegation | Done: D255 (11 Dec). A partial loss never pauses; a total loss still does; re-decision of the affected declines and reviews when the feed is back |
-| 5 | Decide what happens to D116's review route when bureau records are missing for a known reason | Owner | Phase 10, with item 1 |
-| 6 | A pause switch that answers 503 without stopping the process (a serving change) | Owner | Phase 10 |
+| 5 | Decide what happens to D116's review route when bureau records are missing for a known reason | Owner | Done in Phase 10 (D298, D302): records known to be unavailable are not scored at all (503); a known `no_record` is a thin file, scored as today, D116's route included |
+| 6 | A pause switch that answers 503 without stopping the process (a serving change) | Owner | Done in Phase 10 (D283): the `PAUSED` flag file beside the log; `/health` reports it; reviews go on |

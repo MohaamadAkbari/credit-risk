@@ -1,12 +1,22 @@
 """The scoring service (ADR 0013, step 2): FastAPI over the release bundle (D132-D138, amended by D147-D151).
 
-    GET  /health                 no key needed; the service is up and its bundle passed its checks
+    GET  /health                 no key needed; the service is up and its bundle passed its checks; "paused" while
+                                 the pause flag is set (ADR 0015, D283)
     GET  /version                model version, bundle id, policy fingerprint, input schema hash, limits
     POST /score                  up to 100 applicants (credit_risk.serve.schema): PD, decision, route, notice reasons on
                                  a decline, risk factors on a review (D151), out-of-contract count; one decision-log
                                  row per applicant (D138, D147)
     POST /review/{decision_id}   the reviewer's outcome for a file that went to review: approve or decline; a decline
                                  returns the reason groups logged at scoring time as notice reasons, never recomputed
+
+Phase 10 (ADR 0015, D283), each logged in the decision log's `rejected` table with every other refused /score request
+(400, 413, 422, 503; D179's gap 1):
+
+    pause        while the flag file exists (CREDIT_RISK_PAUSE_FILE, default `PAUSED` beside the decision log), /score
+                 answers 503 with Retry-After and decides nobody; its text, if any, is the reason given. Reviews go on
+    unavailable  a request with an applicant whose `bureau_status` is "unavailable" is answered 503 with Retry-After
+                 and the applicants named; nobody in it is decided (O5, D298). A request without the field, or with
+                 "ok" or "no_record", is scored exactly as before; the field is logged, never scored
 
 Every endpoint but /health needs the header X-API-Key, equal to the variable named in configs/serving.yaml; the
 service will not start without it unless started with --no-auth (local tests only). A wrong type in a request is
@@ -19,6 +29,7 @@ Usage: python -m credit_risk.serve.api [--host 0.0.0.0] [--port 8000] [--workers
 from __future__ import annotations
 
 import argparse
+import hashlib
 import hmac
 import json
 import logging
@@ -42,16 +53,37 @@ from credit_risk.serve.schema import (
     no_duplicate_keys,
     rows_of,
     to_tables,
+    unavailable_applicants,
 )
 from credit_risk.serve.scorer import Scorer
 
 SETTINGS = Path("configs/serving.yaml")
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
+RETRY_PAUSED, RETRY_UNAVAILABLE = 60, 300           # seconds, in Retry-After (D283)
 log_ = logging.getLogger("credit_risk.serve")
 
 
 def _reject_constant(name: str):
     raise ValueError(f"{name} is not a finite number")
+
+
+class Refused(HTTPException):
+    """An HTTPException with the short reason the `rejected` table keeps (D283)."""
+
+    def __init__(self, status: int, reason: str, detail, retry_after: int | None = None):
+        super().__init__(status_code=status, detail=detail,
+                         headers={"Retry-After": str(retry_after)} if retry_after else None)
+        self.reason = reason
+
+
+def rejection_reason(err: HTTPException) -> str:
+    """A short reason for the log: the Refused reason, or the first problem of a 4xx, at most 200 characters."""
+    if isinstance(err, Refused):
+        return err.reason
+    d = err.detail
+    if isinstance(d, list) and d and isinstance(d[0], dict):
+        d = f"{d[0].get('loc')}: {d[0].get('msg')}" + (f" (+{len(err.detail) - 1} more)" if len(err.detail) > 1 else "")
+    return str(d)[:200]
 
 
 def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, auth: bool = True,
@@ -72,6 +104,16 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
     schema_sha = canonical_hash(schema)
     max_apps, max_bytes = int(cfg["max_applicants_per_request"]), int(cfg["max_body_bytes"])
     json_log = os.environ.get("CREDIT_RISK_JSON_LOG") == "1"        # D165: on in the image, off locally
+    pause_file = Path(os.environ.get("CREDIT_RISK_PAUSE_FILE") or Path(log.path).with_name("PAUSED"))   # D283
+
+    def paused() -> str | None:
+        """The pause reason while the flag file exists ("" if it is empty), None otherwise. Read on every request."""
+        try:
+            return pause_file.read_text(errors="replace").strip()[:200]
+        except FileNotFoundError:
+            return None
+        except OSError:
+            return "unreadable pause flag"                   # a flag that exists but cannot be read still pauses
 
     # D158: no public documentation endpoints; the schema is documented in the repository (docs/deployment.md)
     app = FastAPI(title="Credit risk decision service", version=__version__, docs_url=None, redoc_url=None,
@@ -85,7 +127,10 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
 
     @app.get("/health")
     def health() -> dict:
-        return {"status": "ok", "model_version": scorer.version}
+        why = paused()
+        if why is None:
+            return {"status": "ok", "model_version": scorer.version}
+        return {"status": "paused", "reason": why, "model_version": scorer.version}
 
     reg = bundle.path / "registry.json"                     # D141: the registry entry the image was built from
     registry = json.loads(reg.read_text()) if reg.exists() else None
@@ -97,9 +142,39 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
                 "service_version": __version__, "max_applicants_per_request": max_apps,
                 "max_rows_per_applicant": limits}
 
+    def log_rejection(err: HTTPException, seen: dict, t0: float) -> None:
+        payload = seen.get("payload")
+        rid = payload.get("request_id") if isinstance(payload, dict) else None
+        apps = payload.get("applicants") if isinstance(payload, dict) else None
+        row = {"rejection_id": str(uuid.uuid4()), "created_utc": now_utc(), "status": int(err.status_code),
+               "reason": rejection_reason(err), "request_id": rid if isinstance(rid, str) else None,
+               "applicants": len(apps) if isinstance(apps, list) else None,
+               "body_sha256": hashlib.sha256(seen["body"]).hexdigest(), "body_bytes": len(seen["body"]),
+               "server_ms": 1e3 * (time.perf_counter() - t0)}
+        try:                                                # D310: logging a refusal never changes the answer
+            log.record_rejected(row)
+        except Exception as exc:  # noqa: BLE001 - any failure to log (locked, full or broken store) is only warned
+            log_.warning("could not log a refused request (%s %s): %s", row["status"], row["reason"], exc)
+        if json_log:
+            try:
+                emit([json_line("rejected", row)])
+            except Exception as exc:  # noqa: BLE001
+                log_.warning("could not write a refused request to standard output: %s", exc)
+
     @app.post("/score", dependencies=[Depends(require_key)])
     async def score(request: Request) -> JSONResponse:
         t0 = time.perf_counter()
+        seen = {"body": b"", "payload": None}
+        try:
+            return await _receive(request, t0, seen)
+        except HTTPException as err:                       # every refusal is logged (D283), then answered as before
+            log_rejection(err, seen, t0)
+            raise
+
+    async def _receive(request: Request, t0: float, seen: dict) -> JSONResponse:
+        why = paused()
+        if why is not None:
+            raise Refused(503, "paused", f"scoring is paused{': ' + why if why else ''} (D283)", RETRY_PAUSED)
         size = request.headers.get("content-length")
         if size is not None:
             if not size.strip().isdigit():
@@ -112,13 +187,21 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
             if n > max_bytes:
                 raise HTTPException(status_code=413, detail=f"request larger than {max_bytes} bytes (D148)")
             chunks.append(chunk)
+            seen["body"] = b"".join(chunks)
         try:
             payload = json.loads(b"".join(chunks), parse_constant=_reject_constant, object_pairs_hook=no_duplicate_keys)
+            seen["payload"] = payload
         except ValueError as err:
             raise HTTPException(status_code=422, detail=[{"loc": "body", "msg": f"not valid JSON: {err}"}]) from err
         errors = check_request(payload, schema, limits, cfg["audit"], max_apps)
         if errors:
             raise HTTPException(status_code=422, detail=errors[:50])
+        missing = unavailable_applicants(payload["applicants"])
+        if missing:                                         # O5, D298: nobody is decided on a report known missing
+            raise Refused(503, "bureau_unavailable",
+                          {"msg": "the credit-bureau report is unavailable for these applicants; nobody in this request "
+                                  "was decided: retry when the report is available (D283)", "applicants": missing},
+                          RETRY_UNAVAILABLE)
         from starlette.concurrency import run_in_threadpool
         return JSONResponse(await run_in_threadpool(_score, payload, t0))
 
@@ -158,7 +241,8 @@ def create_app(settings: dict | Path = SETTINGS, api_key: str | None = None, aut
                              "gender": audit.get("gender"), "age_band": audit.get("age_band"),
                              "out_of_contract": int(flags.loc[sid]), "no_shown_reason": int(reasonless),
                              "features": feats[sid],
-                             "group_contributions": contrib[sid], "server_ms": server_ms})
+                             "group_contributions": contrib[sid], "server_ms": server_ms,
+                             "bureau_status": a.get("bureau_status")})
         log.record(log_rows)
         if json_log:
             emit([json_line("decision", r) for r in log_rows])

@@ -149,6 +149,7 @@ class Scenario:
     transform_outcomes: Callable = field(default=same_outcomes, repr=False)
     about: str = ""
     params: tuple = ()                          # (name, value) pairs of the hooks' settings, recorded in replay.json
+    rng_name: str = ""                          # another scenario's random streams (a null twin, ADR 0015 D287)
 
     def __post_init__(self):
         if self.source not in SOURCES:
@@ -157,7 +158,8 @@ class Scenario:
             raise ValueError("singles must be between 0 and per_week")
 
     def rng(self, week: int, purpose: str) -> np.random.Generator:
-        return np.random.default_rng([self.seed, zlib.crc32(self.name.encode()), int(week), PURPOSES.index(purpose)])
+        name = self.rng_name or self.name
+        return np.random.default_rng([self.seed, zlib.crc32(name.encode()), int(week), PURPOSES.index(purpose)])
 
     def week_ids(self, pool: np.ndarray, week: int) -> np.ndarray:
         ids = np.asarray(self.select(pool, week, self.rng(week, "select"), self.per_week), dtype="int64")
@@ -172,6 +174,8 @@ class Scenario:
                "transform_outcomes": self.transform_outcomes.__name__, "about": self.about}
         if self.params:
             out["params"] = dict(self.params)
+        if self.rng_name:
+            out["rng_name"] = self.rng_name
         return out
 
 
@@ -197,7 +201,27 @@ SCENARIOS: dict[str, Scenario] = {s.name: s for s in [
 ]}
 
 
+def s5_scenarios() -> dict[str, Scenario]:
+    """ADR 0015 step 7b (D287, D363): S5 and its null twin, built from the committed `configs/s5.yaml` (fingerprint
+    checked): the strength is read, never typed. The twin draws with S5's random streams (`rng_name`), so the two
+    differ only where the restriction replaces a draw."""
+    from credit_risk.monitor import s5
+    rec = s5.load_committed()
+    st = float(rec["strength"])
+    base = {"source": rec["source"], "seed": int(rec["seed"]), "weeks": int(rec["weeks"]),
+            "per_week": int(rec["per_week"])}
+    common = (("start_week", int(rec["start_week"])), ("config_fingerprint", rec["fingerprint"]))
+    return {"S5": Scenario("S5", **base, select=s5.campaign(st, int(rec["start_week"])),
+                           about="riskier young applicants from week 5 (ADR 0015 D287)",
+                           params=(*common, ("strength", st))),
+            "S5-null": Scenario("S5-null", **base, select=s5.campaign(0.0, int(rec["start_week"])), rng_name="S5",
+                                about="S5's null twin: the same draws, no restriction (ADR 0015 D287)",
+                                params=(*common, ("strength", 0.0)))}
+
+
 def get(name: str) -> Scenario:
+    if name in ("S5", "S5-null"):
+        return s5_scenarios()[name]
     if name not in SCENARIOS:
         raise SystemExit(f"unknown scenario {name!r}; known: {', '.join(SCENARIOS)}")
     return SCENARIOS[name]

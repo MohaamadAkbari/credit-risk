@@ -1,0 +1,9 @@
+# ADR 0015 D284, R4.2 (a): a candidate that must be refused. CatBoost C trained on PERMUTED training labels (validation
+# keeps its true outcomes): it learns nothing, so the lift gate (D12) must fail and nothing may be exported or
+# registered. Short boosting (it stops early anyway): the point is the refusal, not the model.
+name: shuffled
+candidate: cat_C
+seed: 42
+labels: shuffled
+label_seed: 0
+boosting: {max_rounds: 300}

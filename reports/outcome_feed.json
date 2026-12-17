@@ -1,0 +1,131 @@
+{
+ "cases": [
+  {
+   "defaults": 2620,
+   "events": 46627,
+   "exact_outcome_table": true,
+   "exact_tables": true,
+   "m7_m9_alerts": 17,
+   "performance_rows": 4564,
+   "refused": 0,
+   "repaid": 44007,
+   "scenario": "S0",
+   "schedule": "central",
+   "stored": "data/models/phase9/S0/v2",
+   "stored_max_rel_diff": {
+    "alerts": 0.0,
+    "episodes": 0.0,
+    "performance": 0.0
+   },
+   "stored_same": true
+  },
+  {
+   "defaults": 2734,
+   "events": 46035,
+   "exact_outcome_table": true,
+   "exact_tables": true,
+   "m7_m9_alerts": 30,
+   "performance_rows": 4534,
+   "refused": 0,
+   "repaid": 43301,
+   "scenario": "S2",
+   "schedule": "central",
+   "stored": "data/models/phase9/S2/v2",
+   "stored_max_rel_diff": {
+    "alerts": 0.0,
+    "episodes": 0.0,
+    "performance": 0.0
+   },
+   "stored_same": true
+  },
+  {
+   "defaults": 2584,
+   "events": 46582,
+   "exact_outcome_table": true,
+   "exact_tables": true,
+   "m7_m9_alerts": 3,
+   "performance_rows": 4569,
+   "refused": 0,
+   "repaid": 43998,
+   "scenario": "S3",
+   "schedule": "central",
+   "stored": "data/models/phase9/S3/v2",
+   "stored_max_rel_diff": {
+    "alerts": 0.0,
+    "episodes": 0.0,
+    "performance": 0.0
+   },
+   "stored_same": true
+  },
+  {
+   "defaults": 3427,
+   "events": 46660,
+   "exact_outcome_table": true,
+   "exact_tables": true,
+   "m7_m9_alerts": 181,
+   "performance_rows": 4569,
+   "refused": 0,
+   "repaid": 43233,
+   "scenario": "S4",
+   "schedule": "central",
+   "stored": "data/models/phase9/S4/v2",
+   "stored_max_rel_diff": {
+    "alerts": 0.0,
+    "episodes": 0.0,
+    "performance": 0.0
+   },
+   "stored_same": true
+  },
+  {
+   "defaults": 2620,
+   "events": 46627,
+   "exact_outcome_table": true,
+   "exact_tables": true,
+   "m7_m9_alerts": 0,
+   "performance_rows": 4564,
+   "refused": 0,
+   "repaid": 44007,
+   "scenario": "S0",
+   "schedule": "slow",
+   "stored": "data/models/phase9/S0/v2/slow",
+   "stored_max_rel_diff": {
+    "alerts": 0.0,
+    "episodes": 0.0,
+    "performance": 0.0
+   },
+   "stored_same": true
+  },
+  {
+   "defaults": 3427,
+   "events": 46660,
+   "exact_outcome_table": true,
+   "exact_tables": true,
+   "m7_m9_alerts": 103,
+   "performance_rows": 4569,
+   "refused": 0,
+   "repaid": 43233,
+   "scenario": "S4",
+   "schedule": "slow",
+   "stored": "data/models/phase9/S4/v2/slow",
+   "stored_max_rel_diff": {
+    "alerts": 0.0,
+    "episodes": 0.0,
+    "performance": 0.0
+   },
+   "stored_same": true
+  }
+ ],
+ "config": "v2",
+ "decisions": [
+  "D282",
+  "D289",
+  "D299",
+  "D301"
+ ],
+ "result": "pass",
+ "row": "R2.1",
+ "tolerance_vs_stored": {
+  "atol": 1e-12,
+  "rtol": 1e-09
+ }
+}

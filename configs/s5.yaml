@@ -1,0 +1,59 @@
+# ADR 0015 step 7a (D287, D354, D355): S5's strength and its pre-registered probabilities, chosen on half A by
+# simulation and committed before S5 runs on half B (7b). Written by `make s5-commit`; do not edit.
+scenario: S5
+twin: S5-null
+seed: 1865
+source: half_b
+weeks: 26
+per_week: 2000
+start_week: 5
+strength: 0.5
+fallback_full_strength: false
+rows:
+  R7.1:
+    what: an M6 alert (budget or fixed) on the 13-week age-band estimated ratio in
+      weeks 13-17
+    probability: 0.954
+  R7.2:
+    what: 'the twin (strength 0, same seed): no M6 alert of the four lines in weeks
+      13-26'
+    probability: 0.989
+    committed: true
+  R7.3:
+    what: '|estimated - true| age-band ratio among repayers pooled over weeks 5-17'
+    tolerance: 0.027
+    probability: 0.905
+simulation:
+  series: 2000
+  levels: 3
+  half_a_rows: 23064
+  grid:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
+  - 0.3
+  - 0.35
+  - 0.4
+  - 0.45
+  - 0.5
+  - 0.55
+  - 0.6
+  - 0.65
+  - 0.7
+  - 0.75
+  - 0.8
+  - 0.85
+  - 0.9
+  - 0.95
+  - 1.0
+thresholds:
+  file: configs/monitoring_v2.yaml
+  fingerprint: 559a1adafd1fa8e61561543a8b87d924a42a99cab62d3ff3d2a25b6d64fc6cfc
+  budget:gender: 0.942707181
+  budget:age_band: 0.7437443733
+  fixed:age_band: 0.75
+  fixed:gender: 0.8
+fingerprint: dcd6809f0bcbdec5210ee1f24385d316f924238b96425237ef67722441873e39

@@ -58,6 +58,33 @@ def feature_spec(manifest: Path = FEATURE_MANIFEST, features_json: Path = BUNDLE
     return names, list(json.loads(Path(features_json).read_text())["categorical"])
 
 
+LIVE_MONDAY0 = pd.Timestamp("1970-01-05", tz="UTC")     # as `monitors.MONDAY0` (monitors imports this module)
+
+
+def rejected_live_weeks(path: Path, statuses=(400, 413, 422)) -> pd.Series | None:
+    """Refused /score requests per live week (weeks since 1970-01-05, as `monitors.week_index`) from the log's
+    `rejected` table (ADR 0015, D283), for M1 in live use; None for a log written before the table existed. By default
+    only the client errors D179 meant (400, 413, 422): a 503 is a pause or a missing bureau report, which the feed
+    check reports (D283), not a malformed request."""
+    p = Path(path)
+    if p.suffix == ".jsonl":
+        rows = [json.loads(ln) for ln in p.read_text().splitlines() if ln.startswith('{"type":"rejected"')]
+    else:
+        c = sqlite3.connect(f"{p.resolve().as_uri()}?mode=ro", uri=True)
+        try:
+            if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='rejected'").fetchone():
+                return None
+            rows = [{"created_utc": t, "status": st} for t, st in c.execute("SELECT created_utc, status FROM rejected")]
+        finally:
+            c.close()
+    rows = [r for r in rows if int(r["status"]) in statuses]
+    if not rows:
+        return pd.Series(dtype="float64")
+    t = pd.to_datetime(pd.Series([r["created_utc"] for r in rows]), utc=True)
+    monday = (t - pd.to_timedelta(t.dt.weekday, unit="D")).dt.normalize()
+    return ((monday - LIVE_MONDAY0).dt.days // 7).value_counts().sort_index().astype("float64")
+
+
 def _read_sqlite(path: Path, immutable: bool = False) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
     if not Path(path).exists():
         raise FileNotFoundError(path)
