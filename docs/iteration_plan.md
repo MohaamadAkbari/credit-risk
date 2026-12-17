@@ -1,20 +1,28 @@
 # P01 Credit Default Risk — iteration plan
 
-*Phase 10, step 8a (ADR 0015 D288, D290). How the deployed system is retrained, compared and changed, and what it would
-take to learn what it cannot learn now. Every number comes from a committed report or decision, named beside it.*
+*Phase 10, step 8a (ADR 0015 D288, D290); updated after the manager's review (`docs/57`, D380, D381). How the
+deployed system is retrained, compared and changed, and what it would take to learn what it cannot learn now. Every
+number comes from a committed report or decision, named beside it.*
 
-**Recommendation (D290): keep the champion.** The challenger passes every gate and is not worse on validation (R5.2,
-R5.3). But no test that could show it is *better* reaches 80% power within the owner's horizon of 2 years of
-enrolment plus the 12-month outcome wait (`reports/test_design.md`). Its validation edge stays unverified. Nothing
-moves `production`.
+**Recommendation (D290, D380): keep the champion, close the challenger.** The challenger passes every gate and is not
+worse on validation (R5.2, R5.3). But no test that could show it is *better* reaches 80% power within the owner's
+horizon of 2 years of enrolment plus the 12-month outcome wait (`reports/test_design.md`). Its validation edge stays
+unverified. Nothing moves `production`.
+
+**The challenger is closed (D380).** XGBoost C is no longer a candidate for promotion or for a test, and it is no
+longer shadow-scored. Its committed policy, its shadow package and the step 5–6 reports stay on record. It reopens
+only if:
+1. traffic reaches about 3,800 applications a week, and `make test-design` rerun at that volume gives a primary
+   design within the horizon; or
+2. a retrain produces a new challenger, which then replaces it (section 2).
 
 ## 1. The systems as they stand
 
 | Role | What | Where | Status |
 | --- | --- | --- | --- |
 | Champion | CatBoost C, seed 42, frozen policy `a524b440` (cutoff 0.18017, band threshold 10,936, 5% review capacity, D116's bureau-led review), release bundle `aa8cfa983572` | registry `credit-risk-system` v1, alias `production` (D141) | Serves every decision |
-| Challenger | XGBoost C, seed 42, as stored (`data/models/phase6/xgb_C.pkl`), its own policy `1f5cf5e7` by D128's rule out of fold (cutoff 0.18997, band threshold 11,440) | `configs/challenger.yaml` (step 5a); shadow package `0d7049b7790f`, never registered (D337, D346) | Read once on validation (step 5b); scored in shadow |
-| Shadow | The challenger scored offline from the decision log, through the served decision code (`make shadow`, D286, D348) | `data/models/phase10/shadow/` | The champion decides; the shadow is only recorded |
+| Challenger | XGBoost C, seed 42, as stored (`data/models/phase6/xgb_C.pkl`), its own policy `1f5cf5e7` by D128's rule out of fold (cutoff 0.18997, band threshold 11,440) | `configs/challenger.yaml` (step 5a); shadow package `0d7049b7790f`, never registered (D337, D346) | Closed (D380), kept on record. Read once on validation (step 5b) and scored in shadow (step 6) |
+| Shadow | The challenger scored offline from the decision log, through the served decision code (`make shadow`, D286, D348) | `data/models/phase10/shadow/` | Closed (D380), kept on record: S0–S4 were scored once; no further shadow scoring |
 
 **What validation says (step 5b, `reports/challenger_5b.md`).** Both systems are under their own committed policies.
 - Lift: challenger +14.57%, champion +13.96%.
@@ -77,18 +85,21 @@ the champion's own validation (D341).
 
 With 5b's smaller effect, every row is longer. The primary disagreement-only design would need 7.2 years.
 
-**Why it is "keep the champion".** The verdict rests on D374's rule, which uses only the two primary rows (whole traffic
-and routes differ, D118's effect), and neither fits the horizon. The primary design fits at about 1.9 times today's
-volume. At the current volume it needs 3.8 years of enrolment and 4.8 years in all.
+**Why it is "keep the champion, close the challenger".** The verdict rests on D374's rule, which uses only the two
+primary rows (whole traffic and routes differ, D118's effect), and neither fits the horizon. The primary design fits
+at about 1.9 times today's volume. At the current volume it needs 3.8 years of enrolment and 4.8 years in all.
 
 **The outright-swaps design (flagged in the report).** It randomises only the applications that one system approves and
 the other declines outright. It would reach 80% power in 1.4 years. But it tests only the 36% of the profit difference
 those applications carry. It says nothing about the review routes, where most of the disagreement lies. It is a
 sensitivity row and does not change the verdict.
 
-**If the test is ever run.** Randomise at decision time among applications whose two routes differ. Keep the
-reviewers blind to the arm. Read the outcomes at 12 months. The cost is the profit the worse arm gives up: about 63
-million in the primary design's currency units if the challenger is truly better by D118's effect.
+**If the test is ever run.** It needs one thing the service does not have: **both systems scored live at decision
+time (D381).** An application can be randomised only if its two routes are known to differ when it arrives, and
+step 6 built the shadow offline from the log (D347). With live dual scoring in place: randomise at decision time
+among applications whose two routes differ, keep the reviewers blind to the arm, and read the outcomes at 12 months.
+The cost is the profit the worse arm gives up: about 63 million in the primary design's currency units if the
+challenger is truly better by D118's effect.
 
 ## 4. The two holdouts (O2, D214; design only)
 
@@ -127,7 +138,8 @@ sizes follow the precision targets proposed with this plan (D376).
 ## 5. What would change the plan
 
 - **More traffic.** At about 3,800 applications a week, the primary disagreement-only test fits the horizon.
-  `make test-design` recomputes every row from the same inputs.
+  `make test-design` recomputes every row from the same inputs. The challenger reopens only then (D380), and the test
+  also needs live dual scoring (D381).
 - **A live outcome feed.** M7 and M9, and so the performance trigger, are only as good as the feed (D310). Until a feed
   owner reconciles granted loans monthly, the performance trigger is advisory.
 - **A review holdout.** It would replace half A's *c* with production's, and end M8's dependence on a historical number

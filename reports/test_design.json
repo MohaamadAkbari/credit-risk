@@ -9,7 +9,7 @@
   "condition_2_r53": true,
   "condition_3_design_within_horizon": false,
   "reason": "no primary design reaches 80% power within 2 years of enrolment",
-  "verdict": "keep the champion"
+  "verdict": "keep the champion, close the challenger"
  },
  "designs": [
   {

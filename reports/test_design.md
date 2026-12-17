@@ -2,7 +2,7 @@
 
 Sized on validation from 5b's reading (both systems recomputed; R5.3's profit point +0.5294% equals the stored one: yes). Inputs fixed before any calculation (D373). Nothing is run. Regenerate: `make test-design`.
 
-## D290's verdict: **keep the champion**
+## D290's verdict: **keep the champion, close the challenger**
 
 Conditions 1 (R5.2) and 2 (R5.3) hold (D340). Condition 3: no primary design reaches 80% power within 2 years of enrolment. The rule is D374's: only the primary rows decide; sensitivity rows are reported.
 

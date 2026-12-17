@@ -502,6 +502,51 @@ git push
 
 Send me `reports/test_design.md`.
 
+## Step 8b: the 8a fixes and the limitations (D383–D385)
+
+**The 8a fixes (`docs/57`):**
+- **D382 → D383:** `make test-design` stops with exit 1, and writes nothing, unless 5b's profit point is recomputed
+  exactly. A new test plants a stored point one digit off. The verdict now reads in D290's words: "keep the champion,
+  close the challenger".
+- **D380, D381 → D384:** `docs/iteration_plan.md` gives the full verdict and marks the challenger and the shadow
+  closed, with the two ways the challenger reopens. Live dual scoring is named as the test's precondition.
+
+**`docs/limitations.md` (D385)** covers every limit in `docs/56`'s list, each with its decision number. Reject
+inference comes first. Then:
+- the challenger's evidence, including D379's correction, D381 and the untested swaps design;
+- calibration near the cutoff;
+- simulation and the missing outcome feed;
+- the monitors that are silent at first (M8 69 weeks, M6 week 13);
+- fairness's two cases;
+- operations, including item 34's latency;
+- the economics carried from the model card;
+- platform differences;
+- what Phase 10 did not do (O4), and the corrections to the record.
+
+Every number in it was checked against a committed report or decision.
+
+**Checks on the VM:** `ruff` clean. `tests/test_test_design.py` has 6 tests. Whole suite with `-rs`: 395 passed, 7
+skipped (6 LightGBM tests and 1 Streamlit test), 1 failed (the lock-file test). The report itself is regenerated on
+the Mac: the VM's JSON differs from the Mac's in the last digits of the power column.
+
+## For the owner: step 8b on the Mac
+
+```bash
+cd ~/Documents/Claude/Projects/ML_projects/credit-risk
+source .venv-lock/bin/activate
+make lint
+make test                     # expect 439 passed, 1 skipped
+make test-design              # D290: keep the champion, close the challenger
+make check-reports ARGS="test_design"
+git add docs/ reports/test_design.* src/ tests/
+git status --short
+git commit -m "Phase 10 step 8b: docs/limitations.md; test-design guard and D290's full wording; iteration plan closes the challenger (D383-D385)"
+git push
+```
+
+Before committing, `git diff reports/test_design.md` should show only the verdict line. Send me `make test`'s last
+line and anything else that changed.
+
 ## Step 0 (D279)
 
 Recorded:

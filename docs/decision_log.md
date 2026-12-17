@@ -796,6 +796,16 @@ Manager review `docs/57` of `dbc05b1`.
 | D381 | **A disagreement-only test needs live dual scoring,** which the service does not have (D347): a precondition in `docs/iteration_plan.md` and a limitation in `docs/limitations.md` | "Routes differ" is known only if the challenger is scored at decision time | — | Accepted (manager, 16 Dec) |
 | D382 | **`make test-design` refuses** (exit 1, nothing written) unless 5b's point is recomputed exactly; a test plants a different stored point | The report printed "no" and still gave a verdict | Report the mismatch only | Accepted (manager, 16 Dec) |
 
+## BD. Phase 10 step 8b: the 8a fixes and the limitations (16 December 2026)
+
+Step 8b under `docs/56` and `docs/57` (D378–D382).
+
+| ID | Decision | Rationale | Alternatives considered | Status |
+| --- | --- | --- | --- | --- |
+| D383 | **D382 built:** `test_design.build` stops with exit 1 before anything is written unless 5b's R5.3 profit point is recomputed exactly; a test plants a stored point one digit off and checks that the folder stays empty. The verdict strings are D290's: "run the A/B test", "keep the champion, close the challenger" (D380). `reports/test_design.*` change only in the verdict line, and are regenerated on the Mac (the VM's JSON differs from the Mac's in the last digits of the power column) | The report rests on 5b's reading, exactly | Print the mismatch and go on | Proposed (engineer, 16 Dec) |
+| D384 | **`docs/iteration_plan.md` updated:** the verdict in full; the challenger and the shadow marked "closed (D380), kept on record", with D380's two ways to reopen; live dual scoring named as the test's precondition (D381) | `docs/57` | — | Proposed (engineer, 16 Dec) |
+| D385 | **`docs/limitations.md` written** (ADR 0015 D288, `docs/56`'s list): reject inference first; the challenger's evidence (D341, D342, D375, D377, D381, the swaps row); calibration (D202, D334); simulation (D177, D178); the feed (D253, D310); M8's 69 weeks and M6's week-13 floor (D362, D371); fairness's two cases (D361, D370); operations, including item 34's latency (O3, D170, D173); assumptions carried from the model card; platform differences (D89, D168, D301, D319, D328); what Phase 10 did not do (O4); corrections to the record (D301, D303, D327, D375, D379). Every number was checked against a committed report or decision | The brief's list, and the model card's limitations section, which 8d will point here | — | Proposed (engineer, 16 Dec) |
+
 ## Open items
 
 1. ~~Decline cap~~ **Decided (D128): 10%, binding.** Was: decline cap (D14): **E4 and E6 are done** (`reports/decision_policy.md`); the owner decides now (D122). On out-of-fold
@@ -960,3 +970,4 @@ Manager review `docs/57` of `dbc05b1`.
 76. **Step 7 closed (16 Dec, manager, `docs/56`):** R7.1–R7.3 pass (D368); S2 and S5 as the fairness estimator's two cases (D370); M8 provisional until week 69 (D371). Next: step 8, starting with 8a, the test design on inputs fixed now (D372–D374).
 77. **Phase 10 step 8a done (16 Dec, engineer, `docs/49`):** D290's verdict is keep the champion; the primary disagreement-only test needs 3.8 years of enrolment (D377); the effect read as D118's measure (D375); the holdouts sized (D376); `docs/iteration_plan.md`. Next: the manager, then 8b–8d.
 78. **Step 8a closed (16 Dec, manager, `docs/57`):** D290's verdict in full is keep the champion, close the challenger (D380); per-arm SD confirmed (D379); live dual scoring a precondition (D381); a reproduction guard for `test-design` (D382). Next: the 8a fixes, then 8b–8d.
+79. **Phase 10 step 8b done (16 Dec, engineer, `docs/49`):** the `test-design` guard and D290's full wording (D383); the iteration plan updated (D384); `docs/limitations.md` (D385). Next: the manager, then 8c (governance pack) and 8d.

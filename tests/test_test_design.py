@@ -76,9 +76,20 @@ def test_a_feasible_sensitivity_row_never_changes_the_verdict(monkeypatch):
             return {"design": "x", "effect": "e", "primary": primary, "within_horizon": ok}
         return [row(True, False), row(True, False), row(False, True)]
     monkeypatch.setattr(td, "designs", fake_designs)
-    assert td.build()["d290"]["verdict"] == "keep the champion"
+    assert td.build()["d290"]["verdict"] == td.KEEP == "keep the champion, close the challenger"
     monkeypatch.setattr(td, "designs", lambda *a: [{"design": "x", "effect": "e", "primary": True, "within_horizon": True}])
-    assert td.build()["d290"]["verdict"] == "run the test"
+    assert td.build()["d290"]["verdict"] == td.RUN
+
+
+def test_refuses_unless_5b_reproduces(monkeypatch, tmp_path):
+    """D382: a recomputed point that differs from the stored one stops the build, and nothing is written."""
+    dec, dec0 = _decisions()
+    monkeypatch.setattr(td, "shares_from_shadow", lambda path=None: {"routes differ": 0.05, "approval differs": 0.04,
+                                                                       "outright swaps": 0.01})
+    monkeypatch.setattr(td, "validation", lambda: (None, dec, dec0, {}, 0.0052941867784439545, 0.0052941867784440))
+    with pytest.raises(SystemExit, match="does not reproduce"):
+        td.write(tmp_path)
+    assert list(tmp_path.iterdir()) == []
 
 
 @needs_data
@@ -87,7 +98,7 @@ def test_on_the_record():
     require("catboost")
     require("xgboost")
     s = td.build()
-    assert s["check_5b"]["equal"] and s["d290"]["verdict"] == "keep the champion"
+    assert s["check_5b"]["equal"] and s["d290"]["verdict"] == td.KEEP
     whole = next(r for r in s["designs"] if r["design"] == "whole traffic" and r["primary"])
     assert 1.5e6 < whole["n_per_arm"] < 2.5e6                     # docs/48's rough 1.9 million per arm
     assert s["holdouts"]["review"]["files"] > 0 and s["holdouts"]["reject_inference"]["loss_per_approved_decline"] > 0

@@ -18,8 +18,10 @@ Designs:
     disagree    only the applications where the two systems disagree are randomised (D294); the whole effect is
                 carried by them in the share measured on validation (`share_of_difference`), so the effect per
                 randomised application is effect x mean profit x share_of_difference / validation share
-The verdict (D374): "run the test" only if the primary row (disagreement-only at 5.42%, D118's effect) or the whole-
-traffic primary reaches 80% power within the horizon; otherwise "keep the champion". Sensitivity rows never change it.
+The verdict (D374, in D290's words, D380): "run the A/B test" only if the primary row (disagreement-only at 5.42%,
+D118's effect) or the whole-traffic primary reaches 80% power within the horizon; otherwise "keep the champion,
+close the challenger". Sensitivity rows never change it. The build refuses unless 5b's R5.3 profit point is
+recomputed exactly (D382).
 
 Holdouts (O2, D214), design only, with targets proposed here (D376):
     review      a random share of the band's reviewed files approved without review, to measure the band's c (observed
@@ -48,6 +50,7 @@ EFFECTS = {"D118 (primary)": 0.0073, "5b (sensitivity)": None}            # None
 REVIEW_HW, REJECT_HW = 0.15, 0.10
 REVIEW_SHARES, REJECT_SHARES = (0.05, 0.10, 0.20), (0.01, 0.02, 0.05)
 _N = NormalDist()
+RUN, KEEP = "run the A/B test", "keep the champion, close the challenger"     # D290's wording (D380)
 
 
 def z(p: float) -> float:
@@ -156,10 +159,13 @@ def holdouts(d0, dec0, cfg7, shadow: dict) -> dict:
 def build() -> dict:
     shadow = shares_from_shadow()
     d0, dec, dec0, cfg7, point, stored = validation()
+    if point != stored:                                           # D382: the design rests on 5b's reading, exactly
+        raise SystemExit(f"5b's R5.3 profit point does not reproduce: recomputed {point!r}, stored {stored!r}; "
+                         "nothing written (D382)")
     rows = designs(dec, dec0, point, shadow)
     primary = [r for r in rows if r["primary"]]
     feasible = [r for r in primary if r["within_horizon"]]
-    verdict = "run the test" if feasible else "keep the champion"
+    verdict = RUN if feasible else KEEP
     return {"inputs": {"alpha": ALPHA, "power": POWER, "per_week": PER_WEEK, "wait_weeks": WAIT_WEEKS,
                        "horizon_enrolment_weeks": HORIZON_WEEKS, "effects": {k: (point if v is None else v)
                                                                             for k, v in EFFECTS.items()},
