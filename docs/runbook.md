@@ -449,8 +449,9 @@ the checks. A fixed-limit crossing stays a business event (D235).
 - **M8 below 1,200 matured band files is provisional (D246).** D193's production figure: about 1,200 reviewed band
   files give a 95% half-width of 0.15. With fewer, the percentile interval is unreliable. In S3, whose reviewers were
   set to *e* = 0.3, the first matured evaluation (week 53, 99 files) read 0.794 [0.491, 1.045], excluding the truth.
-  By week 81 (2,362 files) it read 0.433 [0.302, 0.550]. A provisional reading is shown and never acted on alone. The
-  first non-provisional reading comes about 13 weeks of reviews after launch plus the 52-week horizon.
+  By week 81 (2,362 files) it read 0.433 [0.302, 0.550]. A provisional reading is shown and never acted on alone,
+  and never pages anyone (D371). At 2,000 applications a week the band receives about 87 files a week, so the first
+  reading with 1,200 matured band files is **week 69**, in every Phase 9 run and in S5 (D366, D371).
 - **M7 per segment is read against that segment's own calibration.** Some segments were miscalibrated from the start.
   Their O/E at maturity in half A against half B, among approved files (`docs/39`): under-25s 0.88 against 1.25,
   thin-file 0.93 against 1.09, men 1.10 against 1.18. The v2 null medians (`reports/monitoring_thresholds_v2.md`) are

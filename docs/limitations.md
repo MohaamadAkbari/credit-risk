@@ -1,6 +1,6 @@
 # P01 Credit Default Risk — limitations
 
-*Phase 10, step 8b (ADR 0015 D281, D288; `docs/56`, `docs/57`). 16 December 2026. Every limit the project carries,
+*Phase 10, step 8b (ADR 0015 D281, D288; `docs/56`–`docs/58`). 16 December 2026. Every limit the project carries,
 each with the decision or report that records it. Nothing here is fixed in P01. Phase 10 had no Phase 11 to hand
 work to, so what it did not do is listed here (O4, D281).*
 
@@ -22,6 +22,14 @@ The model has learned only from loans that were granted, and it will only ever s
   validation the challenger alone approves 937 applicants (D343), exactly the files the champion's log can never
   label. And it is the only way to close the fairness gap below.
 - **The label itself** is early payment difficulty (Home Credit's `TARGET`), not write-off.
+
+## The data's scope (D387)
+
+- The data comes from one lender, via Kaggle. Its currency and date range are unknown (`docs/model_card.md`).
+- Training, validation and test come from the same period and are split by person, so every reported number
+  measures the model on the population it was built on.
+- The one population shift with real inputs is S1, Kaggle's unlabelled applications (`reports/monitoring_S1.md`).
+  They have no outcomes. How the model performs on a later population is unknown.
 
 ## Evidence about the challenger
 
@@ -118,6 +126,10 @@ The model has learned only from loans that were granted, and it will only ever s
   upstream system sends the field. Without it, a lost feed still looks like thin-file applicants.
 - **Promotion is manual (D195).** Retraining refuses failing candidates and exports passing ones, but it never
   registers anything (D314). Moving `production` is the owner's decision.
+- **Retraining has never seen new data (D387).** It retrained the champion on its own training fold and got it back
+  bit for bit (R4.1, D324), and it refused two candidates built to fail (R4.2, D325). No retrain has produced a
+  different model that passed, and no trigger has fired on real drift. With no fresh labelled data (D280), the
+  pipeline is shown to reproduce and to refuse, not to improve.
 
 ## Assumptions carried from earlier phases
 

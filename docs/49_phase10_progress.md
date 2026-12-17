@@ -547,6 +547,43 @@ git push
 Before committing, `git diff reports/test_design.md` should show only the verdict line. Send me `make test`'s last
 line and anything else that changed.
 
+## Steps 8c and 8d: the close-out documents (D391–D394)
+
+| Document | What it is |
+| --- | --- |
+| `docs/limitations.md` | D387's two limits added: the data's scope, and retraining that has never seen new data (D391) |
+| `docs/governance.md` | The records under the final OSFI Guideline E-23 (2027), read on 16 December 2026: Appendix 1's inventory for the champion and the closed challenger, then B.1–B.3, C.1–C.3, D.1 and D.2 by lifecycle component. No compliance claimed; the gaps are named (D392) |
+| `docs/59_phase10_report.md` | The Phase 10 report, headed by D380's verdict and its reason; the 18 pre-registered rows (17 judged, all passed); what Phase 10 found, changed and did not do (D393) |
+| `docs/model_card.md` | The recommendation first, resting on validation only; Phase 10's monitoring rows; the limitations section as a summary pointing to `docs/limitations.md` (D390, D393) |
+| `README.md` | Result, status, recommendation and links at the top; the guardrail at 2 s; the retraining loop in the diagram; layout, commands and roadmap for Phase 10; limitations and what's next (D393) |
+| `docs/writeup.md` | A blog-style account of P01 in your voice, about 1,350 words. It says how the project was built: you directed it, and an AI assistant played the engineer and reviewer roles. Edit it as you like (D393) |
+| `docs/runbook.md` | **A gap closed (D394):** D371's entry, M8's first reliable reading at week 69, had never been written into the runbook |
+
+Every number in these documents was checked against committed reports and decisions, and every relative link
+resolves.
+
+**Checks on the VM:** `ruff` clean. Whole suite with `-rs`: 395 passed, 7 skipped (6 LightGBM tests and 1 Streamlit
+test), 1 failed (the lock-file test). Only documents changed in this hand-over.
+
+## For the owner: close Phase 10 on the Mac
+
+The done-when of `docs/56` needs the whole `check-reports`, with no arguments:
+
+```bash
+cd ~/Documents/Claude/Projects/ML_projects/credit-risk
+source .venv-lock/bin/activate
+make lint
+make test                     # expect 439 passed, 1 skipped
+make check-reports            # every committed report; each must print "reproduces"
+git add README.md docs/
+git status --short            # only README.md and docs/ files
+git commit -m "Phase 10 steps 8c-8d: governance pack, Phase 10 report, model card, README, write-up; limitations completed; M8 week 69 in the runbook (D391-D394)"
+git push
+```
+
+Send me the last lines of `make test` and `make check-reports`. Then the manager's closing review, then the pull
+request.
+
 ## Step 0 (D279)
 
 Recorded:

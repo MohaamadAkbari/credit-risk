@@ -1,9 +1,21 @@
 # Model card — P01 credit default risk: CatBoost (stage C) and its decision policy
 
-*Version: Phase 9 step 9, 14 December 2026 (decision system unchanged since Phase 7, 6 December; monitoring added in Phase 9, [`docs/45_phase9_report.md`](45_phase9_report.md)). This card covers the finished decision system: the model, the cost-based cutoff,
+*Version: Phase 10 step 8d, 16 December 2026 (decision system unchanged since Phase 7, 6 December; monitoring added in Phase 9, [`docs/45_phase9_report.md`](45_phase9_report.md); retraining, a challenger and the close-out in Phase 10, [`docs/59_phase10_report.md`](59_phase10_report.md)). This card covers the finished decision system: the model, the cost-based cutoff,
 the manual-review band, the rule for declines that rest on missing bureau history, and the reason codes. It was scored
 once on the untouched test fold (D92). Sources: `reports/test_result.md`, `reports/decision_policy.md`,
 `reports/evaluation.md`, `docs/22_phase7_report.md`, ADR 0009–0012. Serving: `docs/deployment.md`, `docs/31_phase8_report.md`, ADR 0013.*
+
+## Recommendation (Phase 10): keep the champion, close the challenger (D290, D380)
+
+- **This model stays in production.** XGBoost C, the challenger, passed every gate on validation and was not worse:
+  +0.53% profit [+0.03%, +1.06%] and +0.019 in the age ratio among repayers (`reports/challenger_5b.md`).
+- **The recommendation rests on validation only.** That fold was already read in Phase 7, so the comparison shows the
+  challenger is not worse, not that it is better (D342).
+- **No test could settle it in time.** At 2,000 applications a week, the smallest primary test needs 3.8 years of
+  enrolment against the owner's 2 years (`reports/test_design.md`, D377). It would also need both models scored live
+  at decision time, which the service does not do (D381).
+- The challenger is closed and kept on record. It reopens only at about 3,800 applications a week, or when a retrain
+  produces a new challenger (D380; [`docs/iteration_plan.md`](iteration_plan.md)).
 
 ## At a glance (test fold, 46,127 applicants, scored once)
 
@@ -98,7 +110,8 @@ overstated by about 0.4 (validation). It cannot be corrected without using gende
 
 **Disclosed, not acted on (D118, D129):** at an equal decline rate on validation, XGBoost C had a higher age ratio than
 CatBoost C (+0.014 [+0.003, +0.026]) and slightly more profit; LightGBM C was level. The model was not switched,
-because it was chosen by a rule fixed in advance (D105). XGBoost C is Phase 10's challenger.
+because it was chosen by a rule fixed in advance (D105). XGBoost C became Phase 10's challenger and was closed by D290's
+rule (see the recommendation above).
 
 ## Explanations
 
@@ -125,16 +138,17 @@ The system above is served unchanged as `cat_C-s42/policy-a524b440/bundle-aa8cfa
 | Latency (D16: p99 under 2 s since 9 Dec, D173; 1 s before) | Met in the Mac container (10 clients: 727 ms). On AWS `t4g.xlarge` (10 clients: 1,581 ms) **met only under the amended 2 s**; the original 1 s was missed; one request about 4× slower than on the Mac (D170) |
 | Unlabelled Kaggle applications (48,744) | Decline 8.4%, review 3.8% (validation 9.7%, 5.1%); 0.01% with a value outside training's range |
 
-## Monitoring (Phase 9)
+## Monitoring (Phases 9 and 10)
 
 The served system is monitored from its own decision log (ADR 0014); nothing that decides changed. Runbook:
 [`docs/runbook.md`](runbook.md); thresholds v2: `configs/monitoring_v2.yaml`
 ([`reports/monitoring_thresholds_v2.md`](../reports/monitoring_thresholds_v2.md)); the Phase 9 report:
 [`docs/45_phase9_report.md`](45_phase9_report.md).
 
-**Model performance is not monitored in production yet:** the observed-against-expected monitor (M7), which caught the
-segment decay below, needs repayment outcomes, and live use has no outcome feed (D253). Until one exists, monitoring
-covers inputs, scores, decisions and fairness estimates only.
+**Model performance is not monitored in production yet.** The observed-against-expected monitor (M7), which caught the
+segment decay below, needs repayment outcomes. Phase 10 built the outcome feed (D282, R2.1), but no real feed owner
+sends one, so live monitoring covers inputs, scores, decisions and fairness estimates only. An incomplete feed would
+bias M7 low; the runbook says when M7 is not trusted (D310).
 
 | | |
 | --- | --- |
@@ -143,43 +157,34 @@ covers inputs, scores, decisions and fairness estimates only.
 | Tested on | Five simulated 26-week scenarios on half B and Kaggle's unlabelled applications: stable, a real population shift, a young thin-file campaign, a lost bureau feed, and silent decay in one segment |
 | The record | Judged against expectations written before any run: **2 of 11 met** (v1 thresholds; row 8, the service checks, settled in step 8b, D271). The failures have four kinds of cause (D245): monitoring defects since fixed (thresholds that ignored the reference sample's own noise; the reviewer monitor reading immature cohorts); wrong predictions (the real shift's score and decline change, the campaign, the lost feed, the decay's timing); rules tighter than their own noise (the stable run's, the fairness tolerance); and true readings of business limits (the decline cap, the age floor). Re-read under v2, post hoc: 3 of 11 |
 | What it caught | The lost bureau feed in its first week, on exactly the bureau inputs (`docs/incident_001.md`); decay in one segment 4 simulated weeks after it began; Kaggle's applications cross the age floor (estimated ratio 0.745–0.750) after 18 weeks |
-| What it missed | The review-capacity alert never fired. The predicted rise in reviews in the lost-feed scenario did not happen: reviews fell. No scenario stressed fairness enough to test the fairness alert on labelled data |
+| What it missed | The review-capacity alert never fired. The predicted rise in reviews in the lost-feed scenario did not happen: reviews fell. No Phase 9 scenario stressed fairness enough to test the fairness alert on labelled data |
+| The fairness alert on outcomes (Phase 10) | S5 shifted young applicants' risk in a way the model can see: the true age ratio among repayers fell from 0.785 to 0.670, and M6 alerted in week 13, the first week it could (R7.1–R7.3, `reports/s5.md`). In S2, re-read, the true ratio fell from 0.802 to 0.778 while the estimate rose from 0.791 to 0.794: the estimator can miss risk outside the model's inputs (D370) |
+| Feed loss (Phase 10) | A `bureau_status` field (503 for `unavailable`), a pause switch, an upstream count check (F2) and `make redecide`, which re-decides affected decisions with full records: in S3 it gave the full-record decision for all 10,794 covered (R3.1–R3.6, `reports/feed_loss.md`) |
 | Through the served image | S0–S4 run through the image on the Mac gave the in-process answers exactly: 260,000 PDs bit-identical, the same decisions, reasons, reviews and monitor outputs; p99 of one-applicant requests 106–111 ms against the 2 s target, one client, no load ([`reports/monitoring_container.md`](../reports/monitoring_container.md)) |
 
 ## Limitations and risks
 
-- **The review band rests on assumptions.** Its value (about +1 per 1,000 of principal on test) depends on reviewers
-  catching about 30% of defaulters near the cutoff and on a 0.3% review cost. It pays if reviewers catch 7.5% at the
-  cutoff, but not if they wrongly decline 20% of the good applicants they see (E3). With 10% false declines, test lift
-  is +13.7% and the age ratio 0.788. Real reviewer outcomes should be logged from day one.
-- **The economics decide the cutoff and much of the age ratio.** Across plausible margins and losses the break-even runs
-  from 8% to 26% and the age ratio from 0.46 to 0.91 (E2). A margin that grows with the loan term would decline about
-  16% and lower the age ratio to about 0.67 (E6). Real economics require the Phase 7 protocol to be re-run.
-- **The age ratio is close to its gates:** 0.794 sits between 0.75 and 0.8 with a ±0.02 interval. It needs monitoring
-  (Phase 9).
-- **External scores dominate.** They are a vendor's input: the lender can cite them but not explain them further, and
-  they disadvantage young applicants.
-- **Errors the model cannot fix:** its confident misses are stable-profile applicants (top-third external scores,
-  pensioners, state servants, ages 55–64) who default later. Its confident false declines are mostly young wage earners
-  with low external scores (`docs/14_phase6_report.md`).
-- **Only granted loans have outcomes** (reject inference), and the label is early payment difficulty, not write-off.
-- **Serving speed depends on the machine:** on the AWS instance tried, the p99 under 10 concurrent clients was 1.58 s:
-  inside the 2 s target set after the measurement (D173), not the original 1 s, and the four-times gap to the Mac is
-  unexplained (D170).
-  Building features from raw records is three quarters of each request.
-- **Exact feature parity depends on pandas 2.x** (D168): pandas 3.1 changes float32 group sums by row layout.
-- **Fairness in production is estimated, not observed:** the D73 gate needs repayment outcomes, which declined
-  applicants never have. Monitoring weights each applicant by 1 − PD (D182). Over a 26-week scenario the estimate's
-  error has a standard deviation of about 0.009; a reading within about 0.02 of a floor is inside its noise.
-- **Model performance is not monitored live:** M7–M9 need repayment outcomes, which the service does not receive
-  (D253, Phase 10).
-- **Monitoring rests on simulation:** the data has no dates, so its weeks are simulated, and the outcome schedule
-  (how fast defaults show) is invented (D178). Under the slower schedule, the segment decay was caught at week 33
-  instead of 13.
-- **The reviewer monitor waits more than a year:** it reads only cohorts past the 52-week outcome horizon and needs
-  about 1,200 matured reviewed files, so its first reliable reading comes about 65 weeks after launch (D193, D246).
-- **A lost bureau feed looks like thin-file applicants** to the service; confirming a loss needs the upstream
-  system's own record counts (`docs/runbook.md`).
+The full list, each limit with its decision number, is in [`docs/limitations.md`](limitations.md). The ones that
+matter most:
+
+- **Outcomes exist only for granted loans** (reject inference). The model never sees how declined applicants would
+  have repaid, so the cutoff can be checked only below it. A holdout that would measure it is designed, not run:
+  859 matured files, about 39 million of loss, 2.6–9.2 years (`docs/iteration_plan.md`).
+- **Model performance is not monitored live:** no outcome feed (above).
+- **Monitoring rests on simulation:** the data has no dates, so its weeks are simulated, and the outcome schedule is
+  assumed (D177, D178).
+- **Fairness in production is estimated, not observed,** and the estimator can miss risk outside the inputs (D370).
+- **The reviewer monitor (M8) is provisional until week 69** at 2,000 applications a week (D366, D371).
+- **The economics are assumptions** (D06–D09). Across plausible values the break-even runs from 8% to 26% (E2).
+- **The model under-predicts by about 6–7% in PD (0.14, 0.22] on validation,** mostly selection, not a fault of the
+  final fit (D334).
+- **Serving speed depends on the machine:** on AWS under 10 clients the p99 was 1.58 s, inside the 2 s target set
+  after the measurement (D173); the gap to the Mac is unexplained (D170).
+- **Retraining has never seen new data:** it reproduces and refuses, and has not been shown to improve (D387).
+- **External scores dominate** and disadvantage young applicants; they are a vendor's input.
+
+Governance: the records filed under OSFI Guideline E-23's headings, claiming no compliance, are in
+[`docs/governance.md`](governance.md).
 
 ## Reproducibility
 
@@ -193,6 +198,9 @@ make check-reports ARGS="baselines experiments evaluation decision_policy"
 
 Serving (Phase 8): `make bundle`, `make serve-parity` (the release gate, in `make check-reports`), `make register`,
 `make image`, `make serve-check`; AWS: `deploy/aws/` and `docs/28_aws_runbook.md`.
+
+Phase 10: `make retrain ARGS="--config configs/retrain/champion.yaml"` (the champion back bit for bit, R4.1),
+`make test-design` (D290's verdict), and `make check-reports` for every report ([`docs/59_phase10_report.md`](59_phase10_report.md)).
 
 MLflow: experiment `p01-credit-risk-phase6`, run `cat_C (chosen, D105)`. Test result: `reports/test_result.json`
 (commit `b28d907`, policy fingerprint, environment, one attempt).

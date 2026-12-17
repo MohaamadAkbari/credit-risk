@@ -818,6 +818,17 @@ Manager review `docs/58` of `0e20c14`.
 | D389 | **`docs/governance.md` claims no compliance** (P01 is not a federally regulated institution). Each heading points to records or states what is missing: no independent reviewer or approver, no enterprise framework, an illustrative risk rating with its criteria. Inventory entries for the champion and the closed challenger ("decommissioned as a candidate (D380), kept on record") | The manager's reviews are not independent model review: one person directs and reviews | Leave such fields blank | Accepted (manager, 16 Dec) |
 | D390 | **8d unchanged** (`docs/56`, `docs/57`); the model card's limitations section becomes a short summary pointing to `docs/limitations.md` | One place for the limits | — | Accepted (manager, 16 Dec) |
 
+## BF. Phase 10 steps 8c and 8d: the close-out documents (16 December 2026)
+
+The engineer's last hand-over under `docs/56`–`docs/58` (D386–D390).
+
+| ID | Decision | Rationale | Alternatives considered | Status |
+| --- | --- | --- | --- | --- |
+| D391 | **D387 done:** `docs/limitations.md` gains "The data's scope" (one lender, unknown currency and dates, folds from one period, S1 unlabelled) and a line under operations: retraining reproduces (R4.1) and refuses (R4.2), never shown to improve | `docs/58` | — | Proposed (engineer, 16 Dec) |
+| D392 | **`docs/governance.md`** under the final OSFI Guideline E-23 – Model Risk Management (2027), read on 16 December 2026 (https://www.osfi-bsif.gc.ca/node/1893): Appendix 1's fields for the champion and the closed challenger; B.1–B.3, C.1–C.3, D.1, D.2 by lifecycle component; changes to a deployed model under approval and the lifecycle. No compliance claimed. Stated plainly: the manager and engineer roles were played by an AI assistant on the owner's instructions, so review is not independent; no separate approver, no enterprise framework, no rule for retiring the champion. The risk rating ("high") is an illustration on the engineer's criteria, and nothing depends on it | D388, D389 | Leave the roles unstated | Proposed (engineer, 16 Dec) |
+| D393 | **8d written:** `docs/59_phase10_report.md` (headline D380 with its reason; the 18 pre-registered rows, 17 judged and passed, R2.1 restated and R3.2 corrected); the model card (the recommendation first, resting on validation only; Phase 10 monitoring rows; limitations as a summary pointing to `docs/limitations.md`, D390); the README (result, status, recommendation and links first; guardrail at 2 s; the loop in the diagram; layout, commands, roadmap; limitations and what's next); `docs/writeup.md`, a blog-style account in the owner's voice, which says how the project was built. Every number checked against committed records; every relative link resolves | `docs/56` 8d | — | Proposed (engineer, 16 Dec) |
+| D394 | **Found in 8d: D371's runbook entry had not been made.** The runbook's reading rule still said M8's first reliable reading comes "about 13 weeks of reviews after launch plus the 52-week horizon". It now says week 69 (about 87 band files a week; every Phase 9 run and S5), and that provisional readings never page (D366, D371) | A decision recorded as going into the runbook must be there | — | Proposed (engineer, 16 Dec) |
+
 ## Open items
 
 1. ~~Decline cap~~ **Decided (D128): 10%, binding.** Was: decline cap (D14): **E4 and E6 are done** (`reports/decision_policy.md`); the owner decides now (D122). On out-of-fold
@@ -984,3 +995,4 @@ Manager review `docs/58` of `0e20c14`.
 78. **Step 8a closed (16 Dec, manager, `docs/57`):** D290's verdict in full is keep the champion, close the challenger (D380); per-arm SD confirmed (D379); live dual scoring a precondition (D381); a reproduction guard for `test-design` (D382). Next: the 8a fixes, then 8b–8d.
 79. **Phase 10 step 8b done (16 Dec, engineer, `docs/49`):** the `test-design` guard and D290's full wording (D383); the iteration plan updated (D384); `docs/limitations.md` (D385). Next: the manager, then 8c (governance pack) and 8d.
 80. **Step 8b accepted (16 Dec, manager, `docs/58`):** two limits to add (D387); 8c follows the final E-23 (2027) headings and names P01's gaps (D388, D389). Next: the engineer's last hand-over (D387, 8c, 8d), then the closing review.
+81. **Phase 10 steps 8c and 8d done (16 Dec, engineer, `docs/49`):** limitations completed (D391); `docs/governance.md` (D392); the Phase 10 report, model card, README and write-up (D393); M8's week 69 in the runbook (D394). Next: the owner's Mac checks, then the closing review, then the pull request.

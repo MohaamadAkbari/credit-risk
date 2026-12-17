@@ -7,52 +7,28 @@ expected profit is as high as possible, every decline comes with reasons, and ap
 gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c/home-credit-default-risk) data:
 307,511 applications with credit-bureau records and earlier loans, 58 million rows in eight tables.
 
-> **Status:** Phases 0–6 complete and reviewed (problem, formulation, data, pipeline, baselines, models, evaluation;
-> [Phase 6 closing review](docs/15_phase6_closing_review.md), [pre-Phase 7 review](docs/16_pre_phase7_review.md)).
-> The model is **CatBoost on 158 features**, chosen by the pre-registered fairness rule among eight level candidates:
-> +12.5% profit over approving everyone, +3.9% over the scorecard; it passes every gate but age (0.773 against 0.8).
-> See the [model card](docs/model_card.md), [Phase 6 report](docs/14_phase6_report.md),
-> [evaluation](reports/evaluation.md) and ADR [0009](docs/decisions/0009-phase6-plan.md)–[0011](docs/decisions/0011-phase6-results-and-close-out.md) (D90–D110).
+> **Result (test fold, scored once):** the decision system earns **+14.8% [+13.2%, +16.5%]** more profit than
+> approving everyone and **+3.4% [+2.6%, +4.3%]** more than an industry-standard scorecard. It declines 9.9%, sends 5.1%
+> to an underwriter, gives named reasons for every decline, and approves repayers at 0.962 by gender and 0.794 by age
+> band (the owner's 0.75 fallback) ([test result](reports/test_result.md), [model card](docs/model_card.md)).
 >
-> **Phase 7 complete** ([Phase 7 report](docs/22_phase7_report.md), [ADR 0012](docs/decisions/0012-phase7-plan.md),
-> D111–D131): the frozen decision system, scored **once on the untouched test fold**, gains **+14.8% [+13.2%, +16.5%]**
-> in profit over approving everyone and **+3.4%** over the scorecard. It declines 9.9%, reviews 5.1% and passes every
-> gate, the age gate at the owner's 0.75 fallback (0.794) ([test result](reports/test_result.md),
-> [decision policy](reports/decision_policy.md), [model card](docs/model_card.md)).
+> **Status: Phases 0–10 done; P01's closing review is next.**
+> - **Served** (Phase 8): a FastAPI service rebuilds features from raw records; it gave Phase 7's answers on all
+>   261,384 training and validation applicants and in one AWS session ([Phase 8 report](docs/31_phase8_report.md)).
+> - **Monitored** (Phase 9): nine monitors read the service's own decision log; tested on simulated weeks against
+>   expectations written before any run ([Phase 9 report](docs/45_phase9_report.md), [runbook](docs/runbook.md)).
+> - **Iterated** (Phase 10): an outcome feed, feed-loss tools, retraining with gates and a rehearsed rollback, a
+>   challenger in shadow, and a fairness scenario on outcomes. All 17 judged pre-registered rows passed
+>   ([Phase 10 report](docs/59_phase10_report.md)).
 >
-> **Phase 8 complete** ([Phase 8 report](docs/31_phase8_report.md), [deployment](docs/deployment.md),
-> [ADR 0013](docs/decisions/0013-phase8-plan.md), D132–D171): the frozen system is served unchanged behind a FastAPI
-> service on the applicant's raw records. Features rebuilt by the training code equal the training features for all
-> 261,384 training and validation applicants (0 of 41.3 million values differ), and every validation PD, decision and
-> reason equals Phase 7's ([serving parity](reports/serving_parity.md)). Registered in MLflow and packaged in a
-> container built from the registry, it gave the same answers on 2,000 applicants in-process, in arm64 and amd64
-> containers and on AWS ([API check on AWS](reports/api_check_aws-graviton.md)), logs every decision with its inputs,
-> and records reviewers' outcomes, also from a loan-officer page. **Under 10 concurrent clients on AWS the p99 was
-> 1.58 s**: inside the 2 s target the owner set after the measurement (D173), outside the original 1 s
-> ([load on AWS](reports/load_aws-graviton.md), D170). The AWS deployment
-> had no inbound port and was torn down the same day.
+> **Recommendation: keep the champion, close the challenger** (D290, D380). XGBoost C is not worse on validation
+> (+0.53% profit [+0.03%, +1.06%]), but the smallest test that could show it is better needs 3.8 years of enrolment
+> at 2,000 applications a week, against the owner's 2 ([test design](reports/test_design.md),
+> [iteration plan](docs/iteration_plan.md)).
 >
-> **Phase 9 complete, pending its closing review** ([Phase 9 report](docs/45_phase9_report.md),
-> [runbook](docs/runbook.md), [incident 001](docs/incident_001.md), [ADR 0014](docs/decisions/0014-phase9-plan.md),
-> D172–D272): the served system is monitored from its own decision log by nine monitors, with alert levels fitted on
-> validation half A for at most one false alert a quarter. Five simulated 26-week scenarios tested them against
-> expectations written before any run: **2 of 11 met** (3 of 11 re-read under the corrected thresholds, post hoc), each
-> failure with a stated cause. The monitors caught a lost bureau feed in its first week and silent decay in one segment
-> four simulated weeks after it began; the served image gave the in-process answers exactly in all five scenarios
-> ([container run](reports/monitoring_container.md)). **Model performance is not monitored in production yet:** live
-> use has no outcome feed (D253). The weeks are simulated: the data has no dates.
->
-> Earlier Phase 5 documents:
-> [Phase 5 report](docs/09_phase5_report.md), [Phase 5 review](docs/10_manager_review_phase5.md),
-> [ADR 0007](docs/decisions/0007-phase5-experiment-protocol.md) (D76–D84), [model screening](reports/screening.md)
-> ([ADR 0008](docs/decisions/0008-model-screening-on-a-sample.md), D85–D89).
-> Earlier reviews: [Phase 2](docs/04_manager_review_phase2.md), [Phase 3](docs/05_manager_review_phase3.md),
-> [senior review](docs/06_senior_review_phase4_prep.md), [Phase 4](docs/08_manager_review_phase4.md).
->
-> **Result so far (validation fold):** LightGBM on all 158 features gains **+12.9% [+11.0%, +14.8%]** in profit over
-> approving everyone, against +8.3% for the WoE scorecard, so the +10% target is met
-> ([experiments](reports/experiments.md)). It fails one gate: applicants under 25 who would repay are approved at 0.76
-> of the best-served age band's rate (0.8 needed), which Phases 6 and 7 address.
+> **Read next:** [limitations](docs/limitations.md) (reject inference first) · [governance pack](docs/governance.md)
+> (under OSFI E-23's headings, claiming no compliance) · [write-up](docs/writeup.md) · [decision log](docs/decision_log.md)
+> (D01–D394).
 
 ## The problem
 
@@ -66,7 +42,7 @@ from the economics, not from a 0.5 threshold.
 | **Decision** | Approve, manual review or decline, per application |
 | **Primary metric** | Expected profit per 1,000 of principal applied for, so each loan counts by its amount ([ADR 0001](docs/decisions/0001-primary-metric.md), [ADR 0003](docs/decisions/0003-unit-of-profit.md)) |
 | **Target** | At least +10% profit over approving everyone (amount-weighted; re-confirmed 19 Nov); scorecard comparison reported with a confidence interval |
-| **Guardrails** | Default rate among approved loans ≤ 6.5%; approval-rate ratio ≥ 0.8 by gender and age band; p99 latency < 1 s; four reason codes per decline |
+| **Guardrails** | Default rate among approved loans ≤ 6.5%; approval-rate ratio ≥ 0.8 by gender and age band (age: the owner's 0.75 fallback, D98); p99 latency < 2 s (raised from 1 s after the AWS measurement, D173); four reason codes per decline |
 | **Out of scope** | Pricing, credit limits, collections, a full solution to reject inference |
 
 Details: [problem brief](docs/01_problem_brief.md) · [ML formulation](docs/02_ml_formulation.md) ·
@@ -83,15 +59,20 @@ flowchart LR
     E -->|PD below cutoff| F[Approve]
     E -->|Uncertain band, sized to capacity| G[Underwriter review]
     E -->|PD above cutoff| H[Decline + 4 reason codes]
-    C -.-> I[Fairness and drift monitoring]
+    F & G & H --> J[(Decision log)]
+    J -.-> I[Monitoring M1-M9 + runbook]
+    I -.->|trigger| K[Retrain with gates]
+    K -.->|candidate| L[Challenger: shadow, then a test]
 ```
 
 1. **Predict** the probability of payment difficulty with only what is known on the application date.
 2. **Calibrate** it, because the cutoff is a probability (break-even about 16.7% with the stated economics).
 3. **Decide** with a three-way policy: the review band sits around the break-even risk and is sized by experiment to reviewer capacity.
 4. **Explain** each decline with SHAP reason codes; **audit** approval rates by gender and age band, which are excluded from the inputs.
+5. **Serve, monitor and iterate:** every decision is logged; monitors read the log; a trigger starts a gated retrain,
+   and a passing candidate becomes a challenger that must win a test before the owner promotes it.
 
-## Findings so far
+## Findings
 
 From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/preliminary_check.md):
 
@@ -144,6 +125,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── serving.yaml               Phase 8 service settings: bundle, decision log, key variable, limits, workers (ADR 0013)
 │   ├── serving_limits.json        request size limits per table, from the training fold (generated, D148)
 │   ├── monitoring.yaml, monitoring_v2.yaml   Phase 9 frozen alert thresholds: v1 (the record) and v2 (the runbook's)
+│   ├── challenger.yaml, s5.yaml, feed_health.yaml, retrain/   Phase 10: the challenger's committed policy, S5's committed strength, the feed-health limit, retrain configs
 │   ├── monitoring_reference.json, monitor_halves.json   Phase 9 reference profile (half A) and the validation halves
 │   ├── gbm_params.json            LightGBM settings chosen by `make tune` (generated)
 │   ├── xgboost_params.json        XGBoost settings chosen by `make tune-boost` (generated)
@@ -159,13 +141,17 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ├── data/README.md                 data card; the data itself is not committed
 ├── docs/
 │   ├── 01_problem_brief.md, 02_ml_formulation.md
-│   ├── 04–45_*.md                 phase reports, manager reviews, progress notes, the Phase 7, 8 and 9 records, in order
+│   ├── 04–59_*.md                 phase reports, manager reviews, progress notes, the Phase 7–10 records, in order
 │   ├── deployment.md              Phase 8: how the service is built, run, deployed to AWS and taken down
 │   ├── runbook.md                 Phase 9: every alert, its first checks, who decides, the allowed actions
 │   ├── incident_001.md            Phase 9: postmortem of the simulated lost bureau feed (S3)
-│   ├── model_card.md              the chosen model: data, performance, fairness, limitations
-│   ├── decision_log.md            D01–D272
-│   └── decisions/                 architecture decision records 0001–0014
+│   ├── iteration_plan.md          Phase 10: retraining, champion and challenger, the test design, two holdouts
+│   ├── limitations.md             Phase 10: every limit carried, each with its decision
+│   ├── governance.md              Phase 10: the records under OSFI E-23's headings (no compliance claimed)
+│   ├── writeup.md                 the project in one read, for the portfolio
+│   ├── model_card.md              the chosen model: data, performance, fairness, the Phase 10 recommendation
+│   ├── decision_log.md            D01–D394
+│   └── decisions/                 architecture decision records 0001–0015
 ├── Dockerfile, docker/           Phase 8: the service image and its settings (requirements-serve.txt: its packages)
 ├── deploy/aws/                    Phase 8: the one-session AWS demo (up, tunnel, down) and the operator's IAM policy
 ├── app/                           Phase 8: the loan-officer page (Streamlit; requirements-officer.txt, not in the image)
@@ -176,11 +162,11 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── data/                      interim conversion, data checks, cleaning rules, split, leakage table
 │   ├── features/                  per-table aggregations, stage builder, audit table, preprocessor, shapes, dictionary, selection
 │   ├── evaluate/                  profit with paired bootstrap intervals; Phase 6: calibration, reason codes, fairness audit, evaluation
-│   ├── models/                    baselines (rule, WoE scorecard); Phase 5: gbm, sk, tune, experiments; zoo, screen; Phase 6: boost, tune_boost, fit_boost, oof
+│   ├── models/                    baselines (rule, WoE scorecard); Phase 5: gbm, sk, tune, experiments; zoo, screen; Phase 6: boost, tune_boost, fit_boost, oof; Phase 10: retrain, registry_test, challenger, challenger_5b, shadow, test_design
 │   ├── policy/                    Phase 7: three-way rules, review economics, conformal zone, metrics, E1–E7, test-fold guard
-│   ├── serve/                     Phase 8: raw records -> features, release bundle, scorer, parity gate, API, decision log, batch, registry
-│   └── monitor/                   Phase 9: log reader, reference, M1-M9, nulls and thresholds, replay harness, scenarios, reports, incident, container check
-└── tests/                         about 365 unit tests (run without the data)
+│   ├── serve/                     Phase 8: raw records -> features, release bundle, scorer, parity gate, API, decision log, batch, registry; Phase 10: bureau_status, pause, redecide
+│   └── monitor/                   Phase 9: log reader, reference, M1-M9, nulls and thresholds, replay harness, scenarios, reports, incident, container check; Phase 10: outcome feed, feed checks, S5
+└── tests/                         about 440 unit tests (run without the data)
 ```
 
 ## Getting started
@@ -227,7 +213,14 @@ make monitor-replay SCENARIO=S0 ARGS="--out data/models/phase9/_checks/S0"   # P
 make monitor ARGS="--log data/models/phase9/S0/decisions.sqlite --name _checks/S0_v2 --outcomes scenario --config v2"   # Phase 9: M1-M9 and alerts on a stored log (outputs to a scratch name, never S0..S4)
 make monitor-report SCENARIO=S0 ARGS="--version v2"   # Phase 9: a scenario's report; the runbook says what each alert means
 make monitor-container-check   # Phase 9: the container runs against the in-process ones (after scripts/phase9_container_run.sh)
-make check-reports ARGS="baselines experiments evaluation decision_policy serving_parity"   # regenerate and compare with the committed reports
+make outcome-feed-report      # Phase 10: R2.1, M7-M9 through the outcome feed
+make feed-check ARGS="--log data/models/phase9/S3/decisions.sqlite"   # Phase 10: feed health from a decision log (F1; --upstream for F2)
+make retrain ARGS="--config configs/retrain/champion.yaml"   # Phase 10: fit, policy, gates, export; never registers (Mac, about 16 minutes)
+make retraining-report        # Phase 10: R4.1-R4.3
+make shadow-report            # Phase 10: the challenger in shadow on S0-S4
+make s5-run-report            # Phase 10: S5 and its twin, R7.1-R7.3
+make test-design              # Phase 10: the A/B designs, two holdouts and D290's verdict (reports/test_design.md)
+make check-reports            # regenerate every committed report and compare (ARGS="name ..." for some)
 make test lint     # unit tests and static checks (no data needed)
 make lock          # rewrite requirements-lock.txt from the installed environment
 ```
@@ -247,16 +240,26 @@ make lock          # rewrite requirements-lock.txt from the installed environmen
 | 6 Evaluation | ✅ complete | [Evaluation](reports/evaluation.md): eight stage C candidates level on profit; **CatBoost C** chosen by the fairness rule and frozen, +12.5% [+10.7%, +14.4%]; calibration, SHAP reason codes, fairness audit, slices, error analysis ([ADR 0009](docs/decisions/0009-phase6-plan.md)–[0011](docs/decisions/0011-phase6-results-and-close-out.md), [Phase 6 report](docs/14_phase6_report.md), [model card](docs/model_card.md)) |
 | 7 Decision policy | ✅ complete | [Test result](reports/test_result.md): **+14.8% [+13.2%, +16.5%]** on the test fold, read once; every gate passes, age by the 0.75 fallback. [Decision policy](reports/decision_policy.md) (E1–E4, E6, E7, E3b, validation), [Phase 7 report](docs/22_phase7_report.md), [ADR 0012](docs/decisions/0012-phase7-plan.md) |
 | 8 Deployment | ✅ complete | [Serving parity](reports/serving_parity.md) on 261,384 applicants; FastAPI service with decision log and review endpoint; batch scoring; MLflow registry; Docker image; one AWS session ([Phase 8 report](docs/31_phase8_report.md), [ADR 0013](docs/decisions/0013-phase8-plan.md)) |
-| 9 Monitoring | ✅ complete, closing review pending | M1–M9 from the decision log; thresholds fitted on half A; five simulated scenarios, the record 2 of 11 with causes; runbook; incident 001; container run identical to in-process ([Phase 9 report](docs/45_phase9_report.md), [ADR 0014](docs/decisions/0014-phase9-plan.md)) |
-| 10 Iteration | | Challenger model, reject-inference discussion, model-risk pack |
+| 9 Monitoring | ✅ complete | M1–M9 from the decision log; thresholds fitted on half A; five simulated scenarios, the record 2 of 11 with causes; runbook; incident 001; container run identical to in-process ([Phase 9 report](docs/45_phase9_report.md), [closing review](docs/46_phase9_closing_review.md), [ADR 0014](docs/decisions/0014-phase9-plan.md)) |
+| 10 Iteration | ✅ complete, closing review pending | Outcome feed, feed-loss tools, retraining with gates and rollback, challenger in shadow, S5; **keep the champion, close the challenger**; [iteration plan](docs/iteration_plan.md), [limitations](docs/limitations.md), [governance](docs/governance.md) ([Phase 10 report](docs/59_phase10_report.md), [ADR 0015](docs/decisions/0015-phase10-plan.md)) |
 
-## Limitations
+## Limitations and what's next
 
-- The label means payment difficulty on early instalments, not write-off, so profit is an estimate.
-- Only granted loans have outcomes; applicants the lender rejected in the past are missing (reject inference).
-- The economic values are placeholders with ranges, tested by sensitivity experiments ([ADR 0002](docs/decisions/0002-economic-assumptions.md)); the flat margin ignores loan length, tested in E6 ([ADR 0003](docs/decisions/0003-unit-of-profit.md)).
-- There are no calendar dates, so the split is random and ageing over time cannot be measured directly.
-- Monitoring was tested on simulated weeks with an assumed outcome schedule, and live use has no outcome feed, so model performance (observed against expected defaults) is not monitored in production yet ([Phase 9 report](docs/45_phase9_report.md)).
+The full list, each with its decision, is in [docs/limitations.md](docs/limitations.md). The main ones:
+
+- **Only granted loans have outcomes** (reject inference): declined applicants never show whether they would have
+  repaid. A holdout that would measure it is designed, not run.
+- The label means payment difficulty on early instalments, not write-off, so profit is an estimate. The economic
+  values are placeholders, tested by sensitivity grids ([ADR 0002](docs/decisions/0002-economic-assumptions.md)).
+- There are no calendar dates: the split is random, and monitoring was tested on simulated weeks with an assumed
+  outcome schedule.
+- Live use has no outcome feed, so model performance is not monitored in production. The feed is built and tested
+  on simulated outcomes only.
+- Fairness in production is estimated; the estimator can miss risk outside the model's inputs (D370).
+
+**What would change the plan** ([iteration plan](docs/iteration_plan.md)): about 3,800 applications a week would make
+the challenger testable; a live outcome feed would make the performance monitors and the retraining trigger real; and
+a review holdout and a reject-inference holdout would measure what the system cannot see today.
 
 ## Data and licence
 
