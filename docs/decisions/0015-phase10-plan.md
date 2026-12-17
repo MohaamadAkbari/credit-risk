@@ -342,3 +342,11 @@ stored log shows the estimated age ratio moving against the true one, evidence f
 **keep the champion**: the primary disagreement-only design needs 3.8 years of enrolment (power 0.53 within 2 years),
 the whole-traffic one 37.6 years (D377). D118's +0.73% is read as what it is, relative to the champion's profit (D375).
 `docs/iteration_plan.md` holds the plan.
+
+## Note — closed, 16 December 2026
+
+Phase 10 is closed by the manager's closing review (`docs/60_p01_closing_review.md`, D395–D398), subject to the
+pull request's checks. Of the 18 rows of D289, 17 were judged and all passed; R5.1 was reported. R2.1 was restated
+(D301, D306) and R3.2's number corrected (D303, D308). D290's verdict, by D374's rule: keep the champion, close the
+challenger (D377, D380). `production` never moved, and the test fold stayed closed (D280). The report is
+`docs/59_phase10_report.md`.

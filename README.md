@@ -12,7 +12,7 @@ gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c
 > to an underwriter, gives named reasons for every decline, and approves repayers at 0.962 by gender and 0.794 by age
 > band (the owner's 0.75 fallback) ([test result](reports/test_result.md), [model card](docs/model_card.md)).
 >
-> **Status: Phases 0–10 done; P01's closing review is next.**
+> **Status: P01 is complete** (Phases 0–10; [closing review](docs/60_p01_closing_review.md)).
 > - **Served** (Phase 8): a FastAPI service rebuilds features from raw records; it gave Phase 7's answers on all
 >   261,384 training and validation applicants and in one AWS session ([Phase 8 report](docs/31_phase8_report.md)).
 > - **Monitored** (Phase 9): nine monitors read the service's own decision log; tested on simulated weeks against
@@ -28,7 +28,7 @@ gender and age. Built on the [Home Credit Default Risk](https://www.kaggle.com/c
 >
 > **Read next:** [limitations](docs/limitations.md) (reject inference first) · [governance pack](docs/governance.md)
 > (under OSFI E-23's headings, claiming no compliance) · [write-up](docs/writeup.md) · [decision log](docs/decision_log.md)
-> (D01–D394).
+> (D01–D398).
 
 ## The problem
 
@@ -141,7 +141,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ├── data/README.md                 data card; the data itself is not committed
 ├── docs/
 │   ├── 01_problem_brief.md, 02_ml_formulation.md
-│   ├── 04–59_*.md                 phase reports, manager reviews, progress notes, the Phase 7–10 records, in order
+│   ├── 04–60_*.md                 phase reports, manager reviews, progress notes, the Phase 7–10 records, in order
 │   ├── deployment.md              Phase 8: how the service is built, run, deployed to AWS and taken down
 │   ├── runbook.md                 Phase 9: every alert, its first checks, who decides, the allowed actions
 │   ├── incident_001.md            Phase 9: postmortem of the simulated lost bureau feed (S3)
@@ -150,7 +150,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── governance.md              Phase 10: the records under OSFI E-23's headings (no compliance claimed)
 │   ├── writeup.md                 the project in one read, for the portfolio
 │   ├── model_card.md              the chosen model: data, performance, fairness, the Phase 10 recommendation
-│   ├── decision_log.md            D01–D394
+│   ├── decision_log.md            D01–D398
 │   └── decisions/                 architecture decision records 0001–0015
 ├── Dockerfile, docker/           Phase 8: the service image and its settings (requirements-serve.txt: its packages)
 ├── deploy/aws/                    Phase 8: the one-session AWS demo (up, tunnel, down) and the operator's IAM policy
@@ -173,6 +173,17 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 
 Requires Python 3.10+ and a Kaggle account that has accepted the
 [competition rules](https://www.kaggle.com/c/home-credit-default-risk/rules).
+
+**Quick start: the model and its evaluation in three commands** (after `make install`):
+
+```bash
+make data          # download the Kaggle data (needs Kaggle API credentials)
+make train         # every candidate the model was chosen from, with the committed tuned settings (hours on 2 cores; resumable)
+make evaluate      # calibration, the pre-registered choice, reason codes, fairness audit -> reports/evaluation.md
+```
+
+Then `make policy` for the decision layer, and `make check-reports` to rebuild every committed report and compare.
+The test fold was read once (`make policy-test` refuses a second run, D92). The full list of targets:
 
 ```bash
 make install       # pip install -e ".[dev,models,serve]"
@@ -241,7 +252,7 @@ make lock          # rewrite requirements-lock.txt from the installed environmen
 | 7 Decision policy | ✅ complete | [Test result](reports/test_result.md): **+14.8% [+13.2%, +16.5%]** on the test fold, read once; every gate passes, age by the 0.75 fallback. [Decision policy](reports/decision_policy.md) (E1–E4, E6, E7, E3b, validation), [Phase 7 report](docs/22_phase7_report.md), [ADR 0012](docs/decisions/0012-phase7-plan.md) |
 | 8 Deployment | ✅ complete | [Serving parity](reports/serving_parity.md) on 261,384 applicants; FastAPI service with decision log and review endpoint; batch scoring; MLflow registry; Docker image; one AWS session ([Phase 8 report](docs/31_phase8_report.md), [ADR 0013](docs/decisions/0013-phase8-plan.md)) |
 | 9 Monitoring | ✅ complete | M1–M9 from the decision log; thresholds fitted on half A; five simulated scenarios, the record 2 of 11 with causes; runbook; incident 001; container run identical to in-process ([Phase 9 report](docs/45_phase9_report.md), [closing review](docs/46_phase9_closing_review.md), [ADR 0014](docs/decisions/0014-phase9-plan.md)) |
-| 10 Iteration | ✅ complete, closing review pending | Outcome feed, feed-loss tools, retraining with gates and rollback, challenger in shadow, S5; **keep the champion, close the challenger**; [iteration plan](docs/iteration_plan.md), [limitations](docs/limitations.md), [governance](docs/governance.md) ([Phase 10 report](docs/59_phase10_report.md), [ADR 0015](docs/decisions/0015-phase10-plan.md)) |
+| 10 Iteration | ✅ complete | Outcome feed, feed-loss tools, retraining with gates and rollback, challenger in shadow, S5; **keep the champion, close the challenger**; [iteration plan](docs/iteration_plan.md), [limitations](docs/limitations.md), [governance](docs/governance.md) ([Phase 10 report](docs/59_phase10_report.md), [ADR 0015](docs/decisions/0015-phase10-plan.md)) |
 
 ## Limitations and what's next
 

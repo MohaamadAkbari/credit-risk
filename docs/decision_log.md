@@ -829,6 +829,18 @@ The engineer's last hand-over under `docs/56`–`docs/58` (D386–D390).
 | D393 | **8d written:** `docs/59_phase10_report.md` (headline D380 with its reason; the 18 pre-registered rows, 17 judged and passed, R2.1 restated and R3.2 corrected); the model card (the recommendation first, resting on validation only; Phase 10 monitoring rows; limitations as a summary pointing to `docs/limitations.md`, D390); the README (result, status, recommendation and links first; guardrail at 2 s; the loop in the diagram; layout, commands, roadmap; limitations and what's next); `docs/writeup.md`, a blog-style account in the owner's voice, which says how the project was built. Every number checked against committed records; every relative link resolves | `docs/56` 8d | — | Proposed (engineer, 16 Dec) |
 | D394 | **Found in 8d: D371's runbook entry had not been made.** The runbook's reading rule still said M8's first reliable reading comes "about 13 weeks of reviews after launch plus the 52-week horizon". It now says week 69 (about 87 band files a week; every Phase 9 run and S5), and that provisional readings never page (D366, D371) | A decision recorded as going into the runbook must be there | — | Proposed (engineer, 16 Dec) |
 
+## BG. P01 closing review: Phase 10 closed, the project complete (16 December 2026)
+
+Manager review `docs/60_p01_closing_review.md` of `1bc3177`, of Phase 10 against ADR 0015, and of P01 against the
+portfolio plan's definition of done.
+
+| ID | Decision | Rationale | Alternatives considered | Status |
+| --- | --- | --- | --- | --- |
+| D395 | **Steps 8c and 8d accepted;** D391–D394 accepted | Numbers sampled against the log and reports; the governance pack names its own gaps; D394 closed a recorded change never made | — | Accepted (manager, 16 Dec) |
+| D396 | **`make train`** = `interim phase3 experiments fit-boost oof`, with the committed tuned settings, so `make data && make train && make evaluate` works as the definition of done states; the README gains a three-command quick start. Made in the closing review; checked with `make -n`, not run (hours) | The definition of done names the command; the Makefile had the pieces under phase names only | Leave the phase-named targets | Accepted (manager, 16 Dec) |
+| D397 | **Phase 10 closes and P01 is complete** on the owner's Mac lines (`make lint` clean; `make test` 439 passed, 1 skipped; the full `make check-reports` reproducing) and the pull request's green CI (tests, newest versions, image); merged with a merge commit as #9; `feature/phase10-iterate` deleted | 17 of 18 rows judged, all passed; D290's verdict by a rule fixed in advance; every definition-of-done item met | Close without the Mac lines | Accepted (manager, 16 Dec) |
+| D398 | **The log's final range is D01–D398.** Statuses of rows accepted by a later row are left as written; the accepting row is the status | Rewriting statuses after the fact would change the record | Update every status | Accepted (manager, 16 Dec) |
+
 ## Open items
 
 1. ~~Decline cap~~ **Decided (D128): 10%, binding.** Was: decline cap (D14): **E4 and E6 are done** (`reports/decision_policy.md`); the owner decides now (D122). On out-of-fold
@@ -996,3 +1008,4 @@ The engineer's last hand-over under `docs/56`–`docs/58` (D386–D390).
 79. **Phase 10 step 8b done (16 Dec, engineer, `docs/49`):** the `test-design` guard and D290's full wording (D383); the iteration plan updated (D384); `docs/limitations.md` (D385). Next: the manager, then 8c (governance pack) and 8d.
 80. **Step 8b accepted (16 Dec, manager, `docs/58`):** two limits to add (D387); 8c follows the final E-23 (2027) headings and names P01's gaps (D388, D389). Next: the engineer's last hand-over (D387, 8c, 8d), then the closing review.
 81. **Phase 10 steps 8c and 8d done (16 Dec, engineer, `docs/49`):** limitations completed (D391); `docs/governance.md` (D392); the Phase 10 report, model card, README and write-up (D393); M8's week 69 in the runbook (D394). Next: the owner's Mac checks, then the closing review, then the pull request.
+82. **P01 complete (16 Dec, manager, `docs/60`):** Phase 10 closed; `make train` added (D396); closes on the owner's Mac lines and the pull request's green CI, merged as #9 was (D397). Nothing else is open.

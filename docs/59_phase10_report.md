@@ -59,7 +59,8 @@ after a cross-platform result (R2.1), and one pre-registered number was wrong an
 | 6 | The challenger in shadow, offline from the log | `afc0fef`; D347–D355; `docs/54` |
 | 7a, 7b | S5's strength chosen on half A by simulation; S5 and its twin run once on half B | `9c2de92`, `c1d28ab`, `fac5925`; D356–D374; `docs/55`, `docs/56` |
 | 8a, 8b | Test design and iteration plan; limitations | `dbc05b1`, `0e20c14`; D375–D390; `docs/57`, `docs/58` |
-| 8c, 8d | Governance pack; this report, the model card, README and write-up | this commit; D391–D394 |
+| 8c, 8d | Governance pack; this report, the model card, README and write-up | `1bc3177`; D391–D394 |
+| Close | The closing review: `make train`, the README's quick start; P01 complete | `docs/60`; D395–D398 |
 
 ## The pre-registered record (ADR 0015, D289)
 

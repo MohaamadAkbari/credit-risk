@@ -38,7 +38,7 @@ the other Phase 5–6 candidates were benchmarks, never deployed, and are not li
 | Data sources | Home Credit Default Risk, Kaggle: 307,511 labelled applications in eight tables (`data/README.md`) | The same |
 | Approved uses | Approve, review or decline unsecured consumer-loan applications with reasons (`docs/model_card.md`, intended use) | None |
 | Limitations | `docs/limitations.md` | `docs/limitations.md` ("Evidence about the challenger") |
-| Last review date | 16 December 2026 (`docs/58`); the Phase 10 closing review follows | 16 December 2026 (`docs/57`, D380) |
+| Last review date | 16 December 2026: the closing review (`docs/60_p01_closing_review.md`, D397) | 16 December 2026 (`docs/57`, D380) |
 | Monitoring status | M1–M9 built and tested on simulated weeks (ADR 0014; `docs/runbook.md`). M7–M9 need an outcome feed that live use does not have (D253, D310) | Not monitored: closed (D380) |
 | Next review date | On any retraining trigger, and at least every 6 months of matured cohorts (`docs/iteration_plan.md`, section 2) | Only if it reopens (D380) |
 | Status | In production behind the alias `production`, which Phase 10 never moved (D280) | **Decommissioned as a candidate (D380), kept on record** |
@@ -52,7 +52,7 @@ One person owns, develops and approves; see the roles above. There is no reporti
 
 ### B.2 Model risk management framework
 
-None at the enterprise level. The project's own framework is its decision log (`docs/decision_log.md`, D01–D394),
+None at the enterprise level. The project's own framework is its decision log (`docs/decision_log.md`, D01–D398),
 its architecture decision records (`docs/decisions/0001`–`0015`) and the controls in D.1. **Gap:** an enterprise
 framework.
 

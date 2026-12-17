@@ -7,7 +7,7 @@ INTERIM := data/interim
 NB      := notebooks/01_eda.ipynb
 
 .DEFAULT_GOAL := help
-.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report retrain retrain-all retrain-registry-test retraining-report challenger-policy challenger-folds challenger-5a-report challenger-5b challenger-5b-report shadow-package shadow shadow-report s5-simulate s5-commit s5-report s5-run s5-run-report test-design
+.PHONY: help install data interim validate verify leakage dictionary feature-dictionary eda checks dashboard preliminary phase2 split features shapes select baselines tune experiments phase5 screen tune-boost fit-boost oof evaluate policy policy-test bundle serve-parity serve-latency serve-limits serve serve-check score-batch register serve-load image-bundle image image-amd64 officer-env officer check-reports lock phase3 test lint outcomes-simulate outcomes-ingest outcome-feed-report feed-health-config feed-upstream feed-check redecide feed-loss-report retrain retrain-all retrain-registry-test retraining-report challenger-policy challenger-folds challenger-5a-report challenger-5b challenger-5b-report shadow-package shadow shadow-report s5-simulate s5-commit s5-report s5-run s5-run-report test-design train
 
 help:  ## List targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -95,6 +95,9 @@ fit-boost:  ## Phase 6: fit the XGBoost and CatBoost candidates, five seeds each
 
 oof:  ## Phase 6: out-of-fold training predictions of the four LightGBM candidates, checked against Phase 5 (D93)
 	$(PY) -m credit_risk.models.oof $(ARGS)
+
+train: interim phase3 experiments fit-boost oof  ## Every candidate the chosen model was picked from, with the committed tuned settings (hours on 2 cores; each step resumable). Then make evaluate
+	@echo "train: done; next make evaluate (reports/evaluation.md)"
 
 evaluate:  ## Phase 6: calibration, the D73 choice of eight candidates, reason codes, audit -> reports/evaluation.md (ARGS="--rehearse" for a training-only dry run)
 	$(PY) -m credit_risk.evaluate.phase6 $(ARGS)
