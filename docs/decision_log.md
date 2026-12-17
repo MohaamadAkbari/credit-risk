@@ -806,6 +806,18 @@ Step 8b under `docs/56` and `docs/57` (D378–D382).
 | D384 | **`docs/iteration_plan.md` updated:** the verdict in full; the challenger and the shadow marked "closed (D380), kept on record", with D380's two ways to reopen; live dual scoring named as the test's precondition (D381) | `docs/57` | — | Proposed (engineer, 16 Dec) |
 | D385 | **`docs/limitations.md` written** (ADR 0015 D288, `docs/56`'s list): reject inference first; the challenger's evidence (D341, D342, D375, D377, D381, the swaps row); calibration (D202, D334); simulation (D177, D178); the feed (D253, D310); M8's 69 weeks and M6's week-13 floor (D362, D371); fairness's two cases (D361, D370); operations, including item 34's latency (O3, D170, D173); assumptions carried from the model card; platform differences (D89, D168, D301, D319, D328); what Phase 10 did not do (O4); corrections to the record (D301, D303, D327, D375, D379). Every number was checked against a committed report or decision | The brief's list, and the model card's limitations section, which 8d will point here | — | Proposed (engineer, 16 Dec) |
 
+## BE. Phase 10 step 8b review (16 December 2026)
+
+Manager review `docs/58` of `0e20c14`.
+
+| ID | Decision | Rationale | Alternatives considered | Status |
+| --- | --- | --- | --- | --- |
+| D386 | **Step 8b accepted;** D383–D385 accepted. `reports/test_design.md` reproduces on the Mac, changed only in the verdict line | Every number in `docs/limitations.md` spot-checked against the log, the model card and the reports | — | Accepted (manager, 16 Dec) |
+| D387 | **Two lines added to `docs/limitations.md`:** retraining shown to reproduce and to refuse, never to improve, since there is no new data (D280, D324, R4.2); the data's scope: one lender, unknown currency and dates, folds from one period, the only real shift (S1) unlabelled | Both are limits of the system as delivered and were missing | — | Accepted (manager, 16 Dec) |
+| D388 | **8c follows the final OSFI Guideline E-23 – Model Risk Management (2027)** (published 11 Sep 2025, effective 1 May 2027): C.1–C.3, D.1–D.2 by lifecycle component (rationale, data, development, review, approval, deployment, monitoring, decommission), Appendix 1's inventory fields; replaces `docs/56`'s heading list; cited with the date read | The brief's headings ("validation", "change control") are not the guideline's | Keep the brief's list | Accepted (manager, 16 Dec) |
+| D389 | **`docs/governance.md` claims no compliance** (P01 is not a federally regulated institution). Each heading points to records or states what is missing: no independent reviewer or approver, no enterprise framework, an illustrative risk rating with its criteria. Inventory entries for the champion and the closed challenger ("decommissioned as a candidate (D380), kept on record") | The manager's reviews are not independent model review: one person directs and reviews | Leave such fields blank | Accepted (manager, 16 Dec) |
+| D390 | **8d unchanged** (`docs/56`, `docs/57`); the model card's limitations section becomes a short summary pointing to `docs/limitations.md` | One place for the limits | — | Accepted (manager, 16 Dec) |
+
 ## Open items
 
 1. ~~Decline cap~~ **Decided (D128): 10%, binding.** Was: decline cap (D14): **E4 and E6 are done** (`reports/decision_policy.md`); the owner decides now (D122). On out-of-fold
@@ -971,3 +983,4 @@ Step 8b under `docs/56` and `docs/57` (D378–D382).
 77. **Phase 10 step 8a done (16 Dec, engineer, `docs/49`):** D290's verdict is keep the champion; the primary disagreement-only test needs 3.8 years of enrolment (D377); the effect read as D118's measure (D375); the holdouts sized (D376); `docs/iteration_plan.md`. Next: the manager, then 8b–8d.
 78. **Step 8a closed (16 Dec, manager, `docs/57`):** D290's verdict in full is keep the champion, close the challenger (D380); per-arm SD confirmed (D379); live dual scoring a precondition (D381); a reproduction guard for `test-design` (D382). Next: the 8a fixes, then 8b–8d.
 79. **Phase 10 step 8b done (16 Dec, engineer, `docs/49`):** the `test-design` guard and D290's full wording (D383); the iteration plan updated (D384); `docs/limitations.md` (D385). Next: the manager, then 8c (governance pack) and 8d.
+80. **Step 8b accepted (16 Dec, manager, `docs/58`):** two limits to add (D387); 8c follows the final E-23 (2027) headings and names P01's gaps (D388, D389). Next: the engineer's last hand-over (D387, 8c, 8d), then the closing review.
