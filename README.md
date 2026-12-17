@@ -137,9 +137,11 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 │   ├── split_manifest.json        locked train / valid / test fingerprints
 │   ├── feature_manifest.json      features per block and stage, with content fingerprints (generated)
 │   ├── data_dictionary.csv        meaning, kind, unit and range of all 218 columns (generated)
+│   ├── feature_dictionary.csv, feature_selection.csv   what each feature means; the scorecard's keep or drop verdict per feature and stage (generated)
 │   └── feature_shapes.csv         risk shape and information value per feature, training fold (generated)
 ├── data/README.md                 data card; the data itself is not committed
 ├── docs/
+│   ├── README.md                  index: start here, current documents, ADRs, and the phase records grouped by phase
 │   ├── 01_problem_brief.md, 02_ml_formulation.md
 │   ├── 04–60_*.md                 phase reports, manager reviews, progress notes, the Phase 7–10 records, in order
 │   ├── deployment.md              Phase 8: how the service is built, run, deployed to AWS and taken down
@@ -156,7 +158,7 @@ From [the EDA](reports/eda_summary.md) and a [preliminary profit check](reports/
 ├── deploy/aws/                    Phase 8: the one-session AWS demo (up, tunnel, down) and the operator's IAM policy
 ├── app/                           Phase 8: the loan-officer page (Streamlit; requirements-officer.txt, not in the image)
 ├── notebooks/01_eda.ipynb         exploratory analysis (executed)
-├── reports/                       EDA summary, leakage table, features, baselines, experiments, screening, evaluation, decision policy, serving parity, monitoring, figures
+├── reports/                       every report by phase, indexed in reports/README.md (what each shows, its make target, whether check-reports covers it); figures/, dashboard/
 ├── scripts/                       report-reproduction check, lock writer and lock environment, platform check; preliminary and Phase 2 checks
 ├── src/credit_risk/               the package
 │   ├── data/                      interim conversion, data checks, cleaning rules, split, leakage table
